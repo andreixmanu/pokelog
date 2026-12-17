@@ -10,7 +10,7 @@
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <AssemblyName>PokeLog</AssemblyName>
     <RootNamespace>PokeLog</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>PokéLog</Product>
     <Authors>Andrei Manu</Authors>
     <Description>Pokémon HeartGold save file checker and 100% completion tracker for Windows 11.</Description>
@@ -27,7 +27,9 @@
   <ItemGroup>
     <Content Include="Data\heartgold.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </Content>
+    <EmbeddedResource Include="Data\heartgold.json" LogicalName="PokeLog.Data.heartgold.json" />
     <Resource Include="Assets\AppIcon.ico" />
     <Resource Include="Assets\Logo.png" />
   </ItemGroup>

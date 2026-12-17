@@ -28,21 +28,27 @@ jobs:
           dotnet build PokeLog.sln --configuration Release --no-restore --warnaserror
           dotnet test PokeLog.Tests/PokeLog.Tests.csproj --configuration Release --no-build --verbosity normal
 
-      - name: Publish win-x64 release archives
+      - name: Publish single-file standalone PokeLog.exe and archive
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
           New-Item -ItemType Directory -Force -Path "release" | Out-Null
 
-          # Self-contained standalone build (no .NET install required)
+          # Direct standalone single-file executable (double-click, no .NET install or unzipping needed)
           dotnet publish PokeLog/PokeLog.csproj `
             --configuration Release `
             --runtime win-x64 `
             --self-contained true `
-            -o "release/standalone"
-          Compress-Archive -Path "release/standalone/*" -DestinationPath "release/PokeLog-$tag-win-x64-standalone.zip" -Force
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            -o "release/singlefile"
 
-          # Framework-dependent build (requires .NET 10 Desktop Runtime)
+          Copy-Item "release/singlefile/PokeLog.exe" "release/PokeLog.exe" -Force
+
+          # Framework-dependent zip (smaller download for systems with .NET 10 Desktop Runtime)
           dotnet publish PokeLog/PokeLog.csproj `
             --configuration Release `
             --runtime win-x64 `
@@ -52,7 +58,7 @@ jobs:
 
           # Generate SHA256 checksums
           $files = @(
-            "release/PokeLog-$tag-win-x64-standalone.zip",
+            "release/PokeLog.exe",
             "release/PokeLog-$tag-win-x64.zip"
           )
           $lines = foreach ($f in $files) {
@@ -68,7 +74,7 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           gh release create "$tag" `
-            "release/PokeLog-$tag-win-x64-standalone.zip" `
+            "release/PokeLog.exe" `
             "release/PokeLog-$tag-win-x64.zip" `
             "release/SHA256SUMS.txt" `
             --title "PokéLog $tag" `

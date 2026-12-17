@@ -57,6 +57,15 @@ public sealed class ManifestValidationTests
         }
     }
 
+    [Fact]
+    public void EmbeddedManifestResource_IsPresent()
+    {
+        using var stream = typeof(HeartGoldSaveService).Assembly
+            .GetManifestResourceStream("PokeLog.Data.heartgold.json");
+        Assert.NotNull(stream);
+        Assert.True(stream!.Length > 1000);
+    }
+
     private static void AssertValidRule(PokeLog.Models.CheckRule rule)
     {
         Assert.Contains(rule.Type, SupportedRuleTypes);
