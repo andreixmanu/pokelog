@@ -37,10 +37,11 @@
             Padding="14,0,0,0"
             Foreground="{StaticResource TextPrimaryBrush}">
             <ui:TitleBar.Icon>
-                <ui:SymbolIcon
+                <ui:ImageIcon
+                    Width="20"
+                    Height="20"
                     Margin="0,0,6,0"
-                    Foreground="{StaticResource HeartGoldAccentBrush}"
-                    Symbol="Sparkle24" />
+                    Source="pack://application:,,,/Assets/Logo.png" />
             </ui:TitleBar.Icon>
             <ui:TitleBar.Header>
                 <TextBlock
@@ -105,21 +106,14 @@
                 BorderThickness="1.5"
                 CornerRadius="14">
                 <StackPanel HorizontalAlignment="Center">
-                    <!--  Gold Icon Halo  -->
-                    <Border
-                        Width="72"
-                        Height="72"
+                    <!--  PokéLog Cartridge Logo  -->
+                    <Image
+                        Width="96"
+                        Height="96"
                         Margin="0,0,0,20"
                         HorizontalAlignment="Center"
-                        Background="{StaticResource HeartGoldMutedBrush}"
-                        BorderBrush="{StaticResource HeartGoldAccentBrush}"
-                        BorderThickness="1"
-                        CornerRadius="36">
-                        <ui:SymbolIcon
-                            FontSize="32"
-                            Foreground="{StaticResource HeartGoldAccentBrush}"
-                            Symbol="ArrowUpload24" />
-                    </Border>
+                        RenderOptions.BitmapScalingMode="HighQuality"
+                        Source="/Assets/Logo.png" />
 
                     <TextBlock
                         HorizontalAlignment="Center"

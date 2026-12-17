@@ -1,13 +1,23 @@
-# PokéLog
+<p align="center">
+  <img src="PokeLog/Assets/Logo.png" alt="PokéLog" width="128" />
+</p>
 
-[![CI](https://github.com/andreixmanu/pokelog/actions/workflows/ci.yml/badge.svg)](https://github.com/andreixmanu/pokelog/actions/workflows/ci.yml)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20WPF-0078D6)](#getting-started)
-[![License: MIT](https://img.shields.io/badge/License-MIT-F5B041.svg)](LICENSE)
+<h1 align="center">PokéLog</h1>
 
-**PokéLog** is a Windows 11 WPF desktop application for inspecting **Pokémon HeartGold** (`.sav` and DeSmuME `.dsv`) save files and tracking both **Official 100%** (5-Star Black Trainer Card) and **Absolute 100%** mastery progress.
+<p align="center">
+  Pokémon HeartGold save file checker &amp; 100% completion tracker for Windows 11.
+</p>
 
-Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https://github.com/lepoco/wpfui), and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), PokéLog reads save data read-only and evaluates every completion goal through a declarative JSON manifest ([`PokeLog/Data/heartgold.json`](PokeLog/Data/heartgold.json)).
+<p align="center">
+  <a href="https://github.com/andreixmanu/pokelog/actions/workflows/ci.yml"><img src="https://github.com/andreixmanu/pokelog/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/andreixmanu/pokelog/releases"><img src="https://img.shields.io/github/v/release/andreixmanu/pokelog?color=F5B041" alt="Release" /></a>
+  <a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img src="https://img.shields.io/badge/.NET-10.0-512BD4" alt=".NET 10" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5B041.svg" alt="MIT License" /></a>
+</p>
+
+**PokéLog** inspects raw `.sav` (512 KB) and DeSmuME `.dsv` saves read-only to track both **Official 100%** (5-Star Black Trainer Card) and **Absolute 100%** mastery progress. Download the latest Windows build from [GitHub Releases](https://github.com/andreixmanu/pokelog/releases) or build from source below.
+
+Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https://github.com/lepoco/wpfui), and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), PokéLog evaluates every completion goal through a declarative JSON manifest ([`PokeLog/Data/heartgold.json`](PokeLog/Data/heartgold.json)).
 
 ---
 

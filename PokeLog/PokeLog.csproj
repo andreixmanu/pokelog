@@ -29,6 +29,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\Logo.png" />
   </ItemGroup>
 
   <ItemGroup>
