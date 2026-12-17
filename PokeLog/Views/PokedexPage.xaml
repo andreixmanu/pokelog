@@ -218,9 +218,9 @@
                                 <Border
                                     Margin="4"
                                     Padding="8,7,8,9"
-                                    Background="{StaticResource SurfaceElevatedBrush}"
+                                    Background="{Binding Entry.Status, Converter={StaticResource DexStatusToCardBg}}"
                                     BorderBrush="{Binding Entry.Status, Converter={StaticResource DexStatusToCardBorder}}"
-                                    BorderThickness="1"
+                                    BorderThickness="{Binding Entry.Status, Converter={StaticResource DexStatusToCardBorderThickness}}"
                                     CornerRadius="10"
                                     ToolTip="{Binding Entry.TooltipText}">
                                     <Grid>
@@ -230,32 +230,35 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
-                                        <!--  Top: Monospace Dex # & Status Icon  -->
-                                        <DockPanel Grid.Row="0">
+                                        <!--  Top: Monospace Dex # & Clear Status Indicator  -->
+                                        <DockPanel Grid.Row="0" Height="20">
                                             <TextBlock
+                                                VerticalAlignment="Center"
                                                 DockPanel.Dock="Left"
                                                 FontFamily="{StaticResource MonoFontFamily}"
-                                                FontSize="10"
+                                                FontSize="10.5"
                                                 Foreground="{StaticResource TextMutedBrush}"
                                                 Text="{Binding Entry.DexNumberDisplay}" />
 
                                             <StackPanel
                                                 HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
                                                 DockPanel.Dock="Right"
                                                 Orientation="Horizontal">
-                                                <!--  Caught: Poké Ball Sprite  -->
+                                                <!--  Caught: Crisp 18x18 Cropped Poké Ball  -->
                                                 <Image
-                                                    Width="16"
-                                                    Height="16"
+                                                    Width="18"
+                                                    Height="18"
                                                     RenderOptions.BitmapScalingMode="NearestNeighbor"
                                                     Source="pack://application:,,,/Assets/Sprites/icons/pokeball.png"
+                                                    ToolTip="Caught"
                                                     Visibility="{Binding Entry.IsCaught, Converter={StaticResource BoolToVis}}" />
-                                                <!--  Seen Only: Small Amber Dot  -->
-                                                <Ellipse
-                                                    Width="7"
-                                                    Height="7"
-                                                    Margin="0,3,2,0"
-                                                    Fill="{StaticResource WarningAccentBrush}"
+                                                <!--  Seen Only: Cool Blue Eye Icon  -->
+                                                <ui:SymbolIcon
+                                                    FontSize="15"
+                                                    Foreground="{StaticResource KantoAccentBrush}"
+                                                    Symbol="Eye20"
+                                                    ToolTip="Seen Only"
                                                     Visibility="{Binding Entry.IsSeenOnly, Converter={StaticResource BoolToVis}}" />
                                             </StackPanel>
                                         </DockPanel>
@@ -278,8 +281,7 @@
                                             HorizontalAlignment="Center"
                                             FontSize="11.5"
                                             FontWeight="SemiBold"
-                                            Foreground="{StaticResource TextPrimaryBrush}"
-                                            Opacity="{Binding Entry.Status, Converter={StaticResource DexStatusToSpriteOpacity}}"
+                                            Foreground="{Binding Entry.Status, Converter={StaticResource DexStatusToNameBrush}}"
                                             Text="{Binding Entry.Name}"
                                             TextTrimming="CharacterEllipsis" />
                                     </Grid>

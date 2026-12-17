@@ -48,20 +48,47 @@ public sealed class DexStatusToSpriteOpacityConverter : IValueConverter
             ? status switch
             {
                 DexEntryStatus.Caught => 1.0,
-                DexEntryStatus.SeenOnly => 0.78,
-                _ => 0.25,
+                DexEntryStatus.SeenOnly => 0.48,
+                _ => 0.15,
             }
-            : 0.25;
+            : 0.15;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
 }
 
+public sealed class DexStatusToCardBackgroundConverter : IValueConverter
+{
+    private static readonly SolidColorBrush CaughtBg = Freeze(0xFF, 0x22, 0x1E, 0x16);
+    private static readonly SolidColorBrush SeenBg = Freeze(0xFF, 0x14, 0x19, 0x23);
+    private static readonly SolidColorBrush MissingBg = Freeze(0xFF, 0x0F, 0x13, 0x1A);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is DexEntryStatus status
+            ? status switch
+            {
+                DexEntryStatus.Caught => CaughtBg,
+                DexEntryStatus.SeenOnly => SeenBg,
+                _ => MissingBg,
+            }
+            : MissingBg;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+
+    private static SolidColorBrush Freeze(byte a, byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+}
+
 public sealed class DexStatusToCardBorderConverter : IValueConverter
 {
-    private static readonly SolidColorBrush CaughtBorder = Freeze(0x66, 0xF5, 0xB0, 0x41);
-    private static readonly SolidColorBrush SeenBorder = Freeze(0x55, 0xD2, 0x99, 0x22);
-    private static readonly SolidColorBrush MissingBorder = Freeze(0xFF, 0x26, 0x2E, 0x3B);
+    private static readonly SolidColorBrush CaughtBorder = Freeze(0xCC, 0xF5, 0xB0, 0x41);
+    private static readonly SolidColorBrush SeenBorder = Freeze(0x66, 0x58, 0xA6, 0xFF);
+    private static readonly SolidColorBrush MissingBorder = Freeze(0xFF, 0x1E, 0x25, 0x30);
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is DexEntryStatus status
@@ -79,6 +106,45 @@ public sealed class DexStatusToCardBorderConverter : IValueConverter
     private static SolidColorBrush Freeze(byte a, byte r, byte g, byte b)
     {
         var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+}
+
+public sealed class DexStatusToCardBorderThicknessConverter : IValueConverter
+{
+    private static readonly Thickness CaughtThickness = new(1.5);
+    private static readonly Thickness DefaultThickness = new(1.0);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is DexEntryStatus.Caught ? CaughtThickness : DefaultThickness;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class DexStatusToNameBrushConverter : IValueConverter
+{
+    private static readonly SolidColorBrush CaughtBrush = Freeze(0xF0, 0xF4, 0xF8);
+    private static readonly SolidColorBrush SeenBrush = Freeze(0x8E, 0x9B, 0xB0);
+    private static readonly SolidColorBrush MissingBrush = Freeze(0x4E, 0x5A, 0x6D);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is DexEntryStatus status
+            ? status switch
+            {
+                DexEntryStatus.Caught => CaughtBrush,
+                DexEntryStatus.SeenOnly => SeenBrush,
+                _ => MissingBrush,
+            }
+            : MissingBrush;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+
+    private static SolidColorBrush Freeze(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
         brush.Freeze();
         return brush;
     }

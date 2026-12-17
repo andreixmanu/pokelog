@@ -65,7 +65,10 @@
             <!--  Converters  -->
             <conv:SpriteUriToImageSourceConverter x:Key="SpriteToImage" />
             <conv:DexStatusToSpriteOpacityConverter x:Key="DexStatusToSpriteOpacity" />
+            <conv:DexStatusToCardBackgroundConverter x:Key="DexStatusToCardBg" />
             <conv:DexStatusToCardBorderConverter x:Key="DexStatusToCardBorder" />
+            <conv:DexStatusToCardBorderThicknessConverter x:Key="DexStatusToCardBorderThickness" />
+            <conv:DexStatusToNameBrushConverter x:Key="DexStatusToNameBrush" />
             <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
             <conv:BoolToVisibilityConverter x:Key="InverseBoolToVis" Invert="True" />
             <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVis" />
