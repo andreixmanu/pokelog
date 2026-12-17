@@ -75,14 +75,24 @@ jobs:
           path: TestResults/*.trx
           if-no-files-found: ignore
 
-      - name: Publish Windows build artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: dotnet publish PokeLog/PokeLog.csproj --configuration Release --runtime win-x64 --no-self-contained -o publish/PokeLog-win-x64
+      - name: Publish standalone test exe
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        run: >
+          dotnet publish PokeLog/PokeLog.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -p:DebugSymbols=false
+          -o publish/standalone
 
-      - name: Upload Windows build artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Upload standalone test exe
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v7
         with:
-          name: PokeLog-win-x64
-          path: publish/PokeLog-win-x64/
+          name: PokeLog-test-exe
+          path: publish/standalone/PokeLog.exe
           retention-days: 14
