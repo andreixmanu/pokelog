@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & Test (Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Verify PKHeX.Core isolation boundary
+        shell: pwsh
+        run: |
+          $restrictedDirs = @(
+            "PokeLog/Models",
+            "PokeLog/ViewModels",
+            "PokeLog/Views",
+            "PokeLog/Converters"
+          )
+          $violations = @()
+          foreach ($dir in $restrictedDirs) {
+            if (Test-Path $dir) {
+              $matches = Select-String -Path "$dir\*.cs" -Pattern "using\s+PKHeX\.Core" -ErrorAction SilentlyContinue
+              if ($matches) {
+                $violations += $matches
+              }
+            }
+          }
+          if ($violations.Count -gt 0) {
+            Write-Error "PKHeX.Core boundary violation found outside Services/ and Engine/:`n$($violations -join "`n")"
+            exit 1
+          }
+          Write-Host "PKHeX.Core isolation boundary verified."
+
+      - name: Validate HeartGold manifest JSON
+        shell: pwsh
+        run: |
+          $null = Get-Content -Raw "PokeLog/Data/heartgold.json" | ConvertFrom-Json
+          Write-Host "PokeLog/Data/heartgold.json parsed successfully."
+
+      - name: Restore dependencies
+        run: dotnet restore PokeLog.sln
+
+      - name: Build solution (Release)
+        run: dotnet build PokeLog.sln --configuration Release --no-restore --warnaserror
+
+      - name: Run unit tests
+        run: dotnet test PokeLog.Tests/PokeLog.Tests.csproj --configuration Release --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          if-no-files-found: ignore
+
+      - name: Publish Windows build artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: dotnet publish PokeLog/PokeLog.csproj --configuration Release --runtime win-x64 --no-self-contained -o publish/PokeLog-win-x64
+
+      - name: Upload Windows build artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PokeLog-win-x64
+          path: publish/PokeLog-win-x64/
+          retention-days: 14
