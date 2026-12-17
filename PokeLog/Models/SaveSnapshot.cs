@@ -68,7 +68,9 @@ public sealed class BadgeStatus
     public int BitIndex { get; init; }
     public bool IsEarned { get; init; }
     public bool IsKanto => Region == "Kanto";
-    public string TooltipText => $"{Name} Badge — {Leader} ({Region}) • {(IsEarned ? "Earned" : "Not Earned")}";
+    public string BadgeSpriteUri => $"pack://application:,,,/Assets/Sprites/badges/{Name.ToLowerInvariant()}.png";
+    public double BadgeOpacity => IsEarned ? 1.0 : 0.18;
+    public string TooltipText => $"{Name} Badge — {Leader} ({Region}) · {(IsEarned ? "Earned" : "Not Earned")}";
 }
 
 /// <summary>
@@ -99,6 +101,29 @@ public sealed class DexEntry
     public string? Type2 { get; init; }
 
     public string TypeDisplay => string.IsNullOrEmpty(Type2) || Type2 == Type1 ? Type1 : $"{Type1} / {Type2}";
+
+    public string IconSpriteUri => SpeciesId is >= 1 and <= 493
+        ? $"pack://application:,,,/Assets/Sprites/regular/{SpeciesId:D3}.png"
+        : "pack://application:,,,/Assets/Sprites/egg.png";
+
+    public string IconShinySpriteUri => SpeciesId is >= 1 and <= 493
+        ? $"pack://application:,,,/Assets/Sprites/shiny/{SpeciesId:D3}.png"
+        : "pack://application:,,,/Assets/Sprites/egg.png";
+
+    public string BattleSpriteUri => SpeciesId is >= 1 and <= 493
+        ? $"pack://application:,,,/Assets/Sprites/battle/regular/{SpeciesId:D3}.png"
+        : "pack://application:,,,/Assets/Sprites/egg.png";
+
+    public string BattleShinySpriteUri => SpeciesId is >= 1 and <= 493
+        ? $"pack://application:,,,/Assets/Sprites/battle/shiny/{SpeciesId:D3}.png"
+        : "pack://application:,,,/Assets/Sprites/egg.png";
+
+    public bool IsSeenOnly => Status == DexEntryStatus.SeenOnly;
+    public bool IsMissing => Status == DexEntryStatus.Missing;
+
+    public string TooltipText =>
+        $"{DexNumberDisplay} {Name} · {TypeDisplay} · {StatusLabel}" +
+        (IsMythical ? " · Mythical (493 only)" : IsJohto ? " · Johto" : string.Empty);
 
     public string StatusLabel => Status switch
     {
@@ -143,9 +168,22 @@ public sealed class PartyMember
     public string LevelDisplay => IsEgg ? "EGG" : $"Lv.{Level}";
     public bool IsShiny { get; init; }
     public bool IsEgg { get; init; }
-    public string HeldItemName { get; init; } = "None";
+    public string HeldItemName { get; init; } = string.Empty;
+    public bool HasHeldItem => !string.IsNullOrWhiteSpace(HeldItemName) && !string.Equals(HeldItemName, "No Item", StringComparison.OrdinalIgnoreCase);
     public int ShinyLeafCount { get; init; }
     public bool HasLeafCrown { get; init; }
+
+    public string IconSpriteUri => IsEgg
+        ? "pack://application:,,,/Assets/Sprites/egg.png"
+        : SpeciesId is >= 1 and <= 493
+            ? $"pack://application:,,,/Assets/Sprites/{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
+            : "pack://application:,,,/Assets/Sprites/egg.png";
+
+    public string BattleSpriteUri => IsEgg
+        ? "pack://application:,,,/Assets/Sprites/egg.png"
+        : SpeciesId is >= 1 and <= 493
+            ? $"pack://application:,,,/Assets/Sprites/battle/{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
+            : "pack://application:,,,/Assets/Sprites/egg.png";
 
     public string ShinyLeafDisplay =>
         HasLeafCrown ? "Leaf Crown (5/5)" :
@@ -153,6 +191,13 @@ public sealed class PartyMember
         string.Empty;
 
     public bool HasAnyShinyLeaves => HasLeafCrown || ShinyLeafCount > 0;
+    public bool HasShinyLeavesOnly => !HasLeafCrown && ShinyLeafCount > 0;
+
+    public string TooltipText =>
+        $"{DisplayName} ({SpeciesName} {DexNumberDisplay}) · {LevelDisplay}" +
+        (HasHeldItem ? $" · @ {HeldItemName}" : string.Empty) +
+        (IsShiny ? " · Shiny" : string.Empty) +
+        (HasAnyShinyLeaves ? $" · {ShinyLeafDisplay}" : string.Empty);
 }
 
 /// <summary>

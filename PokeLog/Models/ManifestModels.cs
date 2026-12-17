@@ -100,6 +100,15 @@ public sealed class ChecklistItem
     [JsonPropertyName("unverifiedReason")]
     public string? UnverifiedReason { get; set; }
 
+    [JsonPropertyName("spriteSpeciesId")]
+    public int? SpriteSpeciesId { get; set; }
+
+    [JsonPropertyName("spriteShiny")]
+    public bool SpriteShiny { get; set; }
+
+    [JsonPropertyName("badgeSprite")]
+    public string? BadgeSprite { get; set; }
+
     [JsonPropertyName("rule")]
     public CheckRule? Rule { get; set; }
 }

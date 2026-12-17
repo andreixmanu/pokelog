@@ -1,11 +1,88 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using PokeLog.Models;
 using Wpf.Ui.Controls;
 
 namespace PokeLog.Converters;
+
+public sealed class SpriteUriToImageSourceConverter : IValueConverter
+{
+    private static readonly ConcurrentDictionary<string, ImageSource?> Cache = new(StringComparer.Ordinal);
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not string uri || string.IsNullOrWhiteSpace(uri))
+            return null;
+
+        return Cache.GetOrAdd(uri, static key =>
+        {
+            try
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.UriSource = new Uri(key, UriKind.Absolute);
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.EndInit();
+                bmp.Freeze();
+                return bmp;
+            }
+            catch
+            {
+                return null;
+            }
+        });
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class DexStatusToSpriteOpacityConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is DexEntryStatus status
+            ? status switch
+            {
+                DexEntryStatus.Caught => 1.0,
+                DexEntryStatus.SeenOnly => 0.78,
+                _ => 0.25,
+            }
+            : 0.25;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class DexStatusToCardBorderConverter : IValueConverter
+{
+    private static readonly SolidColorBrush CaughtBorder = Freeze(0x66, 0xF5, 0xB0, 0x41);
+    private static readonly SolidColorBrush SeenBorder = Freeze(0x55, 0xD2, 0x99, 0x22);
+    private static readonly SolidColorBrush MissingBorder = Freeze(0xFF, 0x26, 0x2E, 0x3B);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is DexEntryStatus status
+            ? status switch
+            {
+                DexEntryStatus.Caught => CaughtBorder,
+                DexEntryStatus.SeenOnly => SeenBorder,
+                _ => MissingBorder,
+            }
+            : MissingBorder;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+
+    private static SolidColorBrush Freeze(byte a, byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+}
 
 public sealed class BoolToVisibilityConverter : IValueConverter
 {

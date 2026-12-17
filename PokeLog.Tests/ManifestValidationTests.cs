@@ -66,6 +66,41 @@ public sealed class ManifestValidationTests
         Assert.True(stream!.Length > 1000);
     }
 
+    private static readonly HashSet<string> SupportedBadgeSprites =
+    [
+        "zephyr", "hive", "plain", "fog", "storm", "mineral", "glacier", "rising",
+        "boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth",
+    ];
+
+    [Fact]
+    public void Manifest_SpriteMetadata_IsValid()
+    {
+        var service = new HeartGoldSaveService();
+        var manifest = service.LoadManifest();
+        var allItems = manifest.Categories.SelectMany(c => c.Items).ToList();
+
+        int speciesSpriteCount = 0;
+        int badgeSpriteCount = 0;
+
+        foreach (var item in allItems)
+        {
+            if (item.SpriteSpeciesId is int speciesId)
+            {
+                Assert.InRange(speciesId, 1, 493);
+                speciesSpriteCount++;
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.BadgeSprite))
+            {
+                Assert.Contains(item.BadgeSprite.ToLowerInvariant(), SupportedBadgeSprites);
+                badgeSpriteCount++;
+            }
+        }
+
+        Assert.True(speciesSpriteCount >= 16, $"Expected at least 16 species sprites, found {speciesSpriteCount}.");
+        Assert.Equal(32, badgeSpriteCount); // 16 Gym Badges + 16 Fighting Dojo Rematches
+    }
+
     private static void AssertValidRule(PokeLog.Models.CheckRule rule)
     {
         Assert.Contains(rule.Type, SupportedRuleTypes);

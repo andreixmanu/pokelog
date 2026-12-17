@@ -133,6 +133,9 @@ public sealed class CompletionEvaluator
                 Target = 1,
                 DisplayProgress = "Unverified",
                 DetailNote = item.UnverifiedReason,
+                SpriteSpeciesId = item.SpriteSpeciesId,
+                SpriteShiny = item.SpriteShiny,
+                BadgeSprite = item.BadgeSprite,
             };
         }
 
@@ -155,6 +158,9 @@ public sealed class CompletionEvaluator
             Target = eval.Target,
             DisplayProgress = eval.DisplayProgress,
             DetailNote = eval.DetailNote,
+            SpriteSpeciesId = item.SpriteSpeciesId,
+            SpriteShiny = item.SpriteShiny,
+            BadgeSprite = item.BadgeSprite,
         };
     }
 

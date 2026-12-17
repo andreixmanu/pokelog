@@ -23,6 +23,28 @@ public sealed class EvaluationResult
     public int Target { get; init; }
     public required string DisplayProgress { get; init; }
     public string? DetailNote { get; init; }
+    public int? SpriteSpeciesId { get; init; }
+    public bool SpriteShiny { get; init; }
+    public string? BadgeSprite { get; init; }
+
+    public bool HasSprite =>
+        !string.IsNullOrWhiteSpace(BadgeSprite) || SpriteSpeciesId is >= 1 and <= 493;
+
+    public string? SpriteUri =>
+        !string.IsNullOrWhiteSpace(BadgeSprite)
+            ? $"pack://application:,,,/Assets/Sprites/badges/{BadgeSprite.ToLowerInvariant()}.png"
+            : SpriteSpeciesId is >= 1 and <= 493
+                ? $"pack://application:,,,/Assets/Sprites/battle/{(SpriteShiny ? "shiny" : "regular")}/{SpriteSpeciesId.Value:D3}.png"
+                : null;
+
+    public double SpriteOpacity => IsDone ? 1.0 : 0.45;
+
+    public bool HasMultiStepProgress => !IsUnverified && Target > 1;
+
+    public string TooltipText =>
+        string.IsNullOrWhiteSpace(DetailNote)
+            ? Description
+            : $"{Description}\n{DetailNote}";
 
     public double ProgressFraction =>
         IsUnverified ? 0.0 :
@@ -36,7 +58,7 @@ public sealed class EvaluationResult
 
     public string StatusLabel =>
         IsUnverified ? "Unverified" :
-        IsDone ? "Completed" :
+        IsDone ? "Done" :
         Current > 0 ? "In Progress" :
         "Incomplete";
 

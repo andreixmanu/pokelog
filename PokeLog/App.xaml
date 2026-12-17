@@ -63,6 +63,9 @@
             <FontFamily x:Key="MonoFontFamily">Cascadia Mono, Consolas, Courier New</FontFamily>
 
             <!--  Converters  -->
+            <conv:SpriteUriToImageSourceConverter x:Key="SpriteToImage" />
+            <conv:DexStatusToSpriteOpacityConverter x:Key="DexStatusToSpriteOpacity" />
+            <conv:DexStatusToCardBorderConverter x:Key="DexStatusToCardBorder" />
             <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
             <conv:BoolToVisibilityConverter x:Key="InverseBoolToVis" Invert="True" />
             <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVis" />
