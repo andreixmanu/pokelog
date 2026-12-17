@@ -1,0 +1,307 @@
+<Page
+    x:Class="PokeLog.Views.MilestonesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Background="{StaticResource AppBackgroundBrush}"
+    Foreground="{StaticResource TextPrimaryBrush}">
+
+    <Grid Margin="16,8,16,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  MILESTONES TOOLBAR  -->
+        <Border
+            Grid.Row="0"
+            Margin="0,0,0,12"
+            Padding="14,12"
+            Style="{StaticResource ElevatedCardStyle}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontFamily="{StaticResource DisplayFontFamily}"
+                        FontSize="17"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource TextPrimaryBrush}"
+                        Text="{Binding ActiveTierName}" />
+                    <TextBlock
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        FontFamily="{StaticResource MonoFontFamily}"
+                        FontSize="12.5"
+                        Foreground="{StaticResource HeartGoldAccentBrush}"
+                        Text="{Binding TotalSummaryText}" />
+                </StackPanel>
+
+                <StackPanel
+                    HorizontalAlignment="Right"
+                    DockPanel.Dock="Right"
+                    Orientation="Horizontal">
+                    <ui:TextBox
+                        Width="240"
+                        Margin="0,0,10,0"
+                        Icon="{ui:SymbolIcon Search20}"
+                        PlaceholderText="Filter milestones..."
+                        Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <Button
+                        Margin="0,0,8,0"
+                        Background="{Binding ShowIncompleteOnly, Converter={StaticResource PillSelectedToBg}}"
+                        BorderBrush="{Binding ShowIncompleteOnly, Converter={StaticResource PillSelectedToBorder}}"
+                        Command="{Binding ToggleIncompleteOnlyCommand}"
+                        Content="Incomplete Only"
+                        Foreground="{Binding ShowIncompleteOnly, Converter={StaticResource PillSelectedToFg}}"
+                        Style="{StaticResource SegmentToggleButtonStyle}" />
+
+                    <ui:Button
+                        Margin="0,0,6,0"
+                        Padding="10,6"
+                        Appearance="Secondary"
+                        Command="{Binding ExpandAllCommand}"
+                        Content="Expand All"
+                        FontSize="12" />
+                    <ui:Button
+                        Padding="10,6"
+                        Appearance="Secondary"
+                        Command="{Binding CollapseAllCommand}"
+                        Content="Collapse All"
+                        FontSize="12" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!--  UNVERIFIED MANIFEST ENTRIES INFO BANNER  -->
+        <Border
+            Grid.Row="1"
+            Margin="0,0,0,12"
+            Padding="12,10"
+            Background="{StaticResource WarningMutedBrush}"
+            BorderBrush="{StaticResource WarningAccentBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Visibility="{Binding HasUnverifiedWarning, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon
+                    Margin="0,0,8,0"
+                    FontSize="16"
+                    Foreground="{StaticResource WarningAccentBrush}"
+                    Symbol="Warning20" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="12.5"
+                    Foreground="{StaticResource TextPrimaryBrush}"
+                    Text="{Binding UnverifiedSummaryText}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!--  GROUPED EXPANDABLE CATEGORY SECTIONS  -->
+        <ScrollViewer
+            Grid.Row="2"
+            Padding="0,0,4,12"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Categories}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:CardExpander
+                            Margin="0,0,0,12"
+                            Background="{StaticResource SurfaceElevatedBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            ContentPadding="0"
+                            CornerRadius="10"
+                            IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                            <ui:CardExpander.Icon>
+                                <ui:SymbolIcon
+                                    FontSize="20"
+                                    Foreground="{StaticResource HeartGoldAccentBrush}"
+                                    Symbol="{Binding Icon, Converter={StaticResource StringToSymbol}}" />
+                            </ui:CardExpander.Icon>
+
+                            <ui:CardExpander.Header>
+                                <Grid Margin="4,2,12,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock
+                                            FontFamily="{StaticResource DisplayFontFamily}"
+                                            FontSize="15"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource TextPrimaryBrush}"
+                                            Text="{Binding Name}" />
+                                        <TextBlock
+                                            Margin="0,2,0,0"
+                                            FontSize="12"
+                                            Foreground="{StaticResource TextSecondaryBrush}"
+                                            Text="{Binding Description}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        Width="185"
+                                        Margin="16,0,0,0"
+                                        VerticalAlignment="Center">
+                                        <TextBlock
+                                            Margin="0,0,0,5"
+                                            HorizontalAlignment="Right"
+                                            FontFamily="{StaticResource MonoFontFamily}"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource HeartGoldAccentBrush}"
+                                            Text="{Binding DisplaySummary}" />
+                                        <ProgressBar
+                                            Style="{StaticResource GoldProgressBarStyle}"
+                                            Value="{Binding CompletionPercent, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Grid>
+                            </ui:CardExpander.Header>
+
+                            <!--  CATEGORY ITEMS LIST  -->
+                            <ItemsControl ItemsSource="{Binding Items}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            Padding="16,11"
+                                            Background="{StaticResource SurfaceInsetBrush}"
+                                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                                            BorderThickness="0,1,0,0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="200" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <!--  Status Icon  -->
+                                                <ui:SymbolIcon
+                                                    Grid.Column="0"
+                                                    Margin="0,2,12,0"
+                                                    VerticalAlignment="Top"
+                                                    Filled="{Binding IsDone}"
+                                                    FontSize="19"
+                                                    Foreground="{Binding Converter={StaticResource EvalStatusToBrush}}"
+                                                    Symbol="{Binding Converter={StaticResource EvalStatusToSymbol}}" />
+
+                                                <!--  Title, Tags, Description & Detail Note  -->
+                                                <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                                                    <WrapPanel VerticalAlignment="Center">
+                                                        <TextBlock
+                                                            VerticalAlignment="Center"
+                                                            FontSize="13.5"
+                                                            FontWeight="SemiBold"
+                                                            Foreground="{StaticResource TextPrimaryBrush}"
+                                                            Text="{Binding Title}" />
+
+                                                        <Border
+                                                            Margin="8,0,0,0"
+                                                            Padding="6,1.5"
+                                                            VerticalAlignment="Center"
+                                                            Background="{StaticResource SurfaceElevatedBrush}"
+                                                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="6"
+                                                            Visibility="{Binding Group, Converter={StaticResource StringNotEmptyToVis}}">
+                                                            <TextBlock
+                                                                FontSize="10.5"
+                                                                Foreground="{StaticResource TextMutedBrush}"
+                                                                Text="{Binding Group}" />
+                                                        </Border>
+
+                                                        <Border
+                                                            Margin="6,0,0,0"
+                                                            Padding="6,1.5"
+                                                            VerticalAlignment="Center"
+                                                            Background="{StaticResource KantoMutedBrush}"
+                                                            CornerRadius="6"
+                                                            Visibility="{Binding IsAbsoluteOnly, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock
+                                                                FontSize="10.5"
+                                                                FontWeight="SemiBold"
+                                                                Foreground="{StaticResource KantoAccentBrush}"
+                                                                Text="Absolute" />
+                                                        </Border>
+
+                                                        <Border
+                                                            Margin="6,0,0,0"
+                                                            Padding="7,1.5"
+                                                            VerticalAlignment="Center"
+                                                            Background="{StaticResource WarningMutedBrush}"
+                                                            BorderBrush="{StaticResource WarningAccentBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="6"
+                                                            ToolTip="{Binding UnverifiedReason}"
+                                                            Visibility="{Binding IsUnverified, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock
+                                                                FontFamily="{StaticResource MonoFontFamily}"
+                                                                FontSize="10"
+                                                                FontWeight="Bold"
+                                                                Foreground="{StaticResource WarningAccentBrush}"
+                                                                Text="UNVERIFIED" />
+                                                        </Border>
+                                                    </WrapPanel>
+
+                                                    <TextBlock
+                                                        Margin="0,3,0,0"
+                                                        FontSize="12"
+                                                        Foreground="{StaticResource TextSecondaryBrush}"
+                                                        Text="{Binding Description}"
+                                                        TextWrapping="Wrap" />
+
+                                                    <TextBlock
+                                                        Margin="0,4,0,0"
+                                                        FontFamily="{StaticResource MonoFontFamily}"
+                                                        FontSize="11"
+                                                        Foreground="{StaticResource TextMutedBrush}"
+                                                        Text="{Binding DetailNote}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{Binding DetailNote, Converter={StaticResource StringNotEmptyToVis}}" />
+                                                </StackPanel>
+
+                                                <!--  Right Progress Pill & Bar  -->
+                                                <StackPanel
+                                                    Grid.Column="2"
+                                                    HorizontalAlignment="Stretch"
+                                                    VerticalAlignment="Center">
+                                                    <Border
+                                                        Padding="10,3"
+                                                        HorizontalAlignment="Right"
+                                                        Background="{Binding Converter={StaticResource EvalStatusToTint}}"
+                                                        BorderBrush="{Binding Converter={StaticResource EvalStatusToBrush}}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="10">
+                                                        <TextBlock
+                                                            FontFamily="{StaticResource MonoFontFamily}"
+                                                            FontSize="11.5"
+                                                            FontWeight="SemiBold"
+                                                            Foreground="{Binding Converter={StaticResource EvalStatusToBrush}}"
+                                                            Text="{Binding DisplayProgress}" />
+                                                    </Border>
+
+                                                    <ProgressBar
+                                                        Margin="0,7,0,0"
+                                                        Foreground="{Binding Converter={StaticResource EvalStatusToBrush}}"
+                                                        Style="{StaticResource GoldProgressBarStyle}"
+                                                        Value="{Binding ProgressPercent, Mode=OneWay}"
+                                                        Visibility="{Binding IsUnverified, Converter={StaticResource InverseBoolToVis}}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ui:CardExpander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Page>
