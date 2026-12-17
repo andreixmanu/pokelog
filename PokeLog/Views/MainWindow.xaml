@@ -4,11 +4,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:views="clr-namespace:PokeLog.Views"
-    Title="PokéLog — Pokémon HeartGold Completion Tracker"
-    Width="1280"
-    Height="840"
-    MinWidth="980"
-    MinHeight="680"
+    Title="PokéLog"
+    Width="1260"
+    Height="820"
+    MinWidth="960"
+    MinHeight="660"
     AllowDrop="True"
     Background="{StaticResource AppBackgroundBrush}"
     ExtendsContentIntoTitleBar="True"
@@ -29,11 +29,11 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!--  Fluent TitleBar  -->
+        <!--  Minimal TitleBar  -->
         <ui:TitleBar
             Grid.Row="0"
             Title="PokéLog"
-            Height="42"
+            Height="40"
             Padding="14,0,0,0"
             Foreground="{StaticResource TextPrimaryBrush}">
             <ui:TitleBar.Icon>
@@ -43,21 +43,13 @@
                     Margin="0,0,6,0"
                     Source="pack://application:,,,/Assets/Logo.png" />
             </ui:TitleBar.Icon>
-            <ui:TitleBar.Header>
-                <TextBlock
-                    Margin="6,0,0,0"
-                    VerticalAlignment="Center"
-                    FontSize="12"
-                    Foreground="{StaticResource TextMutedBrush}"
-                    Text="Pokémon HeartGold Save Checker &amp; 100% Tracker" />
-            </ui:TitleBar.Header>
         </ui:TitleBar>
 
         <!--  Inline Error Banner  -->
         <Border
             Grid.Row="1"
             Margin="16,4,16,8"
-            Padding="12,10"
+            Padding="12,9"
             Background="{StaticResource CrimsonMutedBrush}"
             BorderBrush="{StaticResource CrimsonAccentBrush}"
             BorderThickness="1"
@@ -78,39 +70,38 @@
                 <TextBlock
                     Grid.Column="1"
                     VerticalAlignment="Center"
-                    FontSize="13"
+                    FontSize="12.5"
                     Foreground="{StaticResource TextPrimaryBrush}"
                     Text="{Binding ErrorMessage}"
                     TextWrapping="Wrap" />
                 <ui:Button
                     Grid.Column="2"
-                    Padding="8,4"
+                    Padding="6,4"
                     Appearance="Transparent"
                     Command="{Binding DismissErrorCommand}"
                     Icon="{ui:SymbolIcon Dismiss24}" />
             </Grid>
         </Border>
 
-        <!--  EMPTY / LANDING DRAG-AND-DROP STATE  -->
+        <!--  MINIMAL LANDING / DROP STATE  -->
         <Grid
             Grid.Row="2"
             Margin="32"
             Visibility="{Binding ShowLandingState, Converter={StaticResource BoolToVis}}">
             <Border
-                MaxWidth="640"
-                Padding="40,44"
+                Width="440"
+                Padding="36,40"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Background="{StaticResource SurfaceElevatedBrush}"
                 BorderBrush="{StaticResource BorderStrongBrush}"
                 BorderThickness="1.5"
-                CornerRadius="14">
+                CornerRadius="16">
                 <StackPanel HorizontalAlignment="Center">
-                    <!--  PokéLog Cartridge Logo  -->
                     <Image
-                        Width="96"
-                        Height="96"
-                        Margin="0,0,0,20"
+                        Width="104"
+                        Height="104"
+                        Margin="0,0,0,18"
                         HorizontalAlignment="Center"
                         RenderOptions.BitmapScalingMode="HighQuality"
                         Source="/Assets/Logo.png" />
@@ -118,78 +109,35 @@
                     <TextBlock
                         HorizontalAlignment="Center"
                         FontFamily="{StaticResource DisplayFontFamily}"
-                        FontSize="24"
+                        FontSize="22"
                         FontWeight="SemiBold"
                         Foreground="{StaticResource TextPrimaryBrush}"
-                        Text="Drop your Pokémon HeartGold save file" />
+                        Text="Drop HeartGold Save" />
 
                     <TextBlock
-                        Margin="0,8,0,24"
+                        Margin="0,6,0,24"
                         HorizontalAlignment="Center"
-                        FontSize="13.5"
-                        Foreground="{StaticResource TextSecondaryBrush}"
-                        Text="Drag and drop a raw .sav (512 KB) or DeSmuME .dsv file anywhere in this window."
-                        TextAlignment="Center"
-                        TextWrapping="Wrap" />
+                        FontFamily="{StaticResource MonoFontFamily}"
+                        FontSize="12"
+                        Foreground="{StaticResource TextMutedBrush}"
+                        Text=".sav · .dsv" />
 
                     <ui:Button
                         HorizontalAlignment="Center"
-                        Padding="22,10"
+                        Padding="24,10"
                         Appearance="Primary"
                         Background="{StaticResource HeartGoldAccentBrush}"
                         BorderBrush="{StaticResource HeartGoldAccentBrush}"
                         Command="{Binding BrowseSaveFileCommand}"
-                        Content="Browse Save File..."
+                        Content="Open Save"
                         FontWeight="SemiBold"
                         Foreground="#0E1116"
                         Icon="{ui:SymbolIcon FolderOpen20}" />
-
-                    <!--  Supported Capabilities Strip  -->
-                    <WrapPanel
-                        Margin="0,28,0,0"
-                        HorizontalAlignment="Center">
-                        <Border
-                            Margin="4"
-                            Padding="10,5"
-                            Background="{StaticResource SurfaceInsetBrush}"
-                            BorderBrush="{StaticResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="12">
-                            <TextBlock
-                                FontSize="11.5"
-                                Foreground="{StaticResource HeartGoldAccentBrush}"
-                                Text="★ Official 5-Star Black Card" />
-                        </Border>
-                        <Border
-                            Margin="4"
-                            Padding="10,5"
-                            Background="{StaticResource SurfaceInsetBrush}"
-                            BorderBrush="{StaticResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="12">
-                            <TextBlock
-                                FontSize="11.5"
-                                Foreground="{StaticResource KantoAccentBrush}"
-                                Text="✦ Absolute 100% Mastery" />
-                        </Border>
-                        <Border
-                            Margin="4"
-                            Padding="10,5"
-                            Background="{StaticResource SurfaceInsetBrush}"
-                            BorderBrush="{StaticResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="12">
-                            <TextBlock
-                                FontSize="11.5"
-                                Foreground="{StaticResource TextSecondaryBrush}"
-                                Text="493 National &amp; 256 Johto Dex" />
-                        </Border>
-                    </WrapPanel>
                 </StackPanel>
             </Border>
         </Grid>
 
-        <!--  ACTIVE SAVE SHELL: PERSISTENT TRAINER CARD HEADER + NAVIGATIONVIEW  -->
+        <!--  ACTIVE SAVE SHELL  -->
         <Grid
             x:Name="ActiveSaveShell"
             Grid.Row="2"
@@ -199,11 +147,11 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!--  PERSISTENT TRAINER CARD HEADER  -->
+            <!--  COMPACT PERSISTENT TRAINER BAR  -->
             <Border
                 Grid.Row="0"
-                Margin="16,4,16,10"
-                Padding="16,12"
+                Margin="16,4,16,8"
+                Padding="16,10"
                 Background="{StaticResource SurfaceElevatedBrush}"
                 BorderBrush="{StaticResource BorderSubtleBrush}"
                 BorderThickness="1"
@@ -215,105 +163,86 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!--  Left: Trainer Identity & Telemetry  -->
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <!--  Left: Trainer Name + Compact Telemetry  -->
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" ToolTip="{Binding Trainer.FileName}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock
                                 FontFamily="{StaticResource DisplayFontFamily}"
-                                FontSize="19"
+                                FontSize="18"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource TextPrimaryBrush}"
                                 Text="{Binding Trainer.Name}" />
-
                             <Border
-                                Margin="10,0,0,0"
-                                Padding="8,2"
+                                Margin="8,0,0,0"
+                                Padding="7,1.5"
                                 VerticalAlignment="Center"
                                 Background="{StaticResource HeartGoldMutedBrush}"
                                 BorderBrush="{StaticResource HeartGoldAccentBrush}"
                                 BorderThickness="1"
-                                CornerRadius="10">
+                                CornerRadius="8">
                                 <TextBlock
-                                    FontSize="11"
+                                    FontSize="10.5"
                                     FontWeight="SemiBold"
                                     Foreground="{StaticResource HeartGoldAccentBrush}"
                                     Text="{Binding Trainer.GameVersionName}" />
                             </Border>
-
-                            <Border
-                                Margin="6,0,0,0"
-                                Padding="8,2"
-                                VerticalAlignment="Center"
-                                Background="{StaticResource SurfaceInsetBrush}"
-                                BorderBrush="{StaticResource BorderSubtleBrush}"
-                                BorderThickness="1"
-                                CornerRadius="10">
-                                <TextBlock
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextSecondaryBrush}"
-                                    Text="{Binding TrainerCardColorLabel}" />
-                            </Border>
                         </StackPanel>
 
-                        <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
+                        <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
                             <TextBlock
+                                Margin="0,0,12,0"
                                 FontFamily="{StaticResource MonoFontFamily}"
-                                FontSize="12"
+                                FontSize="11.5"
+                                Foreground="{StaticResource TextSecondaryBrush}">
+                                <Run Text="#" /><Run Text="{Binding Trainer.FormattedTrainerId, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock
+                                Margin="0,0,12,0"
+                                FontFamily="{StaticResource MonoFontFamily}"
+                                FontSize="11.5"
                                 Foreground="{StaticResource TextSecondaryBrush}"
-                                Text="ID " />
-                            <TextBlock
-                                Margin="0,0,14,0"
-                                FontFamily="{StaticResource MonoFontFamily}"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource TextPrimaryBrush}"
-                                Text="{Binding Trainer.FormattedTrainerId}" />
-
-                            <ui:SymbolIcon
-                                Margin="0,0,4,0"
-                                FontSize="13"
-                                Foreground="{StaticResource TextMutedBrush}"
-                                Symbol="Clock20" />
-                            <TextBlock
-                                Margin="0,0,14,0"
-                                FontFamily="{StaticResource MonoFontFamily}"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource TextPrimaryBrush}"
                                 Text="{Binding Trainer.PlaytimeDisplay}" />
-
                             <TextBlock
-                                Margin="0,0,14,0"
                                 FontFamily="{StaticResource MonoFontFamily}"
-                                FontSize="12"
+                                FontSize="11.5"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource HeartGoldAccentBrush}"
                                 Text="{Binding Trainer.MoneyDisplay}" />
-
-                            <TextBlock
-                                FontFamily="{StaticResource MonoFontFamily}"
-                                FontSize="12"
-                                Foreground="{StaticResource TextMutedBrush}"
-                                Text="{Binding Trainer.FileName}" />
                         </StackPanel>
                     </StackPanel>
 
-                    <!--  Center: 5 Trainer Card Stars + 16 Badges Strip  -->
+                    <!--  Center: 5 Stars + 16 Badges Visual Strip  -->
                     <StackPanel
                         Grid.Column="1"
-                        Margin="24,0"
+                        Margin="20,0"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
-                        <!--  5 Stars Row  -->
-                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                            <TextBlock
-                                Margin="0,0,8,0"
-                                VerticalAlignment="Center"
-                                FontSize="11"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource TextMutedBrush}"
-                                Text="STARS" />
-                            <ItemsControl ItemsSource="{Binding TrainerCardStarSlots}">
+                        <ItemsControl HorizontalAlignment="Center" ItemsSource="{Binding TrainerCardStarSlots}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:SymbolIcon
+                                        Margin="3,0"
+                                        Filled="{Binding IsEarned}"
+                                        FontSize="16"
+                                        Foreground="{Binding IsEarned, Converter={StaticResource StarEarnedToBrush}}"
+                                        Symbol="Star20"
+                                        ToolTip="{Binding ProgressTooltip}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel
+                            Margin="0,6,0,0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <!--  8 Johto Gym Badges  -->
+                            <ItemsControl ItemsSource="{Binding Trainer.JohtoBadges}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <StackPanel Orientation="Horizontal" />
@@ -321,64 +250,67 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <ui:SymbolIcon
-                                            Margin="2,0"
-                                            Filled="{Binding IsEarned}"
-                                            FontSize="17"
-                                            Foreground="{Binding IsEarned, Converter={StaticResource StarEarnedToBrush}}"
-                                            Symbol="Star20"
-                                            ToolTip="{Binding ProgressTooltip}" />
+                                        <Border
+                                            Width="24"
+                                            Height="24"
+                                            Margin="1.5,0"
+                                            Background="Transparent"
+                                            ToolTip="{Binding TooltipText}">
+                                            <Image
+                                                Width="22"
+                                                Height="22"
+                                                Opacity="{Binding BadgeOpacity}"
+                                                RenderOptions.BitmapScalingMode="HighQuality"
+                                                Source="{Binding BadgeSpriteUri, Converter={StaticResource SpriteToImage}}"
+                                                Stretch="Uniform" />
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock
-                                Margin="10,0,0,0"
-                                VerticalAlignment="Center"
-                                FontFamily="{StaticResource MonoFontFamily}"
-                                FontSize="11.5"
-                                Foreground="{StaticResource TextSecondaryBrush}">
-                                <Run Text="{Binding Trainer.TotalBadgeCount, Mode=OneWay}" />
-                                <Run Text="/16 Badges" />
-                            </TextBlock>
-                        </StackPanel>
 
-                        <!--  16 Badges Strip (8 Johto Gold + 8 Kanto Blue)  -->
-                        <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding Trainer.Badges}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border
-                                        Width="28"
-                                        Height="20"
-                                        Margin="1.5,0"
-                                        Background="{Binding Converter={StaticResource BadgeToBackground}}"
-                                        BorderBrush="{Binding Converter={StaticResource BadgeToBorder}}"
-                                        BorderThickness="1"
-                                        CornerRadius="4"
-                                        ToolTip="{Binding TooltipText}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            FontFamily="{StaticResource MonoFontFamily}"
-                                            FontSize="9.5"
-                                            FontWeight="Bold"
-                                            Foreground="{Binding Converter={StaticResource BadgeToForeground}}"
-                                            Text="{Binding ShortCode}" />
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            <!--  Johto / Kanto Divider  -->
+                            <Border
+                                Width="1"
+                                Height="18"
+                                Margin="6,0"
+                                VerticalAlignment="Center"
+                                Background="{StaticResource BorderStrongBrush}" />
+
+                            <!--  8 Kanto Gym Badges  -->
+                            <ItemsControl ItemsSource="{Binding Trainer.KantoBadges}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            Width="24"
+                                            Height="24"
+                                            Margin="1.5,0"
+                                            Background="Transparent"
+                                            ToolTip="{Binding TooltipText}">
+                                            <Image
+                                                Width="22"
+                                                Height="22"
+                                                Opacity="{Binding BadgeOpacity}"
+                                                RenderOptions.BitmapScalingMode="HighQuality"
+                                                Source="{Binding BadgeSpriteUri, Converter={StaticResource SpriteToImage}}"
+                                                Stretch="Uniform" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
                     </StackPanel>
 
-                    <!--  Right: Official 100% vs Absolute 100% Toggle + File Actions  -->
+                    <!--  Right: Tier Toggle + Compact Icon Actions  -->
                     <StackPanel
                         Grid.Column="2"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Center">
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
                         <Border
                             Padding="3"
                             Background="{StaticResource SurfaceInsetBrush}"
@@ -390,53 +322,50 @@
                                     Background="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBg}}"
                                     BorderBrush="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBorder}}"
                                     Command="{Binding SelectOfficialModeCommand}"
-                                    Content="Official 100%"
+                                    Content="Official"
                                     Foreground="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToFg}}"
-                                    Style="{StaticResource SegmentToggleButtonStyle}" />
+                                    Style="{StaticResource SegmentToggleButtonStyle}"
+                                    ToolTip="Official 100% — 5-Star Black Trainer Card, 16 Badges &amp; Red" />
                                 <Button
-                                    Margin="4,0,0,0"
+                                    Margin="3,0,0,0"
                                     Background="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBg}}"
                                     BorderBrush="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBorder}}"
                                     Command="{Binding SelectAbsoluteModeCommand}"
-                                    Content="Absolute 100%"
+                                    Content="Absolute"
                                     Foreground="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToFg}}"
-                                    Style="{StaticResource SegmentToggleButtonStyle}" />
+                                    Style="{StaticResource SegmentToggleButtonStyle}"
+                                    ToolTip="Absolute 100% — Full 493 Dex, Unown, Legendaries, Frontier, Pokéathlon &amp; Collectibles" />
                             </StackPanel>
                         </Border>
 
-                        <StackPanel
-                            Margin="0,6,0,0"
-                            HorizontalAlignment="Right"
-                            Orientation="Horizontal">
-                            <ui:Button
-                                Padding="10,4"
-                                Appearance="Secondary"
-                                Command="{Binding BrowseSaveFileCommand}"
-                                Content="Open Save"
-                                FontSize="11.5"
-                                Icon="{ui:SymbolIcon FolderOpen20}" />
-                            <ui:Button
-                                Margin="6,0,0,0"
-                                Padding="8,4"
-                                Appearance="Transparent"
-                                Command="{Binding CloseSaveCommand}"
-                                Content="Close"
-                                FontSize="11.5" />
-                        </StackPanel>
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            Padding="8,7"
+                            Appearance="Secondary"
+                            Command="{Binding BrowseSaveFileCommand}"
+                            Icon="{ui:SymbolIcon FolderOpen20}"
+                            ToolTip="Open another save file" />
+                        <ui:Button
+                            Margin="4,0,0,0"
+                            Padding="8,7"
+                            Appearance="Transparent"
+                            Command="{Binding CloseSaveCommand}"
+                            Icon="{ui:SymbolIcon Dismiss24}"
+                            ToolTip="Close save" />
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <!--  WPF-UI NAVIGATIONVIEW SHELL  -->
+            <!--  NAVIGATION SHELL  -->
             <ui:NavigationView
                 x:Name="RootNavigation"
                 Grid.Row="1"
                 Margin="8,0,8,8"
                 Background="{StaticResource AppBackgroundBrush}"
-                FrameMargin="8,0,8,8"
+                FrameMargin="6,0,6,6"
                 IsBackButtonVisible="Collapsed"
                 IsPaneToggleVisible="True"
-                OpenPaneLength="196"
+                OpenPaneLength="176"
                 PaneDisplayMode="Left">
                 <ui:NavigationView.MenuItems>
                     <ui:NavigationViewItem
@@ -458,7 +387,7 @@
             </ui:NavigationView>
         </Grid>
 
-        <!--  DRAG-OVER FULL-WINDOW VISUAL OVERLAY  -->
+        <!--  DRAG-OVER OVERLAY  -->
         <Border
             Grid.Row="0"
             Grid.RowSpan="3"
@@ -470,24 +399,19 @@
             IsHitTestVisible="False"
             Visibility="{Binding IsDragOver, Converter={StaticResource BoolToVis}}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <ui:SymbolIcon
-                    FontSize="48"
-                    Foreground="{StaticResource HeartGoldAccentBrush}"
-                    Symbol="ArrowUpload24" />
+                <Image
+                    Width="84"
+                    Height="84"
+                    RenderOptions.BitmapScalingMode="HighQuality"
+                    Source="/Assets/Logo.png" />
                 <TextBlock
                     Margin="0,12,0,0"
                     HorizontalAlignment="Center"
                     FontFamily="{StaticResource DisplayFontFamily}"
-                    FontSize="22"
+                    FontSize="20"
                     FontWeight="SemiBold"
                     Foreground="{StaticResource HeartGoldAccentBrush}"
-                    Text="Release to analyze HeartGold save" />
-                <TextBlock
-                    Margin="0,6,0,0"
-                    HorizontalAlignment="Center"
-                    FontSize="13"
-                    Foreground="{StaticResource TextSecondaryBrush}"
-                    Text="Supports .sav and DeSmuME .dsv files" />
+                    Text="Drop to load save" />
             </StackPanel>
         </Border>
     </Grid>

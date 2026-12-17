@@ -6,100 +6,17 @@
     Background="{StaticResource AppBackgroundBrush}"
     Foreground="{StaticResource TextPrimaryBrush}">
 
-    <Grid Margin="16,8,16,12">
+    <Grid Margin="12,4,12,8">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!--  POKÉDEX SUMMARY COUNTERS  -->
-        <UniformGrid
-            Grid.Row="0"
-            Margin="0,0,0,12"
-            Columns="4">
-            <Border Margin="0,0,10,0" Style="{StaticResource ElevatedCardStyle}">
-                <StackPanel>
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource TextMutedBrush}"
-                        Text="OFFICIAL NATIONAL (484)" />
-                    <TextBlock
-                        Margin="0,4,0,0"
-                        FontFamily="{StaticResource MonoFontFamily}"
-                        FontSize="20"
-                        FontWeight="Bold"
-                        Foreground="{StaticResource HeartGoldAccentBrush}">
-                        <Run Text="{Binding Official484CaughtCount, Mode=OneWay}" />
-                        <Run Foreground="{StaticResource TextMutedBrush}" Text=" / 484" />
-                    </TextBlock>
-                </StackPanel>
-            </Border>
-
-            <Border Margin="0,0,10,0" Style="{StaticResource ElevatedCardStyle}">
-                <StackPanel>
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource TextMutedBrush}"
-                        Text="FULL NATIONAL (493)" />
-                    <TextBlock
-                        Margin="0,4,0,0"
-                        FontFamily="{StaticResource MonoFontFamily}"
-                        FontSize="20"
-                        FontWeight="Bold"
-                        Foreground="{StaticResource TextPrimaryBrush}">
-                        <Run Text="{Binding NationalCaughtCount, Mode=OneWay}" />
-                        <Run Foreground="{StaticResource TextMutedBrush}" Text=" / 493" />
-                    </TextBlock>
-                </StackPanel>
-            </Border>
-
-            <Border Margin="0,0,10,0" Style="{StaticResource ElevatedCardStyle}">
-                <StackPanel>
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource TextMutedBrush}"
-                        Text="JOHTO DEX (256)" />
-                    <TextBlock
-                        Margin="0,4,0,0"
-                        FontFamily="{StaticResource MonoFontFamily}"
-                        FontSize="20"
-                        FontWeight="Bold"
-                        Foreground="{StaticResource KantoAccentBrush}">
-                        <Run Text="{Binding Johto256CaughtCount, Mode=OneWay}" />
-                        <Run Foreground="{StaticResource TextMutedBrush}" Text=" / 256" />
-                    </TextBlock>
-                </StackPanel>
-            </Border>
-
-            <Border Style="{StaticResource ElevatedCardStyle}">
-                <StackPanel>
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource TextMutedBrush}"
-                        Text="UNOWN FORMS" />
-                    <TextBlock
-                        Margin="0,4,0,0"
-                        FontFamily="{StaticResource MonoFontFamily}"
-                        FontSize="20"
-                        FontWeight="Bold"
-                        Foreground="{StaticResource TextPrimaryBrush}">
-                        <Run Text="{Binding UnownFormsCount, Mode=OneWay}" />
-                        <Run Foreground="{StaticResource TextMutedBrush}" Text=" / 28" />
-                    </TextBlock>
-                </StackPanel>
-            </Border>
-        </UniformGrid>
-
-        <!--  SEARCH & FILTER PILLS BAR  -->
+        <!--  SINGLE COMPACT SEARCH + FILTER BAR  -->
         <Border
-            Grid.Row="1"
-            Margin="0,0,0,12"
-            Padding="14,12"
+            Grid.Row="0"
+            Margin="0,0,0,10"
+            Padding="12,10"
             Style="{StaticResource ElevatedCardStyle}">
             <Grid>
                 <Grid.RowDefinitions>
@@ -107,24 +24,98 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                    <TextBlock
+                <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                    <StackPanel
                         VerticalAlignment="Center"
                         DockPanel.Dock="Right"
-                        FontFamily="{StaticResource MonoFontFamily}"
-                        FontSize="12"
-                        Foreground="{StaticResource TextSecondaryBrush}"
-                        Text="{Binding ScopeSummary}" />
+                        Orientation="Horizontal">
+                        <!--  Icons | Battle Sprite Toggle  -->
+                        <Border
+                            Margin="0,0,8,0"
+                            Padding="2"
+                            Background="{StaticResource SurfaceInsetBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <StackPanel Orientation="Horizontal">
+                                <Button
+                                    Padding="10,4"
+                                    Background="{Binding IsIconSpritesMode, Converter={StaticResource PillSelectedToBg}}"
+                                    BorderBrush="{Binding IsIconSpritesMode, Converter={StaticResource PillSelectedToBorder}}"
+                                    Command="{Binding SelectIconSpritesCommand}"
+                                    Content="Icons"
+                                    FontSize="11.5"
+                                    Foreground="{Binding IsIconSpritesMode, Converter={StaticResource PillSelectedToFg}}"
+                                    Style="{StaticResource SegmentToggleButtonStyle}"
+                                    ToolTip="Box &amp; party sprites" />
+                                <Button
+                                    Margin="2,0,0,0"
+                                    Padding="10,4"
+                                    Background="{Binding UseBattleSprites, Converter={StaticResource PillSelectedToBg}}"
+                                    BorderBrush="{Binding UseBattleSprites, Converter={StaticResource PillSelectedToBorder}}"
+                                    Command="{Binding SelectBattleSpritesCommand}"
+                                    Content="Battle"
+                                    FontSize="11.5"
+                                    Foreground="{Binding UseBattleSprites, Converter={StaticResource PillSelectedToFg}}"
+                                    Style="{StaticResource SegmentToggleButtonStyle}"
+                                    ToolTip="HeartGold / SoulSilver battle sprites" />
+                            </StackPanel>
+                        </Border>
+
+                        <!--  Shiny Toggle  -->
+                        <Button
+                            Margin="0,0,10,0"
+                            Padding="9,5"
+                            Background="{Binding ShowShinySprites, Converter={StaticResource PillSelectedToBg}}"
+                            BorderBrush="{Binding ShowShinySprites, Converter={StaticResource PillSelectedToBorder}}"
+                            Command="{Binding ToggleShinySpritesCommand}"
+                            FontSize="11.5"
+                            Foreground="{Binding ShowShinySprites, Converter={StaticResource PillSelectedToFg}}"
+                            Style="{StaticResource SegmentToggleButtonStyle}"
+                            ToolTip="Toggle Shiny sprites">
+                            <StackPanel Orientation="Horizontal">
+                                <Image
+                                    Width="14"
+                                    Height="14"
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Center"
+                                    RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                    Source="pack://application:,,,/Assets/Sprites/icons/shiny-stars.png" />
+                                <TextBlock VerticalAlignment="Center" Text="Shiny" />
+                            </StackPanel>
+                        </Button>
+
+                        <Border
+                            Margin="0,0,8,0"
+                            Padding="8,3"
+                            Background="{StaticResource SurfaceInsetBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <TextBlock
+                                FontFamily="{StaticResource MonoFontFamily}"
+                                FontSize="11.5"
+                                Foreground="{StaticResource TextSecondaryBrush}"
+                                Text="{Binding UnownDisplay}" />
+                        </Border>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource MonoFontFamily}"
+                            FontSize="12.5"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource HeartGoldAccentBrush}"
+                            Text="{Binding CounterDisplay}" />
+                    </StackPanel>
 
                     <ui:TextBox
-                        Width="360"
+                        Width="260"
                         HorizontalAlignment="Left"
                         Icon="{ui:SymbolIcon Search20}"
-                        PlaceholderText="Search by name, #001–#493, or type..."
+                        PlaceholderText="Search Pokémon or #001…"
                         Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" />
                 </DockPanel>
 
-                <!--  7 Required Filter Pills  -->
+                <!--  7 Concise Filter Pills  -->
                 <WrapPanel Grid.Row="1">
                     <Button
                         Background="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBg}}"
@@ -134,7 +125,6 @@
                         Content="All"
                         Foreground="{Binding IsFilterAll, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
-
                     <Button
                         Background="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBg}}"
                         BorderBrush="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBorder}}"
@@ -143,7 +133,6 @@
                         Content="Caught"
                         Foreground="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
-
                     <Button
                         Background="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBg}}"
                         BorderBrush="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBorder}}"
@@ -152,7 +141,6 @@
                         Content="Seen Only"
                         Foreground="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
-
                     <Button
                         Background="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBg}}"
                         BorderBrush="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBorder}}"
@@ -161,7 +149,6 @@
                         Content="Missing"
                         Foreground="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
-
                     <Button
                         Background="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToBg}}"
                         BorderBrush="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToBorder}}"
@@ -170,7 +157,6 @@
                         Content="Johto"
                         Foreground="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
-
                     <Button
                         Background="{Binding IsFilterNational484, Converter={StaticResource PillSelectedToBg}}"
                         BorderBrush="{Binding IsFilterNational484, Converter={StaticResource PillSelectedToBorder}}"
@@ -179,7 +165,6 @@
                         Content="National (484)"
                         Foreground="{Binding IsFilterNational484, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
-
                     <Button
                         Background="{Binding IsFilterNational493, Converter={StaticResource PillSelectedToBg}}"
                         BorderBrush="{Binding IsFilterNational493, Converter={StaticResource PillSelectedToBorder}}"
@@ -192,200 +177,118 @@
             </Grid>
         </Border>
 
-        <!--  VIRTUALIZED POKÉDEX LIST  -->
-        <Border
-            Grid.Row="2"
+        <!--  VIRTUALIZED RESPONSIVE SPRITE TILE GRID  -->
+        <ListBox
+            x:Name="DexGridList"
+            Grid.Row="1"
             Padding="0"
-            Style="{StaticResource ElevatedCardStyle}">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!--  Table Column Header  -->
-                <Border
-                    Grid.Row="0"
-                    Padding="16,10"
-                    Background="{StaticResource SurfaceInsetBrush}"
-                    BorderBrush="{StaticResource BorderSubtleBrush}"
-                    BorderThickness="0,0,0,1"
-                    CornerRadius="10,10,0,0">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="84" />
-                            <ColumnDefinition Width="220" />
-                            <ColumnDefinition Width="170" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="110" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock
-                            Grid.Column="0"
-                            FontFamily="{StaticResource MonoFontFamily}"
-                            FontSize="11"
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource TextMutedBrush}"
-                            Text="DEX #" />
-                        <TextBlock
-                            Grid.Column="1"
-                            FontSize="11"
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource TextMutedBrush}"
-                            Text="SPECIES" />
-                        <TextBlock
-                            Grid.Column="2"
-                            FontSize="11"
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource TextMutedBrush}"
-                            Text="TYPE" />
-                        <TextBlock
-                            Grid.Column="3"
-                            FontSize="11"
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource TextMutedBrush}"
-                            Text="REGION / TAGS" />
-                        <TextBlock
-                            Grid.Column="4"
-                            HorizontalAlignment="Right"
-                            FontSize="11"
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource TextMutedBrush}"
-                            Text="STATUS" />
-                    </Grid>
-                </Border>
-
-                <!--  Virtualized Recycling ListBox  -->
-                <ListBox
-                    Grid.Row="1"
-                    Padding="0,4"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    ItemsSource="{Binding EntriesView}"
-                    ScrollViewer.CanContentScroll="True"
-                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                    VirtualizingStackPanel.IsVirtualizing="True"
-                    VirtualizingStackPanel.VirtualizationMode="Recycling">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="Margin" Value="0" />
-                            <Setter Property="Background" Value="Transparent" />
-                            <Setter Property="BorderThickness" Value="0" />
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Border
-                                            x:Name="RowBorder"
-                                            Padding="16,9"
-                                            Background="Transparent"
-                                            BorderBrush="{StaticResource BorderSubtleBrush}"
-                                            BorderThickness="0,0,0,1">
-                                            <ContentPresenter />
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="RowBorder" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="84" />
-                                    <ColumnDefinition Width="220" />
-                                    <ColumnDefinition Width="170" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="110" />
-                                </Grid.ColumnDefinitions>
-
-                                <!--  Monospace Dex #  -->
-                                <TextBlock
-                                    Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    FontFamily="{StaticResource MonoFontFamily}"
-                                    FontSize="13"
-                                    FontWeight="SemiBold"
-                                    Foreground="{StaticResource TextSecondaryBrush}"
-                                    Text="{Binding DexNumberDisplay}" />
-
-                                <!--  Species Name  -->
-                                <TextBlock
-                                    Grid.Column="1"
-                                    VerticalAlignment="Center"
-                                    FontSize="13.5"
-                                    FontWeight="SemiBold"
-                                    Foreground="{StaticResource TextPrimaryBrush}"
-                                    Text="{Binding Name}" />
-
-                                <!--  Typing  -->
-                                <TextBlock
-                                    Grid.Column="2"
-                                    VerticalAlignment="Center"
-                                    FontSize="12"
-                                    Foreground="{StaticResource TextSecondaryBrush}"
-                                    Text="{Binding TypeDisplay}" />
-
-                                <!--  Region & Mythical Tags  -->
-                                <StackPanel
-                                    Grid.Column="3"
-                                    VerticalAlignment="Center"
-                                    Orientation="Horizontal">
-                                    <Border
-                                        Margin="0,0,6,0"
-                                        Padding="7,2"
-                                        Background="{StaticResource SurfaceInsetBrush}"
-                                        BorderBrush="{StaticResource BorderSubtleBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Visibility="{Binding IsJohto, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock
-                                            FontSize="10.5"
-                                            Foreground="{StaticResource TextSecondaryBrush}"
-                                            Text="Johto" />
-                                    </Border>
-                                    <Border
-                                        Padding="7,2"
-                                        Background="{StaticResource KantoMutedBrush}"
-                                        BorderBrush="{StaticResource KantoAccentBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Visibility="{Binding IsMythical, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock
-                                            FontSize="10.5"
-                                            FontWeight="SemiBold"
-                                            Foreground="{StaticResource KantoAccentBrush}"
-                                            Text="Mythical (493 only)" />
-                                    </Border>
-                                </StackPanel>
-
-                                <!--  Status Pill  -->
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding Rows}"
+            ScrollViewer.CanContentScroll="True"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+            SizeChanged="DexGridList_SizeChanged"
+            VirtualizingStackPanel.IsVirtualizing="True"
+            VirtualizingStackPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <ContentPresenter />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="{Binding Columns}" Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
                                 <Border
-                                    Grid.Column="4"
-                                    Padding="10,3"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Center"
-                                    Background="{Binding Status, Converter={StaticResource DexStatusToTint}}"
-                                    BorderBrush="{Binding Status, Converter={StaticResource DexStatusToBrush}}"
+                                    Margin="4"
+                                    Padding="8,7,8,9"
+                                    Background="{StaticResource SurfaceElevatedBrush}"
+                                    BorderBrush="{Binding Entry.Status, Converter={StaticResource DexStatusToCardBorder}}"
                                     BorderThickness="1"
-                                    CornerRadius="10">
-                                    <TextBlock
-                                        FontFamily="{StaticResource MonoFontFamily}"
-                                        FontSize="11"
-                                        FontWeight="SemiBold"
-                                        Foreground="{Binding Status, Converter={StaticResource DexStatusToBrush}}"
-                                        Text="{Binding StatusLabel}" />
+                                    CornerRadius="10"
+                                    ToolTip="{Binding Entry.TooltipText}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <!--  Top: Monospace Dex # & Status Icon  -->
+                                        <DockPanel Grid.Row="0">
+                                            <TextBlock
+                                                DockPanel.Dock="Left"
+                                                FontFamily="{StaticResource MonoFontFamily}"
+                                                FontSize="10"
+                                                Foreground="{StaticResource TextMutedBrush}"
+                                                Text="{Binding Entry.DexNumberDisplay}" />
+
+                                            <StackPanel
+                                                HorizontalAlignment="Right"
+                                                DockPanel.Dock="Right"
+                                                Orientation="Horizontal">
+                                                <!--  Caught: Poké Ball Sprite  -->
+                                                <Image
+                                                    Width="16"
+                                                    Height="16"
+                                                    RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                                    Source="pack://application:,,,/Assets/Sprites/icons/pokeball.png"
+                                                    Visibility="{Binding Entry.IsCaught, Converter={StaticResource BoolToVis}}" />
+                                                <!--  Seen Only: Small Amber Dot  -->
+                                                <Ellipse
+                                                    Width="7"
+                                                    Height="7"
+                                                    Margin="0,3,2,0"
+                                                    Fill="{StaticResource WarningAccentBrush}"
+                                                    Visibility="{Binding Entry.IsSeenOnly, Converter={StaticResource BoolToVis}}" />
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <!--  Center: Crisp Pokémon Sprite (Box Icon or HGSS Battle)  -->
+                                        <Image
+                                            Grid.Row="1"
+                                            Width="{Binding SpriteWidth}"
+                                            Height="{Binding SpriteHeight}"
+                                            Margin="0,2,0,3"
+                                            HorizontalAlignment="Center"
+                                            Opacity="{Binding Entry.Status, Converter={StaticResource DexStatusToSpriteOpacity}}"
+                                            RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                            Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
+                                            Stretch="Uniform" />
+
+                                        <!--  Bottom: Species Name  -->
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            HorizontalAlignment="Center"
+                                            FontSize="11.5"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource TextPrimaryBrush}"
+                                            Opacity="{Binding Entry.Status, Converter={StaticResource DexStatusToSpriteOpacity}}"
+                                            Text="{Binding Entry.Name}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </Grid>
                                 </Border>
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </Grid>
-        </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </Grid>
 </Page>

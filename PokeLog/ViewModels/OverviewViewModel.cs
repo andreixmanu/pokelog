@@ -5,16 +5,13 @@ using PokeLog.Models;
 namespace PokeLog.ViewModels;
 
 /// <summary>
-/// ViewModel for OverviewPage: overall completion ring, 5-Star Trainer Card cards,
-/// active Party summary, and next closest milestones.
+/// ViewModel for OverviewPage: completion ring, 5-Star Trainer Card strip,
+/// sprite-first Active Party showcase, and next closest milestones.
 /// </summary>
 public sealed partial class OverviewViewModel : ObservableObject
 {
     [ObservableProperty]
     private string _tierName = "Official 100%";
-
-    [ObservableProperty]
-    private string _tierSubtitle = "5-Star Black Trainer Card";
 
     [ObservableProperty]
     private double _completionPercent;
@@ -23,31 +20,31 @@ public sealed partial class OverviewViewModel : ObservableObject
     private string _formattedPercent = "0.0%";
 
     [ObservableProperty]
-    private string _completedSummary = "0 / 0 completed";
+    private string _completedRatioDisplay = "0 / 0";
 
     [ObservableProperty]
     private int _earnedStarsCount;
 
     [ObservableProperty]
-    private string _starsSummaryDisplay = "0 / 5 Stars";
-
-    [ObservableProperty]
     private bool _hasUnverifiedItems;
 
     [ObservableProperty]
-    private string _unverifiedNotice = string.Empty;
-
-    [ObservableProperty]
-    private string _battleTowerSummary = "0 singles · 0 doubles";
-
-    [ObservableProperty]
-    private string _pokeathlonScoreDisplay = "0 pts";
+    private string _unverifiedBadgeText = string.Empty;
 
     [ObservableProperty]
     private string _pokedexQuickDisplay = "0 / 484";
 
     [ObservableProperty]
-    private string _pcPokemonCountDisplay = "0 stored";
+    private string _badgesQuickDisplay = "0 / 16";
+
+    [ObservableProperty]
+    private string _battleTowerQuickDisplay = "0";
+
+    [ObservableProperty]
+    private string _battleTowerTooltip = string.Empty;
+
+    [ObservableProperty]
+    private string _pokeathlonScoreDisplay = "0";
 
     [ObservableProperty]
     private bool _hasParty;
@@ -62,23 +59,25 @@ public sealed partial class OverviewViewModel : ObservableObject
     public void Update(SaveSnapshot snapshot, TierEvaluation tier)
     {
         TierName = tier.TierName;
-        TierSubtitle = tier.TierSubtitle;
         CompletionPercent = Math.Clamp(tier.CompletionPercent, 0.0, 100.0);
         FormattedPercent = tier.FormattedPercent;
-        CompletedSummary = tier.ProgressSummary;
+        CompletedRatioDisplay = $"{tier.CompletedCount} / {tier.VerifiedCount}";
 
         EarnedStarsCount = tier.EarnedStarCount;
-        StarsSummaryDisplay = $"{EarnedStarsCount} / 5 Stars";
 
         HasUnverifiedItems = tier.UnverifiedCount > 0;
-        UnverifiedNotice = tier.UnverifiedCount > 0
-            ? $"{tier.UnverifiedCount} item(s) marked unverified in manifest and excluded from completion %."
+        UnverifiedBadgeText = tier.UnverifiedCount > 0
+            ? $"+{tier.UnverifiedCount} unverified"
             : string.Empty;
 
-        BattleTowerSummary = $"Singles {snapshot.BattleTowerSinglesMaxStreak} · Doubles {snapshot.BattleTowerDoublesMaxStreak}";
-        PokeathlonScoreDisplay = $"{snapshot.PokeathlonGlobalScore:N0} pts";
-        PokedexQuickDisplay = $"{snapshot.Pokedex.Official484Caught} / 484 ({snapshot.Pokedex.NationalCaught} / 493)";
-        PcPokemonCountDisplay = $"{snapshot.PcPokemonCount} in PC";
+        PokedexQuickDisplay = tier.TierId == "absolute_100"
+            ? $"{snapshot.Pokedex.NationalCaught} / 493"
+            : $"{snapshot.Pokedex.Official484Caught} / 484";
+        BadgesQuickDisplay = $"{snapshot.Trainer.TotalBadgeCount} / 16";
+        int towerBest = Math.Max(snapshot.BattleTowerSinglesMaxStreak, snapshot.BattleTowerDoublesMaxStreak);
+        BattleTowerQuickDisplay = $"{towerBest}";
+        BattleTowerTooltip = $"Battle Tower Best Streak — Singles: {snapshot.BattleTowerSinglesMaxStreak} · Doubles: {snapshot.BattleTowerDoublesMaxStreak}";
+        PokeathlonScoreDisplay = $"{snapshot.PokeathlonGlobalScore:N0}";
 
         TrainerCardStars.Clear();
         foreach (var star in tier.TrainerCardStars)
@@ -99,11 +98,15 @@ public sealed partial class OverviewViewModel : ObservableObject
     {
         CompletionPercent = 0;
         FormattedPercent = "0.0%";
-        CompletedSummary = "0 / 0 completed";
+        CompletedRatioDisplay = "0 / 0";
         EarnedStarsCount = 0;
-        StarsSummaryDisplay = "0 / 5 Stars";
         HasUnverifiedItems = false;
-        UnverifiedNotice = string.Empty;
+        UnverifiedBadgeText = string.Empty;
+        PokedexQuickDisplay = "0 / 484";
+        BadgesQuickDisplay = "0 / 16";
+        BattleTowerQuickDisplay = "0";
+        BattleTowerTooltip = string.Empty;
+        PokeathlonScoreDisplay = "0";
         TrainerCardStars.Clear();
         NextClosestMilestones.Clear();
         PartyMembers.Clear();

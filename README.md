@@ -24,10 +24,10 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 ## Features
 
 - **Drag-and-Drop Save Inspection:** Drop raw 512 KB `.sav` or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Saves are opened read-only and never modified.
-- **Persistent Trainer Card Header:** Displays Trainer Name, Version, Trainer ID, Playtime, Money, all 16 Johto/Kanto Badges, 5 Trainer Card Stars, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
-- **Overview Dashboard:** Completion ring, 5-Star Black Trainer Card breakdown cards with granular progress bars, Active Party summary (including Shiny & Shiny Leaf/Crown status), and the 5 next closest milestones.
-- **Virtualized 493 Pokédex:** Instant search by name, Dex number (`#001`–`#493`), or type, with filter pills for `All`, `Caught`, `Seen Only`, `Missing`, `Johto`, `National (484)`, and `National (493)`.
-- **Data-Driven Milestones:** Expandable category cards for Trainer Card Stars, Gym Badges, Bosses & Legendaries, Battle Frontier, Pokéathlon Dome, and Collectibles, with search and an Incomplete-Only filter.
+- **Persistent Trainer Card Header:** Displays Trainer Name, Version, Trainer ID, Playtime, Money, all 16 Johto/Kanto Gym Badge sprites, 5 Trainer Card Stars, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
+- **Overview Dashboard:** Completion ring, 5-Star Black Trainer Card progress strip, Active Party showcase with HeartGold/SoulSilver battle sprites (including Shiny & Shiny Leaf/Crown icons), and the 5 next closest milestones.
+- **Virtualized 493 Pokédex:** Sprite-first grid with instant search by name, Dex number (`#001`–`#493`), or type, filter pills (`All`, `Caught`, `Seen Only`, `Missing`, `Johto`, `National (484)`, `National (493)`), and **Icons / Battle** + **Shiny** sprite toggles.
+- **Data-Driven Milestones:** Expandable category cards with Gym Badge and Legendary battle sprites for Trainer Card Stars, Gym Badges, Bosses & Legendaries, Battle Frontier, Pokéathlon Dome, and Collectibles, with search and a Remaining filter.
 - **Honest Unverified Handling:** Any HeartGold milestone whose save flag/offset cannot be verified directly from `PKHeX.Core` metadata is tagged `"unverified": true` and surfaced cleanly with an `UNVERIFIED` badge instead of guessing offsets.
 
 ---
@@ -120,7 +120,7 @@ Contributions—especially verified HeartGold event flags/offsets for currently 
 
 ## Disclaimer & Acknowledgments
 
-- Powered by [PKHeX.Core](https://github.com/kwsch/PKHeX) for Generation 4 save parsing and [WPF-UI](https://github.com/lepoco/wpfui) for the Windows 11 Fluent shell.
+- Powered by [PKHeX.Core](https://github.com/kwsch/PKHeX) for Generation 4 save parsing, [WPF-UI](https://github.com/lepoco/wpfui) for the Windows 11 Fluent shell, [PokéSprite](https://github.com/msikma/pokesprite) (MIT) for box/party and status sprites, and [PokeAPI/sprites](https://github.com/PokeAPI/sprites) for HeartGold/SoulSilver battle sprites and Gym Badges.
 - Pokémon and Pokémon HeartGold are trademarks of Nintendo, Creatures Inc., and GAME FREAK Inc. PokéLog is an independent fan project and is not affiliated with or endorsed by them.
 
 ## License
