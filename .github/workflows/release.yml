@@ -28,12 +28,38 @@ jobs:
           dotnet build PokeLog.sln --configuration Release --no-restore --warnaserror
           dotnet test PokeLog.Tests/PokeLog.Tests.csproj --configuration Release --no-build --verbosity normal
 
-      - name: Publish win-x64 package
+      - name: Publish win-x64 release archives
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
-          dotnet publish PokeLog/PokeLog.csproj --configuration Release --runtime win-x64 --no-self-contained -o "release/PokeLog-$tag-win-x64"
-          Compress-Archive -Path "release/PokeLog-$tag-win-x64/*" -DestinationPath "release/PokeLog-$tag-win-x64.zip"
+          New-Item -ItemType Directory -Force -Path "release" | Out-Null
+
+          # Self-contained standalone build (no .NET install required)
+          dotnet publish PokeLog/PokeLog.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            -o "release/standalone"
+          Compress-Archive -Path "release/standalone/*" -DestinationPath "release/PokeLog-$tag-win-x64-standalone.zip" -Force
+
+          # Framework-dependent build (requires .NET 10 Desktop Runtime)
+          dotnet publish PokeLog/PokeLog.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --no-self-contained `
+            -o "release/framework-dependent"
+          Compress-Archive -Path "release/framework-dependent/*" -DestinationPath "release/PokeLog-$tag-win-x64.zip" -Force
+
+          # Generate SHA256 checksums
+          $files = @(
+            "release/PokeLog-$tag-win-x64-standalone.zip",
+            "release/PokeLog-$tag-win-x64.zip"
+          )
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash -Path $f -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $(Split-Path -Leaf $f)"
+          }
+          $lines | Set-Content -Path "release/SHA256SUMS.txt" -Encoding utf8NoBOM
 
       - name: Create GitHub Release
         env:
@@ -41,4 +67,9 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
-          gh release create "$tag" "release/PokeLog-$tag-win-x64.zip" --title "PokéLog $tag" --generate-notes
+          gh release create "$tag" `
+            "release/PokeLog-$tag-win-x64-standalone.zip" `
+            "release/PokeLog-$tag-win-x64.zip" `
+            "release/SHA256SUMS.txt" `
+            --title "PokéLog $tag" `
+            --generate-notes
