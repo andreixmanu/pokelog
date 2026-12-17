@@ -50,11 +50,7 @@ public sealed class HeartGoldSaveService
         if (_cachedManifest is not null)
             return _cachedManifest;
 
-        string? manifestPath = ResolveManifestPath();
-        if (manifestPath is null)
-            throw new FileNotFoundException("Could not locate Data/heartgold.json manifest.");
-
-        string json = File.ReadAllText(manifestPath);
+        string json = ReadManifestJson();
         _cachedManifest = JsonSerializer.Deserialize<GameManifest>(json, JsonOptions)
             ?? throw new InvalidDataException("Data/heartgold.json could not be deserialized.");
 
@@ -63,13 +59,16 @@ public sealed class HeartGoldSaveService
 
     /// <summary>
     /// Loads a .sav or .dsv file via PKHeX.Core SaveUtil and returns a PKHeX-free SaveAnalysisResult.
+    /// Reads using FileShare.ReadWrite so saves held open by an emulator can be inspected safely.
     /// </summary>
     public SaveAnalysisResult LoadSave(string filePath)
     {
         if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
             throw new FileNotFoundException("The selected save file does not exist.", filePath);
 
-        if (!SaveUtil.TryGetSaveFile(filePath, out SaveFile? sav) || sav is null)
+        byte[] data = ReadAllBytesShared(filePath);
+
+        if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, filePath) || sav is null)
             throw new InvalidDataException("Unrecognized save format. Please select a valid Pokémon HeartGold (.sav or .dsv) save file.");
 
         if (sav is not SAV4HGSS hgss)
@@ -282,7 +281,7 @@ public sealed class HeartGoldSaveService
         return members;
     }
 
-    private static string? ResolveManifestPath()
+    private static string ReadManifestJson()
     {
         string[] candidates =
         [
@@ -290,6 +289,24 @@ public sealed class HeartGoldSaveService
             Path.Combine(Directory.GetCurrentDirectory(), "Data", "heartgold.json"),
         ];
 
-        return candidates.FirstOrDefault(File.Exists);
+        string? onDisk = candidates.FirstOrDefault(File.Exists);
+        if (onDisk is not null)
+            return File.ReadAllText(onDisk);
+
+        using Stream? stream = typeof(HeartGoldSaveService).Assembly
+            .GetManifestResourceStream("PokeLog.Data.heartgold.json");
+        if (stream is null)
+            throw new FileNotFoundException("Could not locate Data/heartgold.json manifest on disk or in embedded resources.");
+
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    private static byte[] ReadAllBytesShared(string filePath)
+    {
+        using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var ms = new MemoryStream((int)Math.Min(fs.Length, int.MaxValue));
+        fs.CopyTo(ms);
+        return ms.ToArray();
     }
 }

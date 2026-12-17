@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 using PokeLog.ViewModels;
 using Wpf.Ui.Abstractions;
 using Wpf.Ui.Controls;
@@ -30,16 +31,37 @@ public partial class MainWindow : FluentWindow
             _pokedexPage,
             _milestonesPage));
 
-        ViewModel.SaveLoaded += (_, _) =>
-        {
-            Dispatcher.BeginInvoke(() => RootNavigation.Navigate(typeof(OverviewPage)));
-        };
+        ViewModel.SaveLoaded += (_, _) => NavigateToOverviewSafe();
 
         Loaded += (_, _) =>
         {
             if (ViewModel.HasSave)
-                RootNavigation.Navigate(typeof(OverviewPage));
+                NavigateToOverviewSafe();
         };
+    }
+
+    /// <summary>
+    /// Navigates to OverviewPage only after the collapsed ActiveSaveShell has become visible
+    /// and RootNavigation has applied its ControlTemplate (initializing NavigationViewContentPresenter).
+    /// </summary>
+    private void NavigateToOverviewSafe()
+    {
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            try
+            {
+                if (!ViewModel.HasSave)
+                    return;
+
+                ActiveSaveShell.UpdateLayout();
+                RootNavigation.ApplyTemplate();
+                RootNavigation.Navigate(typeof(OverviewPage));
+            }
+            catch (Exception ex)
+            {
+                ViewModel.ErrorMessage = $"Failed to open Overview view: {ex.Message}";
+            }
+        });
     }
 
     private void Window_PreviewDragEnter(object sender, DragEventArgs e)
@@ -75,12 +97,7 @@ public partial class MainWindow : FluentWindow
 
     private void UpdateDragState(DragEventArgs e)
     {
-        if (ExtractFirstSupportedSaveFile(e.Data) is not null)
-        {
-            e.Effects = DragDropEffects.Copy;
-            ViewModel.IsDragOver = true;
-        }
-        else if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (ExtractFirstSupportedSaveFile(e.Data) is not null || e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
             ViewModel.IsDragOver = true;

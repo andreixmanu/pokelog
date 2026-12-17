@@ -191,6 +191,7 @@
 
         <!--  ACTIVE SAVE SHELL: PERSISTENT TRAINER CARD HEADER + NAVIGATIONVIEW  -->
         <Grid
+            x:Name="ActiveSaveShell"
             Grid.Row="2"
             Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}">
             <Grid.RowDefinitions>

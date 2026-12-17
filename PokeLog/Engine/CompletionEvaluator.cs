@@ -84,6 +84,9 @@ public sealed class CompletionEvaluator
     public static (int SinglesMax, int SinglesCurrent, int DoublesMax, int DoublesCurrent) ReadBattleTowerStreaks(SAV4HGSS sav)
     {
         var general = sav.General;
+        if (general.Length < TowerDoublesCurrentOffset + 2)
+            return (0, 0, 0, 0);
+
         int singlesMax = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[TowerSinglesMaxOffset..]), 9999);
         int singlesCur = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[TowerSinglesCurrentOffset..]), 9999);
         int doublesMax = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[TowerDoublesMaxOffset..]), 9999);
