@@ -1,0 +1,196 @@
+using System.Text.Json.Serialization;
+
+namespace PokeLog.Models;
+
+/// <summary>
+/// Root declarative completion manifest loaded from Data/heartgold.json.
+/// </summary>
+public sealed class GameManifest
+{
+    [JsonPropertyName("gameId")]
+    public string GameId { get; set; } = string.Empty;
+
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = string.Empty;
+
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = "1.0.0";
+
+    [JsonPropertyName("mythicalSpeciesIds")]
+    public List<int> MythicalSpeciesIds { get; set; } = [];
+
+    [JsonPropertyName("johtoDexExtraSpeciesIds")]
+    public List<int> JohtoDexExtraSpeciesIds { get; set; } = [];
+
+    [JsonPropertyName("tiers")]
+    public List<CompletionTier> Tiers { get; set; } = [];
+
+    [JsonPropertyName("categories")]
+    public List<CategoryDefinition> Categories { get; set; } = [];
+}
+
+/// <summary>
+/// Completion tier definition (e.g., official_100, absolute_100).
+/// </summary>
+public sealed class CompletionTier
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("subtitle")]
+    public string Subtitle { get; set; } = string.Empty;
+
+    [JsonPropertyName("includesTiers")]
+    public List<string> IncludesTiers { get; set; } = [];
+}
+
+/// <summary>
+/// Logical milestone group displayed on the Milestones page.
+/// </summary>
+public sealed class CategoryDefinition
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = string.Empty;
+
+    [JsonPropertyName("icon")]
+    public string Icon { get; set; } = "Trophy24";
+
+    [JsonPropertyName("items")]
+    public List<ChecklistItem> Items { get; set; } = [];
+}
+
+/// <summary>
+/// Single declarative completion requirement evaluated against a save file.
+/// </summary>
+public sealed class ChecklistItem
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = string.Empty;
+
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = string.Empty;
+
+    [JsonPropertyName("tier")]
+    public string Tier { get; set; } = "official_100";
+
+    [JsonPropertyName("group")]
+    public string Group { get; set; } = string.Empty;
+
+    [JsonPropertyName("isTrainerCardStar")]
+    public bool IsTrainerCardStar { get; set; }
+
+    [JsonPropertyName("starIndex")]
+    public int? StarIndex { get; set; }
+
+    [JsonPropertyName("unverified")]
+    public bool Unverified { get; set; }
+
+    [JsonPropertyName("unverifiedReason")]
+    public string? UnverifiedReason { get; set; }
+
+    [JsonPropertyName("rule")]
+    public CheckRule? Rule { get; set; }
+}
+
+/// <summary>
+/// Declarative rule primitive evaluated by CompletionEvaluator.
+/// Supported types: event_flag, event_work, badge, pokedex_count, pokedex_species,
+/// pokemon_scan, battle_frontier, pokeathlon, bag_item, composite.
+/// </summary>
+public sealed class CheckRule
+{
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = string.Empty;
+
+    // event_flag
+    [JsonPropertyName("flagId")]
+    public int? FlagId { get; set; }
+
+    [JsonPropertyName("expected")]
+    public bool? Expected { get; set; }
+
+    // event_work
+    [JsonPropertyName("workId")]
+    public int? WorkId { get; set; }
+
+    [JsonPropertyName("op")]
+    public string? Op { get; set; }
+
+    [JsonPropertyName("value")]
+    public int? Value { get; set; }
+
+    // badge
+    [JsonPropertyName("region")]
+    public string? Region { get; set; }
+
+    [JsonPropertyName("bitIndex")]
+    public int? BitIndex { get; set; }
+
+    // pokedex_count / pokedex_species / pokemon_scan
+    [JsonPropertyName("scope")]
+    public string? Scope { get; set; }
+
+    [JsonPropertyName("mode")]
+    public string? Mode { get; set; }
+
+    [JsonPropertyName("speciesId")]
+    public int? SpeciesId { get; set; }
+
+    [JsonPropertyName("predicate")]
+    public string? Predicate { get; set; }
+
+    // battle_frontier / pokeathlon
+    [JsonPropertyName("metric")]
+    public string? Metric { get; set; }
+
+    [JsonPropertyName("facility")]
+    public string? Facility { get; set; }
+
+    [JsonPropertyName("eventName")]
+    public string? EventName { get; set; }
+
+    // bag_item
+    [JsonPropertyName("pouch")]
+    public string? Pouch { get; set; }
+
+    [JsonPropertyName("itemId")]
+    public int? ItemId { get; set; }
+
+    [JsonPropertyName("itemIds")]
+    public List<int>? ItemIds { get; set; }
+
+    [JsonPropertyName("rangeStart")]
+    public int? RangeStart { get; set; }
+
+    [JsonPropertyName("rangeEnd")]
+    public int? RangeEnd { get; set; }
+
+    // shared progress metadata
+    [JsonPropertyName("target")]
+    public int? Target { get; set; }
+
+    [JsonPropertyName("unit")]
+    public string? Unit { get; set; }
+
+    // composite
+    [JsonPropertyName("operator")]
+    public string? Operator { get; set; }
+
+    [JsonPropertyName("minCount")]
+    public int? MinCount { get; set; }
+
+    [JsonPropertyName("rules")]
+    public List<CheckRule>? Rules { get; set; }
+}
