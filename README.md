@@ -30,6 +30,16 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 <table>
   <tr>
     <td width="50%">
+      <img src="docs/screenshots/profile-dashboard.png" alt="Multi-Save Profile Dashboard" width="100%" />
+      <p align="center"><sub><b>Multi-Save Profiles</b> — Named profiles, Global Completion % ring, Living Dex summary &amp; per-game cards with quick Open / Refresh / Replace</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/living-dex.png" alt="Global Living Dex with Details Drawer" width="100%" />
+      <p align="center"><sub><b>Global Living Dex (#001–#649)</b> — Cross-save Caught / Stored / Seen / Missing tracking with clickable Species Details drawer</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
       <img src="docs/screenshots/pokedex.png" alt="Pokédex Grid" width="100%" />
       <p align="center"><sub><b>Pokédex Grid</b> — Caught (gold + Poké Ball), Seen Only (blue + Eye), and Missing cards with Icons/Battle &amp; Shiny toggles</sub></p>
     </td>
