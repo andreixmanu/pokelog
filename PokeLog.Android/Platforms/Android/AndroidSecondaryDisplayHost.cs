@@ -375,7 +375,7 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
 
         try
         {
-            var mode = display.Mode;
+            var mode = display.GetMode();
             if (mode is not null && mode.PhysicalWidth > 0 && mode.PhysicalHeight > 0)
             {
                 width = mode.PhysicalWidth;
