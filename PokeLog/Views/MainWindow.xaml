@@ -26,6 +26,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -45,157 +46,221 @@
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 
-        <!--  Inline Error Banner  -->
-        <Border
-            Grid.Row="1"
-            Margin="16,4,16,8"
-            Padding="12,9"
-            Background="{StaticResource CrimsonMutedBrush}"
-            BorderBrush="{StaticResource CrimsonAccentBrush}"
-            BorderThickness="1"
-            CornerRadius="8"
-            Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <ui:SymbolIcon
-                    Grid.Column="0"
-                    Margin="0,0,10,0"
-                    VerticalAlignment="Center"
-                    Foreground="{StaticResource CrimsonAccentBrush}"
-                    Symbol="Warning20" />
-                <TextBlock
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    FontSize="12.5"
-                    Foreground="{StaticResource TextPrimaryBrush}"
-                    Text="{Binding ErrorMessage}"
-                    TextWrapping="Wrap" />
-                <ui:Button
-                    Grid.Column="2"
-                    Padding="6,4"
-                    Appearance="Transparent"
-                    Command="{Binding DismissErrorCommand}"
-                    Icon="{ui:SymbolIcon Dismiss24}" />
-            </Grid>
-        </Border>
-
-        <!--  MINIMAL LANDING / DROP STATE  -->
-        <Grid
-            Grid.Row="2"
-            Margin="32"
-            Visibility="{Binding ShowLandingState, Converter={StaticResource BoolToVis}}">
+        <!--  INLINE BANNERS (ERROR / OVERWRITE PROMPT / STATUS)  -->
+        <StackPanel Grid.Row="1">
+            <!--  Error Banner  -->
             <Border
-                Width="520"
-                Padding="36,36"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Margin="16,4,16,6"
+                Padding="12,9"
+                Background="{StaticResource CrimsonMutedBrush}"
+                BorderBrush="{StaticResource CrimsonAccentBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon
+                        Grid.Column="0"
+                        Margin="0,0,10,0"
+                        VerticalAlignment="Center"
+                        Foreground="{StaticResource CrimsonAccentBrush}"
+                        Symbol="Warning20" />
+                    <TextBlock
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        FontSize="12.5"
+                        Foreground="{StaticResource TextPrimaryBrush}"
+                        Text="{Binding ErrorMessage}"
+                        TextWrapping="Wrap" />
+                    <ui:Button
+                        Grid.Column="2"
+                        Padding="6,4"
+                        Appearance="Transparent"
+                        Command="{Binding DismissErrorCommand}"
+                        Icon="{ui:SymbolIcon Dismiss24}" />
+                </Grid>
+            </Border>
+
+            <!--  Overwrite Existing Save in Profile Banner  -->
+            <Border
+                Margin="16,4,16,6"
+                Padding="12,9"
+                Background="{StaticResource HeartGoldMutedBrush}"
+                BorderBrush="{StaticResource HeartGoldAccentBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Visibility="{Binding HasPendingOverwrite, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <StackPanel
+                        VerticalAlignment="Center"
+                        DockPanel.Dock="Right"
+                        Orientation="Horizontal">
+                        <ui:Button
+                            Padding="12,5"
+                            Appearance="Primary"
+                            Background="{StaticResource HeartGoldAccentBrush}"
+                            BorderBrush="{StaticResource HeartGoldAccentBrush}"
+                            Command="{Binding OverwriteActiveSaveInProfileCommand}"
+                            Content="Overwrite in Profile"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="#0E1116" />
+                        <ui:Button
+                            Margin="6,0,0,0"
+                            Padding="10,5"
+                            Appearance="Secondary"
+                            Command="{Binding DismissOverwritePromptCommand}"
+                            Content="Keep Previous"
+                            FontSize="12" />
+                    </StackPanel>
+
+                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            Foreground="{StaticResource HeartGoldAccentBrush}"
+                            Symbol="ArrowSync20" />
+                        <TextBlock
+                            Margin="0,0,12,0"
+                            VerticalAlignment="Center"
+                            FontSize="12.5"
+                            Foreground="{StaticResource TextPrimaryBrush}"
+                            Text="{Binding PendingOverwriteMessage}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!--  Subtle Status Banner  -->
+            <Border
+                Margin="16,4,16,6"
+                Padding="12,7"
                 Background="{StaticResource SurfaceElevatedBrush}"
                 BorderBrush="{StaticResource BorderStrongBrush}"
-                BorderThickness="1.5"
-                CornerRadius="16">
-                <StackPanel HorizontalAlignment="Center">
-                    <Image
-                        Width="96"
-                        Height="96"
-                        Margin="0,0,0,16"
-                        HorizontalAlignment="Center"
-                        RenderOptions.BitmapScalingMode="HighQuality"
-                        Source="/Assets/Logo.png" />
-
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        FontFamily="{StaticResource DisplayFontFamily}"
-                        FontSize="22"
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource TextPrimaryBrush}"
-                        Text="Drop Pokémon Save" />
-
-                    <TextBlock
-                        Margin="0,6,0,14"
-                        HorizontalAlignment="Center"
-                        FontFamily="{StaticResource MonoFontFamily}"
-                        FontSize="12"
-                        Foreground="{StaticResource HeartGoldAccentBrush}"
-                        Text="Gen I–V · .sav · .dsv" />
-
-                    <!--  Supported Games Logo Strip (Gen I–V — 20 Games)  -->
-                    <Border
-                        Margin="0,0,0,20"
-                        Padding="12,10"
-                        Background="{StaticResource SurfaceInsetBrush}"
-                        BorderBrush="{StaticResource BorderSubtleBrush}"
-                        BorderThickness="1"
-                        CornerRadius="10">
-                        <StackPanel HorizontalAlignment="Center">
-                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/red.png" ToolTip="Pokémon Red" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/blue.png" ToolTip="Pokémon Blue" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/yellow.png" ToolTip="Pokémon Yellow" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/gold.png" ToolTip="Pokémon Gold" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/silver.png" ToolTip="Pokémon Silver" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/crystal.png" ToolTip="Pokémon Crystal" />
-                            </StackPanel>
-                            <UniformGrid Columns="5">
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/ruby.png" ToolTip="Pokémon Ruby" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/sapphire.png" ToolTip="Pokémon Sapphire" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/emerald.png" ToolTip="Pokémon Emerald" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/firered.png" ToolTip="Pokémon FireRed" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/leafgreen.png" ToolTip="Pokémon LeafGreen" />
-                            </UniformGrid>
-                            <UniformGrid Columns="5">
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/diamond.png" ToolTip="Pokémon Diamond" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/pearl.png" ToolTip="Pokémon Pearl" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/platinum.png" ToolTip="Pokémon Platinum" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/heartgold.png" ToolTip="Pokémon HeartGold" />
-                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/soulsilver.png" ToolTip="Pokémon SoulSilver" />
-                            </UniformGrid>
-                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                <Image Height="22" Margin="8,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/black.png" ToolTip="Pokémon Black" />
-                                <Image Height="22" Margin="8,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white.png" ToolTip="Pokémon White" />
-                                <Image Height="22" Margin="8,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/black2.png" ToolTip="Pokémon Black 2" />
-                                <Image Height="22" Margin="8,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white2.png" ToolTip="Pokémon White 2" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
+                BorderThickness="1"
+                CornerRadius="8"
+                Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
                     <ui:Button
-                        HorizontalAlignment="Center"
-                        Padding="24,10"
-                        Appearance="Primary"
-                        Background="{StaticResource HeartGoldAccentBrush}"
-                        BorderBrush="{StaticResource HeartGoldAccentBrush}"
-                        Command="{Binding BrowseSaveFileCommand}"
-                        Content="Open Save"
-                        FontWeight="SemiBold"
-                        Foreground="#0E1116"
-                        Icon="{ui:SymbolIcon FolderOpen20}" />
-                </StackPanel>
+                        Padding="6,3"
+                        Appearance="Transparent"
+                        Command="{Binding DismissStatusCommand}"
+                        DockPanel.Dock="Right"
+                        Icon="{ui:SymbolIcon Dismiss24}" />
+                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Foreground="{StaticResource SuccessAccentBrush}"
+                            Symbol="CheckmarkCircle20" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Foreground="{StaticResource TextSecondaryBrush}"
+                            Text="{Binding StatusMessage}" />
+                    </StackPanel>
+                </DockPanel>
             </Border>
-        </Grid>
+        </StackPanel>
 
-        <!--  ACTIVE SAVE SHELL  -->
-        <Grid
-            x:Name="ActiveSaveShell"
-            Grid.Row="2"
-            Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <!--  COMPACT PERSISTENT TRAINER BAR  -->
+        <!--  PERSISTENT HEADER BAR (TRAINER BAR WHEN SAVE OPEN, SLIM PROFILE BAR OTHERWISE)  -->
+        <Grid Grid.Row="2">
+            <!--  Slim Profile Header (No active game open)  -->
             <Border
-                Grid.Row="0"
                 Margin="16,4,16,8"
                 Padding="14,10"
                 Background="{StaticResource SurfaceElevatedBrush}"
                 BorderBrush="{StaticResource BorderSubtleBrush}"
                 BorderThickness="1"
-                CornerRadius="10">
+                CornerRadius="10"
+                Visibility="{Binding ShowLandingState, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <StackPanel
+                        VerticalAlignment="Center"
+                        DockPanel.Dock="Right"
+                        Orientation="Horizontal">
+                        <Border
+                            Padding="3"
+                            Background="{StaticResource SurfaceInsetBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <StackPanel Orientation="Horizontal">
+                                <Button
+                                    Background="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBg}}"
+                                    BorderBrush="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBorder}}"
+                                    Command="{Binding SelectOfficialModeCommand}"
+                                    Content="Official"
+                                    Foreground="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToFg}}"
+                                    Style="{StaticResource SegmentToggleButtonStyle}"
+                                    ToolTip="{Binding OfficialModeTooltip}" />
+                                <Button
+                                    Margin="3,0,0,0"
+                                    Background="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBg}}"
+                                    BorderBrush="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBorder}}"
+                                    Command="{Binding SelectAbsoluteModeCommand}"
+                                    Content="Absolute"
+                                    Foreground="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToFg}}"
+                                    Style="{StaticResource SegmentToggleButtonStyle}"
+                                    ToolTip="{Binding AbsoluteModeTooltip}" />
+                            </StackPanel>
+                        </Border>
+
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            Padding="10,7"
+                            Appearance="Secondary"
+                            Command="{Binding BrowseSaveFileCommand}"
+                            Content="Open Save"
+                            Icon="{ui:SymbolIcon FolderOpen20}" />
+                    </StackPanel>
+
+                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                        <Image
+                            Width="28"
+                            Height="28"
+                            Margin="0,0,10,0"
+                            RenderOptions.BitmapScalingMode="HighQuality"
+                            Source="/Assets/Logo.png" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource DisplayFontFamily}"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource TextPrimaryBrush}"
+                            Text="{Binding ActiveProfileName}" />
+                        <Border
+                            Margin="10,0,0,0"
+                            Padding="8,2.5"
+                            VerticalAlignment="Center"
+                            Background="{StaticResource HeartGoldMutedBrush}"
+                            BorderBrush="{StaticResource HeartGoldAccentBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <TextBlock
+                                FontFamily="{StaticResource MonoFontFamily}"
+                                FontSize="11.5"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource HeartGoldAccentBrush}"
+                                Text="{Binding GlobalCompletionBadge}" />
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!--  Compact Persistent Trainer Bar (Active game open)  -->
+            <Border
+                Margin="16,4,16,8"
+                Padding="14,10"
+                Background="{StaticResource SurfaceElevatedBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -204,7 +269,11 @@
                     </Grid.ColumnDefinitions>
 
                     <!--  Left: Active Game Logo + Trainer Name + Compact Telemetry  -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding Trainer.FileName}">
+                    <StackPanel
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        ToolTip="{Binding Trainer.FileName}">
                         <Image
                             Height="38"
                             MaxWidth="90"
@@ -277,7 +346,6 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Orientation="Horizontal">
-                            <!--  Primary Region Gym Badges (8)  -->
                             <ItemsControl ItemsSource="{Binding Trainer.PrimaryBadges}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -304,7 +372,6 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <!--  Optional Secondary Region Divider (HG/SS Kanto)  -->
                             <Border
                                 Width="1"
                                 Height="18"
@@ -313,7 +380,6 @@
                                 Background="{StaticResource BorderStrongBrush}"
                                 Visibility="{Binding Trainer.HasSecondaryBadges, Converter={StaticResource BoolToVis}}" />
 
-                            <!--  Optional Secondary Region Gym Badges (8)  -->
                             <ItemsControl
                                 ItemsSource="{Binding Trainer.SecondaryBadges}"
                                 Visibility="{Binding Trainer.HasSecondaryBadges, Converter={StaticResource BoolToVis}}">
@@ -381,6 +447,14 @@
                             Margin="8,0,0,0"
                             Padding="8,7"
                             Appearance="Secondary"
+                            Command="{Binding RefreshActiveSaveFromDiskCommand}"
+                            Icon="{ui:SymbolIcon ArrowSync20}"
+                            ToolTip="{Binding RefreshActiveSaveTooltip}"
+                            Visibility="{Binding CanRefreshActiveSave, Converter={StaticResource BoolToVis}}" />
+                        <ui:Button
+                            Margin="4,0,0,0"
+                            Padding="8,7"
+                            Appearance="Secondary"
                             Command="{Binding BrowseSaveFileCommand}"
                             Icon="{ui:SymbolIcon FolderOpen20}"
                             ToolTip="Open another save file" />
@@ -390,46 +464,61 @@
                             Appearance="Transparent"
                             Command="{Binding CloseSaveCommand}"
                             Icon="{ui:SymbolIcon Dismiss24}"
-                            ToolTip="Close save" />
+                            ToolTip="Close active save" />
                     </StackPanel>
                 </Grid>
             </Border>
-
-            <!--  NAVIGATION SHELL  -->
-            <ui:NavigationView
-                x:Name="RootNavigation"
-                Grid.Row="1"
-                Margin="8,0,8,8"
-                Background="{StaticResource AppBackgroundBrush}"
-                FrameMargin="6,0,6,6"
-                IsBackButtonVisible="Collapsed"
-                IsPaneToggleVisible="True"
-                OpenPaneLength="176"
-                PaneDisplayMode="Left">
-                <ui:NavigationView.MenuItems>
-                    <ui:NavigationViewItem
-                        Content="Overview"
-                        Icon="{ui:SymbolIcon Home24}"
-                        TargetPageTag="overview"
-                        TargetPageType="{x:Type views:OverviewPage}" />
-                    <ui:NavigationViewItem
-                        Content="Pokédex"
-                        Icon="{ui:SymbolIcon BookOpen24}"
-                        TargetPageTag="pokedex"
-                        TargetPageType="{x:Type views:PokedexPage}" />
-                    <ui:NavigationViewItem
-                        Content="Milestones"
-                        Icon="{ui:SymbolIcon Trophy24}"
-                        TargetPageTag="milestones"
-                        TargetPageType="{x:Type views:MilestonesPage}" />
-                </ui:NavigationView.MenuItems>
-            </ui:NavigationView>
         </Grid>
+
+        <!--  ALWAYS-ON NAVIGATION SHELL  -->
+        <ui:NavigationView
+            x:Name="RootNavigation"
+            Grid.Row="3"
+            Margin="8,0,8,8"
+            Background="{StaticResource AppBackgroundBrush}"
+            FrameMargin="6,0,6,6"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleVisible="True"
+            OpenPaneLength="176"
+            PaneDisplayMode="Left">
+            <ui:NavigationView.MenuItems>
+                <ui:NavigationViewItem
+                    Content="Profile"
+                    Icon="{ui:SymbolIcon Person24}"
+                    TargetPageTag="profile"
+                    TargetPageType="{x:Type views:ProfilePage}" />
+                <ui:NavigationViewItem
+                    Content="Living Dex"
+                    Icon="{ui:SymbolIcon Globe24}"
+                    TargetPageTag="livingdex"
+                    TargetPageType="{x:Type views:LivingDexPage}" />
+                <ui:NavigationViewItemSeparator
+                    Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}" />
+                <ui:NavigationViewItem
+                    Content="Overview"
+                    Icon="{ui:SymbolIcon Home24}"
+                    TargetPageTag="overview"
+                    TargetPageType="{x:Type views:OverviewPage}"
+                    Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}" />
+                <ui:NavigationViewItem
+                    Content="Pokédex"
+                    Icon="{ui:SymbolIcon BookOpen24}"
+                    TargetPageTag="pokedex"
+                    TargetPageType="{x:Type views:PokedexPage}"
+                    Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}" />
+                <ui:NavigationViewItem
+                    Content="Milestones"
+                    Icon="{ui:SymbolIcon Trophy24}"
+                    TargetPageTag="milestones"
+                    TargetPageType="{x:Type views:MilestonesPage}"
+                    Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}" />
+            </ui:NavigationView.MenuItems>
+        </ui:NavigationView>
 
         <!--  DRAG-OVER OVERLAY  -->
         <Border
             Grid.Row="0"
-            Grid.RowSpan="3"
+            Grid.RowSpan="4"
             Margin="14"
             Background="#CC0E1116"
             BorderBrush="{StaticResource HeartGoldAccentBrush}"
@@ -450,7 +539,7 @@
                     FontSize="20"
                     FontWeight="SemiBold"
                     Foreground="{StaticResource HeartGoldAccentBrush}"
-                    Text="Drop to load save" />
+                    Text="Drop to import or update save" />
             </StackPanel>
         </Border>
     </Grid>

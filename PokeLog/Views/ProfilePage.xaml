@@ -1,0 +1,521 @@
+<Page
+    x:Class="PokeLog.Views.ProfilePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Background="{StaticResource AppBackgroundBrush}"
+    Foreground="{StaticResource TextPrimaryBrush}">
+
+    <ScrollViewer
+        Padding="12,4,16,20"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <!--  PROFILE SWITCHER & ACTIONS BAR  -->
+            <Border
+                Margin="0,0,0,12"
+                Padding="14,10"
+                Style="{StaticResource ElevatedCardStyle}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Right"
+                            Orientation="Horizontal">
+                            <ui:Button
+                                Padding="14,7"
+                                Appearance="Primary"
+                                Background="{StaticResource HeartGoldAccentBrush}"
+                                BorderBrush="{StaticResource HeartGoldAccentBrush}"
+                                Command="{Binding ImportSaveCommand}"
+                                Content="Import Save"
+                                FontWeight="SemiBold"
+                                Foreground="#0E1116"
+                                Icon="{ui:SymbolIcon FolderOpen20}" />
+                        </StackPanel>
+
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock
+                                Margin="0,0,10,0"
+                                VerticalAlignment="Center"
+                                FontSize="11.5"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="PROFILE" />
+
+                            <ComboBox
+                                MinWidth="190"
+                                VerticalAlignment="Center"
+                                DisplayMemberPath="Name"
+                                ItemsSource="{Binding Profiles}"
+                                SelectedItem="{Binding SelectedProfile, Mode=TwoWay}" />
+
+                            <ui:Button
+                                Margin="8,0,0,0"
+                                Padding="9,7"
+                                Appearance="Secondary"
+                                Command="{Binding StartCreateProfileCommand}"
+                                Icon="{ui:SymbolIcon Add20}"
+                                ToolTip="Create new profile" />
+                            <ui:Button
+                                Margin="4,0,0,0"
+                                Padding="9,7"
+                                Appearance="Secondary"
+                                Command="{Binding StartRenameProfileCommand}"
+                                Icon="{ui:SymbolIcon Edit20}"
+                                ToolTip="Rename active profile" />
+                            <ui:Button
+                                Margin="4,0,0,0"
+                                Padding="9,7"
+                                Appearance="Transparent"
+                                Command="{Binding DeleteActiveProfileCommand}"
+                                Icon="{ui:SymbolIcon Delete20}"
+                                ToolTip="Delete active profile"
+                                Visibility="{Binding CanDeleteProfile, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!--  Inline Create / Rename Row  -->
+                    <Border
+                        Margin="0,10,0,0"
+                        Padding="10,8"
+                        Background="{StaticResource SurfaceInsetBrush}"
+                        BorderBrush="{StaticResource BorderStrongBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Visibility="{Binding IsEditingProfileName, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <StackPanel
+                                VerticalAlignment="Center"
+                                DockPanel.Dock="Right"
+                                Orientation="Horizontal">
+                                <ui:Button
+                                    Padding="12,6"
+                                    Appearance="Primary"
+                                    Background="{StaticResource HeartGoldAccentBrush}"
+                                    BorderBrush="{StaticResource HeartGoldAccentBrush}"
+                                    Command="{Binding ConfirmProfileNameCommand}"
+                                    Content="Save"
+                                    FontWeight="SemiBold"
+                                    Foreground="#0E1116" />
+                                <ui:Button
+                                    Margin="6,0,0,0"
+                                    Padding="10,6"
+                                    Appearance="Secondary"
+                                    Command="{Binding CancelProfileNameCommand}"
+                                    Content="Cancel" />
+                            </StackPanel>
+
+                            <ui:TextBox
+                                Margin="0,0,10,0"
+                                PlaceholderText="{Binding ProfileEditorPrompt}"
+                                Text="{Binding ProfileNameDraft, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!--  GLOBAL PROFILE COMPLETION HERO  -->
+            <Border
+                Margin="0,0,0,14"
+                Padding="18,14"
+                Style="{StaticResource ElevatedCardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid
+                        Grid.Column="0"
+                        Width="108"
+                        Height="108"
+                        Margin="0,0,20,0"
+                        VerticalAlignment="Center">
+                        <ui:ProgressRing
+                            Width="104"
+                            Height="104"
+                            CoverRingStroke="{StaticResource BorderSubtleBrush}"
+                            CoverRingVisibility="Visible"
+                            Foreground="{StaticResource HeartGoldAccentBrush}"
+                            IsIndeterminate="False"
+                            Progress="{Binding GlobalCompletionPercent}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource MonoFontFamily}"
+                            FontSize="20"
+                            FontWeight="Bold"
+                            Foreground="{StaticResource HeartGoldAccentBrush}"
+                            Text="{Binding FormattedGlobalPercent}" />
+                    </Grid>
+
+                    <StackPanel
+                        Grid.Column="1"
+                        Margin="0,0,24,0"
+                        VerticalAlignment="Center">
+                        <TextBlock
+                            FontFamily="{StaticResource DisplayFontFamily}"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource TextPrimaryBrush}"
+                            Text="{Binding ActiveProfileName}" />
+                        <TextBlock
+                            Margin="0,4,0,0"
+                            FontFamily="{StaticResource MonoFontFamily}"
+                            FontSize="12.5"
+                            Foreground="{StaticResource HeartGoldAccentBrush}"
+                            Text="{Binding ActiveTierLabel}" />
+                        <TextBlock
+                            Margin="0,3,0,0"
+                            FontSize="12"
+                            Foreground="{StaticResource TextSecondaryBrush}"
+                            Text="{Binding SavedGamesSummary}" />
+                    </StackPanel>
+
+                    <UniformGrid
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Columns="3">
+                        <Border
+                            Margin="4,0"
+                            Padding="12,11"
+                            Background="{StaticResource SurfaceInsetBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="LivingDexStatTile_Click"
+                            ToolTip="Open Global Living Dex">
+                            <StackPanel>
+                                <Viewbox
+                                    Height="24"
+                                    HorizontalAlignment="Left"
+                                    Stretch="Uniform"
+                                    StretchDirection="DownOnly">
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoFontFamily}"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource HeartGoldAccentBrush}"
+                                        Text="{Binding LivingDexCaughtDisplay}" />
+                                </Viewbox>
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="11"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="Living Dex Caught" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Margin="4,0"
+                            Padding="12,11"
+                            Background="{StaticResource SurfaceInsetBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <StackPanel>
+                                <Viewbox
+                                    Height="24"
+                                    HorizontalAlignment="Left"
+                                    Stretch="Uniform"
+                                    StretchDirection="DownOnly">
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoFontFamily}"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource KantoAccentBrush}"
+                                        Text="{Binding LivingDexSeenDisplay}" />
+                                </Viewbox>
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="11"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="Living Dex Seen" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Margin="4,0"
+                            Padding="12,11"
+                            Background="{StaticResource SurfaceInsetBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <StackPanel>
+                                <Viewbox
+                                    Height="24"
+                                    HorizontalAlignment="Left"
+                                    Stretch="Uniform"
+                                    StretchDirection="DownOnly">
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoFontFamily}"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource TextPrimaryBrush}"
+                                        Text="{Binding TotalPlaytimeDisplay}" />
+                                </Viewbox>
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="11"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="Total Playtime" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </Grid>
+            </Border>
+
+            <!--  SAVED GAMES GRID  -->
+            <StackPanel Visibility="{Binding HasSavedGames, Converter={StaticResource BoolToVis}}">
+                <DockPanel Margin="2,0,2,10">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        DockPanel.Dock="Right"
+                        FontSize="11.5"
+                        Foreground="{StaticResource TextMutedBrush}"
+                        Text="Drop any .sav or .dsv anywhere to add or update" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="11.5"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource TextSecondaryBrush}"
+                        Text="SAVED GAMES IN THIS PROFILE" />
+                </DockPanel>
+
+                <ItemsControl ItemsSource="{Binding GameCards}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                                Width="320"
+                                Margin="0,0,12,12"
+                                Padding="14,12"
+                                Background="{StaticResource SurfaceElevatedBrush}"
+                                BorderBrush="{Binding IsCurrentlyOpen, Converter={StaticResource PillSelectedToBorder}}"
+                                BorderThickness="1.2"
+                                CornerRadius="10">
+                                <StackPanel>
+                                    <!--  Header: Logo + Version + %  -->
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            DockPanel.Dock="Right"
+                                            FontFamily="{StaticResource MonoFontFamily}"
+                                            FontSize="16"
+                                            FontWeight="Bold"
+                                            Foreground="{StaticResource HeartGoldAccentBrush}"
+                                            Text="{Binding FormattedActivePercent}" />
+
+                                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                            <Image
+                                                Height="30"
+                                                MaxWidth="88"
+                                                Margin="0,0,10,0"
+                                                VerticalAlignment="Center"
+                                                RenderOptions.BitmapScalingMode="HighQuality"
+                                                Source="{Binding GameLogoUri, Converter={StaticResource SpriteToImage}}"
+                                                Stretch="Uniform" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock
+                                                    FontSize="13.5"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{StaticResource TextPrimaryBrush}"
+                                                    Text="{Binding GameVersionName}" />
+                                                <TextBlock
+                                                    FontFamily="{StaticResource MonoFontFamily}"
+                                                    FontSize="11"
+                                                    Foreground="{StaticResource TextMutedBrush}">
+                                                    <Run Text="{Binding GenerationLabel, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding TrainerName, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding FormattedTrainerId, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <ProgressBar
+                                        Margin="0,0,0,8"
+                                        Style="{StaticResource GoldProgressBarStyle}"
+                                        Value="{Binding ActivePercent}" />
+
+                                    <!--  Compact Stats Row  -->
+                                    <DockPanel Margin="0,0,0,10">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            FontFamily="{StaticResource MonoFontFamily}"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="{Binding SecondaryPercentDisplay}" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock
+                                                Margin="0,0,10,0"
+                                                FontFamily="{StaticResource MonoFontFamily}"
+                                                FontSize="11"
+                                                Foreground="{StaticResource TextSecondaryBrush}">
+                                                <Run Text="Badges " /><Run FontWeight="SemiBold" Text="{Binding BadgesDisplay, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock
+                                                Margin="0,0,10,0"
+                                                FontFamily="{StaticResource MonoFontFamily}"
+                                                FontSize="11"
+                                                Foreground="{StaticResource TextSecondaryBrush}">
+                                                <Run Text="Dex " /><Run FontWeight="SemiBold" Text="{Binding PokedexDisplay, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock
+                                                FontFamily="{StaticResource MonoFontFamily}"
+                                                FontSize="11"
+                                                Foreground="{StaticResource TextMutedBrush}"
+                                                Text="{Binding PlaytimeDisplay}" />
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <!--  Footer: Updated timestamp + actions  -->
+                                    <DockPanel>
+                                        <StackPanel
+                                            VerticalAlignment="Center"
+                                            DockPanel.Dock="Right"
+                                            Orientation="Horizontal">
+                                            <ui:Button
+                                                Padding="10,5"
+                                                Appearance="Secondary"
+                                                Command="{Binding DataContext.OpenGameCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Content="Open"
+                                                FontSize="11.5" />
+                                            <ui:Button
+                                                Margin="4,0,0,0"
+                                                Padding="7,5"
+                                                Appearance="Secondary"
+                                                BorderBrush="{Binding HasDiskUpdateAvailable, Converter={StaticResource PillSelectedToBorder}}"
+                                                Command="{Binding DataContext.RefreshGameFromDiskCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Icon="{ui:SymbolIcon ArrowSync20}"
+                                                ToolTip="{Binding RefreshTooltip}"
+                                                Visibility="{Binding CanRefreshFromDisk, Converter={StaticResource BoolToVis}}" />
+                                            <ui:Button
+                                                Margin="4,0,0,0"
+                                                Padding="7,5"
+                                                Appearance="Secondary"
+                                                Command="{Binding DataContext.ReplaceGameFromFileCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Icon="{ui:SymbolIcon ArrowUpload20}"
+                                                ToolTip="Overwrite with a newer save file" />
+                                            <ui:Button
+                                                Margin="4,0,0,0"
+                                                Padding="7,5"
+                                                Appearance="Transparent"
+                                                Command="{Binding DataContext.RemoveGameCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Icon="{ui:SymbolIcon Delete20}"
+                                                ToolTip="Remove save from profile" />
+                                        </StackPanel>
+
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="10.5"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="{Binding UpdatedAtDisplay}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!--  EMPTY PROFILE DROP ZONE  -->
+            <Border
+                Margin="0,8,0,0"
+                Padding="32,28"
+                HorizontalAlignment="Center"
+                Background="{StaticResource SurfaceElevatedBrush}"
+                BorderBrush="{StaticResource BorderStrongBrush}"
+                BorderThickness="1.5"
+                CornerRadius="14"
+                Visibility="{Binding IsEmptyProfile, Converter={StaticResource BoolToVis}}">
+                <StackPanel HorizontalAlignment="Center">
+                    <Image
+                        Width="76"
+                        Height="76"
+                        Margin="0,0,0,12"
+                        HorizontalAlignment="Center"
+                        RenderOptions.BitmapScalingMode="HighQuality"
+                        Source="/Assets/Logo.png" />
+
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontFamily="{StaticResource DisplayFontFamily}"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource TextPrimaryBrush}"
+                        Text="Drop Pokémon Save to Start This Profile" />
+
+                    <TextBlock
+                        Margin="0,5,0,14"
+                        HorizontalAlignment="Center"
+                        FontFamily="{StaticResource MonoFontFamily}"
+                        FontSize="12"
+                        Foreground="{StaticResource HeartGoldAccentBrush}"
+                        Text="Gen I–V · .sav · .dsv · Up to 20 games per profile" />
+
+                    <Border
+                        Margin="0,0,0,18"
+                        Padding="12,10"
+                        Background="{StaticResource SurfaceInsetBrush}"
+                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                        <StackPanel HorizontalAlignment="Center">
+                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/red.png" ToolTip="Pokémon Red" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/blue.png" ToolTip="Pokémon Blue" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/yellow.png" ToolTip="Pokémon Yellow" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/gold.png" ToolTip="Pokémon Gold" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/silver.png" ToolTip="Pokémon Silver" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/crystal.png" ToolTip="Pokémon Crystal" />
+                            </StackPanel>
+                            <UniformGrid Columns="5">
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/ruby.png" ToolTip="Pokémon Ruby" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/sapphire.png" ToolTip="Pokémon Sapphire" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/emerald.png" ToolTip="Pokémon Emerald" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/firered.png" ToolTip="Pokémon FireRed" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/leafgreen.png" ToolTip="Pokémon LeafGreen" />
+                            </UniformGrid>
+                            <UniformGrid Columns="5">
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/diamond.png" ToolTip="Pokémon Diamond" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/pearl.png" ToolTip="Pokémon Pearl" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/platinum.png" ToolTip="Pokémon Platinum" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/heartgold.png" ToolTip="Pokémon HeartGold" />
+                                <Image Height="20" Margin="5,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/soulsilver.png" ToolTip="Pokémon SoulSilver" />
+                            </UniformGrid>
+                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                <Image Height="20" Margin="7,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/black.png" ToolTip="Pokémon Black" />
+                                <Image Height="20" Margin="7,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white.png" ToolTip="Pokémon White" />
+                                <Image Height="20" Margin="7,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/black2.png" ToolTip="Pokémon Black 2" />
+                                <Image Height="20" Margin="7,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white2.png" ToolTip="Pokémon White 2" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <ui:Button
+                        HorizontalAlignment="Center"
+                        Padding="24,10"
+                        Appearance="Primary"
+                        Background="{StaticResource HeartGoldAccentBrush}"
+                        BorderBrush="{StaticResource HeartGoldAccentBrush}"
+                        Command="{Binding ImportSaveCommand}"
+                        Content="Import First Save"
+                        FontWeight="SemiBold"
+                        Foreground="#0E1116"
+                        Icon="{ui:SymbolIcon FolderOpen20}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
@@ -13,14 +14,34 @@ namespace PokeLog.ViewModels;
 public sealed record TrainerStarSlot(int StarIndex, string Title, bool IsEarned, string ProgressTooltip);
 
 /// <summary>
-/// Root ViewModel managing save loading, Official vs. Absolute 100% mode toggle,
-/// persistent Trainer Card header state, and child page ViewModels.
+/// Top-level navigation targets managed by MainWindow.
+/// </summary>
+public enum MainNavTarget
+{
+    Profile,
+    LivingDex,
+    Overview,
+    Pokedex,
+    Milestones,
+}
+
+/// <summary>
+/// Root ViewModel managing multi-save profiles, Global Living Dex, active save loading,
+/// Official vs. Absolute 100% mode toggle, persistent Trainer Card header state, and child ViewModels.
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly PokemonSaveService _saveService;
-    private SaveAnalysisResult? _currentAnalysis;
+    private readonly ProfileService _profileService;
+    private readonly LivingDexService _livingDexService;
+    private readonly Dictionary<string, SaveAnalysisResult> _profileAnalyses = new(StringComparer.OrdinalIgnoreCase);
 
+    private SaveAnalysisResult? _currentAnalysis;
+    private string? _pendingOverwritePath;
+    private SaveAnalysisResult? _pendingOverwriteAnalysis;
+
+    public ProfileViewModel Profile { get; } = new();
+    public LivingDexViewModel LivingDex { get; } = new();
     public OverviewViewModel Overview { get; } = new();
     public PokedexViewModel Pokedex { get; } = new();
     public MilestonesViewModel Milestones { get; } = new();
@@ -41,6 +62,24 @@ public sealed partial class MainViewModel : ObservableObject
     private string? _errorMessage;
 
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatusMessage))]
+    private string? _statusMessage;
+
+    public bool HasStatusMessage => !string.IsNullOrWhiteSpace(StatusMessage);
+
+    [ObservableProperty]
+    private bool _hasPendingOverwrite;
+
+    [ObservableProperty]
+    private string _pendingOverwriteMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _canRefreshActiveSave;
+
+    [ObservableProperty]
+    private string _refreshActiveSaveTooltip = "Reload latest save from disk";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOfficialMode))]
@@ -66,15 +105,59 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _absoluteModeTooltip = "Absolute 100% — Full Living Dex, Frontier, Contests & Collectibles";
 
-    public event EventHandler? SaveLoaded;
+    [ObservableProperty]
+    private string _activeProfileName = ProfileService.DefaultProfileName;
 
-    public MainViewModel() : this(new PokemonSaveService())
+    [ObservableProperty]
+    private string _globalCompletionBadge = "0.0%";
+
+    public event EventHandler? SaveLoaded;
+    public event EventHandler<MainNavTarget>? NavigationRequested;
+
+    public MainViewModel() : this(new PokemonSaveService(), new ProfileService(), new LivingDexService())
     {
     }
 
-    public MainViewModel(PokemonSaveService saveService)
+    public MainViewModel(
+        PokemonSaveService saveService,
+        ProfileService? profileService = null,
+        LivingDexService? livingDexService = null)
     {
         _saveService = saveService;
+        _profileService = profileService ?? new ProfileService();
+        _livingDexService = livingDexService ?? new LivingDexService();
+
+        WireChildCommands();
+        InitializeProfiles();
+    }
+
+    private void WireChildCommands()
+    {
+        Profile.SwitchProfileAction = SwitchProfile;
+        Profile.CreateProfileAction = CreateProfile;
+        Profile.RenameActiveProfileAction = RenameActiveProfile;
+        Profile.DeleteActiveProfileAction = DeleteActiveProfile;
+        Profile.ImportSaveAction = BrowseSaveFile;
+        Profile.OpenGameAction = OpenProfileSave;
+        Profile.RefreshGameFromDiskAction = RefreshGameFromDisk;
+        Profile.ReplaceGameFromFileAction = ReplaceGameFromFile;
+        Profile.RemoveGameAction = RemoveProfileSave;
+        Profile.OpenLivingDexAction = () => NavigationRequested?.Invoke(this, MainNavTarget.LivingDex);
+
+        LivingDex.OpenSourceGameAction = OpenProfileSave;
+    }
+
+    private void InitializeProfiles()
+    {
+        try
+        {
+            _profileService.Load();
+            ReloadActiveProfileAnalyses();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to load profiles: {ex.Message}";
+        }
     }
 
     [RelayCommand]
@@ -82,7 +165,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Open Pokémon Save File (Gen III / Gen IV)",
+            Title = "Open Pokémon Save File (Gen I–V)",
             Filter = "Pokémon Save Files (*.sav;*.dsv)|*.sav;*.dsv|Raw Save (*.sav)|*.sav|DeSmuME Save (*.dsv)|*.dsv|All Files (*.*)|*.*",
             CheckFileExists = true,
             Multiselect = false,
@@ -95,19 +178,95 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     public void LoadSaveFile(string? filePath)
     {
+        LoadSaveFileInternal(filePath, overwriteIfExists: false, preferredGameId: null);
+    }
+
+    internal void LoadSaveFileInternal(string? filePath, bool overwriteIfExists, string? preferredGameId)
+    {
         if (string.IsNullOrWhiteSpace(filePath))
             return;
 
         try
         {
             ErrorMessage = null;
-            var analysis = _saveService.LoadSave(filePath);
+            StatusMessage = null;
+            ClearPendingOverwrite();
+
+            var analysis = _saveService.LoadSave(filePath, preferredGameId);
+            string gameId = analysis.Snapshot.Trainer.GameId;
+            var activeProfile = _profileService.ActiveProfile;
+            var state = _profileService.GetSaveState(activeProfile.Id, gameId, filePath);
+
+            if (state == ProfileSaveState.NotInProfile || (state == ProfileSaveState.Differs && overwriteIfExists))
+            {
+                _profileService.ImportSave(activeProfile.Id, filePath, analysis);
+                _profileAnalyses[gameId] = analysis;
+                RefreshProfilePresentation();
+                StatusMessage = state == ProfileSaveState.NotInProfile
+                    ? $"Added {analysis.Snapshot.Trainer.GameVersionName} to {activeProfile.Name}."
+                    : $"Updated {analysis.Snapshot.Trainer.GameVersionName} in {activeProfile.Name}.";
+            }
+            else if (state == ProfileSaveState.Differs)
+            {
+                var existing = _profileService.FindSave(activeProfile.Id, gameId);
+                string when = existing is not null ? existing.UpdatedAt.ToString("MMM d, HH:mm") : "earlier";
+                _pendingOverwritePath = filePath;
+                _pendingOverwriteAnalysis = analysis;
+                PendingOverwriteMessage =
+                    $"{analysis.Snapshot.Trainer.GameVersionName} is already saved in {activeProfile.Name} (updated {when}). Overwrite it with this save?";
+                HasPendingOverwrite = true;
+            }
+
             ApplyAnalysis(analysis);
+            UpdateActiveSaveRefreshState();
+            RefreshProfilePresentation();
         }
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
         }
+    }
+
+    [RelayCommand]
+    private void OverwriteActiveSaveInProfile()
+    {
+        if (_pendingOverwritePath is null || _pendingOverwriteAnalysis is null)
+            return;
+
+        try
+        {
+            ErrorMessage = null;
+            var activeProfile = _profileService.ActiveProfile;
+            string gameId = _pendingOverwriteAnalysis.Snapshot.Trainer.GameId;
+
+            _profileService.ImportSave(activeProfile.Id, _pendingOverwritePath, _pendingOverwriteAnalysis);
+            _profileAnalyses[gameId] = _pendingOverwriteAnalysis;
+
+            string gameName = _pendingOverwriteAnalysis.Snapshot.Trainer.GameVersionName;
+            ClearPendingOverwrite();
+            UpdateActiveSaveRefreshState();
+            RefreshProfilePresentation();
+            StatusMessage = $"Updated {gameName} in {activeProfile.Name}.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    private void DismissOverwritePrompt()
+    {
+        ClearPendingOverwrite();
+    }
+
+    [RelayCommand]
+    private void RefreshActiveSaveFromDisk()
+    {
+        if (Trainer is null)
+            return;
+
+        RefreshGameFromDisk(Trainer.GameId);
     }
 
     [RelayCommand]
@@ -129,19 +288,214 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void DismissStatus()
+    {
+        StatusMessage = null;
+    }
+
+    [RelayCommand]
     private void CloseSave()
     {
         _currentAnalysis = null;
         Trainer = null;
         ActiveTier = null;
         HasSave = false;
+        CanRefreshActiveSave = false;
         EarnedStarCount = 0;
         TrainerCardColorLabel = "Normal Card";
         TrainerCardStarSlots.Clear();
+        ClearPendingOverwrite();
         Overview.Clear();
         Pokedex.Clear();
         Milestones.Clear();
         ErrorMessage = null;
+        RefreshProfilePresentation();
+        NavigationRequested?.Invoke(this, MainNavTarget.Profile);
+    }
+
+    public void SwitchProfile(string profileId)
+    {
+        try
+        {
+            ErrorMessage = null;
+            StatusMessage = null;
+            ClearPendingOverwrite();
+
+            _profileService.SetActiveProfile(profileId);
+            ReloadActiveProfileAnalyses();
+
+            if (HasSave && Trainer is not null && _profileAnalyses.TryGetValue(Trainer.GameId, out var matching))
+            {
+                ApplyAnalysis(matching);
+                UpdateActiveSaveRefreshState();
+            }
+            else if (HasSave)
+            {
+                CloseSave();
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    public void CreateProfile(string name)
+    {
+        try
+        {
+            ErrorMessage = null;
+            ClearPendingOverwrite();
+
+            var created = _profileService.CreateProfile(name);
+            ReloadActiveProfileAnalyses();
+
+            if (HasSave)
+                CloseSave();
+
+            StatusMessage = $"Created profile \"{created.Name}\".";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    public void RenameActiveProfile(string name)
+    {
+        try
+        {
+            ErrorMessage = null;
+            _profileService.RenameProfile(_profileService.ActiveProfile.Id, name);
+            RefreshProfilePresentation();
+            StatusMessage = $"Renamed profile to \"{_profileService.ActiveProfile.Name}\".";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    public void DeleteActiveProfile()
+    {
+        try
+        {
+            ErrorMessage = null;
+            ClearPendingOverwrite();
+            string removedName = _profileService.ActiveProfile.Name;
+
+            _profileService.DeleteProfile(_profileService.ActiveProfile.Id);
+            ReloadActiveProfileAnalyses();
+
+            if (HasSave)
+                CloseSave();
+
+            StatusMessage = $"Deleted profile \"{removedName}\".";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    public void OpenProfileSave(string gameId)
+    {
+        try
+        {
+            ErrorMessage = null;
+            StatusMessage = null;
+            ClearPendingOverwrite();
+
+            var activeProfile = _profileService.ActiveProfile;
+            if (!_profileAnalyses.TryGetValue(gameId, out var analysis))
+            {
+                var entry = _profileService.FindSave(activeProfile.Id, gameId);
+                if (entry is null)
+                    return;
+
+                string storedPath = _profileService.GetStoredSavePath(activeProfile.Id, entry);
+                analysis = _saveService.LoadSave(storedPath, preferredGameId: entry.GameId);
+                _profileAnalyses[gameId] = analysis;
+            }
+
+            ApplyAnalysis(analysis);
+            UpdateActiveSaveRefreshState();
+            RefreshProfilePresentation();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    public void RefreshGameFromDisk(string gameId)
+    {
+        try
+        {
+            ErrorMessage = null;
+            var activeProfile = _profileService.ActiveProfile;
+            var entry = _profileService.FindSave(activeProfile.Id, gameId);
+            if (entry is null || string.IsNullOrWhiteSpace(entry.OriginalFilePath) || !File.Exists(entry.OriginalFilePath))
+            {
+                ErrorMessage = "The original save file is no longer available at its previous path. Use Replace to pick a new file.";
+                return;
+            }
+
+            var analysis = _saveService.LoadSave(entry.OriginalFilePath, preferredGameId: entry.GameId);
+            _profileService.ImportSave(activeProfile.Id, entry.OriginalFilePath, analysis);
+            _profileAnalyses[entry.GameId] = analysis;
+
+            if (HasSave && string.Equals(Trainer?.GameId, entry.GameId, StringComparison.OrdinalIgnoreCase))
+            {
+                ApplyAnalysis(analysis);
+                UpdateActiveSaveRefreshState();
+            }
+
+            RefreshProfilePresentation();
+            StatusMessage = $"Refreshed {analysis.Snapshot.Trainer.GameVersionName} from disk.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    public void ReplaceGameFromFile(string gameId)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Select Updated Pokémon Save File",
+            Filter = "Pokémon Save Files (*.sav;*.dsv)|*.sav;*.dsv|Raw Save (*.sav)|*.sav|DeSmuME Save (*.dsv)|*.dsv|All Files (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false,
+        };
+
+        if (dialog.ShowDialog() == true)
+            LoadSaveFileInternal(dialog.FileName, overwriteIfExists: true, preferredGameId: gameId);
+    }
+
+    public void RemoveProfileSave(string gameId)
+    {
+        try
+        {
+            ErrorMessage = null;
+            var activeProfile = _profileService.ActiveProfile;
+            string removedTitle = _profileService.FindSave(activeProfile.Id, gameId)?.GameVersionName ?? gameId;
+
+            _profileService.RemoveSave(activeProfile.Id, gameId);
+            _profileAnalyses.Remove(gameId);
+
+            if (HasSave && string.Equals(Trainer?.GameId, gameId, StringComparison.OrdinalIgnoreCase))
+                CloseSave();
+            else
+                RefreshProfilePresentation();
+
+            StatusMessage = $"Removed {removedTitle} from {activeProfile.Name}.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
     }
 
     internal void ApplyAnalysis(SaveAnalysisResult analysis)
@@ -193,6 +547,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnIsAbsoluteModeChanged(bool value)
     {
         ApplyActiveTier();
+        RefreshProfilePresentation();
     }
 
     private void ApplyActiveTier()
@@ -207,5 +562,121 @@ public sealed partial class MainViewModel : ObservableObject
         ActiveTier = tier;
         Overview.Update(_currentAnalysis.Snapshot, tier);
         Milestones.Update(tier);
+    }
+
+    private void ReloadActiveProfileAnalyses()
+    {
+        _profileAnalyses.Clear();
+        var activeProfile = _profileService.ActiveProfile;
+
+        foreach (var entry in activeProfile.Saves)
+        {
+            string storedPath = _profileService.GetStoredSavePath(activeProfile.Id, entry);
+            if (!File.Exists(storedPath))
+                continue;
+
+            try
+            {
+                var analysis = _saveService.LoadSave(storedPath, preferredGameId: entry.GameId);
+                _profileAnalyses[entry.GameId] = analysis;
+
+                double off = analysis.Report.OfficialTier.CompletionPercent;
+                double abs = analysis.Report.AbsoluteTier.CompletionPercent;
+                if (Math.Abs(entry.OfficialPercent - off) > 0.01 || Math.Abs(entry.AbsolutePercent - abs) > 0.01)
+                    _profileService.UpdateCachedProgress(activeProfile.Id, entry.GameId, off, abs);
+            }
+            catch
+            {
+                // Skip unreadable stored save so one corrupt file doesn't block the whole profile.
+            }
+        }
+
+        RefreshProfilePresentation();
+    }
+
+    private void RefreshProfilePresentation()
+    {
+        var activeProfile = _profileService.ActiveProfile;
+        ActiveProfileName = activeProfile.Name;
+
+        var snapshots = new List<SaveSnapshot>(_profileAnalyses.Count);
+        var cards = new List<ProfileGameCardItem>(activeProfile.Saves.Count);
+        int totalMinutes = 0;
+
+        foreach (var entry in activeProfile.Saves)
+        {
+            _profileAnalyses.TryGetValue(entry.GameId, out var analysis);
+            if (analysis is not null)
+            {
+                snapshots.Add(analysis.Snapshot);
+                totalMinutes += analysis.Snapshot.Trainer.PlayedHours * 60 + analysis.Snapshot.Trainer.PlayedMinutes;
+            }
+
+            double officialPct = analysis?.Report.OfficialTier.CompletionPercent ?? entry.OfficialPercent;
+            double absolutePct = analysis?.Report.AbsoluteTier.CompletionPercent ?? entry.AbsolutePercent;
+            double activePct = IsAbsoluteMode ? absolutePct : officialPct;
+
+            bool canRefresh = !string.IsNullOrWhiteSpace(entry.OriginalFilePath) && File.Exists(entry.OriginalFilePath);
+            bool hasDiskUpdate = canRefresh && _profileService.GetSaveState(activeProfile.Id, entry.GameId, entry.OriginalFilePath!) == ProfileSaveState.Differs;
+
+            string badges = analysis is not null
+                ? $"{analysis.Snapshot.Trainer.TotalBadgeCount}/{analysis.Snapshot.Trainer.MaxBadgeCount}"
+                : "—";
+            string pokedex = analysis is not null
+                ? $"{analysis.Snapshot.Pokedex.NationalCaught}/{analysis.Snapshot.Pokedex.MaxSpeciesId}"
+                : "—";
+
+            cards.Add(new ProfileGameCardItem
+            {
+                GameId = entry.GameId,
+                GameVersionName = string.IsNullOrWhiteSpace(entry.GameVersionName) ? entry.GameId : entry.GameVersionName,
+                Generation = entry.Generation,
+                TrainerName = entry.TrainerName,
+                TrainerId = entry.TrainerId,
+                PlaytimeDisplay = entry.PlaytimeDisplay,
+                OfficialPercent = officialPct,
+                AbsolutePercent = absolutePct,
+                ActivePercent = activePct,
+                SecondaryPercentDisplay = IsAbsoluteMode
+                    ? $"Official {officialPct:F1}%"
+                    : $"Absolute {absolutePct:F1}%",
+                BadgesDisplay = badges,
+                PokedexDisplay = pokedex,
+                UpdatedAt = entry.UpdatedAt,
+                OriginalFilePath = entry.OriginalFilePath,
+                CanRefreshFromDisk = canRefresh,
+                HasDiskUpdateAvailable = hasDiskUpdate,
+                IsCurrentlyOpen = HasSave && string.Equals(Trainer?.GameId, entry.GameId, StringComparison.OrdinalIgnoreCase),
+            });
+        }
+
+        var livingDex = _livingDexService.BuildReport(snapshots);
+        LivingDex.Load(livingDex, activeProfile.Name);
+        Profile.Update(_profileService.Profiles, activeProfile, cards, livingDex, IsAbsoluteMode, totalMinutes);
+        GlobalCompletionBadge = Profile.FormattedGlobalPercent;
+    }
+
+    private void UpdateActiveSaveRefreshState()
+    {
+        if (Trainer is null)
+        {
+            CanRefreshActiveSave = false;
+            return;
+        }
+
+        var entry = _profileService.FindSave(_profileService.ActiveProfile.Id, Trainer.GameId);
+        bool exists = entry is not null && !string.IsNullOrWhiteSpace(entry.OriginalFilePath) && File.Exists(entry.OriginalFilePath);
+        CanRefreshActiveSave = exists;
+        RefreshActiveSaveTooltip = exists
+            ? $"Reload latest save from {entry!.OriginalFilePath}"
+            : "Original save path unavailable";
+    }
+
+    private void ClearPendingOverwrite()
+    {
+        HasPendingOverwrite = false;
+        PendingOverwriteMessage = string.Empty;
+        _pendingOverwritePath = null;
+        _pendingOverwriteAnalysis = null;
     }
 }
