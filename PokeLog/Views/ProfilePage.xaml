@@ -294,7 +294,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border
-                                Width="320"
+                                Width="356"
                                 Margin="0,0,12,12"
                                 Padding="14,12"
                                 Background="{StaticResource SurfaceElevatedBrush}"
@@ -346,6 +346,7 @@
                                     <!--  Compact Stats Row  -->
                                     <DockPanel Margin="0,0,0,10">
                                         <TextBlock
+                                            Margin="8,0,0,0"
                                             DockPanel.Dock="Right"
                                             FontFamily="{StaticResource MonoFontFamily}"
                                             FontSize="11"
