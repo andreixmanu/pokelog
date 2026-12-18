@@ -4,7 +4,7 @@ PokéLog bundles sprites and game artwork from the following community projects 
 
 ## Game Logos (`logos/`)
 
-- Transparent version logos for Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, and White 2 are adapted from [PKForge](https://github.com/sofianeelhor/PKForge) (`Resources/GameLogo/`), originally curated from [SteamGridDB](https://www.steamgriddb.com) community submissions.
+- Transparent version logos for Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, and White 2 are adapted from [PKForge](https://github.com/sofianeelhor/PKForge) (`Resources/GameLogo/`), originally curated from [SteamGridDB](https://www.steamgriddb.com) community submissions.
 
 ## Pokémon Box & Status Icons (`regular/`, `shiny/`, `icons/`, `egg.png`)
 

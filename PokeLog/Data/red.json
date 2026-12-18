@@ -1,0 +1,673 @@
+{
+  "gameId": "red",
+  "title": "Pokémon Red Version",
+  "version": "1.0.0",
+  "generation": 1,
+  "maxSpeciesId": 151,
+  "maxTrainerCardStars": 4,
+  "regionalDexName": "Kanto",
+  "regionalDexTarget": 150,
+  "officialNationalTarget": 150,
+  "supportsUnownForms": false,
+  "regionalSpeciesIds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151
+  ],
+  "mythicalSpeciesIds": [
+    151
+  ],
+  "johtoDexExtraSpeciesIds": [],
+  "badges": [
+    {
+      "name": "Boulder",
+      "leader": "Brock",
+      "region": "Kanto",
+      "shortCode": "BLD",
+      "bitIndex": 0,
+      "isSecondary": false
+    },
+    {
+      "name": "Cascade",
+      "leader": "Misty",
+      "region": "Kanto",
+      "shortCode": "CSC",
+      "bitIndex": 1,
+      "isSecondary": false
+    },
+    {
+      "name": "Thunder",
+      "leader": "Lt. Surge",
+      "region": "Kanto",
+      "shortCode": "THD",
+      "bitIndex": 2,
+      "isSecondary": false
+    },
+    {
+      "name": "Rainbow",
+      "leader": "Erika",
+      "region": "Kanto",
+      "shortCode": "RNB",
+      "bitIndex": 3,
+      "isSecondary": false
+    },
+    {
+      "name": "Soul",
+      "leader": "Koga",
+      "region": "Kanto",
+      "shortCode": "SOL",
+      "bitIndex": 4,
+      "isSecondary": false
+    },
+    {
+      "name": "Marsh",
+      "leader": "Sabrina",
+      "region": "Kanto",
+      "shortCode": "MRH",
+      "bitIndex": 5,
+      "isSecondary": false
+    },
+    {
+      "name": "Volcano",
+      "leader": "Blaine",
+      "region": "Kanto",
+      "shortCode": "VLC",
+      "bitIndex": 6,
+      "isSecondary": false
+    },
+    {
+      "name": "Earth",
+      "leader": "Giovanni",
+      "region": "Kanto",
+      "shortCode": "ERT",
+      "bitIndex": 7,
+      "isSecondary": false
+    }
+  ],
+  "tiers": [
+    {
+      "id": "official_100",
+      "name": "Official 100%",
+      "subtitle": "Diploma & Champion",
+      "includesTiers": [
+        "official_100"
+      ]
+    },
+    {
+      "id": "absolute_100",
+      "name": "Absolute 100%",
+      "subtitle": "Full Kanto Mastery",
+      "includesTiers": [
+        "official_100",
+        "absolute_100"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "trainer_card_stars",
+      "name": "Diploma & Champion Milestones",
+      "description": "All 4 Official Generation I completion milestones.",
+      "icon": "Star24",
+      "items": [
+        {
+          "id": "star_hall_of_fame",
+          "title": "Hall of Fame Entry",
+          "description": "Defeat the Indigo Plateau Elite Four and Champion Blue.",
+          "tier": "official_100",
+          "isTrainerCardStar": true,
+          "starIndex": 1,
+          "itemSprite": "hall-of-fame",
+          "rule": {
+            "type": "hall_of_fame"
+          }
+        },
+        {
+          "id": "star_badges_8",
+          "title": "All 8 Kanto Gym Badges",
+          "description": "Collect all 8 Kanto League Gym Badges.",
+          "tier": "official_100",
+          "isTrainerCardStar": true,
+          "starIndex": 2,
+          "itemSprite": "hall-of-fame",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "target": 8,
+            "unit": "badges"
+          }
+        },
+        {
+          "id": "star_kanto_dex_150",
+          "title": "Kanto Pokédex Diploma (150/151)",
+          "description": "Register all 150 non-Mythical Kanto species (#001–#150) as caught.",
+          "tier": "official_100",
+          "isTrainerCardStar": true,
+          "starIndex": 3,
+          "itemSprite": "pokedex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_official",
+            "mode": "caught",
+            "target": 150,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "star_mewtwo",
+          "title": "Cerulean Cave — Mewtwo",
+          "description": "Capture or resolve the Lv. 70 Mewtwo superboss in Cerulean Cave B1F.",
+          "tier": "official_100",
+          "isTrainerCardStar": true,
+          "starIndex": 4,
+          "spriteSpeciesId": 150,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 2241,
+                "expected": true
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 150,
+                "mode": "caught"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gym_badges",
+      "name": "Gym Badges",
+      "description": "All 8 Kanto League Gym Badges.",
+      "icon": "Shield24",
+      "items": [
+        {
+          "id": "badge_boulder",
+          "title": "Boulder Badge",
+          "description": "Defeat Brock in the Kanto League.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "boulder",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 0
+          }
+        },
+        {
+          "id": "badge_cascade",
+          "title": "Cascade Badge",
+          "description": "Defeat Misty in the Kanto League.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "cascade",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 1
+          }
+        },
+        {
+          "id": "badge_thunder",
+          "title": "Thunder Badge",
+          "description": "Defeat Lt. Surge in the Kanto League.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "thunder",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 2
+          }
+        },
+        {
+          "id": "badge_rainbow",
+          "title": "Rainbow Badge",
+          "description": "Defeat Erika in the Kanto League.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "rainbow",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 3
+          }
+        },
+        {
+          "id": "badge_soul",
+          "title": "Soul Badge",
+          "description": "Defeat Koga in the Kanto League.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "soul",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 4
+          }
+        },
+        {
+          "id": "badge_marsh",
+          "title": "Marsh Badge",
+          "description": "Defeat Sabrina in the Kanto League.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "marsh",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 5
+          }
+        },
+        {
+          "id": "badge_volcano",
+          "title": "Volcano Badge",
+          "description": "Defeat Blaine in the Kanto League.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "volcano",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 6
+          }
+        },
+        {
+          "id": "badge_earth",
+          "title": "Earth Badge",
+          "description": "Defeat Giovanni in the Kanto League.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "earth",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "story_bosses_legendaries",
+      "name": "Legendaries & Special Encounters",
+      "description": "Legendary Birds, gifts, fossils, and version milestones.",
+      "icon": "Crown24",
+      "items": [
+        {
+          "id": "legend_articuno",
+          "title": "Articuno (Seafoam Islands)",
+          "description": "Capture or clear Articuno in Seafoam Islands B4F.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 144,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 2522,
+                "expected": true
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 144,
+                "mode": "caught"
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_zapdos",
+          "title": "Zapdos (Power Plant)",
+          "description": "Capture or clear Zapdos at the Power Plant.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 145,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 1129,
+                "expected": true
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 145,
+                "mode": "caught"
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_moltres",
+          "title": "Moltres (Victory Road)",
+          "description": "Capture or clear Moltres on Victory Road 2F.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 146,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 1342,
+                "expected": true
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 146,
+                "mode": "caught"
+              }
+            ]
+          }
+        },
+        {
+          "id": "gift_fighting_dojo",
+          "title": "Saffron Fighting Dojo (Hitmonlee / Hitmonchan)",
+          "description": "Defeat the Karate Master and claim Hitmonlee or Hitmonchan.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 106,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 854,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 855,
+                "expected": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "gift_silph_lapras",
+          "title": "Silph Co. 7F Lapras Gift",
+          "description": "Receive Lapras from the Silph Co. employee on 7F.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 131,
+          "rule": {
+            "type": "gen1_misc",
+            "metric": "silph_lapras"
+          }
+        },
+        {
+          "id": "gift_celadon_eevee",
+          "title": "Celadon Mansion Eevee",
+          "description": "Claim Eevee from the Celadon Mansion rooftop penthouse.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 133,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 69,
+            "expected": true
+          }
+        },
+        {
+          "id": "gift_old_amber",
+          "title": "Old Amber (Pewter Museum)",
+          "description": "Claim the Old Amber from the Pewter Museum back room.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 142,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 105,
+            "expected": true
+          }
+        },
+        {
+          "id": "gift_mt_moon_fossil",
+          "title": "Mt. Moon Fossil (Helix / Dome)",
+          "description": "Claim the Helix or Dome Fossil in Mt. Moon.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 138,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 1406,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 1407,
+                "expected": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pokedex_collectibles",
+      "name": "Pokédex & Collectibles",
+      "description": "Full 151 Pokédex, HMs, permanent Key Items, and Oak's Aides.",
+      "icon": "Backpack24",
+      "items": [
+        {
+          "id": "dex_kanto_151",
+          "title": "Complete Kanto Pokédex (151/151)",
+          "description": "Register all 151 Kanto species including Mew (#151).",
+          "tier": "absolute_100",
+          "itemSprite": "master-ball",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_all",
+            "mode": "caught",
+            "target": 151,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "bag_5_hms",
+          "title": "All 5 Hidden Machines (HM01–HM05)",
+          "description": "Own Cut, Fly, Surf, Strength, and Flash in Bag or PC Storage.",
+          "tier": "absolute_100",
+          "itemSprite": "tm-case",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "items",
+            "rangeStart": 196,
+            "rangeEnd": 200,
+            "target": 5,
+            "unit": "HMs"
+          }
+        },
+        {
+          "id": "bag_key_items",
+          "title": "Permanent Key Items (10/10)",
+          "description": "Own Town Map, Bicycle, Coin Case, Itemfinder, Silph Scope, Poké Flute, Exp. All, and all 3 Rods (Bag or PC).",
+          "tier": "absolute_100",
+          "itemSprite": "dowsing-machine",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "items",
+            "itemIds": [
+              5,
+              6,
+              69,
+              71,
+              72,
+              73,
+              75,
+              76,
+              77,
+              78
+            ],
+            "target": 10,
+            "unit": "items"
+          }
+        },
+        {
+          "id": "bag_50_tms",
+          "title": "All 50 Single-Use TMs (TM01–TM50)",
+          "description": "Collect all 50 Gen I Technical Machines.",
+          "tier": "absolute_100",
+          "unverified": true,
+          "unverifiedReason": "Gen I TMs are single-use and the 20-slot Bag / 50-slot PC cannot guarantee permanent TM retention after use.",
+          "itemSprite": "tm-case"
+        }
+      ]
+    }
+  ]
+}
