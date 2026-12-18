@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, feat/android-port]
+    branches: [main, feat/android-port, feat/gen6-xy]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -59,8 +59,8 @@ jobs:
         shell: pwsh
         run: |
           $files = Get-ChildItem "PokeLog.Core/Data/*.json"
-          if ($files.Count -lt 20) {
-            Write-Error "Expected at least 20 game manifests, found $($files.Count)."
+          if ($files.Count -lt 22) {
+            Write-Error "Expected at least 22 game manifests, found $($files.Count)."
             exit 1
           }
           foreach ($f in $files) {

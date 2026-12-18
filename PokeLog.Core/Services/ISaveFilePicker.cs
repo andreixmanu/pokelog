@@ -12,5 +12,5 @@ public sealed record PickedSaveFile(string FileName, byte[] Bytes, string? FileP
 /// </summary>
 public interface ISaveFilePicker
 {
-    Task<PickedSaveFile?> PickSaveFileAsync(string title = "Open Pokémon Save File (Gen I–V)");
+    Task<PickedSaveFile?> PickSaveFileAsync(string title = "Open Pokémon Save File (Gen I–VI)");
 }

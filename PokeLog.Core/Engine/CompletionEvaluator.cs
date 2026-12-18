@@ -66,9 +66,12 @@ public sealed class CompletionEvaluator
             }
         }
 
-        string defaultOfficialSub = manifest.MaxTrainerCardStars == 4
-            ? "4-Star Gold Trainer Card"
-            : "5-Star Black Trainer Card";
+        string defaultOfficialSub = manifest.MaxTrainerCardStars switch
+        {
+            3 => "Gold Trainer Card (3 Upgrades)",
+            4 => "4-Star Gold Trainer Card",
+            _ => "5-Star Black Trainer Card",
+        };
 
         var officialDef = manifest.Tiers.FirstOrDefault(t => t.Id == "official_100")
             ?? new CompletionTier { Id = "official_100", Name = "Official 100%", Subtitle = defaultOfficialSub, IncludesTiers = ["official_100"] };
@@ -88,10 +91,44 @@ public sealed class CompletionEvaluator
         };
     }
 
+    public static bool IsSpeciesCaught(SaveFile sav, ushort species) =>
+        sav is SAV6XY xy
+            ? xy.GetCaught(species) || (species <= 649 && xy.Zukan.GetForeignFlag(species))
+            : sav.GetCaught(species);
+
+    public static int ReadMaisonBestSuperStreak(SAV6XY xy)
+    {
+        int best = 0;
+        for (int i = 0; i < 5; i++)
+        {
+            int streak = xy.Maison.GetMaisonStat((BattleStyle6)i, streak: true, super: true);
+            if (streak > best)
+                best = streak;
+        }
+
+        return best;
+    }
+
+    public static string GetChateauRankName(ushort rank) => rank switch
+    {
+        0 => "Baron / Baroness",
+        1 => "Viscount / Viscountess",
+        2 => "Earl / Countess",
+        3 => "Marquis / Marchioness",
+        4 => "Duke / Duchess",
+        >= 5 => "Grand Duke / Grand Duchess",
+    };
+
     public static (int SinglesMax, int SinglesCurrent, int DoublesMax, int DoublesCurrent) ReadBattleTowerStreaks(SaveFile sav)
     {
         switch (sav)
         {
+            case SAV6XY xy:
+                return (
+                    xy.Maison.GetMaisonStat(BattleStyle6.Single, streak: true, super: true),
+                    xy.Maison.GetMaisonStat(BattleStyle6.Single, streak: false, super: true),
+                    xy.Maison.GetMaisonStat(BattleStyle6.Double, streak: true, super: true),
+                    xy.Maison.GetMaisonStat(BattleStyle6.Double, streak: false, super: true));
             case SAV5 sav5:
                 return (
                     sav5.BattleSubway.SuperSingleRecord,
@@ -372,6 +409,10 @@ public sealed class CompletionEvaluator
             "key_system" => EvalKeySystem(ctx, rule),
             "gen1_misc" => EvalGen1Misc(ctx, rule),
             "gen2_misc" => EvalGen2Misc(ctx, rule),
+            "battle_maison" => EvalBattleMaison(ctx, rule),
+            "opowers" => EvalOPowers(ctx, rule),
+            "super_training" => EvalSuperTraining(ctx, rule),
+            "gen6_misc" => EvalGen6Misc(ctx, rule),
             "composite" => EvalComposite(ctx, rule),
             _ => new RuleEval(false, 0, 1, "Unsupported rule", $"Unknown rule type '{rule.Type}'"),
         };
@@ -383,7 +424,13 @@ public sealed class CompletionEvaluator
         bool expected = rule.Expected ?? true;
 
         bool actual;
-        if (ctx.Sav is SAV5 sav5)
+        if (ctx.Sav is SAV6 sav6)
+        {
+            if (flagId < 0 || flagId >= sav6.EventWork.EventFlagCount)
+                return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
+            actual = sav6.EventWork.GetEventFlag(flagId);
+        }
+        else if (ctx.Sav is SAV5 sav5)
         {
             if (flagId < 0 || flagId >= sav5.EventWork.EventFlagCount)
                 return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
@@ -427,7 +474,13 @@ public sealed class CompletionEvaluator
         int workId = rule.WorkId ?? -1;
         int actual;
 
-        if (ctx.Sav is SAV5 sav5)
+        if (ctx.Sav is SAV6 sav6)
+        {
+            if (workId < 0 || workId >= sav6.EventWork.EventWorkCount)
+                return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
+            actual = sav6.EventWork.GetWork(workId);
+        }
+        else if (ctx.Sav is SAV5 sav5)
         {
             if (workId < 0 || workId >= sav5.EventWork.EventWorkCount)
                 return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
@@ -487,6 +540,15 @@ public sealed class CompletionEvaluator
 
     private static RuleEval EvalHallOfFame(EvalContext ctx, CheckRule rule)
     {
+        if (ctx.Sav is SAV6 sav6)
+        {
+            bool cleared = sav6.SecondsToFame > 0;
+            if (!cleared && rule.FlagId is int fid && fid >= 0 && fid < sav6.EventWork.EventFlagCount)
+                cleared = sav6.EventWork.GetEventFlag(fid);
+
+            return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Entered" : "Not Entered");
+        }
+
         if (ctx.Sav is SAV5 sav5)
         {
             bool cleared = sav5.AdventureInfo.SecondsToFame > 0;
@@ -584,6 +646,7 @@ public sealed class CompletionEvaluator
 
         byte mask = ctx.Sav switch
         {
+            SAV6 sav6 => (byte)(sav6.Badges & 0xFF),
             SAV5 sav5 => (byte)(sav5.Misc.Badges & 0xFF),
             SAV4 sav4 => sav4.Badges,
             SAV3 sav3 => (byte)(sav3.Badges & 0xFF),
@@ -648,8 +711,8 @@ public sealed class CompletionEvaluator
         {
             bool inScope = scope switch
             {
-                "national_official" or "national_636" or "national_484" or "national_380" => !ctx.Mythicals.Contains(species),
-                "national_all" or "national_649" or "national_493" or "national_386" => true,
+                "national_official" or "national_705" or "national_636" or "national_484" or "national_380" => !ctx.Mythicals.Contains(species),
+                "national_all" or "national_721" or "national_649" or "national_493" or "national_386" => true,
                 "regional" or "regional_official" or "regional_non_mythical" => ctx.RegionalSpecies.Contains(species) && !ctx.Mythicals.Contains(species),
                 "regional_all" => ctx.RegionalSpecies.Contains(species),
                 "kanto_150" => species <= 150,
@@ -663,9 +726,10 @@ public sealed class CompletionEvaluator
                 continue;
 
             defaultTarget++;
+            bool caught = IsSpeciesCaught(ctx.Sav, species);
             bool matched = checkSeen
-                ? (ctx.Sav.GetSeen(species) || ctx.Sav.GetCaught(species))
-                : ctx.Sav.GetCaught(species);
+                ? (ctx.Sav.GetSeen(species) || caught)
+                : caught;
             if (matched)
                 count++;
         }
@@ -675,7 +739,7 @@ public sealed class CompletionEvaluator
         int remaining = finalTarget - Math.Min(count, finalTarget);
         string note = isDone
             ? "Complete"
-            : scope is "national_official" or "national_636" or "national_484" or "national_380" or "regional" or "regional_official" or "regional_non_mythical"
+            : scope is "national_official" or "national_705" or "national_636" or "national_484" or "national_380" or "regional" or "regional_official" or "regional_non_mythical"
                 ? $"{remaining} non-Mythical remaining"
                 : $"{remaining} remaining";
 
@@ -690,7 +754,7 @@ public sealed class CompletionEvaluator
 
         ushort species = (ushort)id;
         bool checkSeen = string.Equals(rule.Mode, "seen", StringComparison.OrdinalIgnoreCase);
-        bool caught = ctx.Sav.GetCaught(species);
+        bool caught = IsSpeciesCaught(ctx.Sav, species);
         bool seen = ctx.Sav.GetSeen(species);
         bool done = checkSeen ? (seen || caught) : caught;
 
@@ -1220,6 +1284,7 @@ public sealed class CompletionEvaluator
         }
 
         // In Gen 3, players can also store items in PC Storage (InventoryType.PCItems).
+        // Across all gens, also count items currently held by Party/PC Pokémon (e.g. equipped Mega Stones).
         if (pouchType == InventoryType.Items)
         {
             var pcPouch = pouches.FirstOrDefault(p => p.Type == InventoryType.PCItems);
@@ -1230,6 +1295,12 @@ public sealed class CompletionEvaluator
                     if (item.Index > 0 && item.Count > 0)
                         ownedIds.Add(item.Index);
                 }
+            }
+
+            foreach (var mon in ctx.AllPokemon)
+            {
+                if (mon.Pk.HeldItem > 0)
+                    ownedIds.Add(mon.Pk.HeldItem);
             }
         }
 
@@ -1724,6 +1795,221 @@ public sealed class CompletionEvaluator
         }
 
         return new RuleEval(false, 0, 1, "Unknown metric");
+    }
+
+    private static readonly OPower6Index[] Gen6Lv3OPowers =
+    [
+        OPower6Index.Hatching3,
+        OPower6Index.Bargain3,
+        OPower6Index.PrizeMoney3,
+        OPower6Index.Experience3,
+        OPower6Index.Capture3,
+        OPower6Index.Encounter3,
+        OPower6Index.Stealth3,
+        OPower6Index.HPRestoring3,
+        OPower6Index.PPRestoring3,
+        OPower6Index.Befriending3,
+        OPower6Index.Attack3,
+        OPower6Index.Defense3,
+        OPower6Index.SpecialAttack3,
+        OPower6Index.SpecialDefense3,
+        OPower6Index.Speed3,
+        OPower6Index.Critical3,
+        OPower6Index.Accuracy3,
+    ];
+
+    private static RuleEval EvalBattleMaison(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV6XY xy)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int sSingle = xy.Maison.GetMaisonStat(BattleStyle6.Single, streak: true, super: true);
+        int sDouble = xy.Maison.GetMaisonStat(BattleStyle6.Double, streak: true, super: true);
+        int sTriple = xy.Maison.GetMaisonStat(BattleStyle6.Triple, streak: true, super: true);
+        int sRotation = xy.Maison.GetMaisonStat(BattleStyle6.Rotation, streak: true, super: true);
+        int sMulti = xy.Maison.GetMaisonStat(BattleStyle6.Multi, streak: true, super: true);
+
+        bool tSingle = sSingle >= 50 || xy.EventWork.GetEventFlag(381);
+        bool tDouble = sDouble >= 50 || xy.EventWork.GetEventFlag(382);
+        bool tTriple = sTriple >= 50 || xy.EventWork.GetEventFlag(383);
+        bool tRotation = sRotation >= 50 || xy.EventWork.GetEventFlag(384);
+        bool tMulti = sMulti >= 50 || xy.EventWork.GetEventFlag(385);
+
+        string metric = (rule.Metric ?? "super_any_50").ToLowerInvariant();
+        switch (metric)
+        {
+            case "super_single":
+            {
+                int target = rule.Target ?? 50;
+                bool done = sSingle >= target || (target <= 50 && tSingle);
+                int cur = done ? target : Math.Min(sSingle, target);
+                return new RuleEval(done, cur, target, FormatRatio(Math.Max(sSingle, cur), target, rule.Unit ?? "wins"));
+            }
+
+            case "super_double":
+            {
+                int target = rule.Target ?? 50;
+                bool done = sDouble >= target || (target <= 50 && tDouble);
+                int cur = done ? target : Math.Min(sDouble, target);
+                return new RuleEval(done, cur, target, FormatRatio(Math.Max(sDouble, cur), target, rule.Unit ?? "wins"));
+            }
+
+            case "super_triple":
+            {
+                int target = rule.Target ?? 50;
+                bool done = sTriple >= target || (target <= 50 && tTriple);
+                int cur = done ? target : Math.Min(sTriple, target);
+                return new RuleEval(done, cur, target, FormatRatio(Math.Max(sTriple, cur), target, rule.Unit ?? "wins"));
+            }
+
+            case "super_rotation":
+            {
+                int target = rule.Target ?? 50;
+                bool done = sRotation >= target || (target <= 50 && tRotation);
+                int cur = done ? target : Math.Min(sRotation, target);
+                return new RuleEval(done, cur, target, FormatRatio(Math.Max(sRotation, cur), target, rule.Unit ?? "wins"));
+            }
+
+            case "super_multi":
+            {
+                int target = rule.Target ?? 50;
+                bool done = sMulti >= target || (target <= 50 && tMulti);
+                int cur = done ? target : Math.Min(sMulti, target);
+                return new RuleEval(done, cur, target, FormatRatio(Math.Max(sMulti, cur), target, rule.Unit ?? "wins"));
+            }
+
+            case "all_5_trophies":
+            {
+                int earned = (tSingle ? 1 : 0) + (tDouble ? 1 : 0) + (tTriple ? 1 : 0) + (tRotation ? 1 : 0) + (tMulti ? 1 : 0);
+                int target = rule.Target ?? 5;
+                bool done = earned >= target;
+                string note = $"Single:{sSingle} · Double:{sDouble} · Triple:{sTriple} · Rotation:{sRotation} · Multi:{sMulti}";
+                return new RuleEval(done, Math.Min(earned, target), target, FormatRatio(earned, target, rule.Unit ?? "trophies"), note);
+            }
+
+            case "super_any_streak":
+            {
+                int best = ReadMaisonBestSuperStreak(xy);
+                int target = rule.Target ?? 100;
+                bool done = best >= target;
+                string note = $"Best Super Streak — Single:{sSingle} · Double:{sDouble} · Triple:{sTriple} · Rotation:{sRotation} · Multi:{sMulti}";
+                return new RuleEval(done, Math.Min(best, target), target, FormatRatio(best, target, rule.Unit ?? "wins"), note);
+            }
+
+            case "super_any_50":
+            default:
+            {
+                int best = ReadMaisonBestSuperStreak(xy);
+                int target = rule.Target ?? 50;
+                bool anyTrophy = tSingle || tDouble || tTriple || tRotation || tMulti || xy.EventWork.GetEventFlag(771);
+                bool done = best >= target || (target <= 50 && anyTrophy);
+                int cur = done ? target : Math.Min(best, target);
+                string note = $"Single:{sSingle} · Double:{sDouble} · Triple:{sTriple} · Rotation:{sRotation} · Multi:{sMulti}";
+                return new RuleEval(done, cur, target, FormatRatio(Math.Max(best, cur), target, rule.Unit ?? "wins"), note);
+            }
+        }
+    }
+
+    private static RuleEval EvalOPowers(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV6XY xy)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int unlocked = Gen6Lv3OPowers.Count(idx => xy.OPower.GetState(idx) == OPowerFlagState.Unlocked);
+        int target = rule.Target ?? Gen6Lv3OPowers.Length;
+        bool done = unlocked >= target;
+        return new RuleEval(done, Math.Min(unlocked, target), target, FormatRatio(unlocked, target, rule.Unit ?? "O-Powers"));
+    }
+
+    private static RuleEval EvalSuperTraining(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV6XY xy)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? "all_30").ToLowerInvariant();
+        (int start, int end, int defaultTarget) = metric switch
+        {
+            "base_18" => (2, 19, 18),
+            "secret_12" => (20, 31, 12),
+            _ => (2, 31, 30),
+        };
+
+        int cleared = 0;
+        for (int i = start; i <= end; i++)
+        {
+            if (xy.SuperTrain.GetHolder1(i).Species > 0 || xy.SuperTrain.GetTime1(i) > 0f)
+                cleared++;
+        }
+
+        int target = rule.Target ?? defaultTarget;
+        bool done = cleared >= target;
+        return new RuleEval(done, Math.Min(cleared, target), target, FormatRatio(cleared, target, rule.Unit ?? "regimens"));
+    }
+
+    private static RuleEval EvalGen6Misc(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV6XY xy)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? string.Empty).ToLowerInvariant();
+        switch (metric)
+        {
+            case "lumiose_style":
+            {
+                int style = xy.Situation.Style;
+                int target = rule.Target ?? 255;
+                bool done = style >= target;
+                return new RuleEval(done, Math.Min(style, target), target, FormatRatio(style, target, rule.Unit ?? "style"));
+            }
+
+            case "chateau_rank":
+            {
+                ushort rank = xy.SUBE.ChateauRank;
+                int target = rule.Target ?? 5;
+                bool done = rank >= target;
+                string rankName = GetChateauRankName(rank);
+                return new RuleEval(done, Math.Min(rank, target), target, rankName, $"Rank {rank} / {target} · {xy.SUBE.ChateauPoints} pts");
+            }
+
+            case "kalos_born_454":
+            {
+                int nativeCount = 0;
+                foreach (int id in ctx.RegionalSpecies)
+                {
+                    if (ctx.Mythicals.Contains(id))
+                        continue;
+                    if (xy.Zukan.GetCaught((ushort)id))
+                        nativeCount++;
+                }
+
+                int target = rule.Target ?? 454;
+                bool done = nativeCount >= target;
+                int remaining = target - Math.Min(nativeCount, target);
+                string note = done
+                    ? "All 3 Kalos Gold Crowns earned"
+                    : $"{remaining} native Kalos-born species remaining";
+                return new RuleEval(done, Math.Min(nativeCount, target), target, FormatRatio(nativeCount, target, rule.Unit ?? "Kalos-born"), note);
+            }
+
+            case "vivillon_18":
+            {
+                var (startIndex, formCount) = xy.Zukan.GetFormIndex(666);
+                int regionalForms = Math.Min(18, (int)formCount);
+                int seen = 0;
+                for (int f = 0; f < regionalForms; f++)
+                {
+                    if (xy.Zukan.GetFormSeen(startIndex + f, false) || xy.Zukan.GetFormSeen(startIndex + f, true))
+                        seen++;
+                }
+
+                int target = rule.Target ?? 18;
+                bool done = seen >= target;
+                return new RuleEval(done, Math.Min(seen, target), target, FormatRatio(seen, target, rule.Unit ?? "patterns"));
+            }
+
+            default:
+                return new RuleEval(false, 0, 1, "Unknown metric");
+        }
     }
 
     private static RuleEval EvalComposite(EvalContext ctx, CheckRule rule)

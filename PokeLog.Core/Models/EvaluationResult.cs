@@ -30,13 +30,13 @@ public sealed class EvaluationResult
 
     public bool HasSprite =>
         !string.IsNullOrWhiteSpace(BadgeSprite)
-        || SpriteSpeciesId is >= 1 and <= 649
+        || SpriteSpeciesId is >= 1 and <= LivingDexReport.NationalTotal
         || !string.IsNullOrWhiteSpace(ItemSprite);
 
     public string? SpriteUri =>
         !string.IsNullOrWhiteSpace(BadgeSprite)
             ? $"badges/{BadgeSprite.ToLowerInvariant()}.png"
-            : SpriteSpeciesId is >= 1 and <= 649
+            : SpriteSpeciesId is >= 1 and <= LivingDexReport.NationalTotal
                 ? $"battle/{(SpriteShiny ? "shiny" : "regular")}/{SpriteSpeciesId.Value:D3}.png"
                 : !string.IsNullOrWhiteSpace(ItemSprite)
                     ? $"items/{ItemSprite.ToLowerInvariant()}.png"

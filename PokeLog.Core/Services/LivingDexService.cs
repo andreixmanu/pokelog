@@ -111,7 +111,8 @@ public sealed class LivingDexService
         <= 251 => 2,
         <= 386 => 3,
         <= 493 => 4,
-        _ => 5,
+        <= 649 => 5,
+        _ => 6,
     };
 
     private static IReadOnlyList<SpeciesCatalogItem> BuildCatalog()
@@ -119,7 +120,7 @@ public sealed class LivingDexService
         var strings = GameInfo.GetStrings("en");
         var speciesNames = strings.specieslist;
         var typeNames = strings.types;
-        var personal = PersonalTable.B2W2;
+        var personal = PersonalTable.XY;
 
         var list = new List<SpeciesCatalogItem>(LivingDexReport.NationalTotal);
         for (ushort species = 1; species <= LivingDexReport.NationalTotal; species++)

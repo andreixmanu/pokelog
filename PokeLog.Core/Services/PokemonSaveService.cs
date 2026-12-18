@@ -9,7 +9,7 @@ using PokeLog.Models;
 namespace PokeLog.Services;
 
 /// <summary>
-/// Loads Generation I–V Pokémon save files (.sav / .dsv) via PKHeX.Core
+/// Loads Generation I–VI Pokémon save files (.sav, .dsv, or 3DS main) via PKHeX.Core
 /// and translates them into PokéLog's clean SaveSnapshot and CompletionReport models.
 /// </summary>
 public sealed class PokemonSaveService
@@ -36,6 +36,8 @@ public sealed class PokemonSaveService
         "white",
         "black2",
         "white2",
+        "x",
+        "y",
     ];
 
     private static readonly BadgeDefinition[] FallbackHgssBadges =
@@ -80,7 +82,7 @@ public sealed class PokemonSaveService
     }
 
     /// <summary>
-    /// Loads a .sav or .dsv file via PKHeX.Core SaveUtil and returns a PKHeX-free SaveAnalysisResult.
+    /// Loads a .sav, .dsv, or 3DS main save file via PKHeX.Core SaveUtil and returns a PKHeX-free SaveAnalysisResult.
     /// Reads using FileShare.ReadWrite so saves held open by an emulator can be inspected safely.
     /// </summary>
     public SaveAnalysisResult LoadSave(string filePath, string? preferredGameId = null)
@@ -103,14 +105,14 @@ public sealed class PokemonSaveService
         string safeName = string.IsNullOrWhiteSpace(fileName) ? "save.sav" : fileName;
 
         if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, safeName) || sav is null)
-            throw new InvalidDataException("Unrecognized save format. Please select a valid Gen I–V Pokémon (.sav or .dsv) save file.");
+            throw new InvalidDataException("Unrecognized save format. Please select a valid Gen I–VI Pokémon (.sav, .dsv, or 3DS main) save file.");
 
         string? gameId = ResolveGameId(sav, safeName);
         if (gameId is null)
         {
             string detected = sav.Version != GameVersion.Invalid ? sav.Version.ToString() : sav.GetType().Name;
             throw new NotSupportedException(
-                $"Detected a {detected} save file. PokéLog supports Generation I–V mainline Pokémon saves.");
+                $"Detected a {detected} save file. PokéLog supports Generation I–VI mainline Pokémon saves.");
         }
 
         // A stored profile copy remembers which paired version it was imported as. Only honor the
@@ -161,6 +163,7 @@ public sealed class PokemonSaveService
         SAV4HGSS hgss => ResolvePairedVersion(hgss, filePath, GameVersion.HG, GameVersion.SS, "heartgold", "soulsilver", "silver"),
         SAV5BW bw => ResolvePairedVersion(bw, filePath, GameVersion.B, GameVersion.W, "black", "white", "white"),
         SAV5B2W2 b2w2 => ResolvePairedVersion(b2w2, filePath, GameVersion.B2, GameVersion.W2, "black2", "white2", "white"),
+        SAV6XY xy => xy.Version == GameVersion.Y ? "y" : "x",
         _ => null,
     };
 
@@ -330,6 +333,14 @@ public sealed class PokemonSaveService
                 $"{(frlg.SmallBlock.JoyfulJumpInRow >= 200 ? 1 : 0) + (frlg.SmallBlock.JoyfulBerriesInRow >= 200 ? 1 : 0)} / 2",
                 $"Pokémon Jump: {frlg.SmallBlock.JoyfulJumpInRow}/200 · Dodrio Berry Picking: {frlg.SmallBlock.JoyfulBerriesInRow}/200"),
 
+            SAV6XY xy => (
+                "Battle Maison",
+                $"{CompletionEvaluator.ReadMaisonBestSuperStreak(xy)}",
+                $"Battle Maison Best Super Streak across all 5 modes (50 for Gold Trainer Card)",
+                "Lumiose Style",
+                $"{xy.Situation.Style} / 255",
+                $"Lumiose City Style (255 max) · Battle Chateau: {CompletionEvaluator.GetChateauRankName(xy.SUBE.ChateauRank)}"),
+
             SAV5B2W2 b2w2 => (
                 "Medals",
                 $"{CompletionEvaluator.CountB2W2Medals(b2w2)} / 255",
@@ -394,6 +405,7 @@ public sealed class PokemonSaveService
 
         byte primaryMask = sav switch
         {
+            SAV6 sav6 => (byte)(sav6.Badges & 0xFF),
             SAV5 sav5 => (byte)(sav5.Misc.Badges & 0xFF),
             SAV4 sav4 => sav4.Badges,
             SAV3 sav3 => (byte)(sav3.Badges & 0xFF),
@@ -443,6 +455,8 @@ public sealed class PokemonSaveService
             "white" => "White",
             "black2" => "Black 2",
             "white2" => "White 2",
+            "x" => "X",
+            "y" => "Y",
             _ => manifest.Title,
         };
 
@@ -458,6 +472,7 @@ public sealed class PokemonSaveService
 
         int bp = sav switch
         {
+            SAV6 sav6 => sav6.BP,
             SAV4 sav4 => sav4.BP,
             SAV3E e => e.SmallBlock.BP,
             _ => 0,
@@ -474,6 +489,7 @@ public sealed class PokemonSaveService
 
         bool hasNationalDex = sav switch
         {
+            SAV6XY xy => xy.Zukan.IsNationalDexUnlocked,
             SAV5 sav5 => sav5.Zukan.IsNationalDexUnlocked,
             SAV4 sav4 => sav4.NationalDex,
             SAV3 sav3 => sav3.NationalDex,
@@ -484,6 +500,7 @@ public sealed class PokemonSaveService
 
         bool isGameClear = sav switch
         {
+            SAV6XY xy => xy.EventWork.GetEventFlag(2640) || xy.SecondsToFame > 0,
             SAV5 sav5 => sav5.EventWork.GetEventFlag(2400) || sav5.AdventureInfo.SecondsToFame > 0,
             SAV4 sav4 => sav4.GameClear,
             SAV3 sav3 => sav3.GetRecord((int)RecID3RuSa.ENTERED_HOF) > 0,
@@ -539,7 +556,7 @@ public sealed class PokemonSaveService
 
         for (ushort species = 1; species <= maxSpecies; species++)
         {
-            bool caught = sav.GetCaught(species);
+            bool caught = CompletionEvaluator.IsSpeciesCaught(sav, species);
             bool seen = sav.GetSeen(species) || caught;
             bool isMythical = mythicals.Contains(species);
             bool isRegional = regionalSet.Contains(species);

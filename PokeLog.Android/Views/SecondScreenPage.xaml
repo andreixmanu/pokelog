@@ -109,13 +109,13 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <!--  Supported Gen I–V Versions Showcase  -->
+                    <!--  Supported Gen I–VI Versions Showcase  -->
                     <Border Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}" Style="{StaticResource ElevatedCardStyle}">
                         <VerticalStackLayout Spacing="6">
                             <Label
                                 FontAttributes="Bold"
                                 FontSize="11"
-                                Text="SUPPORTED GENERATIONS (I–V · 20 GAMES)"
+                                Text="SUPPORTED GENERATIONS (I–VI · 22 GAMES)"
                                 TextColor="{StaticResource TextSecondaryColor}" />
                             <FlexLayout
                                 AlignItems="Center"
@@ -141,6 +141,8 @@
                                 <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/white.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
                                 <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/black2.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
                                 <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/white2.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
+                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/x.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
+                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/y.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
                             </FlexLayout>
                         </VerticalStackLayout>
                     </Border>

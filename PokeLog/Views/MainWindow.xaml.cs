@@ -129,8 +129,10 @@ public partial class MainWindow : FluentWindow
         foreach (string path in files)
         {
             string ext = Path.GetExtension(path);
-            if (ext.Equals(".sav", StringComparison.OrdinalIgnoreCase) ||
-                ext.Equals(".dsv", StringComparison.OrdinalIgnoreCase))
+            if (ext.Equals(".sav", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".dsv", StringComparison.OrdinalIgnoreCase)
+                || Path.GetFileName(path).Equals("main", StringComparison.OrdinalIgnoreCase)
+                || (string.IsNullOrEmpty(ext) && File.Exists(path) && new FileInfo(path).Length == 415_232))
             {
                 return path;
             }

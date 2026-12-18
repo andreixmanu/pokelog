@@ -98,11 +98,11 @@ public sealed class LivingDexEntry
 }
 
 /// <summary>
-/// Aggregated Living Dex (#001–#649) across every save stored in a profile.
+/// Aggregated Living Dex (#001–#721) across every save stored in a profile.
 /// </summary>
 public sealed class LivingDexReport
 {
-    public const int NationalTotal = 649;
+    public const int NationalTotal = 721;
 
     public required IReadOnlyList<LivingDexEntry> Entries { get; init; }
     public int SaveCount { get; init; }

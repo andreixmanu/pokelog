@@ -384,4 +384,119 @@ public sealed class MultiGameEvaluatorTests
         Assert.True(cRes.Report.ResultsById["crystal_odd_egg"].IsDone);
         Assert.True(cRes.Report.ResultsById["crystal_alph_chambers"].IsDone);
     }
+
+    [Fact]
+    public void XY_EvaluateGoldCard_KalosDex454_Maison_Chateau_Style_OPowers_SuperTraining_AndMegaStones()
+    {
+        var x = new SAV6XY { OT = "Calem", Version = GameVersion.X, Badges = 0xFF, BP = 420 };
+        x.EventWork.SetEventFlag(2640, true); // Hall of Fame
+        x.EventWork.SetWork(220, 3);          // National Dex + TMV Pass
+        x.Zukan.IsNationalDexUnlocked = true;
+
+        // 454 non-Mythical Kalos species: 453 native Kalos-born + 1 transferred from Gen 5 (#001 Bulbasaur)
+        var manifest = _service.LoadManifest("x");
+        var mythicals = manifest.MythicalSpeciesIds.ToHashSet();
+        foreach (int sp in manifest.RegionalSpeciesIds.Where(s => !mythicals.Contains(s)))
+        {
+            if (sp == 1)
+                x.Zukan.SetCaughtFlag((ushort)sp, GameVersion.B2);
+            else
+                x.Zukan.SetCaughtFlag((ushort)sp, GameVersion.X);
+        }
+
+        // Looker Ticket (712) in Key Items pouch + 27 Mega Stones in Items pouch (+ 1 held by party Lucario)
+        var bag = x.Inventory;
+        var keyPouch = bag.Pouches.First(p => p.Type == InventoryType.KeyItems);
+        keyPouch.Items[0] = new InventoryItem { Index = 712, Count = 1 };
+
+        var itemPouch = bag.Pouches.First(p => p.Type == InventoryType.Items);
+        int slot = 0;
+        for (int stoneId = 656; stoneId <= 683; stoneId++)
+        {
+            if (stoneId == 673)
+                continue;
+            itemPouch.Items[slot++] = new InventoryItem { Index = stoneId, Count = 1 };
+        }
+        bag.CopyTo(x);
+
+        var lucario = new PK6 { Species = 448, CurrentLevel = 50, HeldItem = 673, Nickname = "Lucario" };
+        x.SetPartySlotAtIndex(lucario, 0);
+
+        // Battle Maison: all 5 Super formats >= 50, Single = 200
+        x.Maison.SetMaisonStat(BattleStyle6.Single, streak: true, super: true, 200);
+        x.Maison.SetMaisonStat(BattleStyle6.Double, streak: true, super: true, 55);
+        x.Maison.SetMaisonStat(BattleStyle6.Triple, streak: true, super: true, 50);
+        x.Maison.SetMaisonStat(BattleStyle6.Rotation, streak: true, super: true, 52);
+        x.Maison.SetMaisonStat(BattleStyle6.Multi, streak: true, super: true, 60);
+
+        // Battle Chateau Grand Duke & Lumiose Style 255
+        x.SUBE.SetChateauByRank(5);
+        x.Situation.Style = 255;
+
+        // 4 Fine Dining Restaurants (9 perfect clears) & 5 Roller Skate Tricks
+        for (int fid = 487; fid <= 495; fid++)
+            x.EventWork.SetEventFlag(fid, true);
+        x.EventWork.SetEventFlag(2670, true);
+        x.EventWork.SetEventFlag(2672, true);
+        x.EventWork.SetEventFlag(2673, true);
+        x.EventWork.SetEventFlag(2675, true);
+        x.EventWork.SetWork(227, 1);
+
+        // All 30 Super Training Regimens (2..31) & all 17 Lv. 3 O-Powers
+        for (int i = 2; i <= 31; i++)
+            x.SuperTrain.SetTime1(i, 12.5f);
+        x.OPower.UnlockAll();
+
+        // 18 regional Vivillon forms
+        var (vivStart, _) = x.Zukan.GetFormIndex(666);
+        for (int f = 0; f < 18; f++)
+            x.Zukan.SetFormSeen(vivStart + f, false, true);
+
+        // Round-trip through raw 3DS extensionless `main` bytes (stamp standard Gen 6 BEEF magic at Length - 0x1F0)
+        byte[] mainBytes = x.Write().ToArray();
+        Assert.Equal(415_232, mainBytes.Length);
+        BinaryPrimitives.WriteUInt32LittleEndian(mainBytes.AsSpan(mainBytes.Length - 0x1F0, 4), 0x42454546u);
+        var xRes = _service.LoadSaveBytes(mainBytes, "main");
+
+        Assert.Equal("x", xRes.Snapshot.Trainer.GameId);
+        Assert.Equal("X", xRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(6, xRes.Snapshot.Trainer.Generation);
+        Assert.Equal(8, xRes.Snapshot.Trainer.TotalBadgeCount);
+        Assert.Equal(721, xRes.Snapshot.Pokedex.Entries.Count);
+        Assert.Equal(3, xRes.Report.OfficialTier.EarnedStarCount);
+        Assert.Equal(100.0, xRes.Report.OfficialTier.CompletionPercent);
+
+        // Foreign transferred #001 counts for Kalos Dex (454/454), while Kalos-Born Crown tracks native only (453/454)
+        Assert.True(xRes.Report.ResultsById["star_kalos_dex_454"].IsDone);
+        Assert.False(xRes.Report.ResultsById["dex_kalos_crowns"].IsDone);
+        Assert.Equal(453, xRes.Report.ResultsById["dex_kalos_crowns"].Current);
+
+        Assert.True(xRes.Report.ResultsById["story_looker_bureau"].IsDone);
+        Assert.True(xRes.Report.ResultsById["story_kiloude_tmv"].IsDone);
+        Assert.True(xRes.Report.ResultsById["maison_all_5_trophies"].IsDone);
+        Assert.True(xRes.Report.ResultsById["maison_100_streak"].IsDone);
+        Assert.True(xRes.Report.ResultsById["maison_200_streak"].IsDone);
+        Assert.True(xRes.Report.ResultsById["chateau_grand_duke"].IsDone);
+        Assert.True(xRes.Report.ResultsById["lumiose_max_style"].IsDone);
+        Assert.True(xRes.Report.ResultsById["lumiose_restaurants"].IsDone);
+        Assert.True(xRes.Report.ResultsById["lumiose_skate_tricks"].IsDone);
+        Assert.True(xRes.Report.ResultsById["super_training_base_18"].IsDone);
+        Assert.True(xRes.Report.ResultsById["super_training_secret_12"].IsDone);
+        Assert.True(xRes.Report.ResultsById["opowers_all_17_lv3"].IsDone);
+        Assert.True(xRes.Report.ResultsById["dex_vivillon_18"].IsDone);
+        Assert.True(xRes.Report.ResultsById["collect_mega_stones_28"].IsDone);
+        Assert.True(xRes.Report.ResultsById["battle_institute_master"].IsUnverified);
+        Assert.Equal("200", xRes.Snapshot.HighlightStat1Value);
+        Assert.Equal("255 / 255", xRes.Snapshot.HighlightStat2Value);
+
+        // Verify Pokémon Y detection & Yveltal (#717)
+        var y = new SAV6XY { OT = "Serena", Version = GameVersion.Y };
+        y.Zukan.SetCaughtFlag(717, GameVersion.Y);
+        byte[] yBytes = y.Write().ToArray();
+        BinaryPrimitives.WriteUInt32LittleEndian(yBytes.AsSpan(yBytes.Length - 0x1F0, 4), 0x42454546u);
+        var yRes = _service.LoadSaveBytes(yBytes, "main");
+        Assert.Equal("y", yRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Y", yRes.Snapshot.Trainer.GameVersionName);
+        Assert.True(yRes.Report.ResultsById["legend_yveltal"].IsDone);
+    }
 }

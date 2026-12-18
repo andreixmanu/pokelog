@@ -175,7 +175,7 @@
                         BorderBrush="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBorder}}"
                         Command="{Binding SetFilterCommand}"
                         CommandParameter="All"
-                        Content="All (649)"
+                        Content="All (721)"
                         Foreground="{Binding IsFilterAll, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
                     <Button
@@ -250,6 +250,14 @@
                         CommandParameter="Gen5"
                         Content="Gen V"
                         Foreground="{Binding IsFilterGen5, Converter={StaticResource PillSelectedToFg}}"
+                        Style="{StaticResource FilterPillButtonStyle}" />
+                    <Button
+                        Background="{Binding IsFilterGen6, Converter={StaticResource PillSelectedToBg}}"
+                        BorderBrush="{Binding IsFilterGen6, Converter={StaticResource PillSelectedToBorder}}"
+                        Command="{Binding SetFilterCommand}"
+                        CommandParameter="Gen6"
+                        Content="Gen VI"
+                        Foreground="{Binding IsFilterGen6, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
                 </WrapPanel>
             </StackPanel>

@@ -5,7 +5,7 @@
 <h1 align="center">PokéLog</h1>
 
 <p align="center">
-  Pokémon Gen I–V save file checker &amp; 100% completion tracker for Windows 11.
+  Pokémon Gen I–VI save file checker &amp; 100% completion tracker for Windows 11 and Android.
 </p>
 
 <p align="center">
@@ -15,9 +15,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5B041.svg" alt="MIT License" /></a>
 </p>
 
-**PokéLog** inspects raw `.sav` (GB/GBC 32 KB / GBA 128 KB / NDS 512 KB) and DeSmuME `.dsv` saves read-only across **all 20 Generation I–V mainline games** to track both **Official 100%** (4-Star Gold / 5-Star Black / 5-Rank Trainer Card) and **Absolute 100%** mastery progress. Download the standalone Windows `.exe` from [GitHub Releases](https://github.com/andreixmanu/pokelog/releases) or build from source below.
+**PokéLog** inspects raw `.sav` (GB/GBC 32 KB / GBA 128 KB / NDS 512 KB), DeSmuME `.dsv`, and decrypted 3DS `main` saves read-only across **22 Generation I–VI mainline games** to track both **Official 100%** (Gold / 4-Star / 5-Star / 5-Rank Trainer Card) and **Absolute 100%** mastery progress. Download the standalone Windows `.exe` from [GitHub Releases](https://github.com/andreixmanu/pokelog/releases) or build from source below.
 
-Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https://github.com/lepoco/wpfui), and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), PokéLog auto-detects the game version and evaluates every completion goal through declarative JSON manifests under [`PokeLog/Data/`](PokeLog/Data/).
+Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https://github.com/lepoco/wpfui), and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), PokéLog auto-detects the game version and evaluates every completion goal through declarative JSON manifests under [`PokeLog.Core/Data/`](PokeLog.Core/Data/).
 
 <p align="center">
   <img src="docs/screenshots/overview-heartgold.png" alt="PokéLog — Pokémon HeartGold Overview" width="100%" />
@@ -35,7 +35,7 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
     </td>
     <td width="50%">
       <img src="docs/screenshots/living-dex.png" alt="Global Living Dex with Details Drawer" width="100%" />
-      <p align="center"><sub><b>Global Living Dex (#001–#649)</b> — Cross-save Caught / Stored / Seen / Missing tracking with clickable Species Details drawer</sub></p>
+      <p align="center"><sub><b>Global Living Dex (#001–#721)</b> — Cross-save Caught / Stored / Seen / Missing tracking with clickable Species Details drawer</sub></p>
     </td>
   </tr>
   <tr>
@@ -55,7 +55,7 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
     </td>
     <td width="50%">
       <img src="docs/screenshots/landing.png" alt="Landing Drop Zone" width="100%" />
-      <p align="center"><sub><b>Landing Screen</b> — Read-only drag-and-drop for GBA/NDS <code>.sav</code> and DeSmuME <code>.dsv</code> saves</sub></p>
+      <p align="center"><sub><b>Landing Screen</b> — Read-only drag-and-drop for GB/GBA/NDS <code>.sav</code>, DeSmuME <code>.dsv</code>, and 3DS <code>main</code> saves</sub></p>
     </td>
   </tr>
 </table>
@@ -64,12 +64,11 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 
 ## What's New
 
+- **Generation VI — Pokémon X & Y (`SAV6XY`) Support:** Full 3DS `main` save support with Gold Trainer Card (3 upgrades: Hall of Fame, 454 Kalos Pokédex, Battle Maison 50-Win Super Streak), all 8 Kalos Gym Badges, Looker Bureau Epilogue, Kalos-Born Gold Crowns, National Dex 705/721 (Oval & Shiny Charms), 18 regional Vivillon patterns, all 5 Battle Maison Trophies + 100/200-win streaks, Battle Chateau Grand Duke/Duchess, all 28 XY Mega Stones (Bag + held items), Lumiose Style 255, 4 Fine Dining Restaurants, 5 Roller Skate Tricks, 30 Super Training Regimens, 17 Lv. 3 O-Powers, 100 TMs + 5 HMs, and `#650`–`#721` sprites!
 - **Multi-Save Profiles & Global Completion %:** Create and switch between named profiles (stored locally under `%LocalAppData%\PokeLog\profiles\`), keep one save per game per profile, update/overwrite a game save with one click as you keep playing (or refresh straight from its original file path), and track an overall completion percentage across all saves in each profile.
-- **Global Living Dex (`#001`–`#649`):** Aggregates Caught, Stored (Party/PC), Seen Only, and Missing Pokémon across every save in the active profile. Click any species tile to open the **Details** drawer showing which game saves own, caught, or saw that Pokémon (including Party/Box location, level, nickname, and Shiny status).
-- **Generation I & II (Kanto & Johto) Support:** Added **Pokémon Red, Blue, Yellow** (`SAV1`) and **Gold, Silver, Crystal** (`SAV2`), with Kanto/Johto Gym Badges, Legendary & static encounters, Yellow's Pikachu Friendship and Pikachu's Beach, Gen II 26-form Unown Dex, Ruins of Alph puzzles, Red at Mt. Silver, Crystal's GS Ball, Odd Egg and Buena's Blue Card, plus TM/HM and Key Item checklists. PokéLog now covers every mainline game from Gen I to Gen V!
-- **Full Generation V (Unova) Support:** Added **Pokémon Black, White, Black 2, and White 2** (`SAV5BW` / `SAV5B2W2`), including `#001`–`#649` National Pokédex sprites, all 10 Unova Gym Badges, Battle Subway, Pokémon Musical Props, Entralink Pass Powers, seasonal Deerling/Sawsbuck forms, Medal Rally (255 Medals), PWT brackets, Pokéstar Studios, Join Avenue, Black Tower / White Treehollow, and Unova Link Key System!
-- **Full Generation III & IV Support:** Covers Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold, and SoulSilver with paired-version detection and dedicated declarative completion manifests.
-- **Official Game Logos, Milestone Item Icons & Pokérus Badges:** Official transparent Gen I–V game logos on the landing screen and Trainer Card header, pixel-art item icons across all milestone categories, and Pokérus infected/cured indicators on Active Party cards.
+- **Global Living Dex (`#001`–`#721`):** Aggregates Caught, Stored (Party/PC), Seen Only, and Missing Pokémon across every save in the active profile. Click any species tile to open the **Details** drawer showing which game saves own, caught, or saw that Pokémon (including Party/Box location, level, nickname, and Shiny status).
+- **Generation I–V Full Coverage:** Covers Red, Blue, Yellow (`SAV1`), Gold, Silver, Crystal (`SAV2`), Ruby, Sapphire, Emerald, FireRed, LeafGreen (`SAV3`), Diamond, Pearl, Platinum, HeartGold, SoulSilver (`SAV4`), and Black, White, Black 2, White 2 (`SAV5`) with paired-version detection and declarative manifests.
+- **Official Game Logos, Milestone Item Icons & Pokérus Badges:** Official transparent Gen I–VI game logos on the landing screen and Trainer Card header, pixel-art item icons across all milestone categories, and Pokérus infected/cured indicators on Active Party cards.
 - **Clearer Pokédex Status Contrast:** Pokédex tiles distinguish **Caught** (gold highlight + Poké Ball), **Seen Only** (cool-blue highlight + eye icon), and **Missing** (dimmed silhouette) at a glance.
 - **Standalone Windows Executable:** Releases ship directly as a single-file `PokeLog.exe` with no installer required.
 
@@ -87,17 +86,18 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 | **Gen IV (Johto)** | **HeartGold**, **SoulSilver** | 5-Star Black Card, 16 Johto & Kanto Badges, Red at Mt. Silver | 493 National Dex, 28 Unown, 10 Frontier Prints, 40 Pokéathlon Trophies, 16 Gym Leader Dojo Rematches, 92 TMs + 8 HMs |
 | **Gen V (Unova)** | **Black**, **White** | 5-Rank White/Black Card (Story Clear, 636 Dex, 100 Musical Props, Entree Lv. 30/30, 49 Subway Wins), 8 Unova Badges | 649 National Dex, 8 Seasonal Deerling/Sawsbuck Forms, All 3 Super Subway Lines + 105/203 Streaks, Abyssal Ruins Relic Crown, 95 TMs + 6 HMs |
 | **Gen V (Unova Sequels)** | **Black 2**, **White 2** | 5-Rank Black/White Card (HoF, 636 Dex, 40 Pokéstar Movies, PWT Champions, Entree Lv. 30/30), 8 Unova Badges | 649 National Dex, 297 New Unova Dex (Oval & Shiny Charms), 255 Medal Rally, Black Tower / White Treehollow Area 10, All PWT Brackets, Join Avenue Rank 100, Unova Link Keys, 95 TMs + 6 HMs |
+| **Gen VI (Kalos)** | **X**, **Y** | Gold Trainer Card (Hall of Fame, 454 Kalos Dex, 50-Win Super Maison Streak), 8 Kalos Badges, Looker Bureau Epilogue | 705/721 National Dex (Oval & Shiny Charms), Kalos-Born Gold Crowns, 18 Vivillon Patterns, All 5 Maison Trophies + 100/200 Streaks, Battle Chateau Grand Duke/Duchess, 28 Mega Stones, Style 255, 4 Restaurants, 5 Skate Tricks, 30 Super Training Regimens, 17 Lv. 3 O-Powers, 100 TMs + 5 HMs |
 
 ---
 
 ## Features
 
 - **Multi-Save Profiles & Global Completion %:** Organize saves into named profiles (one save per game per profile), jump between games without re-dropping files, overwrite/refresh saves as you keep playing, and view an aggregate completion percentage per profile across Official 100% and Absolute 100% modes.
-- **Global Living Dex (`#001`–`#649`):** Cross-game Pokédex across all saves in the active profile with Caught / Stored / Seen Only / Missing counters, Gen I–V filters, and a clickable **Details** drawer listing every game save and Party/PC Box specimen for that species.
-- **Drag-and-Drop Multi-Game Inspection:** Drop GB/GBC `.sav` (32 KB), GBA `.sav` (128 KB), NDS `.sav` (512 KB), or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Version is auto-detected—including paired versions like Red/Blue, Gold/Silver, Diamond/Pearl, Ruby/Sapphire, FireRed/LeafGreen, Black/White, and Black 2/White 2—and original saves are never modified.
-- **Persistent Trainer Card Header:** Displays the active game's official logo, Trainer Name, Trainer ID, Playtime, Money, all 8 or 16 regional Gym Badge sprites (Kanto, Johto, Hoenn, Sinnoh, Unova), 4/5 Trainer Card Stars/Ranks, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
-- **Adaptive Overview Dashboard:** Completion ring, 4/5-Star Trainer Card progress strip, Active Party showcase with battle sprites (including Shiny, Pokérus infected/cured, and Shiny Leaf/Crown icons), game-specific telemetry tiles, and the 5 next closest milestones.
-- **Virtualized 151 / 251 / 386 / 493 / 649 Pokédex:** Sprite-first grid with clear Caught / Seen Only / Missing contrast, instant search by name, Dex number, or type, adaptive Regional & National filter pills, and **Icons / Battle** + **Shiny** sprite toggles.
+- **Global Living Dex (`#001`–`#721`):** Cross-game Pokédex across all saves in the active profile with Caught / Stored / Seen Only / Missing counters, Gen I–VI filters, and a clickable **Details** drawer listing every game save and Party/PC Box specimen for that species.
+- **Drag-and-Drop Multi-Game Inspection:** Drop GB/GBC `.sav` (32 KB), GBA `.sav` (128 KB), NDS `.sav` (512 KB), DeSmuME `.dsv`, or decrypted 3DS `main` files anywhere in the window (or use the file picker). Version is auto-detected—and original saves are never modified.
+- **Persistent Trainer Card Header:** Displays the active game's official logo, Trainer Name, Trainer ID, Playtime, Money, all 8 or 16 regional Gym Badge sprites (Kanto, Johto, Hoenn, Sinnoh, Unova, Kalos), 3/4/5 Trainer Card Stars/Ranks, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
+- **Adaptive Overview Dashboard:** Completion ring, 3/4/5-Star Trainer Card progress strip, Active Party showcase with battle sprites (including Shiny, Pokérus infected/cured, and Shiny Leaf/Crown icons), game-specific telemetry tiles, and the 5 next closest milestones.
+- **Virtualized 151 / 251 / 386 / 493 / 649 / 721 Pokédex:** Sprite-first grid with clear Caught / Seen Only / Missing contrast, instant search by name, Dex number, or type, adaptive Regional & National filter pills, and **Icons / Battle** + **Shiny** sprite toggles.
 - **Data-Driven Milestones:** Expandable category cards with Gym Badge, Legendary battle, and item sprites driven purely by JSON manifests.
 - **Honest Unverified Handling:** Any milestone whose save flag/offset cannot be verified directly from `PKHeX.Core` metadata is tagged `"unverified": true` and surfaced cleanly with an `UNVERIFIED` badge instead of guessing offsets.
 

@@ -84,13 +84,13 @@ public sealed partial class ProfileViewModel : ObservableObject
     private int _savedGamesCount;
 
     [ObservableProperty]
-    private string _savedGamesSummary = "0 / 20 games";
+    private string _savedGamesSummary = $"0 / {Services.PokemonSaveService.SupportedGameIds.Count} games";
 
     [ObservableProperty]
-    private string _livingDexCaughtDisplay = "0 / 649";
+    private string _livingDexCaughtDisplay = $"0 / {LivingDexReport.NationalTotal}";
 
     [ObservableProperty]
-    private string _livingDexSeenDisplay = "0 / 649";
+    private string _livingDexSeenDisplay = $"0 / {LivingDexReport.NationalTotal}";
 
     [ObservableProperty]
     private string _totalPlaytimeDisplay = "0h 00m";
@@ -157,7 +157,7 @@ public sealed partial class ProfileViewModel : ObservableObject
 
         SavedGamesCount = cards.Count;
         HasSavedGames = cards.Count > 0;
-        SavedGamesSummary = $"{cards.Count} / 20 games";
+        SavedGamesSummary = $"{cards.Count} / {Services.PokemonSaveService.SupportedGameIds.Count} games";
         ActiveTierLabel = isAbsoluteMode ? "Absolute 100%" : "Official 100%";
 
         double globalPct = cards.Count == 0

@@ -17,6 +17,7 @@ public enum LivingDexFilterMode
     Gen3,
     Gen4,
     Gen5,
+    Gen6,
 }
 
 public sealed class LivingDexTileItem(LivingDexEntry entry, string spriteUri, double spriteWidth, double spriteHeight)
@@ -34,7 +35,7 @@ public sealed class LivingDexRow(IReadOnlyList<LivingDexTileItem> items, int col
 }
 
 /// <summary>
-/// ViewModel for LivingDexPage: cross-save #001–#649 National Living Dex grid
+/// ViewModel for LivingDexPage: cross-save #001–#721 National Living Dex grid
 /// with filter pills, search, sprite toggles, and a species Details drawer.
 /// </summary>
 public sealed partial class LivingDexViewModel : ObservableObject
@@ -59,6 +60,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsFilterGen3))]
     [NotifyPropertyChangedFor(nameof(IsFilterGen4))]
     [NotifyPropertyChangedFor(nameof(IsFilterGen5))]
+    [NotifyPropertyChangedFor(nameof(IsFilterGen6))]
     private LivingDexFilterMode _activeFilter = LivingDexFilterMode.All;
 
     [ObservableProperty]
@@ -87,7 +89,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
     private string _caughtPercentDisplay = "0.0%";
 
     [ObservableProperty]
-    private string _counterDisplay = "0 / 649";
+    private string _counterDisplay = $"0 / {LivingDexReport.NationalTotal}";
 
     [ObservableProperty]
     private string _profileSummaryLabel = "No saves in profile yet";
@@ -117,6 +119,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
     public bool IsFilterGen3 => ActiveFilter == LivingDexFilterMode.Gen3;
     public bool IsFilterGen4 => ActiveFilter == LivingDexFilterMode.Gen4;
     public bool IsFilterGen5 => ActiveFilter == LivingDexFilterMode.Gen5;
+    public bool IsFilterGen6 => ActiveFilter == LivingDexFilterMode.Gen6;
     public bool IsIconSpritesMode => !UseBattleSprites;
 
     public Action<string>? OpenSourceGameAction { get; set; }
@@ -236,6 +239,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
             LivingDexFilterMode.Gen3 => 135,
             LivingDexFilterMode.Gen4 => 107,
             LivingDexFilterMode.Gen5 => 156,
+            LivingDexFilterMode.Gen6 => 72,
             _ => _allEntries.Count,
         };
         CounterDisplay = $"{filtered.Count} / {scopeTotal}";
@@ -260,6 +264,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
             LivingDexFilterMode.Gen3 => entry.Generation == 3,
             LivingDexFilterMode.Gen4 => entry.Generation == 4,
             LivingDexFilterMode.Gen5 => entry.Generation == 5,
+            LivingDexFilterMode.Gen6 => entry.Generation == 6,
             _ => true,
         };
 

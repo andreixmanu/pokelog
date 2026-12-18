@@ -529,7 +529,7 @@
                     <Label
                         FontSize="12.5"
                         HorizontalTextAlignment="Center"
-                        Text="Supports all 20 Gen I–V mainline games (.sav &amp; .dsv). Saves are read-only and never modified."
+                        Text="Supports all 22 Gen I–VI mainline games (.sav, .dsv &amp; 3DS main). Saves are read-only and never modified."
                         TextColor="{StaticResource TextSecondaryColor}" />
                 </VerticalStackLayout>
             </Border>

@@ -106,7 +106,7 @@ public enum DexEntryStatus
 }
 
 /// <summary>
-/// Single National Pokédex entry (#001–#649 depending on generation).
+/// Single National Pokédex entry (#001–#721 depending on generation).
 /// </summary>
 public sealed class DexEntry
 {
@@ -126,19 +126,19 @@ public sealed class DexEntry
 
     public string TypeDisplay => string.IsNullOrEmpty(Type2) || Type2 == Type1 ? Type1 : $"{Type1} / {Type2}";
 
-    public string IconSpriteUri => SpeciesId is >= 1 and <= 649
+    public string IconSpriteUri => SpeciesId is >= 1 and <= LivingDexReport.NationalTotal
         ? $"regular/{SpeciesId:D3}.png"
         : "egg.png";
 
-    public string IconShinySpriteUri => SpeciesId is >= 1 and <= 649
+    public string IconShinySpriteUri => SpeciesId is >= 1 and <= LivingDexReport.NationalTotal
         ? $"shiny/{SpeciesId:D3}.png"
         : "egg.png";
 
-    public string BattleSpriteUri => SpeciesId is >= 1 and <= 649
+    public string BattleSpriteUri => SpeciesId is >= 1 and <= LivingDexReport.NationalTotal
         ? $"battle/regular/{SpeciesId:D3}.png"
         : "egg.png";
 
-    public string BattleShinySpriteUri => SpeciesId is >= 1 and <= 649
+    public string BattleShinySpriteUri => SpeciesId is >= 1 and <= LivingDexReport.NationalTotal
         ? $"battle/shiny/{SpeciesId:D3}.png"
         : "egg.png";
 
@@ -177,7 +177,7 @@ public sealed class PokedexProgress
 }
 
 /// <summary>
-/// Summary of an active party Pokémon (decrypted PK3/PK4 mapped to clean model).
+/// Summary of an active party Pokémon (decrypted PKM mapped to clean model).
 /// </summary>
 public sealed class PartyMember
 {
@@ -205,13 +205,13 @@ public sealed class PartyMember
 
     public string IconSpriteUri => IsEgg
         ? "egg.png"
-        : SpeciesId is >= 1 and <= 649
+        : SpeciesId is >= 1 and <= LivingDexReport.NationalTotal
             ? $"{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
             : "egg.png";
 
     public string BattleSpriteUri => IsEgg
         ? "egg.png"
-        : SpeciesId is >= 1 and <= 649
+        : SpeciesId is >= 1 and <= LivingDexReport.NationalTotal
             ? $"battle/{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
             : "egg.png";
 
