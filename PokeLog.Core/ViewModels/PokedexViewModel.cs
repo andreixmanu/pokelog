@@ -114,7 +114,8 @@ public sealed partial class PokedexViewModel : ObservableObject
         NationalOfficialFilterLabel = $"National ({_officialNationalTotal})";
         NationalFullFilterLabel = $"National ({_maxSpeciesId})";
         SupportsUnownForms = progress.SupportsUnownForms;
-        UnownDisplay = $"Unown {progress.UnownFormsCaught}/28";
+        int unownTotal = progress.MaxSpeciesId <= 251 ? 26 : 28;
+        UnownDisplay = $"Unown {progress.UnownFormsCaught}/{unownTotal}";
         RebuildRows();
     }
 
@@ -172,12 +173,6 @@ public sealed partial class PokedexViewModel : ObservableObject
     private void ToggleShinySprites()
     {
         ShowShinySprites = !ShowShinySprites;
-    }
-
-    [RelayCommand]
-    private void ClearSearch()
-    {
-        SearchQuery = string.Empty;
     }
 
     partial void OnSearchQueryChanged(string value) => RebuildRows();

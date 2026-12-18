@@ -70,11 +70,17 @@ public sealed class ProfileService
 
         _store = loaded ?? new ProfileStore();
         _store.Profiles ??= [];
+        _store.Profiles.RemoveAll(p => p is null || !IsSafePathSegment(p.Id));
 
         foreach (var profile in _store.Profiles)
         {
+            profile.Name = NormalizeName(profile.Name, DefaultProfileName);
             profile.Saves ??= [];
-            profile.Saves.RemoveAll(s => !File.Exists(GetStoredSavePath(profile.Id, s)));
+            profile.Saves.RemoveAll(s =>
+                s is null
+                || string.IsNullOrWhiteSpace(s.GameId)
+                || !IsSafePathSegment(s.StoredFileName)
+                || !File.Exists(GetStoredSavePath(profile.Id, s)));
         }
 
         if (_store.Profiles.Count == 0)
@@ -116,9 +122,13 @@ public sealed class ProfileService
         var profile = GetProfile(profileId);
         _store.Profiles.Remove(profile);
 
-        string dir = GetProfileDirectory(profileId);
-        if (Directory.Exists(dir))
-            Directory.Delete(dir, recursive: true);
+        if (IsSafePathSegment(profileId))
+        {
+            string rootFull = Path.GetFullPath(_rootDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            string dirFull = Path.GetFullPath(GetProfileDirectory(profileId));
+            if (dirFull.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase) && Directory.Exists(dirFull))
+                Directory.Delete(dirFull, recursive: true);
+        }
 
         if (_store.Profiles.Count == 0)
             EnsureDefaultProfile();
@@ -157,7 +167,14 @@ public sealed class ProfileService
         if (!File.Exists(sourcePath))
             return ProfileSaveState.Differs;
 
-        return GetSaveState(profileId, gameId, ReadAllBytesShared(sourcePath));
+        try
+        {
+            return GetSaveState(profileId, gameId, PokemonSaveService.ReadAllBytesShared(sourcePath));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return ProfileSaveState.UpToDate;
+        }
     }
 
     /// <summary>
@@ -181,7 +198,7 @@ public sealed class ProfileService
     /// </summary>
     public ProfileSaveEntry ImportSave(string profileId, string sourcePath, SaveAnalysisResult analysis)
     {
-        byte[] data = ReadAllBytesShared(sourcePath);
+        byte[] data = PokemonSaveService.ReadAllBytesShared(sourcePath);
         return ImportSaveBytes(profileId, Path.GetFileName(sourcePath), data, analysis, originalFilePath: sourcePath);
     }
 
@@ -208,14 +225,15 @@ public sealed class ProfileService
         Directory.CreateDirectory(dir);
 
         var existing = FindSave(profileId, gameId);
-        if (existing is not null && !string.Equals(existing.StoredFileName, storedFileName, StringComparison.OrdinalIgnoreCase))
-        {
-            string oldPath = GetStoredSavePath(profileId, existing);
-            if (File.Exists(oldPath))
-                File.Delete(oldPath);
-        }
+        string? oldPathToDelete = existing is not null
+            && !string.Equals(existing.StoredFileName, storedFileName, StringComparison.OrdinalIgnoreCase)
+            ? GetStoredSavePath(profileId, existing)
+            : null;
 
+        // Write the new copy atomically before removing any prior extension copy so a failed write cannot lose data.
         WriteAtomically(Path.Combine(dir, storedFileName), data);
+        if (oldPathToDelete is not null && File.Exists(oldPathToDelete))
+            File.Delete(oldPathToDelete);
 
         // Importing the stored copy itself (e.g. re-saving an opened profile save) must keep the original source.
         bool isStoredCopy = existing is not null
@@ -337,11 +355,10 @@ public sealed class ProfileService
         File.Move(temp, path, overwrite: true);
     }
 
-    private static byte[] ReadAllBytesShared(string filePath)
-    {
-        using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        using var ms = new MemoryStream((int)Math.Min(fs.Length, int.MaxValue));
-        fs.CopyTo(ms);
-        return ms.ToArray();
-    }
+    private static bool IsSafePathSegment(string? segment) =>
+        !string.IsNullOrWhiteSpace(segment)
+        && segment is not "." and not ".."
+        && !segment.Contains(Path.DirectorySeparatorChar)
+        && !segment.Contains(Path.AltDirectorySeparatorChar)
+        && !segment.Contains("..", StringComparison.Ordinal);
 }

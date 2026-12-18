@@ -30,7 +30,17 @@ public sealed class AndroidSaveFilePicker : ISaveFilePicker
         intent.SetType("*/*");
         intent.PutExtra(Intent.ExtraTitle, title);
 
-        activity.StartActivityForResult(intent, MainActivity.PickSaveRequestCode);
+        try
+        {
+            activity.StartActivityForResult(intent, MainActivity.PickSaveRequestCode);
+        }
+        catch (Exception ex)
+        {
+            Interlocked.CompareExchange(ref _pendingPick, null, tcs);
+            return Task.FromException<PickedSaveFile?>(
+                new InvalidOperationException("No document picker is available on this Android device.", ex));
+        }
+
         return tcs.Task;
     }
 

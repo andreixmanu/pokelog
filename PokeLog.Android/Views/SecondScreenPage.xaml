@@ -59,7 +59,7 @@
             <VerticalStackLayout Spacing="8">
 
                 <!--  1. PROFILE / IDLE COMPANION VIEW  -->
-                <VerticalStackLayout IsVisible="{Binding IsProfileOrIdle}" Spacing="8">
+                <VerticalStackLayout IsVisible="{Binding DualScreen.IsProfileOrIdle}" Spacing="8">
                     <Border Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}" Style="{StaticResource ElevatedCardStyle}">
                         <VerticalStackLayout Spacing="8">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">

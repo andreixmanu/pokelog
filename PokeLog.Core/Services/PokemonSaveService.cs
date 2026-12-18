@@ -501,7 +501,6 @@ public sealed class PokemonSaveService
             Generation = manifest.Generation,
             MaxTrainerCardStars = manifest.MaxTrainerCardStars,
             GameVersionName = versionName,
-            IsHeartGold = manifest.GameId == "heartgold",
             IsMale = sav.Gender == 0,
             RivalName = rivalName,
             PlayedHours = sav.PlayedHours,
@@ -537,7 +536,6 @@ public sealed class PokemonSaveService
         int regionalCaught = 0;
         int regionalSeen = 0;
         int johto256Caught = 0;
-        int johto254Caught = 0;
 
         for (ushort species = 1; species <= maxSpecies; species++)
         {
@@ -552,12 +550,7 @@ public sealed class PokemonSaveService
                 nationalCaught++;
                 if (!isMythical) officialNationalCaught++;
                 if (isRegional && !isMythical) regionalCaught++;
-                if (isJohto)
-                {
-                    johto256Caught++;
-                    if (species is not (151 or 251))
-                        johto254Caught++;
-                }
+                if (isJohto) johto256Caught++;
             }
 
             if (seen)
@@ -605,8 +598,6 @@ public sealed class PokemonSaveService
             Official484Total = manifest.OfficialNationalTarget > 0
                 ? manifest.OfficialNationalTarget
                 : maxSpecies - mythicals.Count,
-            Johto256Caught = johto256Caught,
-            Johto254Caught = johto254Caught,
             SupportsUnownForms = manifest.SupportsUnownForms,
             UnownFormsCaught = manifest.SupportsUnownForms ? CompletionEvaluator.CountUnownForms(sav) : 0,
         };
@@ -711,7 +702,7 @@ public sealed class PokemonSaveService
         return reader.ReadToEnd();
     }
 
-    private static byte[] ReadAllBytesShared(string filePath)
+    internal static byte[] ReadAllBytesShared(string filePath)
     {
         using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         using var ms = new MemoryStream((int)Math.Min(fs.Length, int.MaxValue));

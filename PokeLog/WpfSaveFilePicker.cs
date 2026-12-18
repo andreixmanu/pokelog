@@ -22,18 +22,10 @@ public sealed class WpfSaveFilePicker : ISaveFilePicker
         if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.FileName))
             return Task.FromResult<PickedSaveFile?>(null);
 
-        byte[] bytes = ReadAllBytesShared(dialog.FileName);
+        byte[] bytes = PokemonSaveService.ReadAllBytesShared(dialog.FileName);
         return Task.FromResult<PickedSaveFile?>(new PickedSaveFile(
             Path.GetFileName(dialog.FileName),
             bytes,
             dialog.FileName));
-    }
-
-    private static byte[] ReadAllBytesShared(string filePath)
-    {
-        using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        using var ms = new MemoryStream((int)Math.Min(fs.Length, int.MaxValue));
-        fs.CopyTo(ms);
-        return ms.ToArray();
     }
 }

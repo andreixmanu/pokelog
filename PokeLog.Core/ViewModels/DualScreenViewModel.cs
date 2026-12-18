@@ -47,6 +47,7 @@ public sealed partial class DualScreenViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdleOwner))]
     [NotifyPropertyChangedFor(nameof(IsProfileOwner))]
+    [NotifyPropertyChangedFor(nameof(IsProfileOrIdle))]
     [NotifyPropertyChangedFor(nameof(IsLivingDexOwner))]
     [NotifyPropertyChangedFor(nameof(IsOverviewOwner))]
     [NotifyPropertyChangedFor(nameof(IsPokedexOwner))]
@@ -95,6 +96,7 @@ public sealed partial class DualScreenViewModel : ObservableObject
 
     public bool IsIdleOwner => CurrentOwner == SecondScreenOwner.Idle;
     public bool IsProfileOwner => CurrentOwner == SecondScreenOwner.Profile;
+    public bool IsProfileOrIdle => CurrentOwner is SecondScreenOwner.Profile or SecondScreenOwner.Idle;
     public bool IsLivingDexOwner => CurrentOwner == SecondScreenOwner.LivingDex;
     public bool IsOverviewOwner => CurrentOwner == SecondScreenOwner.Overview;
     public bool IsPokedexOwner => CurrentOwner == SecondScreenOwner.Pokedex;

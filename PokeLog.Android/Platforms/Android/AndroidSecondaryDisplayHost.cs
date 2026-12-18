@@ -122,7 +122,7 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
 
     public void SuspendForActivityPause()
     {
-        MainThread.BeginInvokeOnMainThread(() =>
+        RunOnMainThread(() =>
         {
             lock (_showGate)
             {
@@ -139,7 +139,7 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
 
     public void ResumeAfterActivityPause()
     {
-        MainThread.BeginInvokeOnMainThread(() =>
+        RunOnMainThread(() =>
         {
             var activity = Platform.CurrentActivity;
             var second = ResolveDisplay(activity);
@@ -165,6 +165,14 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
 
             RefreshMetricsAndOrientation(active: false, secondDisplay: null);
         });
+    }
+
+    private static void RunOnMainThread(Action action)
+    {
+        if (MainThread.IsMainThread)
+            action();
+        else
+            MainThread.BeginInvokeOnMainThread(action);
     }
 
     public void Dispose()
@@ -211,12 +219,6 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
                 _presentation = presentation;
                 _resumeAfterActivityPause = true;
                 IsActive = true;
-            }
-            catch (Java.Lang.Exception)
-            {
-                _mode.DisabledThisSession = true;
-                DismissPresentationLocked();
-                RefreshMetricsAndOrientation(active: false, secondDisplay: secondDisplay, notify: false);
             }
             catch (Exception)
             {

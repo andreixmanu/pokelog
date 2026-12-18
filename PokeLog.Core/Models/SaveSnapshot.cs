@@ -43,7 +43,6 @@ public sealed class TrainerProfile
     public int MaxTrainerCardStars { get; init; } = 5;
 
     public required string GameVersionName { get; init; }
-    public bool IsHeartGold { get; init; }
     public bool IsMale { get; init; }
     public string RivalName { get; init; } = string.Empty;
 
@@ -107,7 +106,7 @@ public enum DexEntryStatus
 }
 
 /// <summary>
-/// Single National Pokédex entry (#001–#386 in Gen 3, #001–#493 in Gen 4).
+/// Single National Pokédex entry (#001–#649 depending on generation).
 /// </summary>
 public sealed class DexEntry
 {
@@ -120,7 +119,6 @@ public sealed class DexEntry
     public bool IsRegional { get; init; }
     public bool IsJohto { get; init; }
     public bool IsMythical { get; init; }
-    public bool IsRequiredForOfficial484 => !IsMythical;
     public bool IsRequiredForOfficialNational => !IsMythical;
     public string RegionalName { get; init; } = "Johto";
     public required string Type1 { get; init; }
@@ -174,8 +172,6 @@ public sealed class PokedexProgress
     public int NationalSeen { get; init; }
     public int Official484Caught { get; init; }
     public int Official484Total { get; init; } = 484;
-    public int Johto256Caught { get; init; }
-    public int Johto254Caught { get; init; }
     public bool SupportsUnownForms { get; init; } = true;
     public int UnownFormsCaught { get; init; }
 }

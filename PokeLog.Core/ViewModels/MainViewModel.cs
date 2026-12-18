@@ -100,9 +100,6 @@ public sealed partial class MainViewModel : ObservableObject
     private int _earnedStarCount;
 
     [ObservableProperty]
-    private string _trainerCardColorLabel = "Normal Card";
-
-    [ObservableProperty]
     private string _officialModeTooltip = "Official 100% — In-game Trainer Card & League completion";
 
     [ObservableProperty]
@@ -202,46 +199,12 @@ public sealed partial class MainViewModel : ObservableObject
         if (data is null || data.Length == 0)
             return;
 
-        try
-        {
-            ErrorMessage = null;
-            StatusMessage = null;
-            ClearPendingOverwrite();
-
-            var analysis = _saveService.LoadSaveBytes(data, fileName, preferredGameId);
-            string gameId = analysis.Snapshot.Trainer.GameId;
-            var activeProfile = _profileService.ActiveProfile;
-            var state = _profileService.GetSaveState(activeProfile.Id, gameId, data);
-
-            if (state == ProfileSaveState.NotInProfile || (state == ProfileSaveState.Differs && overwriteIfExists))
-            {
-                _profileService.ImportSaveBytes(activeProfile.Id, fileName, data, analysis, originalFilePath: null);
-                _profileAnalyses[gameId] = analysis;
-                RefreshProfilePresentation();
-                StatusMessage = state == ProfileSaveState.NotInProfile
-                    ? $"Added {analysis.Snapshot.Trainer.GameVersionName} to {activeProfile.Name}."
-                    : $"Updated {analysis.Snapshot.Trainer.GameVersionName} in {activeProfile.Name}.";
-            }
-            else if (state == ProfileSaveState.Differs)
-            {
-                var existing = _profileService.FindSave(activeProfile.Id, gameId);
-                string when = existing is not null ? existing.UpdatedAt.ToString("MMM d, HH:mm") : "earlier";
-                _pendingOverwriteFileName = fileName;
-                _pendingOverwriteBytes = data;
-                _pendingOverwriteAnalysis = analysis;
-                PendingOverwriteMessage =
-                    $"{analysis.Snapshot.Trainer.GameVersionName} is already saved in {activeProfile.Name} (updated {when}). Overwrite it with this save?";
-                HasPendingOverwrite = true;
-            }
-
-            ApplyAnalysis(analysis);
-            UpdateActiveSaveRefreshState();
-            RefreshProfilePresentation();
-        }
-        catch (Exception ex)
-        {
-            ErrorMessage = ex.Message;
-        }
+        LoadAnalysisCore(
+            load: () => _saveService.LoadSaveBytes(data, fileName, preferredGameId),
+            fileName: fileName,
+            rawBytes: data,
+            originalFilePath: null,
+            overwriteIfExists: overwriteIfExists);
     }
 
     internal void LoadSaveFileInternal(string? filePath, bool overwriteIfExists, string? preferredGameId)
@@ -249,22 +212,42 @@ public sealed partial class MainViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(filePath))
             return;
 
+        LoadAnalysisCore(
+            load: () => _saveService.LoadSave(filePath, preferredGameId),
+            fileName: Path.GetFileName(filePath),
+            rawBytes: null,
+            originalFilePath: filePath,
+            overwriteIfExists: overwriteIfExists);
+    }
+
+    private void LoadAnalysisCore(
+        Func<SaveAnalysisResult> load,
+        string fileName,
+        byte[]? rawBytes,
+        string? originalFilePath,
+        bool overwriteIfExists)
+    {
         try
         {
             ErrorMessage = null;
             StatusMessage = null;
             ClearPendingOverwrite();
 
-            var analysis = _saveService.LoadSave(filePath, preferredGameId);
+            var analysis = load();
             string gameId = analysis.Snapshot.Trainer.GameId;
             var activeProfile = _profileService.ActiveProfile;
-            var state = _profileService.GetSaveState(activeProfile.Id, gameId, filePath);
+            var state = originalFilePath is not null
+                ? _profileService.GetSaveState(activeProfile.Id, gameId, originalFilePath)
+                : _profileService.GetSaveState(activeProfile.Id, gameId, rawBytes!);
 
             if (state == ProfileSaveState.NotInProfile || (state == ProfileSaveState.Differs && overwriteIfExists))
             {
-                _profileService.ImportSave(activeProfile.Id, filePath, analysis);
+                if (originalFilePath is not null)
+                    _profileService.ImportSave(activeProfile.Id, originalFilePath, analysis);
+                else
+                    _profileService.ImportSaveBytes(activeProfile.Id, fileName, rawBytes!, analysis, originalFilePath: null);
+
                 _profileAnalyses[gameId] = analysis;
-                RefreshProfilePresentation();
                 StatusMessage = state == ProfileSaveState.NotInProfile
                     ? $"Added {analysis.Snapshot.Trainer.GameVersionName} to {activeProfile.Name}."
                     : $"Updated {analysis.Snapshot.Trainer.GameVersionName} in {activeProfile.Name}.";
@@ -273,7 +256,9 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 var existing = _profileService.FindSave(activeProfile.Id, gameId);
                 string when = existing is not null ? existing.UpdatedAt.ToString("MMM d, HH:mm") : "earlier";
-                _pendingOverwritePath = filePath;
+                _pendingOverwritePath = originalFilePath;
+                _pendingOverwriteFileName = fileName;
+                _pendingOverwriteBytes = rawBytes;
                 _pendingOverwriteAnalysis = analysis;
                 PendingOverwriteMessage =
                     $"{analysis.Snapshot.Trainer.GameVersionName} is already saved in {activeProfile.Name} (updated {when}). Overwrite it with this save?";
@@ -371,12 +356,13 @@ public sealed partial class MainViewModel : ObservableObject
         HasSave = false;
         CanRefreshActiveSave = false;
         EarnedStarCount = 0;
-        TrainerCardColorLabel = "Normal Card";
         TrainerCardStarSlots.Clear();
         ClearPendingOverwrite();
         Overview.Clear();
         Pokedex.Clear();
         Milestones.Clear();
+        DualScreen.SelectedDexEntry = null;
+        DualScreen.SelectedMilestoneCategory = null;
         ErrorMessage = null;
         RefreshProfilePresentation();
         NavigationRequested?.Invoke(this, MainNavTarget.Profile);
@@ -586,25 +572,6 @@ public sealed partial class MainViewModel : ObservableObject
         OfficialModeTooltip = $"Official 100% — {official.TierSubtitle}";
         AbsoluteModeTooltip = $"Absolute 100% — {absolute.TierSubtitle}";
 
-        TrainerCardColorLabel = Trainer.Generation == 3
-            ? EarnedStarCount switch
-            {
-                >= 4 => "Gold Trainer Card",
-                3 => "Silver Trainer Card",
-                2 => "Copper Trainer Card",
-                1 => "Bronze Trainer Card",
-                _ => "Normal Card",
-            }
-            : EarnedStarCount switch
-            {
-                >= 5 => "Black Trainer Card",
-                4 => "Gold Trainer Card",
-                3 => "Silver Trainer Card",
-                2 => "Bronze Trainer Card",
-                1 => "Blue Trainer Card",
-                _ => "Normal Card",
-            };
-
         TrainerCardStarSlots.Clear();
         foreach (var star in official.TrainerCardStars)
         {
@@ -616,6 +583,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         Pokedex.Load(analysis.Snapshot.Pokedex);
+        DualScreen.SelectedDexEntry = analysis.Snapshot.Pokedex.Entries.FirstOrDefault();
         ApplyActiveTier();
         HasSave = true;
         SaveLoaded?.Invoke(this, EventArgs.Empty);
@@ -632,6 +600,8 @@ public sealed partial class MainViewModel : ObservableObject
         if (_currentAnalysis is null)
             return;
 
+        string? previousCategoryId = DualScreen.SelectedMilestoneCategory?.CategoryId;
+
         var tier = IsAbsoluteMode
             ? _currentAnalysis.Report.AbsoluteTier
             : _currentAnalysis.Report.OfficialTier;
@@ -639,6 +609,9 @@ public sealed partial class MainViewModel : ObservableObject
         ActiveTier = tier;
         Overview.Update(_currentAnalysis.Snapshot, tier);
         Milestones.Update(tier);
+
+        DualScreen.SelectedMilestoneCategory = Milestones.Categories.FirstOrDefault(c => c.CategoryId == previousCategoryId)
+            ?? Milestones.Categories.FirstOrDefault();
     }
 
     private void ReloadActiveProfileAnalyses()

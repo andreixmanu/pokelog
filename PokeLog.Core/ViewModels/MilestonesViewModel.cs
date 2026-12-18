@@ -31,7 +31,7 @@ public sealed partial class MilestoneCategoryGroupViewModel : ObservableObject
 
     public ObservableCollection<EvaluationResult> Items { get; } = [];
 
-    public MilestoneCategoryGroupViewModel(CategoryEvaluation evaluation)
+    public MilestoneCategoryGroupViewModel(CategoryEvaluation evaluation, string query = "", bool incompleteOnly = false)
     {
         CategoryId = evaluation.CategoryId;
         Name = evaluation.Name;
@@ -45,7 +45,7 @@ public sealed partial class MilestoneCategoryGroupViewModel : ObservableObject
         IsFullyCompleted = evaluation.IsFullyCompleted;
         _allItems = evaluation.Items;
 
-        ApplyFilter(string.Empty, false);
+        ApplyFilter(query, incompleteOnly);
     }
 
     public void ApplyFilter(string query, bool incompleteOnly)
@@ -76,7 +76,7 @@ public sealed partial class MilestoneCategoryGroupViewModel : ObservableObject
 }
 
 /// <summary>
-/// ViewModel for MilestonesPage: grouped expandable checklists driven entirely by heartgold.json.
+/// ViewModel for MilestonesPage: grouped expandable checklists driven by game manifests.
 /// </summary>
 public sealed partial class MilestonesViewModel : ObservableObject
 {
@@ -112,7 +112,7 @@ public sealed partial class MilestonesViewModel : ObservableObject
             ? $"{tier.UnverifiedCount} checklist entry(s) cannot be verified directly from PKHeX.Core metadata and are marked Unverified."
             : string.Empty;
 
-        RebuildCategories();
+        RebuildCategories(preserveExpanded: false);
     }
 
     public void Clear()
@@ -145,40 +145,29 @@ public sealed partial class MilestonesViewModel : ObservableObject
         ShowIncompleteOnly = !ShowIncompleteOnly;
     }
 
-    partial void OnSearchQueryChanged(string value) => ApplyFiltersToGroups();
+    partial void OnSearchQueryChanged(string value) => RebuildCategories(preserveExpanded: true);
 
-    partial void OnShowIncompleteOnlyChanged(bool value) => ApplyFiltersToGroups();
+    partial void OnShowIncompleteOnlyChanged(bool value) => RebuildCategories(preserveExpanded: true);
 
-    private void RebuildCategories()
+    private void RebuildCategories(bool preserveExpanded)
     {
-        Categories.Clear();
         if (_currentTier is null)
-            return;
-
-        foreach (var cat in _currentTier.Categories)
         {
-            var groupVm = new MilestoneCategoryGroupViewModel(cat);
-            groupVm.ApplyFilter(SearchQuery, ShowIncompleteOnly);
-            if (groupVm.VisibleItemCount > 0)
-                Categories.Add(groupVm);
+            Categories.Clear();
+            return;
         }
-    }
 
-    private void ApplyFiltersToGroups()
-    {
-        if (_currentTier is null)
-            return;
-
-        var expandedStates = Categories.ToDictionary(c => c.CategoryId, c => c.IsExpanded);
+        var expandedStates = preserveExpanded
+            ? Categories.ToDictionary(c => c.CategoryId, c => c.IsExpanded)
+            : null;
         Categories.Clear();
 
         foreach (var cat in _currentTier.Categories)
         {
-            var groupVm = new MilestoneCategoryGroupViewModel(cat);
-            if (expandedStates.TryGetValue(cat.CategoryId, out bool wasExpanded))
+            var groupVm = new MilestoneCategoryGroupViewModel(cat, SearchQuery, ShowIncompleteOnly);
+            if (expandedStates is not null && expandedStates.TryGetValue(cat.CategoryId, out bool wasExpanded))
                 groupVm.IsExpanded = wasExpanded;
 
-            groupVm.ApplyFilter(SearchQuery, ShowIncompleteOnly);
             if (groupVm.VisibleItemCount > 0)
                 Categories.Add(groupVm);
         }
