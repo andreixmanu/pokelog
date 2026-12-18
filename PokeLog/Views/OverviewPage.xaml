@@ -46,7 +46,7 @@
                     </Grid>
 
                     <!--  Tier Title & Ratio  -->
-                    <StackPanel Grid.Column="1" Margin="0,0,28,0" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Margin="0,0,20,0" VerticalAlignment="Center">
                         <TextBlock
                             FontFamily="{StaticResource DisplayFontFamily}"
                             FontSize="20"
@@ -85,40 +85,53 @@
                         Columns="4">
                         <Border
                             Margin="4,0"
-                            Padding="14,12"
+                            Padding="11,11"
                             Background="{StaticResource SurfaceInsetBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
                             CornerRadius="8">
                             <StackPanel>
-                                <TextBlock
-                                    FontFamily="{StaticResource MonoFontFamily}"
-                                    FontSize="18"
-                                    FontWeight="Bold"
-                                    Foreground="{StaticResource TextPrimaryBrush}"
-                                    Text="{Binding PokedexQuickDisplay}" />
+                                <Viewbox
+                                    Height="24"
+                                    HorizontalAlignment="Left"
+                                    Stretch="Uniform"
+                                    StretchDirection="DownOnly">
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoFontFamily}"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource TextPrimaryBrush}"
+                                        Text="{Binding PokedexQuickDisplay}" />
+                                </Viewbox>
                                 <TextBlock
                                     Margin="0,3,0,0"
                                     FontSize="11"
                                     Foreground="{StaticResource TextMutedBrush}"
-                                    Text="{Binding PokedexQuickLabel}" />
+                                    Text="{Binding PokedexQuickLabel}"
+                                    TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
 
                         <Border
                             Margin="4,0"
-                            Padding="14,12"
+                            Padding="11,11"
                             Background="{StaticResource SurfaceInsetBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
                             CornerRadius="8">
                             <StackPanel>
-                                <TextBlock
-                                    FontFamily="{StaticResource MonoFontFamily}"
-                                    FontSize="18"
-                                    FontWeight="Bold"
-                                    Foreground="{StaticResource HeartGoldAccentBrush}"
-                                    Text="{Binding BadgesQuickDisplay}" />
+                                <Viewbox
+                                    Height="24"
+                                    HorizontalAlignment="Left"
+                                    Stretch="Uniform"
+                                    StretchDirection="DownOnly">
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoFontFamily}"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource HeartGoldAccentBrush}"
+                                        Text="{Binding BadgesQuickDisplay}" />
+                                </Viewbox>
                                 <TextBlock
                                     Margin="0,3,0,0"
                                     FontSize="11"
@@ -129,47 +142,61 @@
 
                         <Border
                             Margin="4,0"
-                            Padding="14,12"
+                            Padding="11,11"
                             Background="{StaticResource SurfaceInsetBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
                             CornerRadius="8"
                             ToolTip="{Binding HighlightStat1Tooltip}">
                             <StackPanel>
-                                <TextBlock
-                                    FontFamily="{StaticResource MonoFontFamily}"
-                                    FontSize="18"
-                                    FontWeight="Bold"
-                                    Foreground="{StaticResource TextPrimaryBrush}"
-                                    Text="{Binding HighlightStat1Value}" />
+                                <Viewbox
+                                    Height="24"
+                                    HorizontalAlignment="Left"
+                                    Stretch="Uniform"
+                                    StretchDirection="DownOnly">
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoFontFamily}"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource TextPrimaryBrush}"
+                                        Text="{Binding HighlightStat1Value}" />
+                                </Viewbox>
                                 <TextBlock
                                     Margin="0,3,0,0"
                                     FontSize="11"
                                     Foreground="{StaticResource TextMutedBrush}"
-                                    Text="{Binding HighlightStat1Label}" />
+                                    Text="{Binding HighlightStat1Label}"
+                                    TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
 
                         <Border
                             Margin="4,0,0,0"
-                            Padding="14,12"
+                            Padding="11,11"
                             Background="{StaticResource SurfaceInsetBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
                             CornerRadius="8"
                             ToolTip="{Binding HighlightStat2Tooltip}">
                             <StackPanel>
-                                <TextBlock
-                                    FontFamily="{StaticResource MonoFontFamily}"
-                                    FontSize="18"
-                                    FontWeight="Bold"
-                                    Foreground="{StaticResource KantoAccentBrush}"
-                                    Text="{Binding HighlightStat2Value}" />
+                                <Viewbox
+                                    Height="24"
+                                    HorizontalAlignment="Left"
+                                    Stretch="Uniform"
+                                    StretchDirection="DownOnly">
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoFontFamily}"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource KantoAccentBrush}"
+                                        Text="{Binding HighlightStat2Value}" />
+                                </Viewbox>
                                 <TextBlock
                                     Margin="0,3,0,0"
                                     FontSize="11"
                                     Foreground="{StaticResource TextMutedBrush}"
-                                    Text="{Binding HighlightStat2Label}" />
+                                    Text="{Binding HighlightStat2Label}"
+                                    TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
                     </UniformGrid>

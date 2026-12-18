@@ -91,7 +91,7 @@ public partial class MainWindow : FluentWindow
         else if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Handled = true;
-            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon HeartGold .sav or .dsv file.";
+            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon .sav or .dsv file.";
         }
     }
 
