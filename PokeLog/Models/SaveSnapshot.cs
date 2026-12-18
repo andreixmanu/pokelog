@@ -9,6 +9,9 @@ public sealed class SaveSnapshot
     public required PokedexProgress Pokedex { get; init; }
     public required IReadOnlyList<PartyMember> Party { get; init; }
     public int PcPokemonCount { get; init; }
+
+    /// <summary>Every non-egg Pokémon stored in the party and PC boxes.</summary>
+    public IReadOnlyList<OwnedPokemon> OwnedPokemon { get; init; } = [];
     public int BattleTowerSinglesMaxStreak { get; init; }
     public int BattleTowerDoublesMaxStreak { get; init; }
     public uint PokeathlonGlobalScore { get; init; }

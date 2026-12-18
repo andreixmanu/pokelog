@@ -1,0 +1,120 @@
+namespace PokeLog.Models;
+
+/// <summary>
+/// A single Pokémon physically stored in a save (party or PC box).
+/// </summary>
+public sealed class OwnedPokemon
+{
+    public int SpeciesId { get; init; }
+    public string Nickname { get; init; } = string.Empty;
+    public bool IsNicknamed { get; init; }
+    public int Level { get; init; }
+    public bool IsShiny { get; init; }
+
+    /// <summary>0 = party, otherwise 1-based PC box number.</summary>
+    public int Box { get; init; }
+
+    public bool IsInParty => Box == 0;
+    public string LocationDisplay => IsInParty ? "Party" : $"Box {Box}";
+    public string LevelDisplay => $"Lv.{Level}";
+
+    public string Summary =>
+        $"{LocationDisplay} · {LevelDisplay}" +
+        (IsNicknamed && !string.IsNullOrWhiteSpace(Nickname) ? $" · \"{Nickname}\"" : string.Empty) +
+        (IsShiny ? " · Shiny" : string.Empty);
+}
+
+/// <summary>
+/// How a single profile save contributes to a Living Dex species.
+/// </summary>
+public sealed class LivingDexSource
+{
+    public required string GameId { get; init; }
+    public required string GameName { get; init; }
+    public string TrainerName { get; init; } = string.Empty;
+    public DexEntryStatus Status { get; init; }
+    public IReadOnlyList<OwnedPokemon> Specimens { get; init; } = [];
+
+    public string GameLogoUri => $"pack://application:,,,/Assets/Sprites/logos/{GameId.ToLowerInvariant()}.png";
+    public bool IsCaught => Status == DexEntryStatus.Caught;
+    public bool IsSeenOnly => Status == DexEntryStatus.SeenOnly;
+    public bool HasSpecimens => Specimens.Count > 0;
+    public bool HasShinySpecimen => Specimens.Any(s => s.IsShiny);
+
+    public string StatusLabel => Status switch
+    {
+        DexEntryStatus.Caught => "Caught",
+        DexEntryStatus.SeenOnly => "Seen",
+        _ => "Missing",
+    };
+
+    public string SpecimenSummary => Specimens.Count switch
+    {
+        0 => IsCaught ? "Registered, not currently stored" : "Seen only",
+        1 => "1 stored",
+        _ => $"{Specimens.Count} stored",
+    };
+}
+
+/// <summary>
+/// Cross-save Living Dex state for one species.
+/// </summary>
+public sealed class LivingDexEntry
+{
+    public int SpeciesId { get; init; }
+    public required string Name { get; init; }
+    public required string Type1 { get; init; }
+    public string? Type2 { get; init; }
+    public int Generation { get; init; }
+    public DexEntryStatus Status { get; init; }
+    public IReadOnlyList<LivingDexSource> Sources { get; init; } = [];
+
+    public string DexNumberDisplay => $"#{SpeciesId:D3}";
+    public string TypeDisplay => string.IsNullOrEmpty(Type2) || Type2 == Type1 ? Type1 : $"{Type1} / {Type2}";
+
+    public bool IsCaught => Status == DexEntryStatus.Caught;
+    public bool IsSeenOnly => Status == DexEntryStatus.SeenOnly;
+    public bool IsMissing => Status == DexEntryStatus.Missing;
+
+    public int OwnedCount => Sources.Sum(s => s.Specimens.Count);
+    public bool IsOwned => OwnedCount > 0;
+    public bool HasShiny => Sources.Any(s => s.HasShinySpecimen);
+    public int CaughtInSaves => Sources.Count(s => s.IsCaught);
+
+    public string StatusLabel => Status switch
+    {
+        DexEntryStatus.Caught => "Caught",
+        DexEntryStatus.SeenOnly => "Seen",
+        _ => "Missing",
+    };
+
+    public string IconSpriteUri => $"pack://application:,,,/Assets/Sprites/regular/{SpeciesId:D3}.png";
+    public string BattleSpriteUri => $"pack://application:,,,/Assets/Sprites/battle/regular/{SpeciesId:D3}.png";
+    public string BattleShinySpriteUri => $"pack://application:,,,/Assets/Sprites/battle/shiny/{SpeciesId:D3}.png";
+
+    public string TooltipText =>
+        $"{DexNumberDisplay} {Name} · {TypeDisplay} · {StatusLabel}" +
+        (Sources.Count > 0 ? $" · {Sources.Count} save(s)" : string.Empty);
+}
+
+/// <summary>
+/// Aggregated Living Dex (#001–#649) across every save stored in a profile.
+/// </summary>
+public sealed class LivingDexReport
+{
+    public const int NationalTotal = 649;
+
+    public required IReadOnlyList<LivingDexEntry> Entries { get; init; }
+    public int SaveCount { get; init; }
+
+    public int CaughtCount => Entries.Count(e => e.IsCaught);
+    public int SeenOnlyCount => Entries.Count(e => e.IsSeenOnly);
+    public int SeenCount => Entries.Count(e => !e.IsMissing);
+    public int MissingCount => Entries.Count(e => e.IsMissing);
+    public int OwnedCount => Entries.Count(e => e.IsOwned);
+    public int Total => Entries.Count;
+
+    public double CaughtPercent => Total == 0 ? 0.0 : (double)CaughtCount / Total * 100.0;
+
+    public static LivingDexReport Empty { get; } = new() { Entries = [], SaveCount = 0 };
+}
