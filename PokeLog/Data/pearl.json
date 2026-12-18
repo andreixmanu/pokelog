@@ -1,0 +1,1022 @@
+{
+  "gameId": "pearl",
+  "title": "Pokémon Pearl",
+  "version": "1.0.0",
+  "generation": 4,
+  "maxSpeciesId": 493,
+  "maxTrainerCardStars": 5,
+  "regionalDexName": "Sinnoh",
+  "regionalDexTarget": 150,
+  "officialNationalTarget": 484,
+  "supportsUnownForms": true,
+  "regionalSpeciesIds": [
+    387,
+    388,
+    389,
+    390,
+    391,
+    392,
+    393,
+    394,
+    395,
+    396,
+    397,
+    398,
+    399,
+    400,
+    401,
+    402,
+    403,
+    404,
+    405,
+    63,
+    64,
+    65,
+    129,
+    130,
+    406,
+    315,
+    407,
+    41,
+    42,
+    169,
+    74,
+    75,
+    76,
+    95,
+    208,
+    408,
+    409,
+    410,
+    411,
+    66,
+    67,
+    68,
+    54,
+    55,
+    412,
+    413,
+    414,
+    265,
+    266,
+    267,
+    268,
+    269,
+    415,
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422,
+    423,
+    214,
+    190,
+    424,
+    425,
+    426,
+    427,
+    428,
+    92,
+    93,
+    94,
+    200,
+    429,
+    198,
+    430,
+    431,
+    432,
+    118,
+    119,
+    339,
+    340,
+    433,
+    358,
+    434,
+    435,
+    307,
+    308,
+    436,
+    437,
+    77,
+    78,
+    438,
+    185,
+    439,
+    122,
+    440,
+    113,
+    242,
+    173,
+    35,
+    36,
+    441,
+    172,
+    25,
+    26,
+    163,
+    164,
+    442,
+    443,
+    444,
+    445,
+    446,
+    143,
+    201,
+    447,
+    448,
+    194,
+    195,
+    278,
+    279,
+    203,
+    449,
+    450,
+    298,
+    183,
+    184,
+    451,
+    452,
+    453,
+    454,
+    455,
+    223,
+    224,
+    456,
+    457,
+    72,
+    73,
+    349,
+    350,
+    458,
+    226,
+    459,
+    460,
+    215,
+    461,
+    480,
+    481,
+    482,
+    483,
+    484,
+    490
+  ],
+  "mythicalSpeciesIds": [
+    151,
+    251,
+    385,
+    386,
+    489,
+    490,
+    491,
+    492,
+    493
+  ],
+  "badges": [
+    {
+      "name": "Coal",
+      "leader": "Roark",
+      "region": "Sinnoh",
+      "shortCode": "COL",
+      "bitIndex": 0,
+      "isSecondary": false
+    },
+    {
+      "name": "Forest",
+      "leader": "Gardenia",
+      "region": "Sinnoh",
+      "shortCode": "FOR",
+      "bitIndex": 1,
+      "isSecondary": false
+    },
+    {
+      "name": "Cobble",
+      "leader": "Maylene",
+      "region": "Sinnoh",
+      "shortCode": "CBL",
+      "bitIndex": 2,
+      "isSecondary": false
+    },
+    {
+      "name": "Fen",
+      "leader": "Crasher Wake",
+      "region": "Sinnoh",
+      "shortCode": "FEN",
+      "bitIndex": 3,
+      "isSecondary": false
+    },
+    {
+      "name": "Relic",
+      "leader": "Fantina",
+      "region": "Sinnoh",
+      "shortCode": "RLC",
+      "bitIndex": 4,
+      "isSecondary": false
+    },
+    {
+      "name": "Mine",
+      "leader": "Byron",
+      "region": "Sinnoh",
+      "shortCode": "MIN",
+      "bitIndex": 5,
+      "isSecondary": false
+    },
+    {
+      "name": "Icicle",
+      "leader": "Candice",
+      "region": "Sinnoh",
+      "shortCode": "ICL",
+      "bitIndex": 6,
+      "isSecondary": false
+    },
+    {
+      "name": "Beacon",
+      "leader": "Volkner",
+      "region": "Sinnoh",
+      "shortCode": "BCN",
+      "bitIndex": 7,
+      "isSecondary": false
+    }
+  ],
+  "tiers": [
+    {
+      "id": "official_100",
+      "name": "Official 100%",
+      "subtitle": "5-Star Black Trainer Card, 8 Sinnoh Badges & Stark Mountain Quest",
+      "includesTiers": [
+        "official_100"
+      ]
+    },
+    {
+      "id": "absolute_100",
+      "name": "Absolute 100%",
+      "subtitle": "Official 100% + 493 National Dex, 28 Unown, All 5 Master Contests, Legendaries, Pokétch & Collectibles",
+      "includesTiers": [
+        "official_100",
+        "absolute_100"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "trainer_card_stars",
+      "name": "5-Star Black Trainer Card",
+      "description": "The five official stars required to unlock the Black Trainer Card in Pokémon Pearl.",
+      "icon": "Star24",
+      "items": [
+        {
+          "id": "star_hall_of_fame",
+          "title": "Hall of Fame Entry",
+          "description": "Defeat the Sinnoh Elite Four and Champion Cynthia.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 1,
+          "rule": {
+            "type": "hall_of_fame",
+            "flagId": 2404
+          }
+        },
+        {
+          "id": "star_master_contest",
+          "title": "Master Rank Super Contest",
+          "description": "Win any Master Rank Super Contest in Hearthome City.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 2,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 2408
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2409
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2410
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2411
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2412
+              },
+              {
+                "type": "pokemon_scan",
+                "predicate": "g4_master_contest_any",
+                "target": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "star_underground_flag",
+          "title": "Underground Platinum Flag",
+          "description": "Capture 50 Secret Base flags in the Sinnoh Underground.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 3,
+          "rule": {
+            "type": "underground",
+            "target": 50,
+            "unit": "flags"
+          }
+        },
+        {
+          "id": "star_battle_tower_100",
+          "title": "Battle Tower 100-Win Streak",
+          "description": "Achieve a 100-win streak in Battle Tower Singles or Doubles.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 4,
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "tower_100_streak",
+            "target": 100,
+            "unit": "wins"
+          }
+        },
+        {
+          "id": "star_national_dex_484",
+          "title": "National Pokédex (484/493)",
+          "description": "Catch all 484 non-Mythical Pokémon (excludes the 9 Mythicals).",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 5,
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_official",
+            "target": 484,
+            "unit": "caught"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gym_badges",
+      "name": "Sinnoh Gym Badges",
+      "description": "All 8 Sinnoh Pokémon League Gym Badges.",
+      "icon": "Ribbon24",
+      "items": [
+        {
+          "id": "badge_all_8",
+          "title": "All 8 Sinnoh Badges",
+          "description": "Earn all 8 Sinnoh Gym Badges.",
+          "tier": "official_100",
+          "group": "Summary",
+          "rule": {
+            "type": "badge",
+            "region": "sinnoh",
+            "target": 8,
+            "unit": "badges"
+          }
+        },
+        {
+          "id": "badge_coal",
+          "title": "Coal Badge (Roark)",
+          "description": "Defeat Gym Leader Roark to earn the Coal Badge.",
+          "tier": "official_100",
+          "group": "Sinnoh Badges",
+          "badgeSprite": "coal",
+          "rule": {
+            "type": "badge",
+            "region": "sinnoh",
+            "bitIndex": 0
+          }
+        },
+        {
+          "id": "badge_forest",
+          "title": "Forest Badge (Gardenia)",
+          "description": "Defeat Gym Leader Gardenia to earn the Forest Badge.",
+          "tier": "official_100",
+          "group": "Sinnoh Badges",
+          "badgeSprite": "forest",
+          "rule": {
+            "type": "badge",
+            "region": "sinnoh",
+            "bitIndex": 1
+          }
+        },
+        {
+          "id": "badge_cobble",
+          "title": "Cobble Badge (Maylene)",
+          "description": "Defeat Gym Leader Maylene to earn the Cobble Badge.",
+          "tier": "official_100",
+          "group": "Sinnoh Badges",
+          "badgeSprite": "cobble",
+          "rule": {
+            "type": "badge",
+            "region": "sinnoh",
+            "bitIndex": 2
+          }
+        },
+        {
+          "id": "badge_fen",
+          "title": "Fen Badge (Crasher Wake)",
+          "description": "Defeat Gym Leader Crasher Wake to earn the Fen Badge.",
+          "tier": "official_100",
+          "group": "Sinnoh Badges",
+          "badgeSprite": "fen",
+          "rule": {
+            "type": "badge",
+            "region": "sinnoh",
+            "bitIndex": 3
+          }
+        },
+        {
+          "id": "badge_relic",
+          "title": "Relic Badge (Fantina)",
+          "description": "Defeat Gym Leader Fantina to earn the Relic Badge.",
+          "tier": "official_100",
+          "group": "Sinnoh Badges",
+          "badgeSprite": "relic",
+          "rule": {
+            "type": "badge",
+            "region": "sinnoh",
+            "bitIndex": 4
+          }
+        },
+        {
+          "id": "badge_mine",
+          "title": "Mine Badge (Byron)",
+          "description": "Defeat Gym Leader Byron to earn the Mine Badge.",
+          "tier": "official_100",
+          "group": "Sinnoh Badges",
+          "badgeSprite": "mine",
+          "rule": {
+            "type": "badge",
+            "region": "sinnoh",
+            "bitIndex": 5
+          }
+        },
+        {
+          "id": "badge_icicle",
+          "title": "Icicle Badge (Candice)",
+          "description": "Defeat Gym Leader Candice to earn the Icicle Badge.",
+          "tier": "official_100",
+          "group": "Sinnoh Badges",
+          "badgeSprite": "icicle",
+          "rule": {
+            "type": "badge",
+            "region": "sinnoh",
+            "bitIndex": 6
+          }
+        },
+        {
+          "id": "badge_beacon",
+          "title": "Beacon Badge (Volkner)",
+          "description": "Defeat Gym Leader Volkner to earn the Beacon Badge.",
+          "tier": "official_100",
+          "group": "Sinnoh Badges",
+          "badgeSprite": "beacon",
+          "rule": {
+            "type": "badge",
+            "region": "sinnoh",
+            "bitIndex": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "story_bosses_legendaries",
+      "name": "Post-Game, Legendaries & Gifts",
+      "description": "Stark Mountain, Tower Tycoon Palmer, Palkia, Lake Trio, Heatran, Giratina, Cresselia, Regigigas, and gifts.",
+      "icon": "Flash24",
+      "items": [
+        {
+          "id": "story_stark_mountain",
+          "title": "Stark Mountain Quest",
+          "description": "Escort Buck to the Magma Stone chamber and finish the Stark Mountain story.",
+          "tier": "official_100",
+          "group": "Post-Game",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 214
+          }
+        },
+        {
+          "id": "boss_palmer_21",
+          "title": "Tower Tycoon Palmer (21-Win Streak)",
+          "description": "Defeat Palmer at 21 Battle Tower wins to earn the Ability Ribbon.",
+          "tier": "absolute_100",
+          "group": "Battle Tower",
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "pokemon_scan",
+                "predicate": "ability_ribbon_21"
+              },
+              {
+                "type": "battle_frontier",
+                "metric": "tower_streak",
+                "target": 21,
+                "unit": "wins"
+              }
+            ]
+          }
+        },
+        {
+          "id": "boss_palmer_49",
+          "title": "Tower Tycoon Palmer (49-Win Streak)",
+          "description": "Defeat Palmer's legendary team at 49 wins for the Great Ability Ribbon.",
+          "tier": "absolute_100",
+          "group": "Battle Tower",
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "pokemon_scan",
+                "predicate": "great_ability_ribbon_49"
+              },
+              {
+                "type": "battle_frontier",
+                "metric": "tower_streak",
+                "target": 49,
+                "unit": "wins"
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_palkia",
+          "title": "Palkia (Spear Pillar)",
+          "description": "Capture Palkia (Lv. 47) atop Spear Pillar and claim the Lustrous Orb.",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 484,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 351
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 484
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_uxie",
+          "title": "Uxie (Acuity Cavern)",
+          "description": "Capture Uxie (Lv. 50) in Lake Acuity Cavern.",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 480,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 295
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 480
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_mesprit",
+          "title": "Mesprit (Roaming Sinnoh)",
+          "description": "Meet Mesprit at Lake Verity and catch it roaming Sinnoh.",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 481,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 481
+          }
+        },
+        {
+          "id": "legend_azelf",
+          "title": "Azelf (Valor Cavern)",
+          "description": "Capture Azelf (Lv. 50) in Lake Valor Cavern.",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 482,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 294
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 482
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_heatran",
+          "title": "Heatran (Stark Mountain)",
+          "description": "Capture Heatran (Lv. 70) in Stark Mountain after Buck's quest.",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 485,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 288
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 485
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_giratina",
+          "title": "Giratina (Turnback Cave)",
+          "description": "Navigate Turnback Cave and capture Giratina (Lv. 70).",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 487,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 289
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 487
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_cresselia",
+          "title": "Cresselia (Roaming Sinnoh)",
+          "description": "Visit Fullmoon Island and catch roaming Cresselia (Lv. 50).",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 488,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 488
+          }
+        },
+        {
+          "id": "legend_regigigas",
+          "title": "Regigigas (Snowpoint Temple)",
+          "description": "Bring the three Regis to Snowpoint Temple B5F and capture Regigigas (Lv. 70).",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 486,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 283
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 486
+              }
+            ]
+          }
+        },
+        {
+          "id": "static_rotom",
+          "title": "Rotom (Old Chateau TV)",
+          "description": "Capture Rotom (Lv. 15) from the Old Chateau television at night.",
+          "tier": "absolute_100",
+          "group": "Static & Gifts",
+          "spriteSpeciesId": 479,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 329
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 479
+              }
+            ]
+          }
+        },
+        {
+          "id": "static_spiritomb",
+          "title": "Spiritomb (Hallowed Tower)",
+          "description": "Catch Spiritomb (Lv. 25) at Route 209 Hallowed Tower.",
+          "tier": "absolute_100",
+          "group": "Static & Gifts",
+          "spriteSpeciesId": 442,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 442
+          }
+        },
+        {
+          "id": "gift_bebe_eevee",
+          "title": "Bebe's Eevee (Hearthome City)",
+          "description": "Receive Eevee from Bebe after obtaining the National Pokédex.",
+          "tier": "absolute_100",
+          "group": "Static & Gifts",
+          "spriteSpeciesId": 133,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 305
+          }
+        },
+        {
+          "id": "gift_riley_riolu",
+          "title": "Riley's Riolu Egg (Iron Island)",
+          "description": "Clear Iron Island with Riley to receive the Riolu Egg.",
+          "tier": "absolute_100",
+          "group": "Static & Gifts",
+          "spriteSpeciesId": 447,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 229
+          }
+        },
+        {
+          "id": "gift_happiny_egg",
+          "title": "Hearthome Happiny Egg",
+          "description": "Receive the Happiny Egg from the Hiker at Hearthome Gate.",
+          "tier": "absolute_100",
+          "group": "Static & Gifts",
+          "spriteSpeciesId": 440,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "pokedex_contests_ribbons",
+      "name": "Pokédex, Super Contests & Ribbons",
+      "description": "Sinnoh 150, National 493, 28 Unown, all 5 Master Super Contests, and Resort Area Ribbon Syndicate.",
+      "icon": "Trophy24",
+      "items": [
+        {
+          "id": "dex_sinnoh_150",
+          "title": "Sinnoh Pokédex (150 Seen)",
+          "description": "See all 150 original Sinnoh species to unlock the National Pokédex.",
+          "tier": "absolute_100",
+          "group": "Pokédex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "regional_official",
+            "mode": "seen",
+            "target": 150,
+            "unit": "seen"
+          }
+        },
+        {
+          "id": "dex_national_493",
+          "title": "Full National Pokédex (493/493)",
+          "description": "Catch all 493 Generation I–IV Pokémon including all 9 Mythicals.",
+          "tier": "absolute_100",
+          "group": "Pokédex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_all",
+            "target": 493,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "dex_unown_28",
+          "title": "All 28 Unown Forms (Solaceon Ruins)",
+          "description": "Register all 28 Unown forms (A–Z, !, ?) in the Pokédex.",
+          "tier": "absolute_100",
+          "group": "Pokédex",
+          "spriteSpeciesId": 201,
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "unown_forms",
+            "target": 28,
+            "unit": "forms"
+          }
+        },
+        {
+          "id": "contests_master_all_5",
+          "title": "All 5 Master Rank Super Contests",
+          "description": "Win Master Rank in Cool, Beauty, Cute, Smart, and Tough to hang all 5 Contest Hall portraits.",
+          "tier": "absolute_100",
+          "group": "Super Contests",
+          "rule": {
+            "type": "composite",
+            "operator": "all_of",
+            "unit": "categories",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 2408
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2409
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2410
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2411
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2412
+              }
+            ]
+          }
+        },
+        {
+          "id": "contests_20_ribbons",
+          "title": "All 20 Super Contest Ribbons",
+          "description": "Collect Normal, Great, Ultra, and Master ribbons across all 5 categories.",
+          "tier": "absolute_100",
+          "group": "Super Contests",
+          "rule": {
+            "type": "pokemon_scan",
+            "predicate": "g4_contest_ribbons",
+            "target": 20,
+            "unit": "ribbons"
+          }
+        },
+        {
+          "id": "ribbon_syndicate",
+          "title": "Ribbon Syndicate Access (10+ Ribbons)",
+          "description": "Have a Pokémon with at least 10 ribbons to enter the Resort Area Ribbon Syndicate.",
+          "tier": "absolute_100",
+          "group": "Ribbons",
+          "rule": {
+            "type": "pokemon_scan",
+            "predicate": "ribbon_syndicate_10",
+            "target": 10,
+            "unit": "ribbons"
+          }
+        },
+        {
+          "id": "ribbons_syndicate_luxury",
+          "title": "Gorgeous, Royal & Gorgeous Royal Ribbons",
+          "description": "Purchase all three luxury ribbons inside the Ribbon Syndicate.",
+          "tier": "absolute_100",
+          "group": "Ribbons",
+          "rule": {
+            "type": "pokemon_scan",
+            "predicate": "gorgeous_royal_ribbons",
+            "target": 3,
+            "unit": "ribbons"
+          }
+        },
+        {
+          "id": "ribbon_footprint",
+          "title": "Dr. Footstep Footprint Ribbon",
+          "description": "Earn the Footprint Ribbon on Route 213 at maximum friendship.",
+          "tier": "absolute_100",
+          "group": "Ribbons",
+          "rule": {
+            "type": "pokemon_scan",
+            "predicate": "footprint_ribbon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "collectibles",
+      "name": "Pokétch, TMs, HMs & Collectibles",
+      "description": "Pokétch applications, 92 TMs, 8 HMs, 16 Arceus Plates, and permanent Sinnoh key tools.",
+      "icon": "Backpack24",
+      "items": [
+        {
+          "id": "poketch_23_ingame",
+          "title": "Pokétch Apps (23 In-Game)",
+          "description": "Collect all 23 obtainable in-game Pokétch applications.",
+          "tier": "absolute_100",
+          "group": "Pokétch",
+          "rule": {
+            "type": "poketch",
+            "metric": "in_game_23",
+            "target": 23,
+            "unit": "apps"
+          }
+        },
+        {
+          "id": "poketch_25_all",
+          "title": "Pokétch Apps (All 25 incl. Event)",
+          "description": "Unlock all 25 Pokétch applications including Stopwatch & Alarm Clock.",
+          "tier": "absolute_100",
+          "group": "Pokétch",
+          "rule": {
+            "type": "poketch",
+            "metric": "all_25",
+            "target": 25,
+            "unit": "apps"
+          }
+        },
+        {
+          "id": "bag_92_tms",
+          "title": "All 92 TMs (TM01–TM92)",
+          "description": "Own all 92 Gen IV Technical Machines in the TM/HM pocket.",
+          "tier": "absolute_100",
+          "group": "TMs & HMs",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "tmhms",
+            "rangeStart": 328,
+            "rangeEnd": 419,
+            "target": 92,
+            "unit": "TMs"
+          }
+        },
+        {
+          "id": "bag_8_hms",
+          "title": "All 8 HMs (HM01–HM08)",
+          "description": "Obtain Cut, Fly, Surf, Strength, Defog, Rock Smash, Waterfall, and Rock Climb.",
+          "tier": "absolute_100",
+          "group": "TMs & HMs",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "tmhms",
+            "rangeStart": 420,
+            "rangeEnd": 427,
+            "target": 8,
+            "unit": "HMs"
+          }
+        },
+        {
+          "id": "bag_16_plates",
+          "title": "All 16 Arceus Elemental Plates",
+          "description": "Excavate or find all 16 Type Plates across Sinnoh and the Underground.",
+          "tier": "absolute_100",
+          "group": "Collectibles",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "items",
+            "rangeStart": 298,
+            "rangeEnd": 313,
+            "target": 16,
+            "unit": "plates"
+          }
+        },
+        {
+          "id": "bag_key_items",
+          "title": "Core Sinnoh Key Tools",
+          "description": "Collect Explorer Kit, Poké Radar, Fashion Case, Town Map, Vs. Seeker, Coin Case, Old/Good/Super Rods, Sprayduck, and Poffin Case.",
+          "tier": "absolute_100",
+          "group": "Collectibles",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "key_items",
+            "itemIds": [
+              428,
+              431,
+              435,
+              442,
+              443,
+              444,
+              445,
+              446,
+              447,
+              448,
+              449
+            ],
+            "target": 11,
+            "unit": "items"
+          }
+        }
+      ]
+    }
+  ]
+}

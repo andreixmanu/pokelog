@@ -1270,5 +1270,142 @@
         }
       ]
     }
+  ],
+  "generation": 4,
+  "maxSpeciesId": 493,
+  "maxTrainerCardStars": 5,
+  "regionalDexName": "Johto",
+  "regionalDexTarget": 256,
+  "officialNationalTarget": 484,
+  "supportsUnownForms": true,
+  "badges": [
+    {
+      "name": "Zephyr",
+      "leader": "Falkner",
+      "region": "Johto",
+      "shortCode": "ZEP",
+      "bitIndex": 0,
+      "isSecondary": false
+    },
+    {
+      "name": "Hive",
+      "leader": "Bugsy",
+      "region": "Johto",
+      "shortCode": "HIV",
+      "bitIndex": 1,
+      "isSecondary": false
+    },
+    {
+      "name": "Plain",
+      "leader": "Whitney",
+      "region": "Johto",
+      "shortCode": "PLN",
+      "bitIndex": 2,
+      "isSecondary": false
+    },
+    {
+      "name": "Fog",
+      "leader": "Morty",
+      "region": "Johto",
+      "shortCode": "FOG",
+      "bitIndex": 3,
+      "isSecondary": false
+    },
+    {
+      "name": "Storm",
+      "leader": "Chuck",
+      "region": "Johto",
+      "shortCode": "STM",
+      "bitIndex": 4,
+      "isSecondary": false
+    },
+    {
+      "name": "Mineral",
+      "leader": "Jasmine",
+      "region": "Johto",
+      "shortCode": "MIN",
+      "bitIndex": 5,
+      "isSecondary": false
+    },
+    {
+      "name": "Glacier",
+      "leader": "Pryce",
+      "region": "Johto",
+      "shortCode": "GLC",
+      "bitIndex": 6,
+      "isSecondary": false
+    },
+    {
+      "name": "Rising",
+      "leader": "Clair",
+      "region": "Johto",
+      "shortCode": "RIS",
+      "bitIndex": 7,
+      "isSecondary": false
+    },
+    {
+      "name": "Boulder",
+      "leader": "Brock",
+      "region": "Kanto",
+      "shortCode": "BLD",
+      "bitIndex": 0,
+      "isSecondary": true
+    },
+    {
+      "name": "Cascade",
+      "leader": "Misty",
+      "region": "Kanto",
+      "shortCode": "CSC",
+      "bitIndex": 1,
+      "isSecondary": true
+    },
+    {
+      "name": "Thunder",
+      "leader": "Lt. Surge",
+      "region": "Kanto",
+      "shortCode": "THD",
+      "bitIndex": 2,
+      "isSecondary": true
+    },
+    {
+      "name": "Rainbow",
+      "leader": "Erika",
+      "region": "Kanto",
+      "shortCode": "RNB",
+      "bitIndex": 3,
+      "isSecondary": true
+    },
+    {
+      "name": "Soul",
+      "leader": "Janine",
+      "region": "Kanto",
+      "shortCode": "SOL",
+      "bitIndex": 4,
+      "isSecondary": true
+    },
+    {
+      "name": "Marsh",
+      "leader": "Sabrina",
+      "region": "Kanto",
+      "shortCode": "MRH",
+      "bitIndex": 5,
+      "isSecondary": true
+    },
+    {
+      "name": "Volcano",
+      "leader": "Blaine",
+      "region": "Kanto",
+      "shortCode": "VLC",
+      "bitIndex": 6,
+      "isSecondary": true
+    },
+    {
+      "name": "Earth",
+      "leader": "Blue",
+      "region": "Kanto",
+      "shortCode": "ERT",
+      "bitIndex": 7,
+      "isSecondary": true
+    }
   ]
 }

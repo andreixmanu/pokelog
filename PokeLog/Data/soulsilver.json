@@ -1,0 +1,1411 @@
+{
+  "gameId": "soulsilver",
+  "title": "Pokémon SoulSilver",
+  "version": "1.0.0",
+  "mythicalSpeciesIds": [
+    151,
+    251,
+    385,
+    386,
+    489,
+    490,
+    491,
+    492,
+    493
+  ],
+  "johtoDexExtraSpeciesIds": [
+    424,
+    463,
+    465,
+    469,
+    473
+  ],
+  "tiers": [
+    {
+      "id": "official_100",
+      "name": "Official 100%",
+      "subtitle": "5-Star Black Trainer Card, 16 Gym Badges & Red at Mt. Silver",
+      "includesTiers": [
+        "official_100"
+      ]
+    },
+    {
+      "id": "absolute_100",
+      "name": "Absolute 100%",
+      "subtitle": "Official 100% + Full 493 Dex, Unown, Legendaries, Frontier Prints, 40 Pokéathlon Trophies, Rematches & Collectibles",
+      "includesTiers": [
+        "official_100",
+        "absolute_100"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "trainer_card_stars",
+      "name": "5-Star Black Trainer Card",
+      "description": "The five official stars required to earn the Black Trainer Card in Pokémon SoulSilver.",
+      "icon": "Star24",
+      "items": [
+        {
+          "id": "star_hall_of_fame",
+          "title": "Hall of Fame Entry",
+          "description": "Defeat the Johto Elite Four and Champion Lance at Indigo Plateau.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 1,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 2404,
+            "expected": true
+          }
+        },
+        {
+          "id": "star_leaf_crown",
+          "title": "Leaf Crown (5 Shiny Leaves)",
+          "description": "Collect 5 Shiny Leaves on a single Pokémon and show it to Ethan/Lyra to receive the Leaf Crown.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 2,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 388,
+                "expected": true
+              },
+              {
+                "type": "pokemon_scan",
+                "scope": "party_and_boxes",
+                "predicate": "leaf_crown",
+                "target": 5,
+                "unit": "leaves"
+              }
+            ]
+          }
+        },
+        {
+          "id": "star_pokeathlon_records",
+          "title": "Pokéathlon Records",
+          "description": "Beat the preset 1st-place record in all 10 individual Pokéathlon events.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 3,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 241,
+                "expected": true
+              },
+              {
+                "type": "pokeathlon",
+                "metric": "records_10_beaten",
+                "target": 10,
+                "unit": "events"
+              }
+            ]
+          }
+        },
+        {
+          "id": "star_battle_tower_100",
+          "title": "Battle Tower 100-Win Streak",
+          "description": "Achieve a 100-win streak in Battle Tower Singles or Doubles.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 4,
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "tower_100_streak",
+            "facility": "tower",
+            "target": 100,
+            "unit": "wins"
+          }
+        },
+        {
+          "id": "star_national_dex_484",
+          "title": "National Pokédex (484 / 493)",
+          "description": "Catch all 484 non-Mythical Pokémon in the National Pokédex (excludes Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin, Arceus).",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 5,
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_484",
+            "mode": "caught",
+            "target": 484,
+            "unit": "caught"
+          }
+        }
+      ]
+    },
+    {
+      "id": "badges",
+      "name": "Gym Badges",
+      "description": "All 16 Gym Badges across the Johto and Kanto regions.",
+      "icon": "Shield24",
+      "items": [
+        {
+          "id": "badge_zephyr",
+          "title": "Zephyr Badge",
+          "description": "Defeat Falkner at the Violet City Gym (Johto).",
+          "tier": "official_100",
+          "group": "Johto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "johto",
+            "bitIndex": 0
+          },
+          "badgeSprite": "zephyr"
+        },
+        {
+          "id": "badge_hive",
+          "title": "Hive Badge",
+          "description": "Defeat Bugsy at the Azalea Town Gym (Johto).",
+          "tier": "official_100",
+          "group": "Johto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "johto",
+            "bitIndex": 1
+          },
+          "badgeSprite": "hive"
+        },
+        {
+          "id": "badge_plain",
+          "title": "Plain Badge",
+          "description": "Defeat Whitney at the Goldenrod City Gym (Johto).",
+          "tier": "official_100",
+          "group": "Johto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "johto",
+            "bitIndex": 2
+          },
+          "badgeSprite": "plain"
+        },
+        {
+          "id": "badge_fog",
+          "title": "Fog Badge",
+          "description": "Defeat Morty at the Ecruteak City Gym (Johto).",
+          "tier": "official_100",
+          "group": "Johto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "johto",
+            "bitIndex": 3
+          },
+          "badgeSprite": "fog"
+        },
+        {
+          "id": "badge_storm",
+          "title": "Storm Badge",
+          "description": "Defeat Chuck at the Cianwood City Gym (Johto).",
+          "tier": "official_100",
+          "group": "Johto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "johto",
+            "bitIndex": 4
+          },
+          "badgeSprite": "storm"
+        },
+        {
+          "id": "badge_mineral",
+          "title": "Mineral Badge",
+          "description": "Defeat Jasmine at the Olivine City Gym (Johto).",
+          "tier": "official_100",
+          "group": "Johto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "johto",
+            "bitIndex": 5
+          },
+          "badgeSprite": "mineral"
+        },
+        {
+          "id": "badge_glacier",
+          "title": "Glacier Badge",
+          "description": "Defeat Pryce at the Mahogany Town Gym (Johto).",
+          "tier": "official_100",
+          "group": "Johto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "johto",
+            "bitIndex": 6
+          },
+          "badgeSprite": "glacier"
+        },
+        {
+          "id": "badge_rising",
+          "title": "Rising Badge",
+          "description": "Defeat Clair at the Blackthorn City Gym & pass the Dragon's Den trial (Johto).",
+          "tier": "official_100",
+          "group": "Johto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "johto",
+            "bitIndex": 7
+          },
+          "badgeSprite": "rising"
+        },
+        {
+          "id": "badge_boulder",
+          "title": "Boulder Badge",
+          "description": "Defeat Brock at the Pewter City Gym (Kanto).",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 0
+          },
+          "badgeSprite": "boulder"
+        },
+        {
+          "id": "badge_cascade",
+          "title": "Cascade Badge",
+          "description": "Defeat Misty at the Cerulean City Gym (Kanto).",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 1
+          },
+          "badgeSprite": "cascade"
+        },
+        {
+          "id": "badge_thunder",
+          "title": "Thunder Badge",
+          "description": "Defeat Lt. Surge at the Vermilion City Gym (Kanto).",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 2
+          },
+          "badgeSprite": "thunder"
+        },
+        {
+          "id": "badge_rainbow",
+          "title": "Rainbow Badge",
+          "description": "Defeat Erika at the Celadon City Gym (Kanto).",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 3
+          },
+          "badgeSprite": "rainbow"
+        },
+        {
+          "id": "badge_soul",
+          "title": "Soul Badge",
+          "description": "Defeat Janine at the Fuchsia City Gym (Kanto).",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 4
+          },
+          "badgeSprite": "soul"
+        },
+        {
+          "id": "badge_marsh",
+          "title": "Marsh Badge",
+          "description": "Defeat Sabrina at the Saffron City Gym (Kanto).",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 5
+          },
+          "badgeSprite": "marsh"
+        },
+        {
+          "id": "badge_volcano",
+          "title": "Volcano Badge",
+          "description": "Defeat Blaine at the Seafoam Islands Gym (Kanto).",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 6
+          },
+          "badgeSprite": "volcano"
+        },
+        {
+          "id": "badge_earth",
+          "title": "Earth Badge",
+          "description": "Defeat Blue at the Viridian City Gym (Kanto).",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 7
+          },
+          "badgeSprite": "earth"
+        }
+      ]
+    },
+    {
+      "id": "bosses_legendaries",
+      "name": "Bosses & Legendaries",
+      "description": "Red at Mt. Silver, post-game Elite Four & Fighting Dojo rematches, and all SoulSilver Legendaries & Roamers.",
+      "icon": "Crown24",
+      "items": [
+        {
+          "id": "boss_red_mt_silver",
+          "title": "Defeat Red at Mt. Silver",
+          "description": "Climb Mt. Silver summit and defeat Pokémon Trainer Red (unlocks Hoenn starters).",
+          "tier": "official_100",
+          "group": "Apex Bosses",
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_work",
+                "workId": 253,
+                "op": "gte",
+                "value": 1
+              },
+              {
+                "type": "event_flag",
+                "flagId": 607,
+                "expected": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "boss_e4_rematch",
+          "title": "Elite Four & Champion Lance Rematch",
+          "description": "Defeat the powered-up post-16-badge Elite Four and Lance at Indigo Plateau.",
+          "tier": "absolute_100",
+          "group": "Apex Bosses",
+          "unverified": true,
+          "unverifiedReason": "PKHeX.Core flags_hgss_en.txt and const_hgss_en.txt do not expose a verified standalone flag distinguishing the post-16-badge Elite Four rematch from initial Hall of Fame clears."
+        },
+        {
+          "id": "legend_ho_oh",
+          "title": "Ho-Oh (Bell Tower)",
+          "description": "Capture or defeat Ho-Oh (Lv. 70) atop Bell Tower using the Rainbow Wing from Pewter City.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 278,
+            "expected": true
+          },
+          "spriteSpeciesId": 250
+        },
+        {
+          "id": "legend_lugia",
+          "title": "Lugia (Whirl Islands)",
+          "description": "Capture or defeat Lugia (Lv. 45) in the Whirl Islands using the Silver Wing and Tidal Bell.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 279,
+            "expected": true
+          },
+          "spriteSpeciesId": 249
+        },
+        {
+          "id": "legend_suicune",
+          "title": "Suicune (Route 25)",
+          "description": "Track Suicune across Johto & Kanto and capture it on Route 25 (or Burned Tower).",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 373,
+            "expected": true
+          },
+          "spriteSpeciesId": 245
+        },
+        {
+          "id": "legend_raikou",
+          "title": "Raikou (Roaming Johto)",
+          "description": "Track and capture roaming Raikou across Johto.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_work",
+            "workId": 69,
+            "op": "eq",
+            "value": 1
+          },
+          "spriteSpeciesId": 243
+        },
+        {
+          "id": "legend_entei",
+          "title": "Entei (Roaming Johto)",
+          "description": "Track and capture roaming Entei across Johto.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_work",
+            "workId": 70,
+            "op": "eq",
+            "value": 1
+          },
+          "spriteSpeciesId": 244
+        },
+        {
+          "id": "legend_articuno",
+          "title": "Articuno (Seafoam Islands)",
+          "description": "Capture Articuno inside the Seafoam Islands.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 364,
+            "expected": true
+          },
+          "spriteSpeciesId": 144
+        },
+        {
+          "id": "legend_zapdos",
+          "title": "Zapdos (Power Plant)",
+          "description": "Capture Zapdos outside the Kanto Power Plant on Route 10.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 330,
+            "expected": true
+          },
+          "spriteSpeciesId": 145
+        },
+        {
+          "id": "legend_moltres",
+          "title": "Moltres (Mt. Silver Cave)",
+          "description": "Capture Moltres deep inside Mt. Silver Cave.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 365,
+            "expected": true
+          },
+          "spriteSpeciesId": 146
+        },
+        {
+          "id": "legend_mewtwo",
+          "title": "Mewtwo (Cerulean Cave)",
+          "description": "Capture Mewtwo in the deepest chamber of Cerulean Cave.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 363,
+            "expected": true
+          },
+          "spriteSpeciesId": 150
+        },
+        {
+          "id": "legend_latios",
+          "title": "Latios (Roaming Kanto)",
+          "description": "Capture or clear roaming Latios across Kanto after returning Copycat's Lost Item.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_work",
+            "workId": 71,
+            "op": "eq",
+            "value": 1
+          },
+          "spriteSpeciesId": 381
+        },
+        {
+          "id": "legend_groudon",
+          "title": "Groudon (Embedded Tower)",
+          "description": "Capture or defeat Groudon (Lv. 50) in Embedded Tower using the Red Orb from Mr. Pokémon.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 378,
+            "expected": true
+          },
+          "spriteSpeciesId": 383
+        },
+        {
+          "id": "legend_rayquaza",
+          "title": "Rayquaza (Embedded Tower)",
+          "description": "Obtain the Jade Orb from Prof. Oak and capture Rayquaza in the Embedded Tower.",
+          "tier": "absolute_100",
+          "group": "Legendaries & Roamers",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 379,
+            "expected": true
+          },
+          "spriteSpeciesId": 384
+        },
+        {
+          "id": "static_red_gyarados",
+          "title": "Red Gyarados (Lake of Rage)",
+          "description": "Capture the Shiny Red Gyarados at the Lake of Rage.",
+          "tier": "absolute_100",
+          "group": "Notable Encounters",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 362,
+            "expected": true
+          },
+          "spriteSpeciesId": 130,
+          "spriteShiny": true
+        },
+        {
+          "id": "static_snorlax",
+          "title": "Sleeping Snorlax (Route 11)",
+          "description": "Wake Snorlax with the Poké Flute radio channel and capture it.",
+          "tier": "absolute_100",
+          "group": "Notable Encounters",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 371,
+            "expected": true
+          },
+          "spriteSpeciesId": 143
+        },
+        {
+          "id": "static_sudowoodo",
+          "title": "Sudowoodo (Route 36)",
+          "description": "Use the Squirt Bottle on Route 36 and capture Sudowoodo.",
+          "tier": "absolute_100",
+          "group": "Notable Encounters",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 361,
+            "expected": true
+          },
+          "spriteSpeciesId": 185
+        },
+        {
+          "id": "dojo_all_16_rematches",
+          "title": "All 16 Gym Leader Dojo Rematches",
+          "description": "Defeat all 16 Johto & Kanto Gym Leaders in rematches at the Saffron City Fighting Dojo.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "composite",
+            "operator": "count_at_least",
+            "minCount": 16,
+            "unit": "leaders",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 704,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 702,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 693,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 706,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 700,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 707,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 708,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 695,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 701,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 697,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 705,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 696,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 694,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 703,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 698,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 699,
+                "expected": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "dojo_falkner",
+          "title": "Dojo Rematch: Falkner",
+          "description": "Defeat Falkner in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 704,
+            "expected": true
+          },
+          "badgeSprite": "zephyr"
+        },
+        {
+          "id": "dojo_bugsy",
+          "title": "Dojo Rematch: Bugsy",
+          "description": "Defeat Bugsy in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 702,
+            "expected": true
+          },
+          "badgeSprite": "hive"
+        },
+        {
+          "id": "dojo_whitney",
+          "title": "Dojo Rematch: Whitney",
+          "description": "Defeat Whitney in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 693,
+            "expected": true
+          },
+          "badgeSprite": "plain"
+        },
+        {
+          "id": "dojo_morty",
+          "title": "Dojo Rematch: Morty",
+          "description": "Defeat Morty in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 706,
+            "expected": true
+          },
+          "badgeSprite": "fog"
+        },
+        {
+          "id": "dojo_chuck",
+          "title": "Dojo Rematch: Chuck",
+          "description": "Defeat Chuck in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 700,
+            "expected": true
+          },
+          "badgeSprite": "storm"
+        },
+        {
+          "id": "dojo_jasmine",
+          "title": "Dojo Rematch: Jasmine",
+          "description": "Defeat Jasmine in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 707,
+            "expected": true
+          },
+          "badgeSprite": "mineral"
+        },
+        {
+          "id": "dojo_pryce",
+          "title": "Dojo Rematch: Pryce",
+          "description": "Defeat Pryce in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 708,
+            "expected": true
+          },
+          "badgeSprite": "glacier"
+        },
+        {
+          "id": "dojo_clair",
+          "title": "Dojo Rematch: Clair",
+          "description": "Defeat Clair in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 695,
+            "expected": true
+          },
+          "badgeSprite": "rising"
+        },
+        {
+          "id": "dojo_brock",
+          "title": "Dojo Rematch: Brock",
+          "description": "Defeat Brock in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 701,
+            "expected": true
+          },
+          "badgeSprite": "boulder"
+        },
+        {
+          "id": "dojo_misty",
+          "title": "Dojo Rematch: Misty",
+          "description": "Defeat Misty in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 697,
+            "expected": true
+          },
+          "badgeSprite": "cascade"
+        },
+        {
+          "id": "dojo_lt_surge",
+          "title": "Dojo Rematch: Lt. Surge",
+          "description": "Defeat Lt. Surge in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 705,
+            "expected": true
+          },
+          "badgeSprite": "thunder"
+        },
+        {
+          "id": "dojo_erika",
+          "title": "Dojo Rematch: Erika",
+          "description": "Defeat Erika in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 696,
+            "expected": true
+          },
+          "badgeSprite": "rainbow"
+        },
+        {
+          "id": "dojo_janine",
+          "title": "Dojo Rematch: Janine",
+          "description": "Defeat Janine in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 694,
+            "expected": true
+          },
+          "badgeSprite": "soul"
+        },
+        {
+          "id": "dojo_sabrina",
+          "title": "Dojo Rematch: Sabrina",
+          "description": "Defeat Sabrina in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 703,
+            "expected": true
+          },
+          "badgeSprite": "marsh"
+        },
+        {
+          "id": "dojo_blaine",
+          "title": "Dojo Rematch: Blaine",
+          "description": "Defeat Blaine in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 698,
+            "expected": true
+          },
+          "badgeSprite": "volcano"
+        },
+        {
+          "id": "dojo_blue",
+          "title": "Dojo Rematch: Blue",
+          "description": "Defeat Blue in a Fighting Dojo rematch.",
+          "tier": "absolute_100",
+          "group": "Gym Leader Dojo Rematches",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 699,
+            "expected": true
+          },
+          "badgeSprite": "earth"
+        }
+      ]
+    },
+    {
+      "id": "battle_frontier",
+      "name": "Battle Frontier",
+      "description": "All 10 Commemorative Prints (Silver & Gold) across Tower, Factory, Arcade, Castle, and Hall.",
+      "icon": "Trophy24",
+      "items": [
+        {
+          "id": "bf_tower_silver",
+          "title": "Battle Tower — Silver Print",
+          "description": "Defeat Tower Tycoon Palmer at Battle #21.",
+          "tier": "absolute_100",
+          "group": "Silver Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_silver",
+            "facility": "tower"
+          }
+        },
+        {
+          "id": "bf_tower_gold",
+          "title": "Battle Tower — Gold Print",
+          "description": "Defeat Tower Tycoon Palmer at Battle #49.",
+          "tier": "absolute_100",
+          "group": "Gold Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_gold",
+            "facility": "tower"
+          }
+        },
+        {
+          "id": "bf_factory_silver",
+          "title": "Battle Factory — Silver Print",
+          "description": "Defeat Factory Head Thorton at Battle #21.",
+          "tier": "absolute_100",
+          "group": "Silver Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_silver",
+            "facility": "factory"
+          }
+        },
+        {
+          "id": "bf_factory_gold",
+          "title": "Battle Factory — Gold Print",
+          "description": "Defeat Factory Head Thorton at Battle #49.",
+          "tier": "absolute_100",
+          "group": "Gold Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_gold",
+            "facility": "factory"
+          }
+        },
+        {
+          "id": "bf_arcade_silver",
+          "title": "Battle Arcade — Silver Print",
+          "description": "Defeat Arcade Star Dahlia at Battle #21.",
+          "tier": "absolute_100",
+          "group": "Silver Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_silver",
+            "facility": "arcade"
+          }
+        },
+        {
+          "id": "bf_arcade_gold",
+          "title": "Battle Arcade — Gold Print",
+          "description": "Defeat Arcade Star Dahlia at Battle #49.",
+          "tier": "absolute_100",
+          "group": "Gold Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_gold",
+            "facility": "arcade"
+          }
+        },
+        {
+          "id": "bf_castle_silver",
+          "title": "Battle Castle — Silver Print",
+          "description": "Defeat Castle Valet Darach at Battle #21.",
+          "tier": "absolute_100",
+          "group": "Silver Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_silver",
+            "facility": "castle"
+          }
+        },
+        {
+          "id": "bf_castle_gold",
+          "title": "Battle Castle — Gold Print",
+          "description": "Defeat Castle Valet Darach at Battle #49.",
+          "tier": "absolute_100",
+          "group": "Gold Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_gold",
+            "facility": "castle"
+          }
+        },
+        {
+          "id": "bf_hall_silver",
+          "title": "Battle Hall — Silver Print",
+          "description": "Defeat Hall Matron Argenta at Battle #50.",
+          "tier": "absolute_100",
+          "group": "Silver Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_silver",
+            "facility": "hall"
+          }
+        },
+        {
+          "id": "bf_hall_gold",
+          "title": "Battle Hall — Gold Print",
+          "description": "Defeat Hall Matron Argenta at Battle #170.",
+          "tier": "absolute_100",
+          "group": "Gold Prints",
+          "rule": {
+            "type": "battle_frontier",
+            "metric": "print_gold",
+            "facility": "hall"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pokeathlon",
+      "name": "Pokéathlon Dome",
+      "description": "All 40 Basement Trophies across the Solidarity, Trust, Potential, and Friendship rooms plus all 27 Data Cards.",
+      "icon": "RibbonStar24",
+      "items": [
+        {
+          "id": "pokeathlon_solidarity",
+          "title": "Solidarity Room Trophies",
+          "description": "Score 420+ (1st crown) and 450+ (2nd crown) in all 5 Courses: Speed, Power, Skill, Stamina, Jump.",
+          "tier": "absolute_100",
+          "group": "Basement Trophies (40)",
+          "rule": {
+            "type": "pokeathlon",
+            "metric": "solidarity_trophies",
+            "target": 10,
+            "unit": "trophies"
+          }
+        },
+        {
+          "id": "pokeathlon_trust",
+          "title": "Trust Room Trophies",
+          "description": "Earn all 5 Course Medals on 1, 2, 5, 10, 25, 50, 75, 100, 150, and 200 distinct Pokémon species.",
+          "tier": "absolute_100",
+          "group": "Basement Trophies (40)",
+          "rule": {
+            "type": "pokeathlon",
+            "metric": "trust_trophies",
+            "target": 10,
+            "unit": "trophies"
+          }
+        },
+        {
+          "id": "pokeathlon_potential",
+          "title": "Potential Room Trophies",
+          "description": "Achieve the Mastery Record in all 10 individual Pokéathlon events.",
+          "tier": "absolute_100",
+          "group": "Basement Trophies (40)",
+          "rule": {
+            "type": "pokeathlon",
+            "metric": "potential_trophies",
+            "target": 10,
+            "unit": "trophies"
+          }
+        },
+        {
+          "id": "pokeathlon_friendship",
+          "title": "Friendship Room Trophies",
+          "description": "Reach a Global Pokéathlon Score of 4,500+ across courses, events, and Trust medals.",
+          "tier": "absolute_100",
+          "group": "Basement Trophies (40)",
+          "rule": {
+            "type": "pokeathlon",
+            "metric": "friendship_trophies",
+            "target": 10,
+            "unit": "trophies"
+          }
+        },
+        {
+          "id": "pokeathlon_data_cards",
+          "title": "All 27 Pokéathlon Data Cards",
+          "description": "Purchase all 27 Data Cards from the Pokéathlon Dome reception desk.",
+          "tier": "absolute_100",
+          "group": "Pokéathlon Extras",
+          "rule": {
+            "type": "pokeathlon",
+            "metric": "data_cards",
+            "target": 27,
+            "unit": "cards"
+          }
+        }
+      ]
+    },
+    {
+      "id": "collectibles",
+      "name": "Pokédex & Collectibles",
+      "description": "Full 493 National Dex, 28 Unown forms, Ruins of Alph puzzles, 92 TMs, 8 HMs, Key Items, and Commemorative Photos.",
+      "icon": "Sparkle24",
+      "items": [
+        {
+          "id": "dex_johto_254",
+          "title": "Johto Pokédex Complete (254 / 256)",
+          "description": "Catch all 254 non-Mythical Pokémon in the HGSS Johto Pokédex.",
+          "tier": "absolute_100",
+          "group": "Pokédex Completion",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "johto_254",
+            "mode": "caught",
+            "target": 254,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "dex_national_493",
+          "title": "Complete National Pokédex (493 / 493)",
+          "description": "Catch all 493 Pokémon including all 9 Mythical species.",
+          "tier": "absolute_100",
+          "group": "Pokédex Completion",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_493",
+            "mode": "caught",
+            "target": 493,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "dex_unown_28",
+          "title": "All 28 Unown Forms",
+          "description": "Register all 28 Unown forms (A–Z, !, ?) in the Pokédex / Unown Report.",
+          "tier": "absolute_100",
+          "group": "Pokédex Completion",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "unown_forms",
+            "mode": "seen",
+            "target": 28,
+            "unit": "forms"
+          },
+          "spriteSpeciesId": 201
+        },
+        {
+          "id": "ruins_of_alph_chambers",
+          "title": "Ruins of Alph Secret Wall Chambers",
+          "description": "Solve all 4 secret wall inscription chambers (Escape Rope, Flash, Water Stone, Ho-Oh).",
+          "tier": "absolute_100",
+          "group": "Pokédex Completion",
+          "rule": {
+            "type": "composite",
+            "operator": "all_of",
+            "unit": "chambers",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 539,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 541,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 543,
+                "expected": true
+              },
+              {
+                "type": "event_flag",
+                "flagId": 545,
+                "expected": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "collect_tms_92",
+          "title": "All 92 Technical Machines (TM01–TM92)",
+          "description": "Hold at least one copy of every TM (TM01 through TM92) in the TM/HM Bag pocket.",
+          "tier": "absolute_100",
+          "group": "Machines & Bag",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "tmhms",
+            "rangeStart": 328,
+            "rangeEnd": 419,
+            "target": 92,
+            "unit": "TMs"
+          }
+        },
+        {
+          "id": "collect_hms_8",
+          "title": "All 8 Hidden Machines (HM01–HM08)",
+          "description": "Collect all 8 HMs (Cut, Fly, Surf, Strength, Whirlpool, Rock Smash, Waterfall, Rock Climb).",
+          "tier": "absolute_100",
+          "group": "Machines & Bag",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "tmhms",
+            "rangeStart": 420,
+            "rangeEnd": 427,
+            "target": 8,
+            "unit": "HMs"
+          }
+        },
+        {
+          "id": "collect_key_items",
+          "title": "Permanent HeartGold Key Items",
+          "description": "Collect the 24 permanent SoulSilver Key Items (Rods, Bike, Coin Case, Dowsing Machine, GB Sounds, Photo Album, Bells, Wings, Orbs, etc.).",
+          "tier": "absolute_100",
+          "group": "Machines & Bag",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "key_items",
+            "itemIds": [
+              434,
+              435,
+              437,
+              444,
+              445,
+              446,
+              447,
+              450,
+              456,
+              465,
+              468,
+              469,
+              470,
+              471,
+              472,
+              474,
+              477,
+              480,
+              482,
+              483,
+              501,
+              502,
+              532,
+              535
+            ],
+            "target": 24,
+            "unit": "key items"
+          }
+        },
+        {
+          "id": "collect_commemorative_photos",
+          "title": "All 62 Commemorative Photos",
+          "description": "Take all 62 commemorative photos with Cameron the Photographer and Gym Leaders in the Photo Album.",
+          "tier": "absolute_100",
+          "group": "Memories",
+          "unverified": true,
+          "unverifiedReason": "PKHeX.Core SAV4HGSS does not expose the Photo Album save block or commemorative photo flags; marked unverified instead of reading unverified offsets."
+        }
+      ]
+    }
+  ],
+  "generation": 4,
+  "maxSpeciesId": 493,
+  "maxTrainerCardStars": 5,
+  "regionalDexName": "Johto",
+  "regionalDexTarget": 256,
+  "officialNationalTarget": 484,
+  "supportsUnownForms": true,
+  "badges": [
+    {
+      "name": "Zephyr",
+      "leader": "Falkner",
+      "region": "Johto",
+      "shortCode": "ZEP",
+      "bitIndex": 0,
+      "isSecondary": false
+    },
+    {
+      "name": "Hive",
+      "leader": "Bugsy",
+      "region": "Johto",
+      "shortCode": "HIV",
+      "bitIndex": 1,
+      "isSecondary": false
+    },
+    {
+      "name": "Plain",
+      "leader": "Whitney",
+      "region": "Johto",
+      "shortCode": "PLN",
+      "bitIndex": 2,
+      "isSecondary": false
+    },
+    {
+      "name": "Fog",
+      "leader": "Morty",
+      "region": "Johto",
+      "shortCode": "FOG",
+      "bitIndex": 3,
+      "isSecondary": false
+    },
+    {
+      "name": "Storm",
+      "leader": "Chuck",
+      "region": "Johto",
+      "shortCode": "STM",
+      "bitIndex": 4,
+      "isSecondary": false
+    },
+    {
+      "name": "Mineral",
+      "leader": "Jasmine",
+      "region": "Johto",
+      "shortCode": "MIN",
+      "bitIndex": 5,
+      "isSecondary": false
+    },
+    {
+      "name": "Glacier",
+      "leader": "Pryce",
+      "region": "Johto",
+      "shortCode": "GLC",
+      "bitIndex": 6,
+      "isSecondary": false
+    },
+    {
+      "name": "Rising",
+      "leader": "Clair",
+      "region": "Johto",
+      "shortCode": "RIS",
+      "bitIndex": 7,
+      "isSecondary": false
+    },
+    {
+      "name": "Boulder",
+      "leader": "Brock",
+      "region": "Kanto",
+      "shortCode": "BLD",
+      "bitIndex": 0,
+      "isSecondary": true
+    },
+    {
+      "name": "Cascade",
+      "leader": "Misty",
+      "region": "Kanto",
+      "shortCode": "CSC",
+      "bitIndex": 1,
+      "isSecondary": true
+    },
+    {
+      "name": "Thunder",
+      "leader": "Lt. Surge",
+      "region": "Kanto",
+      "shortCode": "THD",
+      "bitIndex": 2,
+      "isSecondary": true
+    },
+    {
+      "name": "Rainbow",
+      "leader": "Erika",
+      "region": "Kanto",
+      "shortCode": "RNB",
+      "bitIndex": 3,
+      "isSecondary": true
+    },
+    {
+      "name": "Soul",
+      "leader": "Janine",
+      "region": "Kanto",
+      "shortCode": "SOL",
+      "bitIndex": 4,
+      "isSecondary": true
+    },
+    {
+      "name": "Marsh",
+      "leader": "Sabrina",
+      "region": "Kanto",
+      "shortCode": "MRH",
+      "bitIndex": 5,
+      "isSecondary": true
+    },
+    {
+      "name": "Volcano",
+      "leader": "Blaine",
+      "region": "Kanto",
+      "shortCode": "VLC",
+      "bitIndex": 6,
+      "isSecondary": true
+    },
+    {
+      "name": "Earth",
+      "leader": "Blue",
+      "region": "Kanto",
+      "shortCode": "ERT",
+      "bitIndex": 7,
+      "isSecondary": true
+    }
+  ]
+}

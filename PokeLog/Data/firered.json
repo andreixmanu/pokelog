@@ -1,0 +1,853 @@
+{
+  "gameId": "firered",
+  "title": "Pokémon FireRed",
+  "version": "1.0.0",
+  "generation": 3,
+  "maxSpeciesId": 386,
+  "maxTrainerCardStars": 4,
+  "regionalDexName": "Kanto",
+  "regionalDexTarget": 150,
+  "officialNationalTarget": 380,
+  "supportsUnownForms": true,
+  "regionalSpeciesIds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151
+  ],
+  "mythicalSpeciesIds": [
+    151,
+    249,
+    250,
+    251,
+    385,
+    386
+  ],
+  "badges": [
+    {
+      "name": "Boulder",
+      "leader": "Brock",
+      "region": "Kanto",
+      "shortCode": "BLD",
+      "bitIndex": 0,
+      "isSecondary": false
+    },
+    {
+      "name": "Cascade",
+      "leader": "Misty",
+      "region": "Kanto",
+      "shortCode": "CSC",
+      "bitIndex": 1,
+      "isSecondary": false
+    },
+    {
+      "name": "Thunder",
+      "leader": "Lt. Surge",
+      "region": "Kanto",
+      "shortCode": "THD",
+      "bitIndex": 2,
+      "isSecondary": false
+    },
+    {
+      "name": "Rainbow",
+      "leader": "Erika",
+      "region": "Kanto",
+      "shortCode": "RNB",
+      "bitIndex": 3,
+      "isSecondary": false
+    },
+    {
+      "name": "Soul",
+      "leader": "Koga",
+      "region": "Kanto",
+      "shortCode": "SOL",
+      "bitIndex": 4,
+      "isSecondary": false
+    },
+    {
+      "name": "Marsh",
+      "leader": "Sabrina",
+      "region": "Kanto",
+      "shortCode": "MRH",
+      "bitIndex": 5,
+      "isSecondary": false
+    },
+    {
+      "name": "Volcano",
+      "leader": "Blaine",
+      "region": "Kanto",
+      "shortCode": "VLC",
+      "bitIndex": 6,
+      "isSecondary": false
+    },
+    {
+      "name": "Earth",
+      "leader": "Giovanni",
+      "region": "Kanto",
+      "shortCode": "ERT",
+      "bitIndex": 7,
+      "isSecondary": false
+    }
+  ],
+  "tiers": [
+    {
+      "id": "official_100",
+      "name": "Official 100%",
+      "subtitle": "4-Star Gold Trainer Card, 8 Kanto Badges & Sevii Islands Network Machine",
+      "includesTiers": [
+        "official_100"
+      ]
+    },
+    {
+      "id": "absolute_100",
+      "name": "Absolute 100%",
+      "subtitle": "Official 100% + 386 National Dex, 28 Unown, League Rematch, 4-Island Stickers, Legendaries & Collectibles",
+      "includesTiers": [
+        "official_100",
+        "absolute_100"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "trainer_card_stars",
+      "name": "4-Star Gold Trainer Card",
+      "description": "The four official Trainer Card stars required for the Gold Trainer Card in Pokémon FireRed.",
+      "icon": "Star24",
+      "items": [
+        {
+          "id": "star_hall_of_fame",
+          "title": "Hall of Fame Entry",
+          "description": "Defeat the Kanto Elite Four and Champion Blue.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 1,
+          "rule": {
+            "type": "hall_of_fame",
+            "flagId": 2092
+          }
+        },
+        {
+          "id": "star_kanto_dex_150",
+          "title": "Kanto Pokédex (150/151)",
+          "description": "Catch all 150 non-Mythical Kanto species (excludes Mew #151).",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 2,
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "kanto_150",
+            "target": 150,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "star_national_dex_380",
+          "title": "National Pokédex (380/386)",
+          "description": "Catch 380 non-Mythical species (excludes Mew, Lugia, Ho-Oh, Celebi, Jirachi, Deoxys).",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 3,
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_official",
+            "target": 380,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "star_joyful_minigames",
+          "title": "Joyful Game Corner Records",
+          "description": "Score 200+ in Pokémon Jump AND 200+ in Dodrio Berry Picking on Two Island.",
+          "tier": "official_100",
+          "group": "Trainer Card Stars",
+          "isTrainerCardStar": true,
+          "starIndex": 4,
+          "rule": {
+            "type": "joyful_minigames",
+            "metric": "both",
+            "target": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "gym_badges",
+      "name": "Kanto Gym Badges",
+      "description": "All 8 Kanto Pokémon League Gym Badges.",
+      "icon": "Ribbon24",
+      "items": [
+        {
+          "id": "badge_all_8",
+          "title": "All 8 Kanto Badges",
+          "description": "Earn all 8 Kanto Gym Badges.",
+          "tier": "official_100",
+          "group": "Summary",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "target": 8,
+            "unit": "badges"
+          }
+        },
+        {
+          "id": "badge_boulder",
+          "title": "Boulder Badge (Brock)",
+          "description": "Defeat Gym Leader Brock to earn the Boulder Badge.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "boulder",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 0
+          }
+        },
+        {
+          "id": "badge_cascade",
+          "title": "Cascade Badge (Misty)",
+          "description": "Defeat Gym Leader Misty to earn the Cascade Badge.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "cascade",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 1
+          }
+        },
+        {
+          "id": "badge_thunder",
+          "title": "Thunder Badge (Lt. Surge)",
+          "description": "Defeat Gym Leader Lt. Surge to earn the Thunder Badge.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "thunder",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 2
+          }
+        },
+        {
+          "id": "badge_rainbow",
+          "title": "Rainbow Badge (Erika)",
+          "description": "Defeat Gym Leader Erika to earn the Rainbow Badge.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "rainbow",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 3
+          }
+        },
+        {
+          "id": "badge_soul",
+          "title": "Soul Badge (Koga)",
+          "description": "Defeat Gym Leader Koga to earn the Soul Badge.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "soul",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 4
+          }
+        },
+        {
+          "id": "badge_marsh",
+          "title": "Marsh Badge (Sabrina)",
+          "description": "Defeat Gym Leader Sabrina to earn the Marsh Badge.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "marsh",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 5
+          }
+        },
+        {
+          "id": "badge_volcano",
+          "title": "Volcano Badge (Blaine)",
+          "description": "Defeat Gym Leader Blaine to earn the Volcano Badge.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "volcano",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 6
+          }
+        },
+        {
+          "id": "badge_earth",
+          "title": "Earth Badge (Giovanni)",
+          "description": "Defeat Gym Leader Giovanni to earn the Earth Badge.",
+          "tier": "official_100",
+          "group": "Kanto Badges",
+          "badgeSprite": "earth",
+          "rule": {
+            "type": "badge",
+            "region": "kanto",
+            "bitIndex": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "story_bosses_legendaries",
+      "name": "Sevii Islands, Bosses & Legendaries",
+      "description": "Celio's Network Machine, League Rematch, Kanto Birds, Mewtwo, Roaming Beast, and static encounters.",
+      "icon": "Flash24",
+      "items": [
+        {
+          "id": "story_network_machine",
+          "title": "Restore Celio's Network Machine",
+          "description": "Recover the Ruby & Sapphire plates across the Sevii Islands and link with Hoenn.",
+          "tier": "official_100",
+          "group": "Sevii Islands",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 2116
+          }
+        },
+        {
+          "id": "boss_e4_rematch",
+          "title": "Upgraded Pokémon League Rematch",
+          "description": "Defeat the upgraded Elite Four & Champion Blue (Lv. 64–75) post-Network Machine.",
+          "tier": "absolute_100",
+          "group": "Bosses",
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 2019
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2020
+              },
+              {
+                "type": "event_flag",
+                "flagId": 2021
+              }
+            ]
+          }
+        },
+        {
+          "id": "story_tanoby_key",
+          "title": "Unlock Tanoby Chambers",
+          "description": "Solve the Tanoby Key boulder puzzle on Seven Island to awaken Unown.",
+          "tier": "absolute_100",
+          "group": "Sevii Islands",
+          "spriteSpeciesId": 201,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 2121
+          }
+        },
+        {
+          "id": "legend_articuno",
+          "title": "Articuno (Seafoam Islands)",
+          "description": "Capture or defeat Articuno (Lv. 50) in Seafoam Islands B4F.",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 144,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 702
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 144
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_zapdos",
+          "title": "Zapdos (Power Plant)",
+          "description": "Capture or defeat Zapdos (Lv. 50) in the Kanto Power Plant.",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 145,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 703
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 145
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_moltres",
+          "title": "Moltres (Mt. Ember)",
+          "description": "Capture or defeat Moltres (Lv. 50) atop Mt. Ember on One Island.",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 146,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 701
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 146
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_mewtwo",
+          "title": "Mewtwo (Cerulean Cave)",
+          "description": "Capture or defeat Mewtwo (Lv. 70) deep inside Cerulean Cave B1F.",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 150,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 700
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 150
+              }
+            ]
+          }
+        },
+        {
+          "id": "legend_roaming_beast",
+          "title": "Roaming Legendary Beast",
+          "description": "Catch your starter-linked Kanto roamer (Raikou, Entei, or Suicune).",
+          "tier": "absolute_100",
+          "group": "Legendaries",
+          "spriteSpeciesId": 245,
+          "rule": {
+            "type": "composite",
+            "operator": "any_of",
+            "rules": [
+              {
+                "type": "pokedex_species",
+                "speciesId": 243
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 244
+              },
+              {
+                "type": "pokedex_species",
+                "speciesId": 245
+              }
+            ]
+          }
+        },
+        {
+          "id": "static_snorlax_both",
+          "title": "Both Overworld Snorlax",
+          "description": "Wake and clear both sleeping Snorlax on Route 12 and Route 16.",
+          "tier": "absolute_100",
+          "group": "Static & Gifts",
+          "spriteSpeciesId": 143,
+          "rule": {
+            "type": "composite",
+            "operator": "all_of",
+            "unit": "Snorlax",
+            "rules": [
+              {
+                "type": "event_flag",
+                "flagId": 84
+              },
+              {
+                "type": "event_flag",
+                "flagId": 128
+              }
+            ]
+          }
+        },
+        {
+          "id": "gift_lapras",
+          "title": "Silph Co. Lapras",
+          "description": "Receive the gift Lapras on Silph Co. 7F.",
+          "tier": "absolute_100",
+          "group": "Static & Gifts",
+          "spriteSpeciesId": 131,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 582
+          }
+        },
+        {
+          "id": "gift_eevee",
+          "title": "Celadon Mansion Eevee",
+          "description": "Claim Eevee from the Celadon Mansion rooftop penthouse.",
+          "tier": "absolute_100",
+          "group": "Static & Gifts",
+          "spriteSpeciesId": 133,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 611
+          }
+        },
+        {
+          "id": "gift_togepi_egg",
+          "title": "Water Labyrinth Togepi Egg",
+          "description": "Receive the Togepi Egg from the Gentleman on Five Island.",
+          "tier": "absolute_100",
+          "group": "Static & Gifts",
+          "spriteSpeciesId": 175,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 730
+          }
+        }
+      ]
+    },
+    {
+      "id": "pokedex_stickers_side",
+      "name": "Pokédex, Stickers & Side Facilities",
+      "description": "Full 386 Living Dex, 28 Unown forms, Four Island Stickers, Trainer Tower, and Fame Checker.",
+      "icon": "Trophy24",
+      "items": [
+        {
+          "id": "dex_kanto_151",
+          "title": "Full Kanto Pokédex (151/151)",
+          "description": "Register all 151 Kanto species including Mew.",
+          "tier": "absolute_100",
+          "group": "Pokédex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "kanto_151",
+            "target": 151,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "dex_national_386",
+          "title": "Living National Pokédex (386/386)",
+          "description": "Register all 386 Generation I–III Pokémon including all Mythicals & event legends.",
+          "tier": "absolute_100",
+          "group": "Pokédex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_all",
+            "target": 386,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "dex_unown_28",
+          "title": "All 28 Unown Forms (Tanoby Chambers)",
+          "description": "Own all 28 Unown forms (A–Z, !, ?) in your Party & PC Boxes.",
+          "tier": "absolute_100",
+          "group": "Pokédex",
+          "spriteSpeciesId": 201,
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "unown_forms",
+            "target": 28,
+            "unit": "forms"
+          }
+        },
+        {
+          "id": "sticker_hof_200",
+          "title": "Four Island Sticker: 200 Hall of Fame Clears",
+          "description": "Reach Tier 4 (200 Hall of Fame entries) for the Four Island Sticker Man.",
+          "tier": "absolute_100",
+          "group": "Four Island Stickers",
+          "rule": {
+            "type": "game_record",
+            "recordId": 10,
+            "target": 200,
+            "unit": "clears"
+          }
+        },
+        {
+          "id": "sticker_eggs_300",
+          "title": "Four Island Sticker: 300 Eggs Hatched",
+          "description": "Reach Tier 4 (300 Eggs hatched) for the Four Island Sticker Man.",
+          "tier": "absolute_100",
+          "group": "Four Island Stickers",
+          "rule": {
+            "type": "game_record",
+            "recordId": 13,
+            "target": 300,
+            "unit": "eggs"
+          }
+        },
+        {
+          "id": "sticker_link_100",
+          "title": "Four Island Sticker: 100 Link Battle Wins",
+          "description": "Reach Tier 4 (100 Link Battle victories) for the Four Island Sticker Man.",
+          "tier": "absolute_100",
+          "group": "Four Island Stickers",
+          "rule": {
+            "type": "game_record",
+            "recordId": 23,
+            "target": 100,
+            "unit": "wins"
+          }
+        },
+        {
+          "id": "trainer_tower_4",
+          "title": "Seven Island Trainer Tower (4 Modes)",
+          "description": "Clear Single, Double, Knockout, and Mixed modes at Trainer Tower.",
+          "tier": "absolute_100",
+          "group": "Side Facilities",
+          "unverified": true,
+          "unverifiedReason": "FRLG Trainer Tower per-mode clear flags are not exposed via a verified PKHeX.Core API."
+        },
+        {
+          "id": "fame_checker_96",
+          "title": "Fame Checker (96/96 Entries)",
+          "description": "Unlock all 6 lore entries for all 16 Kanto VIPs in the Fame Checker.",
+          "tier": "absolute_100",
+          "group": "Side Facilities",
+          "unverified": true,
+          "unverifiedReason": "Fame Checker bitfield offsets are not exposed via a verified PKHeX.Core API."
+        }
+      ]
+    },
+    {
+      "id": "collectibles",
+      "name": "TMs, HMs & Key Items",
+      "description": "All 50 TMs, all 7 Kanto HMs, and permanent exploration tools.",
+      "icon": "Backpack24",
+      "items": [
+        {
+          "id": "bag_50_tms",
+          "title": "All 50 TMs (TM01–TM50)",
+          "description": "Own all 50 Gen III Technical Machines in the TM Case.",
+          "tier": "absolute_100",
+          "group": "TMs & HMs",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "tmhms",
+            "rangeStart": 289,
+            "rangeEnd": 338,
+            "target": 50,
+            "unit": "TMs"
+          }
+        },
+        {
+          "id": "bag_7_hms",
+          "title": "All 7 HMs (HM01–HM07)",
+          "description": "Obtain Cut, Fly, Surf, Strength, Flash, Rock Smash, and Waterfall (HM08 Dive does not exist in FRLG).",
+          "tier": "absolute_100",
+          "group": "TMs & HMs",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "tmhms",
+            "rangeStart": 339,
+            "rangeEnd": 345,
+            "target": 7,
+            "unit": "HMs"
+          }
+        },
+        {
+          "id": "bag_key_items",
+          "title": "Permanent Key Tools & Rainbow Pass",
+          "description": "Collect Bicycle, Town Map, Rods, Itemfinder, Silph Scope, Poké Flute, Coin Case, Vs. Seeker, Powder Jar, Fame Checker, Teachy TV, Berry Pouch, TM Case, and Rainbow Pass.",
+          "tier": "absolute_100",
+          "group": "Key Items",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "key_items",
+            "itemIds": [
+              260,
+              261,
+              262,
+              263,
+              264,
+              350,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              368,
+              372
+            ],
+            "target": 16,
+            "unit": "items"
+          }
+        }
+      ]
+    }
+  ]
+}
