@@ -216,8 +216,8 @@ public sealed class MultiGameEvaluatorTests
         {
             if (mythicals.Contains(s))
                 continue;
-            black.SetSeen(s, true);
-            black.SetCaught(s, true);
+            black.Zukan.SetSeen(s, 0, false, true);
+            black.Zukan.SetCaught(s, true);
         }
 
         var bRes = _service.AnalyzeSave(black, "black.sav");
@@ -272,8 +272,8 @@ public sealed class MultiGameEvaluatorTests
         {
             if (mythicals.Contains(s))
                 continue;
-            b2.SetSeen(s, true);
-            b2.SetCaught(s, true);
+            b2.Zukan.SetSeen(s, 0, false, true);
+            b2.Zukan.SetCaught(s, true);
         }
 
         var b2Res = _service.AnalyzeSave(b2, "black2.sav");
