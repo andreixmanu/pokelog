@@ -1,0 +1,901 @@
+{
+  "gameId": "white",
+  "title": "Pokémon White Version",
+  "version": "1.0.0",
+  "generation": 5,
+  "maxSpeciesId": 649,
+  "maxTrainerCardStars": 5,
+  "regionalDexName": "Unova",
+  "regionalDexTarget": 152,
+  "officialNationalTarget": 636,
+  "supportsUnownForms": true,
+  "regionalSpeciesIds": [
+    494,
+    495,
+    496,
+    497,
+    498,
+    499,
+    500,
+    501,
+    502,
+    503,
+    504,
+    505,
+    506,
+    507,
+    508,
+    509,
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    518,
+    519,
+    520,
+    521,
+    522,
+    523,
+    524,
+    525,
+    526,
+    527,
+    528,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    544,
+    545,
+    546,
+    547,
+    548,
+    549,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    556,
+    557,
+    558,
+    559,
+    560,
+    561,
+    562,
+    563,
+    564,
+    565,
+    566,
+    567,
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    576,
+    577,
+    578,
+    579,
+    580,
+    581,
+    582,
+    583,
+    584,
+    585,
+    586,
+    587,
+    588,
+    589,
+    590,
+    591,
+    592,
+    593,
+    594,
+    595,
+    596,
+    597,
+    598,
+    599,
+    600,
+    601,
+    602,
+    603,
+    604,
+    605,
+    606,
+    607,
+    608,
+    609,
+    610,
+    611,
+    612,
+    613,
+    614,
+    615,
+    616,
+    617,
+    618,
+    619,
+    620,
+    621,
+    622,
+    623,
+    624,
+    625,
+    626,
+    627,
+    628,
+    629,
+    630,
+    631,
+    632,
+    633,
+    634,
+    635,
+    636,
+    637,
+    638,
+    639,
+    640,
+    641,
+    642,
+    643,
+    644,
+    645,
+    646,
+    647,
+    648,
+    649
+  ],
+  "mythicalSpeciesIds": [
+    151,
+    251,
+    385,
+    386,
+    489,
+    490,
+    491,
+    492,
+    493,
+    494,
+    647,
+    648,
+    649
+  ],
+  "johtoDexExtraSpeciesIds": [],
+  "badges": [
+    {
+      "name": "Trio",
+      "leader": "Cilan / Chili / Cress",
+      "region": "Unova",
+      "shortCode": "TR",
+      "bitIndex": 0,
+      "isSecondary": false
+    },
+    {
+      "name": "Basic",
+      "leader": "Lenora",
+      "region": "Unova",
+      "shortCode": "BA",
+      "bitIndex": 1,
+      "isSecondary": false
+    },
+    {
+      "name": "Insect",
+      "leader": "Burgh",
+      "region": "Unova",
+      "shortCode": "IN",
+      "bitIndex": 2,
+      "isSecondary": false
+    },
+    {
+      "name": "Bolt",
+      "leader": "Elesa",
+      "region": "Unova",
+      "shortCode": "BO",
+      "bitIndex": 3,
+      "isSecondary": false
+    },
+    {
+      "name": "Quake",
+      "leader": "Clay",
+      "region": "Unova",
+      "shortCode": "QU",
+      "bitIndex": 4,
+      "isSecondary": false
+    },
+    {
+      "name": "Jet",
+      "leader": "Skyla",
+      "region": "Unova",
+      "shortCode": "JE",
+      "bitIndex": 5,
+      "isSecondary": false
+    },
+    {
+      "name": "Freeze",
+      "leader": "Brycen",
+      "region": "Unova",
+      "shortCode": "FR",
+      "bitIndex": 6,
+      "isSecondary": false
+    },
+    {
+      "name": "Legend",
+      "leader": "Iris",
+      "region": "Unova",
+      "shortCode": "LE",
+      "bitIndex": 7,
+      "isSecondary": false
+    }
+  ],
+  "tiers": [
+    {
+      "id": "official_100",
+      "name": "Official 100%",
+      "subtitle": "5-Rank Black Trainer Card",
+      "includesTiers": [
+        "official_100"
+      ]
+    },
+    {
+      "id": "absolute_100",
+      "name": "Absolute 100%",
+      "subtitle": "Full Unova Mastery",
+      "includesTiers": [
+        "official_100",
+        "absolute_100"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "trainer_card_stars",
+      "name": "5-Rank Black Trainer Card",
+      "description": "All 5 official Trainer Card rank upgrades in Unova.",
+      "icon": "Star24",
+      "items": [
+        {
+          "id": "star_main_story",
+          "title": "Complete Main Story",
+          "description": "Defeat the Unova Elite Four, N, and Ghetsis at N's Castle.",
+          "tier": "official_100",
+          "isTrainerCardStar": true,
+          "starIndex": 1,
+          "itemSprite": "hall-of-fame",
+          "rule": {
+            "type": "hall_of_fame",
+            "flagId": 2400
+          }
+        },
+        {
+          "id": "star_national_dex_636",
+          "title": "National Pokédex (636/649)",
+          "description": "Catch all 636 non-Mythical species in the National Pokédex.",
+          "tier": "official_100",
+          "isTrainerCardStar": true,
+          "starIndex": 2,
+          "itemSprite": "pokedex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_official",
+            "mode": "caught",
+            "target": 636,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "star_musical_props_100",
+          "title": "100 Pokémon Musical Props",
+          "description": "Collect all 100 Props in the Nimbasa Musical Theater Prop Case.",
+          "tier": "official_100",
+          "isTrainerCardStar": true,
+          "starIndex": 3,
+          "itemSprite": "fashion-case",
+          "rule": {
+            "type": "musical_props",
+            "target": 100,
+            "unit": "props"
+          }
+        },
+        {
+          "id": "star_entralink_pass_powers",
+          "title": "Max Entralink Pass Powers",
+          "description": "Raise both Black and White Entree levels to 30+ to unlock all Pass Powers.",
+          "tier": "official_100",
+          "isTrainerCardStar": true,
+          "starIndex": 4,
+          "itemSprite": "town-map",
+          "rule": {
+            "type": "entralink",
+            "target": 30,
+            "unit": "lv"
+          }
+        },
+        {
+          "id": "star_subway_49",
+          "title": "Battle Subway 49-Win Streak",
+          "description": "Achieve a 49-win streak on Super Single or Super Double Train.",
+          "tier": "official_100",
+          "isTrainerCardStar": true,
+          "starIndex": 5,
+          "itemSprite": "vs-recorder",
+          "rule": {
+            "type": "battle_subway",
+            "metric": "super_any_49",
+            "target": 49,
+            "unit": "wins"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gym_badges",
+      "name": "Gym Badges",
+      "description": "All 8 Unova League Gym Badges.",
+      "icon": "Shield24",
+      "items": [
+        {
+          "id": "badge_trio",
+          "title": "Trio Badge",
+          "description": "Defeat Cilan / Chili / Cress in the Unova League.",
+          "tier": "official_100",
+          "group": "Unova Badges",
+          "badgeSprite": "trio",
+          "rule": {
+            "type": "badge",
+            "region": "unova",
+            "bitIndex": 0
+          }
+        },
+        {
+          "id": "badge_basic",
+          "title": "Basic Badge",
+          "description": "Defeat Lenora in the Unova League.",
+          "tier": "official_100",
+          "group": "Unova Badges",
+          "badgeSprite": "basic",
+          "rule": {
+            "type": "badge",
+            "region": "unova",
+            "bitIndex": 1
+          }
+        },
+        {
+          "id": "badge_insect",
+          "title": "Insect Badge",
+          "description": "Defeat Burgh in the Unova League.",
+          "tier": "official_100",
+          "group": "Unova Badges",
+          "badgeSprite": "insect",
+          "rule": {
+            "type": "badge",
+            "region": "unova",
+            "bitIndex": 2
+          }
+        },
+        {
+          "id": "badge_bolt",
+          "title": "Bolt Badge",
+          "description": "Defeat Elesa in the Unova League.",
+          "tier": "official_100",
+          "group": "Unova Badges",
+          "badgeSprite": "bolt",
+          "rule": {
+            "type": "badge",
+            "region": "unova",
+            "bitIndex": 3
+          }
+        },
+        {
+          "id": "badge_quake",
+          "title": "Quake Badge",
+          "description": "Defeat Clay in the Unova League.",
+          "tier": "official_100",
+          "group": "Unova Badges",
+          "badgeSprite": "quake",
+          "rule": {
+            "type": "badge",
+            "region": "unova",
+            "bitIndex": 4
+          }
+        },
+        {
+          "id": "badge_jet",
+          "title": "Jet Badge",
+          "description": "Defeat Skyla in the Unova League.",
+          "tier": "official_100",
+          "group": "Unova Badges",
+          "badgeSprite": "jet",
+          "rule": {
+            "type": "badge",
+            "region": "unova",
+            "bitIndex": 5
+          }
+        },
+        {
+          "id": "badge_freeze",
+          "title": "Freeze Badge",
+          "description": "Defeat Brycen in the Unova League.",
+          "tier": "official_100",
+          "group": "Unova Badges",
+          "badgeSprite": "freeze",
+          "rule": {
+            "type": "badge",
+            "region": "unova",
+            "bitIndex": 6
+          }
+        },
+        {
+          "id": "badge_legend",
+          "title": "Legend Badge",
+          "description": "Defeat Iris in the Unova League.",
+          "tier": "official_100",
+          "group": "Unova Badges",
+          "badgeSprite": "legend",
+          "rule": {
+            "type": "badge",
+            "region": "unova",
+            "bitIndex": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "story_bosses_legendaries",
+      "name": "Bosses & Legendaries",
+      "description": "Story legendaries, Unova roamers, static gifts, and post-game challengers.",
+      "icon": "Crown24",
+      "items": [
+        {
+          "id": "legend_zekrom",
+          "title": "Zekrom (N's Castle)",
+          "description": "Capture Zekrom at N's Castle (or Dragonspiral Tower).",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 644,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 307,
+            "expected": true
+          }
+        },
+        {
+          "id": "legend_cobalion",
+          "title": "Cobalion (Mistralton Cave)",
+          "description": "Capture Cobalion in the Guidance Chamber.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 638,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 166,
+            "expected": true
+          }
+        },
+        {
+          "id": "legend_terrakion",
+          "title": "Terrakion (Victory Road)",
+          "description": "Capture Terrakion in the Trial Chamber.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 639,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 167,
+            "expected": true
+          }
+        },
+        {
+          "id": "legend_virizion",
+          "title": "Virizion (Pinwheel Forest)",
+          "description": "Capture Virizion in Rumination Field.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 640,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 168,
+            "expected": true
+          }
+        },
+        {
+          "id": "legend_thundurus",
+          "title": "Thundurus (Roaming Unova)",
+          "description": "Register roaming Thundurus as caught in the Pokédex.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 642,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 642,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "legend_landorus",
+          "title": "Landorus (Abundant Shrine)",
+          "description": "Bring Tornadus and Thundurus to Abundant Shrine and capture Landorus.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 645,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 313,
+            "expected": true
+          }
+        },
+        {
+          "id": "legend_kyurem",
+          "title": "Kyurem (Giant Chasm)",
+          "description": "Capture Kyurem in the deepest cavern of Giant Chasm.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 646,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 338,
+            "expected": true
+          }
+        },
+        {
+          "id": "static_volcarona",
+          "title": "Volcarona (Relic Castle)",
+          "description": "Capture the Lv. 70 Volcarona in the lowest chamber of Relic Castle.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 637,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 348,
+            "expected": true
+          }
+        },
+        {
+          "id": "gift_larvesta_egg",
+          "title": "Larvesta Egg (Route 18)",
+          "description": "Claim the Larvesta Egg gift from the Route 18 rest house.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 636,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 315,
+            "expected": true
+          }
+        },
+        {
+          "id": "gift_magikarp",
+          "title": "Marvelous Bridge Magikarp",
+          "description": "Purchase Magikarp from the salesman on Marvelous Bridge.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 129,
+          "rule": {
+            "type": "event_flag",
+            "flagId": 339,
+            "expected": true
+          }
+        },
+        {
+          "id": "boss_alder_rematch",
+          "title": "Champion Alder & Upgraded League",
+          "description": "Defeat the upgraded Elite Four and Champion Alder to enter the Hall of Fame.",
+          "tier": "absolute_100",
+          "unverified": true,
+          "unverifiedReason": "Post-game Alder Hall of Fame rematch flag is not mapped separately from first story clear in PKHeX.Core.",
+          "itemSprite": "hall-of-fame"
+        },
+        {
+          "id": "quest_six_sages",
+          "title": "Looker's Six Sages Quest",
+          "description": "Apprehend all 6 fugitive Team Plasma Sages across Unova.",
+          "tier": "absolute_100",
+          "unverified": true,
+          "unverifiedReason": "Individual Team Plasma Sage arrest flags are not labeled in PKHeX.Core Gen V script metadata.",
+          "itemSprite": "vs-seeker"
+        },
+        {
+          "id": "boss_postgame_challengers",
+          "title": "Post-Game Challengers (Cynthia, Morimoto, Riches)",
+          "description": "Defeat Cynthia, Game Freak Morimoto, Cheren, Bianca, and all 6 Riches Family members.",
+          "tier": "absolute_100",
+          "unverified": true,
+          "unverifiedReason": "Daily post-game trainer victory flags are not labeled in PKHeX.Core Gen V metadata.",
+          "itemSprite": "vs-seeker"
+        }
+      ]
+    },
+    {
+      "id": "battle_subway",
+      "name": "Battle Subway",
+      "description": "Super Train streaks, trophies, and Berry milestones at Nimbasa City.",
+      "icon": "Trophy24",
+      "items": [
+        {
+          "id": "subway_super_single",
+          "title": "Super Single Train (49 Wins — Ingo)",
+          "description": "Reach a 49-win streak on the Super Single Train.",
+          "tier": "absolute_100",
+          "itemSprite": "vs-recorder",
+          "rule": {
+            "type": "battle_subway",
+            "metric": "super_single",
+            "target": 49,
+            "unit": "wins"
+          }
+        },
+        {
+          "id": "subway_super_double",
+          "title": "Super Double Train (49 Wins — Emmet)",
+          "description": "Reach a 49-win streak on the Super Double Train.",
+          "tier": "absolute_100",
+          "itemSprite": "vs-recorder",
+          "rule": {
+            "type": "battle_subway",
+            "metric": "super_double",
+            "target": 49,
+            "unit": "wins"
+          }
+        },
+        {
+          "id": "subway_super_multi",
+          "title": "Super Multi Train (49 Wins — Ingo & Emmet)",
+          "description": "Reach a 49-win streak on the Super Multi Train.",
+          "tier": "absolute_100",
+          "itemSprite": "vs-recorder",
+          "rule": {
+            "type": "battle_subway",
+            "metric": "super_multi",
+            "target": 49,
+            "unit": "wins"
+          }
+        },
+        {
+          "id": "subway_105_lansat",
+          "title": "105-Win Streak (Lansat Berry)",
+          "description": "Reach 105 consecutive wins on any Super Subway line.",
+          "tier": "absolute_100",
+          "itemSprite": "oran-berry",
+          "rule": {
+            "type": "battle_subway",
+            "metric": "any_streak",
+            "target": 105,
+            "unit": "wins"
+          }
+        },
+        {
+          "id": "subway_203_starf",
+          "title": "203-Win Streak (Starf Berry)",
+          "description": "Reach 203 consecutive wins on any Super Subway line.",
+          "tier": "absolute_100",
+          "itemSprite": "oran-berry",
+          "rule": {
+            "type": "battle_subway",
+            "metric": "any_streak",
+            "target": 203,
+            "unit": "wins"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pokedex_collectibles",
+      "name": "Pokédex & Collectibles",
+      "description": "Unova & National Pokédex, seasonal forms, TMs/HMs, Key Items, and Abyssal Ruins.",
+      "icon": "Backpack24",
+      "items": [
+        {
+          "id": "dex_unova_152",
+          "title": "Unova Pokédex (152 Non-Mythicals)",
+          "description": "Catch all 152 non-Mythical Unova species.",
+          "tier": "absolute_100",
+          "itemSprite": "pokedex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "regional_non_mythical",
+            "mode": "caught",
+            "target": 152,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "dex_national_649",
+          "title": "Complete National Pokédex (649/649)",
+          "description": "Catch all 649 species including all 13 Mythicals.",
+          "tier": "absolute_100",
+          "itemSprite": "master-ball",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_all",
+            "mode": "caught",
+            "target": 649,
+            "unit": "caught"
+          }
+        },
+        {
+          "id": "dex_seasonal_forms",
+          "title": "All 4 Seasonal Deerling & Sawsbuck Forms",
+          "description": "Register Spring, Summer, Autumn, and Winter forms of Deerling and Sawsbuck.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 586,
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "seasonal_forms",
+            "target": 8,
+            "unit": "forms"
+          }
+        },
+        {
+          "id": "bag_95_tms",
+          "title": "All 95 Technical Machines (TM01–TM95)",
+          "description": "Collect all 95 reusable Gen V TMs in the Bag.",
+          "tier": "absolute_100",
+          "itemSprite": "tm-case",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "tmhms",
+            "itemIds": [
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386,
+              387,
+              388,
+              389,
+              390,
+              391,
+              392,
+              393,
+              394,
+              395,
+              396,
+              397,
+              398,
+              399,
+              400,
+              401,
+              402,
+              403,
+              404,
+              405,
+              406,
+              407,
+              408,
+              409,
+              410,
+              411,
+              412,
+              413,
+              414,
+              415,
+              416,
+              417,
+              418,
+              419,
+              618,
+              619,
+              620
+            ],
+            "target": 95,
+            "unit": "TMs"
+          }
+        },
+        {
+          "id": "bag_6_hms",
+          "title": "All 6 Hidden Machines (HM01–HM06)",
+          "description": "Collect Cut, Fly, Surf, Strength, Waterfall, and Dive.",
+          "tier": "absolute_100",
+          "itemSprite": "tm-case",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "tmhms",
+            "rangeStart": 420,
+            "rangeEnd": 425,
+            "target": 6,
+            "unit": "HMs"
+          }
+        },
+        {
+          "id": "bag_key_items",
+          "title": "Permanent Exploration & System Key Items",
+          "description": "Own Bike, Super Rod, Dowsing Machine, Town Map, Pal Pad, Vs. Recorder, and Prop Case.",
+          "tier": "absolute_100",
+          "itemSprite": "dowsing-machine",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "key_items",
+            "itemIds": [
+              450,
+              447,
+              471,
+              442,
+              437,
+              465,
+              578
+            ],
+            "target": 7,
+            "unit": "items"
+          }
+        },
+        {
+          "id": "abyssal_relic_crown",
+          "title": "Abyssal Ruins — Relic Crown (4F)",
+          "description": "Reach the central chamber on 4F of the Abyssal Ruins and claim the Relic Crown.",
+          "tier": "absolute_100",
+          "itemSprite": "dowsing-machine",
+          "rule": {
+            "type": "event_flag",
+            "flagId": 1372,
+            "expected": true
+          }
+        }
+      ]
+    }
+  ]
+}
