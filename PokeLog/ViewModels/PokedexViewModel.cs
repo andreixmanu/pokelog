@@ -45,6 +45,9 @@ public sealed partial class PokedexViewModel : ObservableObject
 {
     private readonly List<DexEntry> _allEntries = [];
     private int _columnsPerRow = 7;
+    private int _regionalTotal = 256;
+    private int _officialNationalTotal = 484;
+    private int _maxSpeciesId = 493;
 
     public ObservableCollection<DexSpriteRow> Rows { get; } = [];
 
@@ -77,6 +80,18 @@ public sealed partial class PokedexViewModel : ObservableObject
     [ObservableProperty]
     private string _unownDisplay = "Unown 0/28";
 
+    [ObservableProperty]
+    private bool _supportsUnownForms = true;
+
+    [ObservableProperty]
+    private string _regionalFilterLabel = "Johto";
+
+    [ObservableProperty]
+    private string _nationalOfficialFilterLabel = "National (484)";
+
+    [ObservableProperty]
+    private string _nationalFullFilterLabel = "National (493)";
+
     public bool IsFilterAll => ActiveFilter == PokedexFilterMode.All;
     public bool IsFilterCaught => ActiveFilter == PokedexFilterMode.Caught;
     public bool IsFilterSeenOnly => ActiveFilter == PokedexFilterMode.SeenOnly;
@@ -90,6 +105,14 @@ public sealed partial class PokedexViewModel : ObservableObject
     {
         _allEntries.Clear();
         _allEntries.AddRange(progress.Entries);
+        _maxSpeciesId = progress.MaxSpeciesId > 0 ? progress.MaxSpeciesId : progress.Entries.Count;
+        _officialNationalTotal = progress.Official484Total > 0 ? progress.Official484Total : _maxSpeciesId;
+        _regionalTotal = progress.Entries.Count(e => e.IsRegional || e.IsJohto);
+
+        RegionalFilterLabel = string.IsNullOrWhiteSpace(progress.RegionalDexName) ? "Regional" : progress.RegionalDexName;
+        NationalOfficialFilterLabel = $"National ({_officialNationalTotal})";
+        NationalFullFilterLabel = $"National ({_maxSpeciesId})";
+        SupportsUnownForms = progress.SupportsUnownForms;
         UnownDisplay = $"Unown {progress.UnownFormsCaught}/28";
         RebuildRows();
     }
@@ -103,6 +126,13 @@ public sealed partial class PokedexViewModel : ObservableObject
         UseBattleSprites = false;
         ShowShinySprites = false;
         FilteredCount = 0;
+        _regionalTotal = 256;
+        _officialNationalTotal = 484;
+        _maxSpeciesId = 493;
+        RegionalFilterLabel = "Johto";
+        NationalOfficialFilterLabel = "National (484)";
+        NationalFullFilterLabel = "National (493)";
+        SupportsUnownForms = true;
         CounterDisplay = "0 / 493";
         UnownDisplay = "Unown 0/28";
     }
@@ -182,8 +212,8 @@ public sealed partial class PokedexViewModel : ObservableObject
         FilteredCount = filtered.Count;
         int scopeTotal = ActiveFilter switch
         {
-            PokedexFilterMode.Johto => 256,
-            PokedexFilterMode.National484 => 484,
+            PokedexFilterMode.Johto => _regionalTotal,
+            PokedexFilterMode.National484 => _officialNationalTotal,
             _ => _allEntries.Count,
         };
         CounterDisplay = $"{FilteredCount} / {scopeTotal}";
@@ -203,8 +233,8 @@ public sealed partial class PokedexViewModel : ObservableObject
             PokedexFilterMode.Caught => entry.Status == DexEntryStatus.Caught,
             PokedexFilterMode.SeenOnly => entry.Status == DexEntryStatus.SeenOnly,
             PokedexFilterMode.Missing => entry.Status == DexEntryStatus.Missing,
-            PokedexFilterMode.Johto => entry.IsJohto,
-            PokedexFilterMode.National484 => entry.IsRequiredForOfficial484,
+            PokedexFilterMode.Johto => entry.IsRegional || entry.IsJohto,
+            PokedexFilterMode.National484 => entry.IsRequiredForOfficialNational,
             PokedexFilterMode.National493 => true,
             _ => true,
         };

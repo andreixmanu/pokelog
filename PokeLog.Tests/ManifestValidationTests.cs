@@ -10,44 +10,91 @@ public sealed class ManifestValidationTests
         "event_flag",
         "event_work",
         "badge",
+        "hall_of_fame",
         "pokedex_count",
         "pokedex_species",
         "pokemon_scan",
         "battle_frontier",
         "pokeathlon",
         "bag_item",
+        "game_record",
+        "museum_paintings",
+        "joyful_minigames",
+        "trainer_hill",
+        "decoration",
+        "underground",
+        "poketch",
+        "villa_furniture",
         "composite",
     ];
 
-    [Fact]
-    public void Manifest_Loads_AndHasValidStructure()
-    {
-        var service = new HeartGoldSaveService();
-        var manifest = service.LoadManifest();
+    private static readonly HashSet<string> SupportedBadgeSprites =
+    [
+        // Johto (8)
+        "zephyr", "hive", "plain", "fog", "storm", "mineral", "glacier", "rising",
+        // Kanto (8)
+        "boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth",
+        // Hoenn (8)
+        "stone", "knuckle", "dynamo", "heat", "balance", "feather", "mind", "rain",
+        // Sinnoh (8)
+        "coal", "forest", "cobble", "fen", "relic", "mine", "icicle", "beacon",
+    ];
 
-        Assert.Equal("heartgold", manifest.GameId);
-        Assert.Equal(9, manifest.MythicalSpeciesIds.Count);
-        Assert.Equal(5, manifest.JohtoDexExtraSpeciesIds.Count);
+    [Theory]
+    [InlineData("ruby", 3, 386, 4, 8)]
+    [InlineData("sapphire", 3, 386, 4, 8)]
+    [InlineData("emerald", 3, 386, 4, 8)]
+    [InlineData("firered", 3, 386, 4, 8)]
+    [InlineData("leafgreen", 3, 386, 4, 8)]
+    [InlineData("diamond", 4, 493, 5, 8)]
+    [InlineData("pearl", 4, 493, 5, 8)]
+    [InlineData("platinum", 4, 493, 5, 8)]
+    [InlineData("heartgold", 4, 493, 5, 16)]
+    [InlineData("soulsilver", 4, 493, 5, 16)]
+    public void AllManifests_Load_AndHaveValidStructureAndSprites(
+        string gameId,
+        int expectedGen,
+        int expectedMaxSpecies,
+        int expectedStars,
+        int expectedBadges)
+    {
+        var service = new PokemonSaveService();
+        var manifest = service.LoadManifest(gameId);
+
+        Assert.Equal(gameId, manifest.GameId);
+        Assert.Equal(expectedGen, manifest.Generation);
+        Assert.Equal(expectedMaxSpecies, manifest.MaxSpeciesId);
+        Assert.Equal(expectedStars, manifest.MaxTrainerCardStars);
+        Assert.Equal(expectedBadges, manifest.Badges.Count);
         Assert.Contains(manifest.Tiers, t => t.Id == "official_100");
         Assert.Contains(manifest.Tiers, t => t.Id == "absolute_100");
         Assert.NotEmpty(manifest.Categories);
+
+        foreach (var b in manifest.Badges)
+            Assert.Contains(b.Name.ToLowerInvariant(), SupportedBadgeSprites);
 
         var allItems = manifest.Categories.SelectMany(c => c.Items).ToList();
         Assert.Equal(allItems.Count, allItems.Select(i => i.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count());
 
         var stars = allItems.Where(i => i.IsTrainerCardStar).OrderBy(i => i.StarIndex).ToList();
-        Assert.Equal(5, stars.Count);
-        Assert.Equal([1, 2, 3, 4, 5], stars.Select(s => s.StarIndex ?? 0).ToArray());
+        Assert.Equal(expectedStars, stars.Count);
+        Assert.Equal(Enumerable.Range(1, expectedStars).ToArray(), stars.Select(s => s.StarIndex ?? 0).ToArray());
 
         foreach (var item in allItems)
         {
             Assert.False(string.IsNullOrWhiteSpace(item.Id));
             Assert.False(string.IsNullOrWhiteSpace(item.Title));
-            Assert.True(item.Tier is "official_100" or "absolute_100", $"Invalid tier on '{item.Id}'.");
+            Assert.True(item.Tier is "official_100" or "absolute_100", $"Invalid tier on '{gameId}:{item.Id}'.");
+
+            if (item.SpriteSpeciesId is int speciesId)
+                Assert.InRange(speciesId, 1, expectedMaxSpecies);
+
+            if (!string.IsNullOrWhiteSpace(item.BadgeSprite))
+                Assert.Contains(item.BadgeSprite.ToLowerInvariant(), SupportedBadgeSprites);
 
             if (item.Unverified)
             {
-                Assert.False(string.IsNullOrWhiteSpace(item.UnverifiedReason), $"Unverified item '{item.Id}' must include a reason.");
+                Assert.False(string.IsNullOrWhiteSpace(item.UnverifiedReason), $"Unverified item '{gameId}:{item.Id}' must include a reason.");
             }
             else
             {
@@ -57,48 +104,23 @@ public sealed class ManifestValidationTests
         }
     }
 
-    [Fact]
-    public void EmbeddedManifestResource_IsPresent()
+    [Theory]
+    [InlineData("ruby")]
+    [InlineData("sapphire")]
+    [InlineData("emerald")]
+    [InlineData("firered")]
+    [InlineData("leafgreen")]
+    [InlineData("diamond")]
+    [InlineData("pearl")]
+    [InlineData("platinum")]
+    [InlineData("heartgold")]
+    [InlineData("soulsilver")]
+    public void EmbeddedManifestResources_ArePresentForAllSupportedGames(string gameId)
     {
-        using var stream = typeof(HeartGoldSaveService).Assembly
-            .GetManifestResourceStream("PokeLog.Data.heartgold.json");
+        using var stream = typeof(PokemonSaveService).Assembly
+            .GetManifestResourceStream($"PokeLog.Data.{gameId}.json");
         Assert.NotNull(stream);
         Assert.True(stream!.Length > 1000);
-    }
-
-    private static readonly HashSet<string> SupportedBadgeSprites =
-    [
-        "zephyr", "hive", "plain", "fog", "storm", "mineral", "glacier", "rising",
-        "boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth",
-    ];
-
-    [Fact]
-    public void Manifest_SpriteMetadata_IsValid()
-    {
-        var service = new HeartGoldSaveService();
-        var manifest = service.LoadManifest();
-        var allItems = manifest.Categories.SelectMany(c => c.Items).ToList();
-
-        int speciesSpriteCount = 0;
-        int badgeSpriteCount = 0;
-
-        foreach (var item in allItems)
-        {
-            if (item.SpriteSpeciesId is int speciesId)
-            {
-                Assert.InRange(speciesId, 1, 493);
-                speciesSpriteCount++;
-            }
-
-            if (!string.IsNullOrWhiteSpace(item.BadgeSprite))
-            {
-                Assert.Contains(item.BadgeSprite.ToLowerInvariant(), SupportedBadgeSprites);
-                badgeSpriteCount++;
-            }
-        }
-
-        Assert.True(speciesSpriteCount >= 16, $"Expected at least 16 species sprites, found {speciesSpriteCount}.");
-        Assert.Equal(32, badgeSpriteCount); // 16 Gym Badges + 16 Fighting Dojo Rematches
     }
 
     private static void AssertValidRule(PokeLog.Models.CheckRule rule)

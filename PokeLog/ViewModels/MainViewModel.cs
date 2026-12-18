@@ -18,7 +18,7 @@ public sealed record TrainerStarSlot(int StarIndex, string Title, bool IsEarned,
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject
 {
-    private readonly HeartGoldSaveService _saveService;
+    private readonly PokemonSaveService _saveService;
     private SaveAnalysisResult? _currentAnalysis;
 
     public OverviewViewModel Overview { get; } = new();
@@ -60,13 +60,19 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _trainerCardColorLabel = "Normal Card";
 
+    [ObservableProperty]
+    private string _officialModeTooltip = "Official 100% — In-game Trainer Card & League completion";
+
+    [ObservableProperty]
+    private string _absoluteModeTooltip = "Absolute 100% — Full Living Dex, Frontier, Contests & Collectibles";
+
     public event EventHandler? SaveLoaded;
 
-    public MainViewModel() : this(new HeartGoldSaveService())
+    public MainViewModel() : this(new PokemonSaveService())
     {
     }
 
-    public MainViewModel(HeartGoldSaveService saveService)
+    public MainViewModel(PokemonSaveService saveService)
     {
         _saveService = saveService;
     }
@@ -76,8 +82,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Open Pokémon HeartGold Save File",
-            Filter = "Pokémon DS Save Files (*.sav;*.dsv)|*.sav;*.dsv|Raw Save (*.sav)|*.sav|DeSmuME Save (*.dsv)|*.dsv|All Files (*.*)|*.*",
+            Title = "Open Pokémon Save File (Gen III / Gen IV)",
+            Filter = "Pokémon Save Files (*.sav;*.dsv)|*.sav;*.dsv|Raw Save (*.sav)|*.sav|DeSmuME Save (*.dsv)|*.dsv|All Files (*.*)|*.*",
             CheckFileExists = true,
             Multiselect = false,
         };
@@ -144,16 +150,29 @@ public sealed partial class MainViewModel : ObservableObject
         Trainer = analysis.Snapshot.Trainer;
 
         var official = analysis.Report.OfficialTier;
+        var absolute = analysis.Report.AbsoluteTier;
         EarnedStarCount = official.EarnedStarCount;
-        TrainerCardColorLabel = EarnedStarCount switch
-        {
-            5 => "Black Trainer Card",
-            4 => "Gold Trainer Card",
-            3 => "Silver Trainer Card",
-            2 => "Bronze Trainer Card",
-            1 => "Blue Trainer Card",
-            _ => "Normal Card",
-        };
+        OfficialModeTooltip = $"Official 100% — {official.TierSubtitle}";
+        AbsoluteModeTooltip = $"Absolute 100% — {absolute.TierSubtitle}";
+
+        TrainerCardColorLabel = Trainer.Generation == 3
+            ? EarnedStarCount switch
+            {
+                >= 4 => "Gold Trainer Card",
+                3 => "Silver Trainer Card",
+                2 => "Copper Trainer Card",
+                1 => "Bronze Trainer Card",
+                _ => "Normal Card",
+            }
+            : EarnedStarCount switch
+            {
+                >= 5 => "Black Trainer Card",
+                4 => "Gold Trainer Card",
+                3 => "Silver Trainer Card",
+                2 => "Bronze Trainer Card",
+                1 => "Blue Trainer Card",
+                _ => "Normal Card",
+            };
 
         TrainerCardStarSlots.Clear();
         foreach (var star in official.TrainerCardStars)

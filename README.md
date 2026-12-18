@@ -5,7 +5,7 @@
 <h1 align="center">PokéLog</h1>
 
 <p align="center">
-  Pokémon HeartGold save file checker &amp; 100% completion tracker for Windows 11.
+  Pokémon Gen III &amp; IV save file checker &amp; 100% completion tracker for Windows 11.
 </p>
 
 <p align="center">
@@ -15,38 +15,31 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5B041.svg" alt="MIT License" /></a>
 </p>
 
-**PokéLog** inspects raw `.sav` (512 KB) and DeSmuME `.dsv` saves read-only to track both **Official 100%** (5-Star Black Trainer Card) and **Absolute 100%** mastery progress. Download the latest Windows build from [GitHub Releases](https://github.com/andreixmanu/pokelog/releases) or build from source below.
+**PokéLog** inspects raw `.sav` (GBA 128 KB / NDS 512 KB) and DeSmuME `.dsv` saves read-only across **all 10 Generation III & Generation IV mainline games** to track both **Official 100%** (4-Star Gold / 5-Star Black Trainer Card) and **Absolute 100%** mastery progress. Download the latest Windows build from [GitHub Releases](https://github.com/andreixmanu/pokelog/releases) or build from source below.
 
-Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https://github.com/lepoco/wpfui), and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), PokéLog evaluates every completion goal through a declarative JSON manifest ([`PokeLog/Data/heartgold.json`](PokeLog/Data/heartgold.json)).
+Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https://github.com/lepoco/wpfui), and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), PokéLog auto-detects the game version and evaluates every completion goal through declarative JSON manifests under [`PokeLog/Data/`](PokeLog/Data/).
+
+---
+
+## Supported Games
+
+| Generation | Games | Official 100% | Absolute 100% Highlights |
+|---|---|---|---|
+| **Gen III (Hoenn)** | **Ruby**, **Sapphire**, **Emerald** | 4-Star Gold Card, 8 Hoenn Badges (+ Steven in Emerald) | 386 National Dex, 14 Frontier Symbols (Emerald) / 100-Win Gold Shield, 20 Contest Ribbons, Trainer Hill, Trick House, TMs/HMs, Berries |
+| **Gen III (Kanto)** | **FireRed**, **LeafGreen** | 4-Star Gold Card, 8 Kanto Badges, Sevii Network Machine | 386 National Dex, 28 Unown, League Rematch, 4-Island Stickers (200 HoF / 300 Eggs / 100 Link), 50 TMs + 7 HMs, Key Tools |
+| **Gen IV (Sinnoh)** | **Diamond**, **Pearl**, **Platinum** | 5-Star Black Card, 8 Sinnoh Badges, Stark Mountain | 493 National Dex, 28 Unown, 10 Frontier Prints & 20 Villa Furniture (Platinum), 5 Master Super Contests, 25 Pokétch Apps, Ribbon Syndicate, 16 Plates |
+| **Gen IV (Johto)** | **HeartGold**, **SoulSilver** | 5-Star Black Card, 16 Johto & Kanto Badges, Red at Mt. Silver | 493 National Dex, 28 Unown, 10 Frontier Prints, 40 Pokéathlon Trophies, 16 Gym Leader Dojo Rematches, 92 TMs + 8 HMs |
 
 ---
 
 ## Features
 
-- **Drag-and-Drop Save Inspection:** Drop raw 512 KB `.sav` or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Saves are opened read-only and never modified.
-- **Persistent Trainer Card Header:** Displays Trainer Name, Version, Trainer ID, Playtime, Money, all 16 Johto/Kanto Gym Badge sprites, 5 Trainer Card Stars, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
-- **Overview Dashboard:** Completion ring, 5-Star Black Trainer Card progress strip, Active Party showcase with HeartGold/SoulSilver battle sprites (including Shiny & Shiny Leaf/Crown icons), and the 5 next closest milestones.
-- **Virtualized 493 Pokédex:** Sprite-first grid with instant search by name, Dex number (`#001`–`#493`), or type, filter pills (`All`, `Caught`, `Seen Only`, `Missing`, `Johto`, `National (484)`, `National (493)`), and **Icons / Battle** + **Shiny** sprite toggles.
-- **Data-Driven Milestones:** Expandable category cards with Gym Badge and Legendary battle sprites for Trainer Card Stars, Gym Badges, Bosses & Legendaries, Battle Frontier, Pokéathlon Dome, and Collectibles, with search and a Remaining filter.
-- **Honest Unverified Handling:** Any HeartGold milestone whose save flag/offset cannot be verified directly from `PKHeX.Core` metadata is tagged `"unverified": true` and surfaced cleanly with an `UNVERIFIED` badge instead of guessing offsets.
-
----
-
-## Completion Tiers
-
-| Scope | Official 100% | Absolute 100% |
-|---|---|---|
-| **5-Star Black Trainer Card** (HoF, Leaf Crown, 10 Pokéathlon Records, Battle Tower 100-Win Streak, 484 National Dex) | Included | Included |
-| **16 Gym Badges** (8 Johto + 8 Kanto) | Included | Included |
-| **Defeat Red at Mt. Silver** | Included | Included |
-| **Full 493 National Pokédex** (including all 9 Mythicals) & **254 Johto Dex** | — | Included |
-| **All 28 Unown Forms** & **4 Ruins of Alph Wall Chambers** | — | Included |
-| **All HeartGold Legendaries, Roamers & Notable Static Encounters** | — | Included |
-| **All 16 Gym Leader Fighting Dojo Rematches** | — | Included |
-| **All 10 Battle Frontier Prints** (Silver & Gold across Tower, Factory, Arcade, Castle, Hall) | — | Included |
-| **All 40 Pokéathlon Basement Trophies** (Solidarity, Trust, Potential, Friendship) & **27 Data Cards** | — | Included |
-| **All 92 TMs, 8 HMs & 24 Permanent Key Items** | — | Included |
-| **Elite Four Rematch** & **62 Commemorative Photos** | — | Tracked as `unverified` |
+- **Drag-and-Drop Multi-Game Inspection:** Drop GBA `.sav` (128 KB), NDS `.sav` (512 KB), or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Version is auto-detected and saves are never modified.
+- **Persistent Trainer Card Header:** Displays Trainer Name, Version, Trainer ID, Playtime, Money, all 8 or 16 regional Gym Badge sprites (Hoenn, Kanto, Sinnoh, Johto), 4/5 Trainer Card Stars, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
+- **Adaptive Overview Dashboard:** Completion ring, 4/5-Star Trainer Card progress strip, Active Party showcase with battle sprites (including Shiny & Shiny Leaf/Crown icons), game-specific telemetry tiles, and the 5 next closest milestones.
+- **Virtualized 386 / 493 Pokédex:** Sprite-first grid with clear Caught / Seen Only / Missing contrast, instant search by name, Dex number, or type, adaptive Regional & National filter pills, and **Icons / Battle** + **Shiny** sprite toggles.
+- **Data-Driven Milestones:** Expandable category cards with Gym Badge and Legendary battle sprites driven purely by JSON manifests.
+- **Honest Unverified Handling:** Any milestone whose save flag/offset cannot be verified directly from `PKHeX.Core` metadata is tagged `"unverified": true` and surfaced cleanly with an `UNVERIFIED` badge instead of guessing offsets.
 
 ---
 

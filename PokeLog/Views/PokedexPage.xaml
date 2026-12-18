@@ -91,7 +91,8 @@
                             Background="{StaticResource SurfaceInsetBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
-                            CornerRadius="10">
+                            CornerRadius="10"
+                            Visibility="{Binding SupportsUnownForms, Converter={StaticResource BoolToVis}}">
                             <TextBlock
                                 FontFamily="{StaticResource MonoFontFamily}"
                                 FontSize="11.5"
@@ -115,7 +116,7 @@
                         Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" />
                 </DockPanel>
 
-                <!--  7 Concise Filter Pills  -->
+                <!--  7 Concise Adaptive Filter Pills  -->
                 <WrapPanel Grid.Row="1">
                     <Button
                         Background="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBg}}"
@@ -154,7 +155,7 @@
                         BorderBrush="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToBorder}}"
                         Command="{Binding SetFilterCommand}"
                         CommandParameter="Johto"
-                        Content="Johto"
+                        Content="{Binding RegionalFilterLabel}"
                         Foreground="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
                     <Button
@@ -162,7 +163,7 @@
                         BorderBrush="{Binding IsFilterNational484, Converter={StaticResource PillSelectedToBorder}}"
                         Command="{Binding SetFilterCommand}"
                         CommandParameter="National484"
-                        Content="National (484)"
+                        Content="{Binding NationalOfficialFilterLabel}"
                         Foreground="{Binding IsFilterNational484, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
                     <Button
@@ -170,7 +171,7 @@
                         BorderBrush="{Binding IsFilterNational493, Converter={StaticResource PillSelectedToBorder}}"
                         Command="{Binding SetFilterCommand}"
                         CommandParameter="National493"
-                        Content="National (493)"
+                        Content="{Binding NationalFullFilterLabel}"
                         Foreground="{Binding IsFilterNational493, Converter={StaticResource PillSelectedToFg}}"
                         Style="{StaticResource FilterPillButtonStyle}" />
                 </WrapPanel>

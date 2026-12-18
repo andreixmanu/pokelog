@@ -52,11 +52,18 @@ jobs:
           }
           Write-Host "PKHeX.Core isolation boundary verified."
 
-      - name: Validate HeartGold manifest JSON
+      - name: Validate game manifest JSON files
         shell: pwsh
         run: |
-          $null = Get-Content -Raw "PokeLog/Data/heartgold.json" | ConvertFrom-Json
-          Write-Host "PokeLog/Data/heartgold.json parsed successfully."
+          $files = Get-ChildItem "PokeLog/Data/*.json"
+          if ($files.Count -lt 10) {
+            Write-Error "Expected at least 10 game manifests, found $($files.Count)."
+            exit 1
+          }
+          foreach ($f in $files) {
+            $null = Get-Content -Raw $f.FullName | ConvertFrom-Json
+            Write-Host "Validated $($f.Name)"
+          }
 
       - name: Restore dependencies
         run: dotnet restore PokeLog.sln

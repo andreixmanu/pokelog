@@ -112,15 +112,23 @@
                         FontSize="22"
                         FontWeight="SemiBold"
                         Foreground="{StaticResource TextPrimaryBrush}"
-                        Text="Drop HeartGold Save" />
+                        Text="Drop Pokémon Save" />
 
                     <TextBlock
-                        Margin="0,6,0,24"
+                        Margin="0,6,0,6"
                         HorizontalAlignment="Center"
                         FontFamily="{StaticResource MonoFontFamily}"
                         FontSize="12"
+                        Foreground="{StaticResource HeartGoldAccentBrush}"
+                        Text="Gen III &amp; IV · .sav · .dsv" />
+
+                    <TextBlock
+                        Margin="0,0,0,24"
+                        HorizontalAlignment="Center"
+                        FontSize="11.5"
                         Foreground="{StaticResource TextMutedBrush}"
-                        Text=".sav · .dsv" />
+                        Text="R · S · E · FR · LG · D · P · Pt · HG · SS"
+                        ToolTip="Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold &amp; SoulSilver" />
 
                     <ui:Button
                         HorizontalAlignment="Center"
@@ -211,7 +219,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!--  Center: 5 Stars + 16 Badges Visual Strip  -->
+                    <!--  Center: 4/5 Stars + 8/16 Gym Badge Visual Strip  -->
                     <StackPanel
                         Grid.Column="1"
                         Margin="20,0"
@@ -241,8 +249,8 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Orientation="Horizontal">
-                            <!--  8 Johto Gym Badges  -->
-                            <ItemsControl ItemsSource="{Binding Trainer.JohtoBadges}">
+                            <!--  Primary Region Gym Badges (8)  -->
+                            <ItemsControl ItemsSource="{Binding Trainer.PrimaryBadges}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <StackPanel Orientation="Horizontal" />
@@ -268,16 +276,19 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <!--  Johto / Kanto Divider  -->
+                            <!--  Optional Secondary Region Divider (HG/SS Kanto)  -->
                             <Border
                                 Width="1"
                                 Height="18"
                                 Margin="6,0"
                                 VerticalAlignment="Center"
-                                Background="{StaticResource BorderStrongBrush}" />
+                                Background="{StaticResource BorderStrongBrush}"
+                                Visibility="{Binding Trainer.HasSecondaryBadges, Converter={StaticResource BoolToVis}}" />
 
-                            <!--  8 Kanto Gym Badges  -->
-                            <ItemsControl ItemsSource="{Binding Trainer.KantoBadges}">
+                            <!--  Optional Secondary Region Gym Badges (8)  -->
+                            <ItemsControl
+                                ItemsSource="{Binding Trainer.SecondaryBadges}"
+                                Visibility="{Binding Trainer.HasSecondaryBadges, Converter={StaticResource BoolToVis}}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <StackPanel Orientation="Horizontal" />
@@ -325,7 +336,7 @@
                                     Content="Official"
                                     Foreground="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToFg}}"
                                     Style="{StaticResource SegmentToggleButtonStyle}"
-                                    ToolTip="Official 100% — 5-Star Black Trainer Card, 16 Badges &amp; Red" />
+                                    ToolTip="{Binding OfficialModeTooltip}" />
                                 <Button
                                     Margin="3,0,0,0"
                                     Background="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBg}}"
@@ -334,7 +345,7 @@
                                     Content="Absolute"
                                     Foreground="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToFg}}"
                                     Style="{StaticResource SegmentToggleButtonStyle}"
-                                    ToolTip="Absolute 100% — Full 493 Dex, Unown, Legendaries, Frontier, Pokéathlon &amp; Collectibles" />
+                                    ToolTip="{Binding AbsoluteModeTooltip}" />
                             </StackPanel>
                         </Border>
 

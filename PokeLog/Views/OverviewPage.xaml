@@ -101,7 +101,7 @@
                                     Margin="0,3,0,0"
                                     FontSize="11"
                                     Foreground="{StaticResource TextMutedBrush}"
-                                    Text="Pokédex" />
+                                    Text="{Binding PokedexQuickLabel}" />
                             </StackPanel>
                         </Border>
 
@@ -134,19 +134,19 @@
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
                             CornerRadius="8"
-                            ToolTip="{Binding BattleTowerTooltip}">
+                            ToolTip="{Binding HighlightStat1Tooltip}">
                             <StackPanel>
                                 <TextBlock
                                     FontFamily="{StaticResource MonoFontFamily}"
                                     FontSize="18"
                                     FontWeight="Bold"
                                     Foreground="{StaticResource TextPrimaryBrush}"
-                                    Text="{Binding BattleTowerQuickDisplay}" />
+                                    Text="{Binding HighlightStat1Value}" />
                                 <TextBlock
                                     Margin="0,3,0,0"
                                     FontSize="11"
                                     Foreground="{StaticResource TextMutedBrush}"
-                                    Text="Tower Streak" />
+                                    Text="{Binding HighlightStat1Label}" />
                             </StackPanel>
                         </Border>
 
@@ -156,30 +156,31 @@
                             Background="{StaticResource SurfaceInsetBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
-                            CornerRadius="8">
+                            CornerRadius="8"
+                            ToolTip="{Binding HighlightStat2Tooltip}">
                             <StackPanel>
                                 <TextBlock
                                     FontFamily="{StaticResource MonoFontFamily}"
                                     FontSize="18"
                                     FontWeight="Bold"
                                     Foreground="{StaticResource KantoAccentBrush}"
-                                    Text="{Binding PokeathlonScoreDisplay}" />
+                                    Text="{Binding HighlightStat2Value}" />
                                 <TextBlock
                                     Margin="0,3,0,0"
                                     FontSize="11"
                                     Foreground="{StaticResource TextMutedBrush}"
-                                    Text="Pokéathlon" />
+                                    Text="{Binding HighlightStat2Label}" />
                             </StackPanel>
                         </Border>
                     </UniformGrid>
                 </Grid>
             </Border>
 
-            <!--  5-STAR TRAINER CARD STRIP (NO WALLS OF TEXT — DESCRIPTIONS IN TOOLTIP)  -->
+            <!--  4/5-STAR TRAINER CARD STRIP (NO WALLS OF TEXT — DESCRIPTIONS IN TOOLTIP)  -->
             <ItemsControl Margin="0,0,0,14" ItemsSource="{Binding TrainerCardStars}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <UniformGrid Columns="5" />
+                        <UniformGrid Columns="{Binding TrainerCardStarColumns}" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>

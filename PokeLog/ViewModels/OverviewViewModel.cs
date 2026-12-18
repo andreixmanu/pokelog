@@ -26,10 +26,16 @@ public sealed partial class OverviewViewModel : ObservableObject
     private int _earnedStarsCount;
 
     [ObservableProperty]
+    private int _trainerCardStarColumns = 5;
+
+    [ObservableProperty]
     private bool _hasUnverifiedItems;
 
     [ObservableProperty]
     private string _unverifiedBadgeText = string.Empty;
+
+    [ObservableProperty]
+    private string _pokedexQuickLabel = "Pokédex";
 
     [ObservableProperty]
     private string _pokedexQuickDisplay = "0 / 484";
@@ -38,13 +44,22 @@ public sealed partial class OverviewViewModel : ObservableObject
     private string _badgesQuickDisplay = "0 / 16";
 
     [ObservableProperty]
-    private string _battleTowerQuickDisplay = "0";
+    private string _highlightStat1Label = "Tower Streak";
 
     [ObservableProperty]
-    private string _battleTowerTooltip = string.Empty;
+    private string _highlightStat1Value = "0";
 
     [ObservableProperty]
-    private string _pokeathlonScoreDisplay = "0";
+    private string _highlightStat1Tooltip = string.Empty;
+
+    [ObservableProperty]
+    private string _highlightStat2Label = "Pokéathlon";
+
+    [ObservableProperty]
+    private string _highlightStat2Value = "0";
+
+    [ObservableProperty]
+    private string _highlightStat2Tooltip = string.Empty;
 
     [ObservableProperty]
     private bool _hasParty;
@@ -64,20 +79,39 @@ public sealed partial class OverviewViewModel : ObservableObject
         CompletedRatioDisplay = $"{tier.CompletedCount} / {tier.VerifiedCount}";
 
         EarnedStarsCount = tier.EarnedStarCount;
+        TrainerCardStarColumns = Math.Max(1, tier.TrainerCardStars.Count);
 
         HasUnverifiedItems = tier.UnverifiedCount > 0;
         UnverifiedBadgeText = tier.UnverifiedCount > 0
             ? $"+{tier.UnverifiedCount} unverified"
             : string.Empty;
 
-        PokedexQuickDisplay = tier.TierId == "absolute_100"
-            ? $"{snapshot.Pokedex.NationalCaught} / 493"
-            : $"{snapshot.Pokedex.Official484Caught} / 484";
-        BadgesQuickDisplay = $"{snapshot.Trainer.TotalBadgeCount} / 16";
-        int towerBest = Math.Max(snapshot.BattleTowerSinglesMaxStreak, snapshot.BattleTowerDoublesMaxStreak);
-        BattleTowerQuickDisplay = $"{towerBest}";
-        BattleTowerTooltip = $"Battle Tower Best Streak — Singles: {snapshot.BattleTowerSinglesMaxStreak} · Doubles: {snapshot.BattleTowerDoublesMaxStreak}";
-        PokeathlonScoreDisplay = $"{snapshot.PokeathlonGlobalScore:N0}";
+        bool isHoennOfficial = tier.TierId == "official_100" && snapshot.Pokedex.RegionalDexName == "Hoenn";
+        if (isHoennOfficial)
+        {
+            PokedexQuickLabel = "Hoenn Dex";
+            PokedexQuickDisplay = $"{snapshot.Pokedex.RegionalCaught} / {snapshot.Pokedex.RegionalTotal}";
+        }
+        else if (tier.TierId == "absolute_100")
+        {
+            PokedexQuickLabel = "Pokédex";
+            PokedexQuickDisplay = $"{snapshot.Pokedex.NationalCaught} / {snapshot.Pokedex.MaxSpeciesId}";
+        }
+        else
+        {
+            PokedexQuickLabel = "Pokédex";
+            PokedexQuickDisplay = $"{snapshot.Pokedex.Official484Caught} / {snapshot.Pokedex.Official484Total}";
+        }
+
+        BadgesQuickDisplay = $"{snapshot.Trainer.TotalBadgeCount} / {snapshot.Trainer.MaxBadgeCount}";
+
+        HighlightStat1Label = snapshot.HighlightStat1Label;
+        HighlightStat1Value = snapshot.HighlightStat1Value;
+        HighlightStat1Tooltip = snapshot.HighlightStat1Tooltip;
+
+        HighlightStat2Label = snapshot.HighlightStat2Label;
+        HighlightStat2Value = snapshot.HighlightStat2Value;
+        HighlightStat2Tooltip = snapshot.HighlightStat2Tooltip;
 
         TrainerCardStars.Clear();
         foreach (var star in tier.TrainerCardStars)
@@ -100,13 +134,18 @@ public sealed partial class OverviewViewModel : ObservableObject
         FormattedPercent = "0.0%";
         CompletedRatioDisplay = "0 / 0";
         EarnedStarsCount = 0;
+        TrainerCardStarColumns = 5;
         HasUnverifiedItems = false;
         UnverifiedBadgeText = string.Empty;
+        PokedexQuickLabel = "Pokédex";
         PokedexQuickDisplay = "0 / 484";
         BadgesQuickDisplay = "0 / 16";
-        BattleTowerQuickDisplay = "0";
-        BattleTowerTooltip = string.Empty;
-        PokeathlonScoreDisplay = "0";
+        HighlightStat1Label = "Tower Streak";
+        HighlightStat1Value = "0";
+        HighlightStat1Tooltip = string.Empty;
+        HighlightStat2Label = "Pokéathlon";
+        HighlightStat2Value = "0";
+        HighlightStat2Tooltip = string.Empty;
         TrainerCardStars.Clear();
         NextClosestMilestones.Clear();
         PartyMembers.Clear();
