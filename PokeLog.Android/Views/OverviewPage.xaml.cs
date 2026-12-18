@@ -1,4 +1,5 @@
 using PokeLog.Android.Controls;
+using PokeLog.DualScreen;
 using PokeLog.ViewModels;
 
 namespace PokeLog.Android.Views;
@@ -7,10 +8,12 @@ public partial class OverviewPage : ContentPage
 {
     private readonly MainViewModel _mainViewModel;
     private readonly CompletionRingDrawable _ringDrawable = new();
+    private readonly SecondScreenClaim _screenClaim;
 
     public OverviewPage(MainViewModel mainViewModel)
     {
         _mainViewModel = mainViewModel;
+        _screenClaim = mainViewModel.DualScreen.Routes.CreateClaim(SecondScreenOwner.Overview);
         BindingContext = mainViewModel;
         InitializeComponent();
 
@@ -22,6 +25,18 @@ public partial class OverviewPage : ContentPage
             if (e.PropertyName == nameof(OverviewViewModel.CompletionPercent))
                 MainThread.BeginInvokeOnMainThread(UpdateRing);
         };
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _screenClaim.Activate();
+    }
+
+    protected override void OnDisappearing()
+    {
+        _screenClaim.Release();
+        base.OnDisappearing();
     }
 
     private void UpdateRing()

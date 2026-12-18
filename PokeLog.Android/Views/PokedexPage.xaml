@@ -69,7 +69,7 @@
             ItemSizingStrategy="MeasureFirstItem"
             ItemsSource="{Binding FlatItems}">
             <CollectionView.ItemsLayout>
-                <GridItemsLayout HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
+                <GridItemsLayout x:Name="PokedexGridLayout" HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
@@ -79,6 +79,9 @@
                         Stroke="{Binding Entry.Status, Converter={StaticResource DexStatusToCardBorder}}"
                         StrokeShape="RoundRectangle 10"
                         StrokeThickness="1.2">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="DexTile_Tapped" />
+                        </Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="2">
                             <Grid ColumnDefinitions="*,Auto">
                                 <Label FontSize="10" Text="{Binding Entry.DexNumberDisplay}" TextColor="{StaticResource TextMutedColor}" />

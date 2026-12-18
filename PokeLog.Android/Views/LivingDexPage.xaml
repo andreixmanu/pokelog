@@ -124,13 +124,13 @@
             </VerticalStackLayout>
         </Border>
 
-        <!--  Virtualized 3-Column Living Dex Grid  -->
+        <!--  Virtualized Responsive Living Dex Grid (3 cols phone, 5 RG DDS, 6 AYN Thor)  -->
         <CollectionView
             Grid.Row="1"
             ItemSizingStrategy="MeasureFirstItem"
             ItemsSource="{Binding FlatItems}">
             <CollectionView.ItemsLayout>
-                <GridItemsLayout HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
+                <GridItemsLayout x:Name="LivingDexGridLayout" HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
@@ -184,12 +184,12 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <!--  Species Details Sheet (Appears when a tile is tapped)  -->
-        <Border
-            Grid.Row="2"
-            IsVisible="{Binding HasSelectedEntry}"
-            MaximumHeightRequest="300"
-            Style="{StaticResource ElevatedCardStyle}">
+        <!--  Species Details Sheet (inline in 1-screen mode; moves to companion lower screen in 2-screen mode)  -->
+        <Grid x:Name="InlineDetailsContainer" Grid.Row="2">
+            <Border
+                IsVisible="{Binding HasSelectedEntry}"
+                MaximumHeightRequest="300"
+                Style="{StaticResource ElevatedCardStyle}">
             <ScrollView>
                 <VerticalStackLayout Spacing="8">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
@@ -305,5 +305,6 @@
                 </VerticalStackLayout>
             </ScrollView>
         </Border>
+        </Grid>
     </Grid>
 </ContentPage>

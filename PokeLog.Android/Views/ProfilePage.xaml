@@ -55,6 +55,67 @@
                 </Border>
             </Grid>
 
+            <!--  Display Mode Switcher (Phone 1-Screen <-> Handheld Dual-Screen)  -->
+            <Border Padding="10,8" Style="{StaticResource ElevatedCardStyle}">
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="11"
+                            Text="DISPLAY MODE"
+                            TextColor="{StaticResource TextSecondaryColor}"
+                            VerticalOptions="Center" />
+                        <Label
+                            Grid.Column="1"
+                            FontSize="11"
+                            LineBreakMode="TailTruncation"
+                            Text="{Binding DualScreen.ModeStatusText}"
+                            TextColor="{StaticResource HeartGoldAccentColor}"
+                            VerticalOptions="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                        <Button
+                            BackgroundColor="{Binding DualScreen.IsAutoMode, Converter={StaticResource PillSelectedToBg}}"
+                            BorderColor="{Binding DualScreen.IsAutoMode, Converter={StaticResource PillSelectedToBorder}}"
+                            BorderWidth="1"
+                            Command="{Binding DualScreen.SetModeCommand}"
+                            CommandParameter="Auto"
+                            CornerRadius="8"
+                            FontAttributes="Bold"
+                            FontSize="11.5"
+                            HeightRequest="32"
+                            Text="Auto"
+                            TextColor="{Binding DualScreen.IsAutoMode, Converter={StaticResource PillSelectedToFg}}" />
+                        <Button
+                            Grid.Column="1"
+                            BackgroundColor="{Binding DualScreen.IsSingleScreenMode, Converter={StaticResource PillSelectedToBg}}"
+                            BorderColor="{Binding DualScreen.IsSingleScreenMode, Converter={StaticResource PillSelectedToBorder}}"
+                            BorderWidth="1"
+                            Command="{Binding DualScreen.SetModeCommand}"
+                            CommandParameter="SingleScreen"
+                            CornerRadius="8"
+                            FontAttributes="Bold"
+                            FontSize="11.5"
+                            HeightRequest="32"
+                            Text="Phone (1-Screen)"
+                            TextColor="{Binding DualScreen.IsSingleScreenMode, Converter={StaticResource PillSelectedToFg}}" />
+                        <Button
+                            Grid.Column="2"
+                            BackgroundColor="{Binding DualScreen.IsDualScreenMode, Converter={StaticResource PillSelectedToBg}}"
+                            BorderColor="{Binding DualScreen.IsDualScreenMode, Converter={StaticResource PillSelectedToBorder}}"
+                            BorderWidth="1"
+                            Command="{Binding DualScreen.SetModeCommand}"
+                            CommandParameter="DualScreen"
+                            CornerRadius="8"
+                            FontAttributes="Bold"
+                            FontSize="11.5"
+                            HeightRequest="32"
+                            Text="Dual Screen"
+                            TextColor="{Binding DualScreen.IsDualScreenMode, Converter={StaticResource PillSelectedToFg}}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
             <!--  Error Banner  -->
             <Border
                 Padding="12,10"

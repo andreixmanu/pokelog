@@ -64,18 +64,31 @@
                                 </Label>
                             </VerticalStackLayout>
 
-                            <Button
-                                Grid.Column="2"
-                                Padding="10,4"
-                                BackgroundColor="{StaticResource SurfaceInsetColor}"
-                                BorderColor="{StaticResource BorderSubtleColor}"
-                                BorderWidth="1"
-                                Command="{Binding BrowseSaveFileCommand}"
-                                CornerRadius="8"
-                                FontSize="12"
-                                HeightRequest="34"
-                                Text="Open"
-                                TextColor="{StaticResource TextPrimaryColor}" />
+                            <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                                <Button
+                                    Padding="8,4"
+                                    BackgroundColor="{Binding DualScreen.IsDualScreenActive, Converter={StaticResource PillSelectedToBg}}"
+                                    BorderColor="{Binding DualScreen.IsDualScreenActive, Converter={StaticResource PillSelectedToBorder}}"
+                                    BorderWidth="1"
+                                    Command="{Binding DualScreen.ToggleSingleDualCommand}"
+                                    CornerRadius="8"
+                                    FontAttributes="Bold"
+                                    FontSize="11"
+                                    HeightRequest="34"
+                                    Text="{Binding DualScreen.ModeShortLabel}"
+                                    TextColor="{Binding DualScreen.IsDualScreenActive, Converter={StaticResource PillSelectedToFg}}" />
+                                <Button
+                                    Padding="10,4"
+                                    BackgroundColor="{StaticResource SurfaceInsetColor}"
+                                    BorderColor="{StaticResource BorderSubtleColor}"
+                                    BorderWidth="1"
+                                    Command="{Binding BrowseSaveFileCommand}"
+                                    CornerRadius="8"
+                                    FontSize="12"
+                                    HeightRequest="34"
+                                    Text="Open"
+                                    TextColor="{StaticResource TextPrimaryColor}" />
+                            </HorizontalStackLayout>
                         </Grid>
 
                         <!--  Official / Absolute Toggle  -->
@@ -277,33 +290,35 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!--  Next Closest Milestones  -->
-                <Border IsVisible="{Binding Overview.HasNextMilestones}" Style="{StaticResource ElevatedCardStyle}">
-                    <VerticalStackLayout Spacing="8">
-                        <Label FontAttributes="Bold" FontSize="12" Text="NEXT UP" TextColor="{StaticResource TextSecondaryColor}" />
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Overview.NextClosestMilestones}" Spacing="6">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource InsetTileStyle}">
-                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                                            <Image
-                                                Aspect="AspectFit"
-                                                HeightRequest="28"
-                                                IsVisible="{Binding HasSprite}"
-                                                Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
-                                                WidthRequest="28" />
-                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                                                <Label FontAttributes="Bold" FontSize="13" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
-                                                <Label FontSize="11" Text="{Binding CategoryName}" TextColor="{StaticResource TextMutedColor}" />
-                                            </VerticalStackLayout>
-                                            <Label Grid.Column="2" FontSize="12" Text="{Binding DisplayProgress}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
+                <!--  Next Closest Milestones (shown inline in 1-screen mode; moves to lower screen in 2-screen mode)  -->
+                <VerticalStackLayout IsVisible="{Binding DualScreen.ShowInlineCompanionSections}">
+                    <Border IsVisible="{Binding Overview.HasNextMilestones}" Style="{StaticResource ElevatedCardStyle}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label FontAttributes="Bold" FontSize="12" Text="NEXT UP" TextColor="{StaticResource TextSecondaryColor}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Overview.NextClosestMilestones}" Spacing="6">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource InsetTileStyle}">
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                <Image
+                                                    Aspect="AspectFit"
+                                                    HeightRequest="28"
+                                                    IsVisible="{Binding HasSprite}"
+                                                    Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
+                                                    WidthRequest="28" />
+                                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                                    <Label FontAttributes="Bold" FontSize="13" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
+                                                    <Label FontSize="11" Text="{Binding CategoryName}" TextColor="{StaticResource TextMutedColor}" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="2" FontSize="12" Text="{Binding DisplayProgress}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
                         </VerticalStackLayout>
-                    </VerticalStackLayout>
-                </Border>
+                    </Border>
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>

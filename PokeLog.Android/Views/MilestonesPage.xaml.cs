@@ -1,3 +1,4 @@
+using PokeLog.DualScreen;
 using PokeLog.ViewModels;
 
 namespace PokeLog.Android.Views;
@@ -5,12 +6,32 @@ namespace PokeLog.Android.Views;
 public partial class MilestonesPage : ContentPage
 {
     private readonly MilestonesViewModel _viewModel;
+    private readonly DualScreenViewModel _dualScreen;
+    private readonly SecondScreenClaim _screenClaim;
 
     public MilestonesPage(MainViewModel mainViewModel)
     {
         _viewModel = mainViewModel.Milestones;
+        _dualScreen = mainViewModel.DualScreen;
+        _screenClaim = _dualScreen.Routes.CreateClaim(SecondScreenOwner.Milestones);
+
         BindingContext = _viewModel;
         InitializeComponent();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _screenClaim.Activate();
+
+        if (_dualScreen.SelectedMilestoneCategory is null && _viewModel.Categories.Count > 0)
+            _dualScreen.SelectMilestoneCategoryCommand.Execute(_viewModel.Categories[0]);
+    }
+
+    protected override void OnDisappearing()
+    {
+        _screenClaim.Release();
+        base.OnDisappearing();
     }
 
     private void ToggleRemaining_Clicked(object? sender, EventArgs e)
@@ -21,6 +42,10 @@ public partial class MilestonesPage : ContentPage
     private void CategoryHeader_Tapped(object? sender, TappedEventArgs e)
     {
         if (sender is BindableObject { BindingContext: MilestoneCategoryGroupViewModel group })
-            group.IsExpanded = !group.IsExpanded;
+        {
+            _dualScreen.SelectMilestoneCategoryCommand.Execute(group);
+            if (!_dualScreen.IsDualScreenActive)
+                group.IsExpanded = !group.IsExpanded;
+        }
     }
 }
