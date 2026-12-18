@@ -218,7 +218,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
             string uri = (UseBattleSprites, ShowShinySprites) switch
             {
                 (false, false) => entry.IconSpriteUri,
-                (false, true) => $"pack://application:,,,/Assets/Sprites/shiny/{entry.SpeciesId:D3}.png",
+                (false, true) => $"shiny/{entry.SpeciesId:D3}.png",
                 (true, false) => entry.BattleSpriteUri,
                 (true, true) => entry.BattleShinySpriteUri,
             };

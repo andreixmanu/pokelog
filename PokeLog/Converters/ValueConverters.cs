@@ -22,9 +22,13 @@ public sealed class SpriteUriToImageSourceConverter : IValueConverter
         {
             try
             {
+                string resolved = key.StartsWith("pack://", StringComparison.OrdinalIgnoreCase)
+                    ? key
+                    : $"pack://application:,,,/Assets/Sprites/{key.TrimStart('/')}";
+
                 var bmp = new BitmapImage();
                 bmp.BeginInit();
-                bmp.UriSource = new Uri(key, UriKind.Absolute);
+                bmp.UriSource = new Uri(resolved, UriKind.Absolute);
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
                 bmp.EndInit();
                 bmp.Freeze();

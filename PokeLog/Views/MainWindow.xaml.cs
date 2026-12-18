@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using PokeLog.Desktop.Services;
 using PokeLog.ViewModels;
 using Wpf.Ui.Abstractions;
 using Wpf.Ui.Controls;
@@ -19,7 +20,7 @@ public partial class MainWindow : FluentWindow
 
     public MainWindow()
     {
-        ViewModel = new MainViewModel();
+        ViewModel = new MainViewModel(new WpfSaveFilePicker());
         DataContext = ViewModel;
 
         _profilePage = new ProfilePage(ViewModel.Profile);

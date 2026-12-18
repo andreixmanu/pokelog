@@ -19,24 +19,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="PKHeX.Core" Version="26.12.2" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Data\*.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-    </Content>
-    <EmbeddedResource Include="Data\*.json" LogicalName="PokeLog.Data.%(Filename)%(Extension)" />
-    <Resource Include="Assets\AppIcon.ico" />
-    <Resource Include="Assets\Logo.png" />
-    <Resource Include="Assets\Sprites\**\*.png" />
+    <ProjectReference Include="..\PokeLog.Core\PokeLog.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="PokeLog.Tests" />
+    <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\Logo.png" />
+    <Resource Include="Assets\Sprites\**\*.png" />
   </ItemGroup>
 
 </Project>

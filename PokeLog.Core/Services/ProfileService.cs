@@ -157,7 +157,19 @@ public sealed class ProfileService
         if (!File.Exists(sourcePath))
             return ProfileSaveState.Differs;
 
-        string hash = ComputeHash(ReadAllBytesShared(sourcePath));
+        return GetSaveState(profileId, gameId, ReadAllBytesShared(sourcePath));
+    }
+
+    /// <summary>
+    /// Compares raw save bytes (e.g. from an Android SAF stream) with the stored profile copy.
+    /// </summary>
+    public ProfileSaveState GetSaveState(string profileId, string gameId, byte[] data)
+    {
+        var entry = FindSave(profileId, gameId);
+        if (entry is null)
+            return ProfileSaveState.NotInProfile;
+
+        string hash = ComputeHash(data);
         return string.Equals(hash, entry.Sha256, StringComparison.OrdinalIgnoreCase)
             ? ProfileSaveState.UpToDate
             : ProfileSaveState.Differs;
@@ -169,12 +181,25 @@ public sealed class ProfileService
     /// </summary>
     public ProfileSaveEntry ImportSave(string profileId, string sourcePath, SaveAnalysisResult analysis)
     {
+        byte[] data = ReadAllBytesShared(sourcePath);
+        return ImportSaveBytes(profileId, Path.GetFileName(sourcePath), data, analysis, originalFilePath: sourcePath);
+    }
+
+    /// <summary>
+    /// Stores raw save bytes into the profile (works on both desktop paths and Android SAF streams).
+    /// </summary>
+    public ProfileSaveEntry ImportSaveBytes(
+        string profileId,
+        string fileName,
+        byte[] data,
+        SaveAnalysisResult analysis,
+        string? originalFilePath = null)
+    {
         var profile = GetProfile(profileId);
         var trainer = analysis.Snapshot.Trainer;
         string gameId = trainer.GameId.ToLowerInvariant();
 
-        byte[] data = ReadAllBytesShared(sourcePath);
-        string extension = Path.GetExtension(sourcePath);
+        string extension = Path.GetExtension(fileName);
         if (string.IsNullOrWhiteSpace(extension))
             extension = ".sav";
 
@@ -194,7 +219,8 @@ public sealed class ProfileService
 
         // Importing the stored copy itself (e.g. re-saving an opened profile save) must keep the original source.
         bool isStoredCopy = existing is not null
-            && string.Equals(Path.GetFullPath(sourcePath), Path.GetFullPath(GetStoredSavePath(profileId, existing)), StringComparison.OrdinalIgnoreCase);
+            && !string.IsNullOrWhiteSpace(originalFilePath)
+            && string.Equals(Path.GetFullPath(originalFilePath), Path.GetFullPath(GetStoredSavePath(profileId, existing)), StringComparison.OrdinalIgnoreCase);
 
         var now = DateTimeOffset.Now;
         var entry = existing ?? new ProfileSaveEntry
@@ -210,7 +236,9 @@ public sealed class ProfileService
         entry.TrainerName = trainer.Name;
         entry.TrainerId = trainer.TrainerId;
         entry.PlaytimeDisplay = trainer.PlaytimeDisplay;
-        entry.OriginalFilePath = isStoredCopy ? existing!.OriginalFilePath : Path.GetFullPath(sourcePath);
+        entry.OriginalFilePath = isStoredCopy
+            ? existing!.OriginalFilePath
+            : !string.IsNullOrWhiteSpace(originalFilePath) ? Path.GetFullPath(originalFilePath) : null;
         entry.Sha256 = ComputeHash(data);
         entry.UpdatedAt = now;
         entry.OfficialPercent = analysis.Report.OfficialTier.CompletionPercent;

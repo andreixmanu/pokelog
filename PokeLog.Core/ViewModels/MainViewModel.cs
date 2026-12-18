@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
 using PokeLog.Models;
 using PokeLog.Services;
 
@@ -14,7 +13,7 @@ namespace PokeLog.ViewModels;
 public sealed record TrainerStarSlot(int StarIndex, string Title, bool IsEarned, string ProgressTooltip);
 
 /// <summary>
-/// Top-level navigation targets managed by MainWindow.
+/// Top-level navigation targets managed by platform shells (WPF MainWindow / Android AppShell).
 /// </summary>
 public enum MainNavTarget
 {
@@ -34,10 +33,13 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly PokemonSaveService _saveService;
     private readonly ProfileService _profileService;
     private readonly LivingDexService _livingDexService;
+    private readonly ISaveFilePicker? _filePicker;
     private readonly Dictionary<string, SaveAnalysisResult> _profileAnalyses = new(StringComparer.OrdinalIgnoreCase);
 
     private SaveAnalysisResult? _currentAnalysis;
     private string? _pendingOverwritePath;
+    private string? _pendingOverwriteFileName;
+    private byte[]? _pendingOverwriteBytes;
     private SaveAnalysisResult? _pendingOverwriteAnalysis;
 
     public ProfileViewModel Profile { get; } = new();
@@ -114,18 +116,21 @@ public sealed partial class MainViewModel : ObservableObject
     public event EventHandler? SaveLoaded;
     public event EventHandler<MainNavTarget>? NavigationRequested;
 
-    public MainViewModel() : this(new PokemonSaveService(), new ProfileService(), new LivingDexService())
+    public MainViewModel(ISaveFilePicker? filePicker = null)
+        : this(new PokemonSaveService(), new ProfileService(), new LivingDexService(), filePicker)
     {
     }
 
     public MainViewModel(
         PokemonSaveService saveService,
         ProfileService? profileService = null,
-        LivingDexService? livingDexService = null)
+        LivingDexService? livingDexService = null,
+        ISaveFilePicker? filePicker = null)
     {
         _saveService = saveService;
         _profileService = profileService ?? new ProfileService();
         _livingDexService = livingDexService ?? new LivingDexService();
+        _filePicker = filePicker;
 
         WireChildCommands();
         InitializeProfiles();
@@ -137,10 +142,10 @@ public sealed partial class MainViewModel : ObservableObject
         Profile.CreateProfileAction = CreateProfile;
         Profile.RenameActiveProfileAction = RenameActiveProfile;
         Profile.DeleteActiveProfileAction = DeleteActiveProfile;
-        Profile.ImportSaveAction = BrowseSaveFile;
+        Profile.ImportSaveAction = () => _ = BrowseSaveFileAsync();
         Profile.OpenGameAction = OpenProfileSave;
         Profile.RefreshGameFromDiskAction = RefreshGameFromDisk;
-        Profile.ReplaceGameFromFileAction = ReplaceGameFromFile;
+        Profile.ReplaceGameFromFileAction = gameId => _ = ReplaceGameFromFileAsync(gameId);
         Profile.RemoveGameAction = RemoveProfileSave;
         Profile.OpenLivingDexAction = () => NavigationRequested?.Invoke(this, MainNavTarget.LivingDex);
 
@@ -161,24 +166,79 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void BrowseSaveFile()
+    private async Task BrowseSaveFileAsync()
     {
-        var dialog = new OpenFileDialog
-        {
-            Title = "Open Pokémon Save File (Gen I–V)",
-            Filter = "Pokémon Save Files (*.sav;*.dsv)|*.sav;*.dsv|Raw Save (*.sav)|*.sav|DeSmuME Save (*.dsv)|*.dsv|All Files (*.*)|*.*",
-            CheckFileExists = true,
-            Multiselect = false,
-        };
+        if (_filePicker is null)
+            return;
 
-        if (dialog.ShowDialog() == true)
-            LoadSaveFile(dialog.FileName);
+        try
+        {
+            var picked = await _filePicker.PickSaveFileAsync("Open Pokémon Save File (Gen I–V)");
+            if (picked is null)
+                return;
+
+            if (!string.IsNullOrWhiteSpace(picked.FilePath) && File.Exists(picked.FilePath))
+                LoadSaveFile(picked.FilePath);
+            else
+                LoadSaveBytes(picked.Bytes, picked.FileName);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
     }
 
     [RelayCommand]
     public void LoadSaveFile(string? filePath)
     {
         LoadSaveFileInternal(filePath, overwriteIfExists: false, preferredGameId: null);
+    }
+
+    public void LoadSaveBytes(byte[] data, string fileName, bool overwriteIfExists = false, string? preferredGameId = null)
+    {
+        if (data is null || data.Length == 0)
+            return;
+
+        try
+        {
+            ErrorMessage = null;
+            StatusMessage = null;
+            ClearPendingOverwrite();
+
+            var analysis = _saveService.LoadSaveBytes(data, fileName, preferredGameId);
+            string gameId = analysis.Snapshot.Trainer.GameId;
+            var activeProfile = _profileService.ActiveProfile;
+            var state = _profileService.GetSaveState(activeProfile.Id, gameId, data);
+
+            if (state == ProfileSaveState.NotInProfile || (state == ProfileSaveState.Differs && overwriteIfExists))
+            {
+                _profileService.ImportSaveBytes(activeProfile.Id, fileName, data, analysis, originalFilePath: null);
+                _profileAnalyses[gameId] = analysis;
+                RefreshProfilePresentation();
+                StatusMessage = state == ProfileSaveState.NotInProfile
+                    ? $"Added {analysis.Snapshot.Trainer.GameVersionName} to {activeProfile.Name}."
+                    : $"Updated {analysis.Snapshot.Trainer.GameVersionName} in {activeProfile.Name}.";
+            }
+            else if (state == ProfileSaveState.Differs)
+            {
+                var existing = _profileService.FindSave(activeProfile.Id, gameId);
+                string when = existing is not null ? existing.UpdatedAt.ToString("MMM d, HH:mm") : "earlier";
+                _pendingOverwriteFileName = fileName;
+                _pendingOverwriteBytes = data;
+                _pendingOverwriteAnalysis = analysis;
+                PendingOverwriteMessage =
+                    $"{analysis.Snapshot.Trainer.GameVersionName} is already saved in {activeProfile.Name} (updated {when}). Overwrite it with this save?";
+                HasPendingOverwrite = true;
+            }
+
+            ApplyAnalysis(analysis);
+            UpdateActiveSaveRefreshState();
+            RefreshProfilePresentation();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
     }
 
     internal void LoadSaveFileInternal(string? filePath, bool overwriteIfExists, string? preferredGameId)
@@ -230,7 +290,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OverwriteActiveSaveInProfile()
     {
-        if (_pendingOverwritePath is null || _pendingOverwriteAnalysis is null)
+        if (_pendingOverwriteAnalysis is null)
             return;
 
         try
@@ -239,7 +299,13 @@ public sealed partial class MainViewModel : ObservableObject
             var activeProfile = _profileService.ActiveProfile;
             string gameId = _pendingOverwriteAnalysis.Snapshot.Trainer.GameId;
 
-            _profileService.ImportSave(activeProfile.Id, _pendingOverwritePath, _pendingOverwriteAnalysis);
+            if (_pendingOverwritePath is not null)
+                _profileService.ImportSave(activeProfile.Id, _pendingOverwritePath, _pendingOverwriteAnalysis);
+            else if (_pendingOverwriteBytes is not null && _pendingOverwriteFileName is not null)
+                _profileService.ImportSaveBytes(activeProfile.Id, _pendingOverwriteFileName, _pendingOverwriteBytes, _pendingOverwriteAnalysis);
+            else
+                return;
+
             _profileAnalyses[gameId] = _pendingOverwriteAnalysis;
 
             string gameName = _pendingOverwriteAnalysis.Snapshot.Trainer.GameVersionName;
@@ -460,18 +526,26 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    public void ReplaceGameFromFile(string gameId)
+    public async Task ReplaceGameFromFileAsync(string gameId)
     {
-        var dialog = new OpenFileDialog
-        {
-            Title = "Select Updated Pokémon Save File",
-            Filter = "Pokémon Save Files (*.sav;*.dsv)|*.sav;*.dsv|Raw Save (*.sav)|*.sav|DeSmuME Save (*.dsv)|*.dsv|All Files (*.*)|*.*",
-            CheckFileExists = true,
-            Multiselect = false,
-        };
+        if (_filePicker is null)
+            return;
 
-        if (dialog.ShowDialog() == true)
-            LoadSaveFileInternal(dialog.FileName, overwriteIfExists: true, preferredGameId: gameId);
+        try
+        {
+            var picked = await _filePicker.PickSaveFileAsync("Select Updated Pokémon Save File");
+            if (picked is null)
+                return;
+
+            if (!string.IsNullOrWhiteSpace(picked.FilePath) && File.Exists(picked.FilePath))
+                LoadSaveFileInternal(picked.FilePath, overwriteIfExists: true, preferredGameId: gameId);
+            else
+                LoadSaveBytes(picked.Bytes, picked.FileName, overwriteIfExists: true, preferredGameId: gameId);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
     }
 
     public void RemoveProfileSave(string gameId)
@@ -677,6 +751,8 @@ public sealed partial class MainViewModel : ObservableObject
         HasPendingOverwrite = false;
         PendingOverwriteMessage = string.Empty;
         _pendingOverwritePath = null;
+        _pendingOverwriteFileName = null;
+        _pendingOverwriteBytes = null;
         _pendingOverwriteAnalysis = null;
     }
 }

@@ -38,7 +38,7 @@ public sealed class TrainerProfile
     public string FormattedTrainerId => TrainerId.ToString("D5");
 
     public string GameId { get; init; } = "heartgold";
-    public string GameLogoUri => $"pack://application:,,,/Assets/Sprites/logos/{GameId.ToLowerInvariant()}.png";
+    public string GameLogoUri => $"logos/{GameId.ToLowerInvariant()}.png";
     public int Generation { get; init; } = 4;
     public int MaxTrainerCardStars { get; init; } = 5;
 
@@ -91,7 +91,7 @@ public sealed class BadgeStatus
     public bool IsEarned { get; init; }
     public bool IsSecondary { get; init; }
     public bool IsKanto => Region == "Kanto";
-    public string BadgeSpriteUri => $"pack://application:,,,/Assets/Sprites/badges/{Name.ToLowerInvariant()}.png";
+    public string BadgeSpriteUri => $"badges/{Name.ToLowerInvariant()}.png";
     public double BadgeOpacity => IsEarned ? 1.0 : 0.18;
     public string TooltipText => $"{Name} Badge — {Leader} ({Region}) · {(IsEarned ? "Earned" : "Not Earned")}";
 }
@@ -129,20 +129,20 @@ public sealed class DexEntry
     public string TypeDisplay => string.IsNullOrEmpty(Type2) || Type2 == Type1 ? Type1 : $"{Type1} / {Type2}";
 
     public string IconSpriteUri => SpeciesId is >= 1 and <= 649
-        ? $"pack://application:,,,/Assets/Sprites/regular/{SpeciesId:D3}.png"
-        : "pack://application:,,,/Assets/Sprites/egg.png";
+        ? $"regular/{SpeciesId:D3}.png"
+        : "egg.png";
 
     public string IconShinySpriteUri => SpeciesId is >= 1 and <= 649
-        ? $"pack://application:,,,/Assets/Sprites/shiny/{SpeciesId:D3}.png"
-        : "pack://application:,,,/Assets/Sprites/egg.png";
+        ? $"shiny/{SpeciesId:D3}.png"
+        : "egg.png";
 
     public string BattleSpriteUri => SpeciesId is >= 1 and <= 649
-        ? $"pack://application:,,,/Assets/Sprites/battle/regular/{SpeciesId:D3}.png"
-        : "pack://application:,,,/Assets/Sprites/egg.png";
+        ? $"battle/regular/{SpeciesId:D3}.png"
+        : "egg.png";
 
     public string BattleShinySpriteUri => SpeciesId is >= 1 and <= 649
-        ? $"pack://application:,,,/Assets/Sprites/battle/shiny/{SpeciesId:D3}.png"
-        : "pack://application:,,,/Assets/Sprites/egg.png";
+        ? $"battle/shiny/{SpeciesId:D3}.png"
+        : "egg.png";
 
     public bool IsSeenOnly => Status == DexEntryStatus.SeenOnly;
     public bool IsMissing => Status == DexEntryStatus.Missing;
@@ -208,16 +208,16 @@ public sealed class PartyMember
     public bool HasLeafCrown { get; init; }
 
     public string IconSpriteUri => IsEgg
-        ? "pack://application:,,,/Assets/Sprites/egg.png"
+        ? "egg.png"
         : SpeciesId is >= 1 and <= 649
-            ? $"pack://application:,,,/Assets/Sprites/{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
-            : "pack://application:,,,/Assets/Sprites/egg.png";
+            ? $"{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
+            : "egg.png";
 
     public string BattleSpriteUri => IsEgg
-        ? "pack://application:,,,/Assets/Sprites/egg.png"
+        ? "egg.png"
         : SpeciesId is >= 1 and <= 649
-            ? $"pack://application:,,,/Assets/Sprites/battle/{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
-            : "pack://application:,,,/Assets/Sprites/egg.png";
+            ? $"battle/{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
+            : "egg.png";
 
     public string ShinyLeafDisplay =>
         HasLeafCrown ? "Leaf Crown (5/5)" :

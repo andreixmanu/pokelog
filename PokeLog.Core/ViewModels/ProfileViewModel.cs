@@ -23,7 +23,7 @@ public sealed class ProfileGameCardItem
         _ => $"Gen {Generation}",
     };
 
-    public string GameLogoUri => $"pack://application:,,,/Assets/Sprites/logos/{GameId.ToLowerInvariant()}.png";
+    public string GameLogoUri => $"logos/{GameId.ToLowerInvariant()}.png";
 
     public required string TrainerName { get; init; }
     public ushort TrainerId { get; init; }

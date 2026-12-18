@@ -35,7 +35,7 @@ public sealed class LivingDexSource
     public DexEntryStatus Status { get; init; }
     public IReadOnlyList<OwnedPokemon> Specimens { get; init; } = [];
 
-    public string GameLogoUri => $"pack://application:,,,/Assets/Sprites/logos/{GameId.ToLowerInvariant()}.png";
+    public string GameLogoUri => $"logos/{GameId.ToLowerInvariant()}.png";
     public bool IsCaught => Status == DexEntryStatus.Caught;
     public bool IsSeenOnly => Status == DexEntryStatus.SeenOnly;
     public bool HasSpecimens => Specimens.Count > 0;
@@ -88,9 +88,9 @@ public sealed class LivingDexEntry
         _ => "Missing",
     };
 
-    public string IconSpriteUri => $"pack://application:,,,/Assets/Sprites/regular/{SpeciesId:D3}.png";
-    public string BattleSpriteUri => $"pack://application:,,,/Assets/Sprites/battle/regular/{SpeciesId:D3}.png";
-    public string BattleShinySpriteUri => $"pack://application:,,,/Assets/Sprites/battle/shiny/{SpeciesId:D3}.png";
+    public string IconSpriteUri => $"regular/{SpeciesId:D3}.png";
+    public string BattleSpriteUri => $"battle/regular/{SpeciesId:D3}.png";
+    public string BattleShinySpriteUri => $"battle/shiny/{SpeciesId:D3}.png";
 
     public string TooltipText =>
         $"{DexNumberDisplay} {Name} · {TypeDisplay} · {StatusLabel}" +

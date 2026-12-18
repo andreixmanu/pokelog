@@ -35,11 +35,11 @@ public sealed class EvaluationResult
 
     public string? SpriteUri =>
         !string.IsNullOrWhiteSpace(BadgeSprite)
-            ? $"pack://application:,,,/Assets/Sprites/badges/{BadgeSprite.ToLowerInvariant()}.png"
+            ? $"badges/{BadgeSprite.ToLowerInvariant()}.png"
             : SpriteSpeciesId is >= 1 and <= 649
-                ? $"pack://application:,,,/Assets/Sprites/battle/{(SpriteShiny ? "shiny" : "regular")}/{SpriteSpeciesId.Value:D3}.png"
+                ? $"battle/{(SpriteShiny ? "shiny" : "regular")}/{SpriteSpeciesId.Value:D3}.png"
                 : !string.IsNullOrWhiteSpace(ItemSprite)
-                    ? $"pack://application:,,,/Assets/Sprites/items/{ItemSprite.ToLowerInvariant()}.png"
+                    ? $"items/{ItemSprite.ToLowerInvariant()}.png"
                     : null;
 
     public double SpriteOpacity => IsDone ? 1.0 : 0.45;

@@ -89,11 +89,23 @@ public sealed class PokemonSaveService
             throw new FileNotFoundException("The selected save file does not exist.", filePath);
 
         byte[] data = ReadAllBytesShared(filePath);
+        return LoadSaveBytes(data, filePath, preferredGameId);
+    }
 
-        if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, filePath) || sav is null)
+    /// <summary>
+    /// Analyzes raw save bytes (e.g. read from an Android Storage Access Framework content:// stream).
+    /// </summary>
+    public SaveAnalysisResult LoadSaveBytes(byte[] data, string fileName, string? preferredGameId = null)
+    {
+        if (data is null || data.Length == 0)
+            throw new InvalidDataException("The selected save file is empty.");
+
+        string safeName = string.IsNullOrWhiteSpace(fileName) ? "save.sav" : fileName;
+
+        if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, safeName) || sav is null)
             throw new InvalidDataException("Unrecognized save format. Please select a valid Gen I–V Pokémon (.sav or .dsv) save file.");
 
-        string? gameId = ResolveGameId(sav, filePath);
+        string? gameId = ResolveGameId(sav, safeName);
         if (gameId is null)
         {
             string detected = sav.Version != GameVersion.Invalid ? sav.Version.ToString() : sav.GetType().Name;
@@ -110,7 +122,7 @@ public sealed class PokemonSaveService
             gameId = preferredGameId.ToLowerInvariant();
         }
 
-        return AnalyzeSave(sav, gameId, filePath);
+        return AnalyzeSave(sav, gameId, safeName);
     }
 
     internal SaveAnalysisResult AnalyzeSave(SaveFile sav, string filePath)
