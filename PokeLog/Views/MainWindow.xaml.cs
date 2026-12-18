@@ -11,6 +11,8 @@ public partial class MainWindow : FluentWindow
 {
     public MainViewModel ViewModel { get; }
 
+    private readonly ProfilePage _profilePage;
+    private readonly LivingDexPage _livingDexPage;
     private readonly OverviewPage _overviewPage;
     private readonly PokedexPage _pokedexPage;
     private readonly MilestonesPage _milestonesPage;
@@ -20,6 +22,8 @@ public partial class MainWindow : FluentWindow
         ViewModel = new MainViewModel();
         DataContext = ViewModel;
 
+        _profilePage = new ProfilePage(ViewModel.Profile);
+        _livingDexPage = new LivingDexPage(ViewModel.LivingDex);
         _overviewPage = new OverviewPage(ViewModel.Overview);
         _pokedexPage = new PokedexPage(ViewModel.Pokedex);
         _milestonesPage = new MilestonesPage(ViewModel.Milestones);
@@ -27,39 +31,41 @@ public partial class MainWindow : FluentWindow
         InitializeComponent();
 
         RootNavigation.SetPageProviderService(new PokeLogPageProvider(
+            _profilePage,
+            _livingDexPage,
             _overviewPage,
             _pokedexPage,
             _milestonesPage));
 
-        ViewModel.SaveLoaded += (_, _) => NavigateToOverviewSafe();
+        ViewModel.SaveLoaded += (_, _) => NavigateSafe(typeof(OverviewPage));
+        ViewModel.NavigationRequested += (_, target) => NavigateSafe(target switch
+        {
+            MainNavTarget.Profile => typeof(ProfilePage),
+            MainNavTarget.LivingDex => typeof(LivingDexPage),
+            MainNavTarget.Overview => typeof(OverviewPage),
+            MainNavTarget.Pokedex => typeof(PokedexPage),
+            MainNavTarget.Milestones => typeof(MilestonesPage),
+            _ => typeof(ProfilePage),
+        });
 
         Loaded += (_, _) =>
         {
-            if (ViewModel.HasSave)
-                NavigateToOverviewSafe();
+            NavigateSafe(ViewModel.HasSave ? typeof(OverviewPage) : typeof(ProfilePage));
         };
     }
 
-    /// <summary>
-    /// Navigates to OverviewPage only after the collapsed ActiveSaveShell has become visible
-    /// and RootNavigation has applied its ControlTemplate (initializing NavigationViewContentPresenter).
-    /// </summary>
-    private void NavigateToOverviewSafe()
+    private void NavigateSafe(Type pageType)
     {
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
             try
             {
-                if (!ViewModel.HasSave)
-                    return;
-
-                ActiveSaveShell.UpdateLayout();
                 RootNavigation.ApplyTemplate();
-                RootNavigation.Navigate(typeof(OverviewPage));
+                RootNavigation.Navigate(pageType);
             }
             catch (Exception ex)
             {
-                ViewModel.ErrorMessage = $"Failed to open Overview view: {ex.Message}";
+                ViewModel.ErrorMessage = $"Failed to open view: {ex.Message}";
             }
         });
     }
@@ -133,12 +139,16 @@ public partial class MainWindow : FluentWindow
     }
 
     private sealed class PokeLogPageProvider(
+        ProfilePage profile,
+        LivingDexPage livingDex,
         OverviewPage overview,
         PokedexPage pokedex,
         MilestonesPage milestones) : INavigationViewPageProvider
     {
         public object? GetPage(Type pageType)
         {
+            if (pageType == typeof(ProfilePage)) return profile;
+            if (pageType == typeof(LivingDexPage)) return livingDex;
             if (pageType == typeof(OverviewPage)) return overview;
             if (pageType == typeof(PokedexPage)) return pokedex;
             if (pageType == typeof(MilestonesPage)) return milestones;

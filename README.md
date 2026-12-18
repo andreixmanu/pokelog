@@ -30,6 +30,16 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 <table>
   <tr>
     <td width="50%">
+      <img src="docs/screenshots/profile-dashboard.png" alt="Multi-Save Profile Dashboard" width="100%" />
+      <p align="center"><sub><b>Multi-Save Profiles</b> — Named profiles, Global Completion % ring, Living Dex summary &amp; per-game cards with quick Open / Refresh / Replace</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/living-dex.png" alt="Global Living Dex with Details Drawer" width="100%" />
+      <p align="center"><sub><b>Global Living Dex (#001–#649)</b> — Cross-save Caught / Stored / Seen / Missing tracking with clickable Species Details drawer</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
       <img src="docs/screenshots/pokedex.png" alt="Pokédex Grid" width="100%" />
       <p align="center"><sub><b>Pokédex Grid</b> — Caught (gold + Poké Ball), Seen Only (blue + Eye), and Missing cards with Icons/Battle &amp; Shiny toggles</sub></p>
     </td>
@@ -54,6 +64,8 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 
 ## What's New
 
+- **Multi-Save Profiles & Global Completion %:** Create and switch between named profiles (stored locally under `%LocalAppData%\PokeLog\profiles\`), keep one save per game per profile, update/overwrite a game save with one click as you keep playing (or refresh straight from its original file path), and track an overall completion percentage across all saves in each profile.
+- **Global Living Dex (`#001`–`#649`):** Aggregates Caught, Stored (Party/PC), Seen Only, and Missing Pokémon across every save in the active profile. Click any species tile to open the **Details** drawer showing which game saves own, caught, or saw that Pokémon (including Party/Box location, level, nickname, and Shiny status).
 - **Generation I & II (Kanto & Johto) Support:** Added **Pokémon Red, Blue, Yellow** (`SAV1`) and **Gold, Silver, Crystal** (`SAV2`), with Kanto/Johto Gym Badges, Legendary & static encounters, Yellow's Pikachu Friendship and Pikachu's Beach, Gen II 26-form Unown Dex, Ruins of Alph puzzles, Red at Mt. Silver, Crystal's GS Ball, Odd Egg and Buena's Blue Card, plus TM/HM and Key Item checklists. PokéLog now covers every mainline game from Gen I to Gen V!
 - **Full Generation V (Unova) Support:** Added **Pokémon Black, White, Black 2, and White 2** (`SAV5BW` / `SAV5B2W2`), including `#001`–`#649` National Pokédex sprites, all 10 Unova Gym Badges, Battle Subway, Pokémon Musical Props, Entralink Pass Powers, seasonal Deerling/Sawsbuck forms, Medal Rally (255 Medals), PWT brackets, Pokéstar Studios, Join Avenue, Black Tower / White Treehollow, and Unova Link Key System!
 - **Full Generation III & IV Support:** Covers Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold, and SoulSilver with paired-version detection and dedicated declarative completion manifests.
@@ -80,7 +92,9 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 
 ## Features
 
-- **Drag-and-Drop Multi-Game Inspection:** Drop GB/GBC `.sav` (32 KB), GBA `.sav` (128 KB), NDS `.sav` (512 KB), or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Version is auto-detected—including paired versions like Red/Blue, Gold/Silver, Diamond/Pearl, Ruby/Sapphire, FireRed/LeafGreen, Black/White, and Black 2/White 2—and saves are never modified.
+- **Multi-Save Profiles & Global Completion %:** Organize saves into named profiles (one save per game per profile), jump between games without re-dropping files, overwrite/refresh saves as you keep playing, and view an aggregate completion percentage per profile across Official 100% and Absolute 100% modes.
+- **Global Living Dex (`#001`–`#649`):** Cross-game Pokédex across all saves in the active profile with Caught / Stored / Seen Only / Missing counters, Gen I–V filters, and a clickable **Details** drawer listing every game save and Party/PC Box specimen for that species.
+- **Drag-and-Drop Multi-Game Inspection:** Drop GB/GBC `.sav` (32 KB), GBA `.sav` (128 KB), NDS `.sav` (512 KB), or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Version is auto-detected—including paired versions like Red/Blue, Gold/Silver, Diamond/Pearl, Ruby/Sapphire, FireRed/LeafGreen, Black/White, and Black 2/White 2—and original saves are never modified.
 - **Persistent Trainer Card Header:** Displays the active game's official logo, Trainer Name, Trainer ID, Playtime, Money, all 8 or 16 regional Gym Badge sprites (Kanto, Johto, Hoenn, Sinnoh, Unova), 4/5 Trainer Card Stars/Ranks, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
 - **Adaptive Overview Dashboard:** Completion ring, 4/5-Star Trainer Card progress strip, Active Party showcase with battle sprites (including Shiny, Pokérus infected/cured, and Shiny Leaf/Crown icons), game-specific telemetry tiles, and the 5 next closest milestones.
 - **Virtualized 151 / 251 / 386 / 493 / 649 Pokédex:** Sprite-first grid with clear Caught / Seen Only / Missing contrast, instant search by name, Dex number, or type, adaptive Regional & National filter pills, and **Icons / Battle** + **Shiny** sprite toggles.
@@ -102,14 +116,14 @@ pokelog/
 │   ├── ARCHITECTURE.md           # Save offset mapping, PKHeX boundary, and rule engine specification
 │   ├── DESIGN_SYSTEM.md          # Dark-mode tokens, typography, and WPF-UI conventions
 │   ├── Data/*.json               # Declarative completion manifests for all 20 Gen I–V games
-│   ├── Models/                   # ManifestModels, EvaluationResult, SaveSnapshot (zero PKHeX imports)
-│   ├── Services/                 # PokemonSaveService (SaveUtil -> SAV1 / SAV2 / SAV3 / SAV4 / SAV5)
+│   ├── Models/                   # ManifestModels, EvaluationResult, SaveSnapshot, ProfileModels, LivingDexModels
+│   ├── Services/                 # PokemonSaveService, ProfileService, LivingDexService
 │   ├── Engine/                   # CompletionEvaluator (28 declarative rule primitives)
-│   ├── ViewModels/               # Main, Overview, Pokedex, Milestones (CommunityToolkit.Mvvm)
-│   ├── Views/                    # MainWindow, OverviewPage, PokedexPage, MilestonesPage (WPF-UI)
+│   ├── ViewModels/               # Main, Profile, LivingDex, Overview, Pokedex, Milestones (CommunityToolkit.Mvvm)
+│   ├── Views/                    # MainWindow, ProfilePage, LivingDexPage, OverviewPage, PokedexPage, MilestonesPage
 │   ├── Converters/               # XAML binding converters
 │   └── Assets/                   # AppIcon.ico, Logo.png, 20 game logos, #001–#649 Pokémon, item & 42 Gym Badge sprites
-└── PokeLog.Tests/                # xUnit test suite (manifests, multi-game evaluators, .sav/.dsv loading)
+└── PokeLog.Tests/                # xUnit test suite (manifests, multi-game evaluators, profiles, Living Dex)
 ```
 
 Supported rule primitives in [`CompletionEvaluator`](PokeLog/Engine/CompletionEvaluator.cs):

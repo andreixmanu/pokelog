@@ -83,7 +83,7 @@ public sealed class PokemonSaveService
     /// Loads a .sav or .dsv file via PKHeX.Core SaveUtil and returns a PKHeX-free SaveAnalysisResult.
     /// Reads using FileShare.ReadWrite so saves held open by an emulator can be inspected safely.
     /// </summary>
-    public SaveAnalysisResult LoadSave(string filePath)
+    public SaveAnalysisResult LoadSave(string filePath, string? preferredGameId = null)
     {
         if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
             throw new FileNotFoundException("The selected save file does not exist.", filePath);
@@ -99,6 +99,15 @@ public sealed class PokemonSaveService
             string detected = sav.Version != GameVersion.Invalid ? sav.Version.ToString() : sav.GetType().Name;
             throw new NotSupportedException(
                 $"Detected a {detected} save file. PokéLog supports Generation I–V mainline Pokémon saves.");
+        }
+
+        // A stored profile copy remembers which paired version it was imported as. Only honor the
+        // preference when the save would resolve to it on its own given a matching filename hint.
+        if (!string.IsNullOrWhiteSpace(preferredGameId)
+            && !string.Equals(preferredGameId, gameId, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(ResolveGameId(sav, $"{preferredGameId}.sav"), preferredGameId, StringComparison.OrdinalIgnoreCase))
+        {
+            gameId = preferredGameId.ToLowerInvariant();
         }
 
         return AnalyzeSave(sav, gameId, filePath);
@@ -221,6 +230,8 @@ public sealed class PokemonSaveService
                 pcCount++;
         }
 
+        var owned = BuildOwnedPokemon(sav);
+
         var (singlesMax, _, doublesMax, _) = CompletionEvaluator.ReadBattleTowerStreaks(sav);
         int towerBest = Math.Max(singlesMax, doublesMax);
 
@@ -235,6 +246,7 @@ public sealed class PokemonSaveService
             Pokedex = pokedex,
             Party = party,
             PcPokemonCount = pcCount,
+            OwnedPokemon = owned,
             BattleTowerSinglesMaxStreak = singlesMax,
             BattleTowerDoublesMaxStreak = doublesMax,
             PokeathlonGlobalScore = pokeathlonScore,
@@ -632,6 +644,37 @@ public sealed class PokemonSaveService
         }
 
         return members;
+    }
+
+    private static List<OwnedPokemon> BuildOwnedPokemon(SaveFile sav)
+    {
+        var owned = new List<OwnedPokemon>();
+
+        foreach (var pk in sav.PartyData)
+            AddOwned(owned, pk, box: 0, sav.MaxSpeciesID);
+
+        int slotsPerBox = Math.Max(1, sav.BoxSlotCount);
+        var boxData = sav.BoxData;
+        for (int i = 0; i < boxData.Count; i++)
+            AddOwned(owned, boxData[i], box: (i / slotsPerBox) + 1, sav.MaxSpeciesID);
+
+        return owned;
+    }
+
+    private static void AddOwned(List<OwnedPokemon> owned, PKM pk, int box, int maxSpecies)
+    {
+        if (pk.Species == 0 || pk.Species > maxSpecies || pk.IsEgg)
+            return;
+
+        owned.Add(new OwnedPokemon
+        {
+            SpeciesId = pk.Species,
+            Nickname = pk.Nickname ?? string.Empty,
+            IsNicknamed = pk.IsNicknamed,
+            Level = pk.CurrentLevel,
+            IsShiny = pk.IsShiny,
+            Box = box,
+        });
     }
 
     private static string ReadManifestJson(string gameId)
