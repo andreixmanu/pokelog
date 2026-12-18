@@ -140,9 +140,10 @@ public sealed class MultiGameEvaluatorTests
         Assert.True(dRes.Report.ResultsById["poketch_23_ingame"].IsDone);
         Assert.False(dRes.Report.ResultsById["poketch_25_all"].IsDone);
 
-        var pearl = new SAV4DP { OT = "Dawn", Version = GameVersion.P };
+        var pearl = new SAV4DP { OT = "Dawn", TID16 = 33333, SID16 = 44444 };
         pearl.SetEventFlag(351, true);
-        var pRes = _service.AnalyzeSave(pearl, "pearl.sav");
+        pearl.SetPartySlotAtIndex(new PK4 { Species = 393, CurrentLevel = 12, TID16 = 33333, SID16 = 44444, Version = GameVersion.P }, 0);
+        var pRes = _service.AnalyzeSave(pearl, "generic_dp.sav");
         Assert.Equal("Pearl", pRes.Snapshot.Trainer.GameVersionName);
         Assert.True(pRes.Report.ResultsById["legend_palkia"].IsDone);
     }

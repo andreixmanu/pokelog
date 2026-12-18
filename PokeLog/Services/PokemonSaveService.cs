@@ -84,7 +84,7 @@ public sealed class PokemonSaveService
         if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, filePath) || sav is null)
             throw new InvalidDataException("Unrecognized save format. Please select a valid Gen III or Gen IV Pokémon (.sav or .dsv) save file.");
 
-        string? gameId = ResolveGameId(sav);
+        string? gameId = ResolveGameId(sav, filePath);
         if (gameId is null)
         {
             string detected = sav.Version != GameVersion.Invalid ? sav.Version.ToString() : sav.GetType().Name;
@@ -97,7 +97,7 @@ public sealed class PokemonSaveService
 
     internal SaveAnalysisResult AnalyzeSave(SaveFile sav, string filePath)
     {
-        string gameId = ResolveGameId(sav)
+        string gameId = ResolveGameId(sav, filePath)
             ?? throw new NotSupportedException($"Unsupported save type: {sav.GetType().Name}");
         return AnalyzeSave(sav, gameId, filePath);
     }
@@ -115,16 +115,58 @@ public sealed class PokemonSaveService
         };
     }
 
-    public static string? ResolveGameId(SaveFile sav) => sav switch
+    public static string? ResolveGameId(SaveFile sav, string? filePath = null) => sav switch
     {
-        SAV3RS rs => rs.Version == GameVersion.S ? "sapphire" : "ruby",
+        SAV3RS rs => ResolvePairedVersion(rs, filePath, GameVersion.R, GameVersion.S, "ruby", "sapphire", "sapphire"),
         SAV3E => "emerald",
-        SAV3FRLG frlg => frlg.Version == GameVersion.LG ? "leafgreen" : "firered",
-        SAV4DP dp => dp.Version == GameVersion.P ? "pearl" : "diamond",
+        SAV3FRLG frlg => ResolvePairedVersion(frlg, filePath, GameVersion.FR, GameVersion.LG, "firered", "leafgreen", "leaf"),
+        SAV4DP dp => ResolvePairedVersion(dp, filePath, GameVersion.D, GameVersion.P, "diamond", "pearl", "pearl"),
         SAV4Pt => "platinum",
-        SAV4HGSS hgss => hgss.Version == GameVersion.SS ? "soulsilver" : "heartgold",
+        SAV4HGSS hgss => ResolvePairedVersion(hgss, filePath, GameVersion.HG, GameVersion.SS, "heartgold", "soulsilver", "silver"),
         _ => null,
     };
+
+    private static string ResolvePairedVersion(
+        SaveFile sav,
+        string? filePath,
+        GameVersion primaryVersion,
+        GameVersion secondaryVersion,
+        string primaryId,
+        string secondaryId,
+        string secondaryFilenameHint)
+    {
+        if (sav.Version == secondaryVersion)
+            return secondaryId;
+        if (sav.Version == primaryVersion)
+            return primaryId;
+
+        // Paired Gen 3 (R/S, FR/LG) and Gen 4 (D/P) saves omit a cartridge version byte in the save header.
+        // Infer version from Pokémon caught by this Trainer (matching TID16 & SID16).
+        int primaryVotes = 0;
+        int secondaryVotes = 0;
+        foreach (var pk in sav.PartyData.Concat(sav.BoxData))
+        {
+            if (pk.Species == 0 || pk.TID16 != sav.TID16 || pk.SID16 != sav.SID16)
+                continue;
+
+            if (pk.Version == primaryVersion)
+                primaryVotes++;
+            else if (pk.Version == secondaryVersion)
+                secondaryVotes++;
+        }
+
+        if (secondaryVotes > primaryVotes)
+            return secondaryId;
+        if (primaryVotes > secondaryVotes)
+            return primaryId;
+
+        // Fallback to filename hint (e.g. "Pokemon Pearl Version.sav") when no OT Pokémon exist yet.
+        string name = Path.GetFileNameWithoutExtension(filePath ?? string.Empty);
+        if (name.Contains(secondaryFilenameHint, StringComparison.OrdinalIgnoreCase))
+            return secondaryId;
+
+        return primaryId;
+    }
 
     private static SaveSnapshot BuildSnapshot(SaveFile sav, GameManifest manifest, string filePath)
     {
