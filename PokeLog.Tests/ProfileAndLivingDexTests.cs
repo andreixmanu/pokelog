@@ -122,8 +122,8 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         em.SetCaught(25, true);
         var boxPika = new PK3 { Species = 25, CurrentLevel = 22, Nickname = "PIKACHU" };
         var boxBulba = new PK3 { Species = 1, CurrentLevel = 12, Nickname = "BULBASAUR" };
-        em.SetBoxSlotAtIndex(boxPika, 0);
-        em.SetBoxSlotAtIndex(boxBulba, em.BoxSlotCount); // First slot of Box 2
+        em.SetBoxSlotAtIndex(boxPika, 0, 0);
+        em.SetBoxSlotAtIndex(boxBulba, 1, 0); // First slot of Box 2
 
         var hgResult = _saveService.AnalyzeSave(hg, "heartgold", "hg.sav");
         var emResult = _saveService.AnalyzeSave(em, "emerald", "em.sav");
@@ -213,25 +213,46 @@ public sealed class ProfileAndLivingDexTests : IDisposable
 
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
-        var sav = new SAV4HGSS
+        byte[] raw = new byte[SaveUtil.SIZE_G4RAW];
+        WriteHgssFooter(raw, 0x00000, 0xF628, 0, 2);
+        WriteHgssFooter(raw, 0x0F700, 0x12310, 1, 2);
+        WriteHgssFooter(raw, 0x40000, 0xF628, 0, 1);
+        WriteHgssFooter(raw, 0x4F700, 0x12310, 1, 1);
+
+        var sav = new SAV4HGSS(raw)
         {
             OT = ot,
             TID16 = 12345,
+            Version = GameVersion.HG,
             Badges = badges,
             PlayedHours = 12,
             PlayedMinutes = 30,
         };
 
         foreach (int s in caughtSpecies)
-            sav.SetCaught((ushort)s, true);
+        {
+            sav.Dex.SetSeen((ushort)s, true);
+            sav.Dex.SetCaught((ushort)s, true);
+        }
 
         if (seenSpecies is not null)
         {
             foreach (int s in seenSpecies)
-                sav.SetSeen((ushort)s, true);
+                sav.Dex.SetSeen((ushort)s, true);
         }
 
         return sav;
+    }
+
+    private static void WriteHgssFooter(byte[] buf, int blockStart, int blockSize, ushort blockId, uint counter)
+    {
+        int footer = blockStart + blockSize - 0x10;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buf.AsSpan(footer + 0x00), counter);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buf.AsSpan(footer + 0x04), (uint)blockSize);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buf.AsSpan(footer + 0x08), SAV4.MAGIC_JAPAN_INTL);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(buf.AsSpan(footer + 0x0C), blockId);
+        ushort crc = Checksums.CRC16_CCITT(buf.AsSpan(blockStart, blockSize - 0x10));
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(buf.AsSpan(footer + 0x0E), crc);
     }
 
     private string WriteSave(string fileName, SaveFile sav)
