@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="PokeLog.Android.Views.ProfilePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Profile">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="14,12,14,24" Spacing="12">
+            <!--  App Header + Official/Absolute Mode Toggle  -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                    <Image HeightRequest="28" Source="app_logo.png" WidthRequest="28" />
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="20"
+                        Text="PokéLog"
+                        TextColor="{StaticResource TextPrimaryColor}"
+                        VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Border
+                    Grid.Column="1"
+                    Padding="3"
+                    BackgroundColor="{StaticResource SurfaceInsetColor}"
+                    Stroke="{StaticResource BorderSubtleColor}"
+                    StrokeShape="RoundRectangle 10"
+                    StrokeThickness="1">
+                    <HorizontalStackLayout Spacing="4">
+                        <Button
+                            Padding="10,4"
+                            BackgroundColor="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBg}}"
+                            BorderColor="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBorder}}"
+                            BorderWidth="1"
+                            Command="{Binding SelectOfficialModeCommand}"
+                            CornerRadius="7"
+                            FontAttributes="Bold"
+                            FontSize="12"
+                            HeightRequest="30"
+                            Text="Official"
+                            TextColor="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToFg}}" />
+                        <Button
+                            Padding="10,4"
+                            BackgroundColor="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBg}}"
+                            BorderColor="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBorder}}"
+                            BorderWidth="1"
+                            Command="{Binding SelectAbsoluteModeCommand}"
+                            CornerRadius="7"
+                            FontAttributes="Bold"
+                            FontSize="12"
+                            HeightRequest="30"
+                            Text="Absolute"
+                            TextColor="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToFg}}" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+
+            <!--  Error Banner  -->
+            <Border
+                Padding="12,10"
+                BackgroundColor="{StaticResource CrimsonMutedColor}"
+                IsVisible="{Binding HasError}"
+                Stroke="{StaticResource CrimsonAccentColor}"
+                StrokeShape="RoundRectangle 10"
+                StrokeThickness="1">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label
+                        FontSize="13"
+                        Text="{Binding ErrorMessage}"
+                        TextColor="{StaticResource TextPrimaryColor}"
+                        VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="1"
+                        Padding="8,4"
+                        BackgroundColor="Transparent"
+                        Command="{Binding DismissErrorCommand}"
+                        FontAttributes="Bold"
+                        HeightRequest="30"
+                        Text="✕"
+                        TextColor="{StaticResource CrimsonAccentColor}" />
+                </Grid>
+            </Border>
+
+            <!--  Overwrite Existing Save Prompt  -->
+            <Border
+                Padding="12,10"
+                BackgroundColor="{StaticResource HeartGoldMutedColor}"
+                IsVisible="{Binding HasPendingOverwrite}"
+                Stroke="{StaticResource HeartGoldAccentColor}"
+                StrokeShape="RoundRectangle 10"
+                StrokeThickness="1">
+                <VerticalStackLayout Spacing="8">
+                    <Label
+                        FontSize="13"
+                        Text="{Binding PendingOverwriteMessage}"
+                        TextColor="{StaticResource TextPrimaryColor}" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Button
+                            Padding="12,6"
+                            BackgroundColor="{StaticResource HeartGoldAccentColor}"
+                            Command="{Binding OverwriteActiveSaveInProfileCommand}"
+                            CornerRadius="8"
+                            FontAttributes="Bold"
+                            FontSize="12"
+                            HeightRequest="34"
+                            Text="Overwrite in Profile"
+                            TextColor="#0E1116" />
+                        <Button
+                            Padding="12,6"
+                            BackgroundColor="{StaticResource SurfaceElevatedColor}"
+                            BorderColor="{StaticResource BorderStrongColor}"
+                            BorderWidth="1"
+                            Command="{Binding DismissOverwritePromptCommand}"
+                            CornerRadius="8"
+                            FontSize="12"
+                            HeightRequest="34"
+                            Text="Keep Previous"
+                            TextColor="{StaticResource TextPrimaryColor}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  Status Banner  -->
+            <Border
+                Padding="12,8"
+                BackgroundColor="{StaticResource SurfaceElevatedColor}"
+                IsVisible="{Binding HasStatusMessage}"
+                Stroke="{StaticResource SuccessAccentColor}"
+                StrokeShape="RoundRectangle 10"
+                StrokeThickness="1">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label
+                        FontSize="12.5"
+                        Text="{Binding StatusMessage}"
+                        TextColor="{StaticResource TextSecondaryColor}"
+                        VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="1"
+                        Padding="8,2"
+                        BackgroundColor="Transparent"
+                        Command="{Binding DismissStatusCommand}"
+                        HeightRequest="28"
+                        Text="✕"
+                        TextColor="{StaticResource TextMutedColor}" />
+                </Grid>
+            </Border>
+
+            <!--  Profile Switcher + Actions  -->
+            <Border Style="{StaticResource ElevatedCardStyle}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                        <Picker
+                            Title="Active Profile"
+                            BackgroundColor="{StaticResource SurfaceInsetColor}"
+                            ItemDisplayBinding="{Binding Name}"
+                            ItemsSource="{Binding Profile.Profiles}"
+                            SelectedItem="{Binding Profile.SelectedProfile, Mode=TwoWay}"
+                            TextColor="{StaticResource TextPrimaryColor}"
+                            TitleColor="{StaticResource TextMutedColor}" />
+                        <Button
+                            Grid.Column="1"
+                            Padding="10,0"
+                            BackgroundColor="{StaticResource SurfaceInsetColor}"
+                            BorderColor="{StaticResource BorderSubtleColor}"
+                            BorderWidth="1"
+                            Command="{Binding Profile.StartCreateProfileCommand}"
+                            CornerRadius="8"
+                            FontAttributes="Bold"
+                            HeightRequest="40"
+                            Text="+"
+                            TextColor="{StaticResource TextPrimaryColor}" />
+                        <Button
+                            Grid.Column="2"
+                            Padding="10,0"
+                            BackgroundColor="{StaticResource SurfaceInsetColor}"
+                            BorderColor="{StaticResource BorderSubtleColor}"
+                            BorderWidth="1"
+                            Command="{Binding Profile.StartRenameProfileCommand}"
+                            CornerRadius="8"
+                            FontSize="12"
+                            HeightRequest="40"
+                            Text="Rename"
+                            TextColor="{StaticResource TextSecondaryColor}" />
+                        <Button
+                            Grid.Column="3"
+                            Padding="10,0"
+                            BackgroundColor="{StaticResource SurfaceInsetColor}"
+                            BorderColor="{StaticResource BorderSubtleColor}"
+                            BorderWidth="1"
+                            Command="{Binding Profile.DeleteActiveProfileCommand}"
+                            CornerRadius="8"
+                            FontSize="12"
+                            HeightRequest="40"
+                            IsVisible="{Binding Profile.CanDeleteProfile}"
+                            Text="Del"
+                            TextColor="{StaticResource CrimsonAccentColor}" />
+                    </Grid>
+
+                    <!--  Inline Create/Rename Bar  -->
+                    <Grid
+                        ColumnDefinitions="*,Auto,Auto"
+                        ColumnSpacing="6"
+                        IsVisible="{Binding Profile.IsEditingProfileName}">
+                        <Entry
+                            BackgroundColor="{StaticResource SurfaceInsetColor}"
+                            Placeholder="{Binding Profile.ProfileEditorPrompt}"
+                            PlaceholderColor="{StaticResource TextMutedColor}"
+                            Text="{Binding Profile.ProfileNameDraft, Mode=TwoWay}"
+                            TextColor="{StaticResource TextPrimaryColor}" />
+                        <Button
+                            Grid.Column="1"
+                            Padding="12,0"
+                            BackgroundColor="{StaticResource HeartGoldAccentColor}"
+                            Command="{Binding Profile.ConfirmProfileNameCommand}"
+                            CornerRadius="8"
+                            FontAttributes="Bold"
+                            HeightRequest="38"
+                            Text="Save"
+                            TextColor="#0E1116" />
+                        <Button
+                            Grid.Column="2"
+                            Padding="10,0"
+                            BackgroundColor="{StaticResource SurfaceInsetColor}"
+                            Command="{Binding Profile.CancelProfileNameCommand}"
+                            CornerRadius="8"
+                            HeightRequest="38"
+                            Text="Cancel"
+                            TextColor="{StaticResource TextSecondaryColor}" />
+                    </Grid>
+
+                    <Button
+                        BackgroundColor="{StaticResource HeartGoldAccentColor}"
+                        Command="{Binding Profile.ImportSaveCommand}"
+                        CornerRadius="10"
+                        FontAttributes="Bold"
+                        FontSize="14"
+                        HeightRequest="44"
+                        Text="Import Pokémon Save (.sav / .dsv)"
+                        TextColor="#0E1116" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  Global Completion Hero  -->
+            <Border Style="{StaticResource ElevatedCardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <Grid HeightRequest="96" WidthRequest="96">
+                            <GraphicsView
+                                x:Name="GlobalRingView"
+                                HeightRequest="96"
+                                WidthRequest="96" />
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="17"
+                                HorizontalOptions="Center"
+                                Text="{Binding Profile.FormattedGlobalPercent}"
+                                TextColor="{StaticResource HeartGoldAccentColor}"
+                                VerticalOptions="Center" />
+                        </Grid>
+
+                        <VerticalStackLayout
+                            Grid.Column="1"
+                            Spacing="3"
+                            VerticalOptions="Center">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="19"
+                                Text="{Binding Profile.ActiveProfileName}"
+                                TextColor="{StaticResource TextPrimaryColor}" />
+                            <Label
+                                FontSize="13"
+                                Text="{Binding Profile.ActiveTierLabel}"
+                                TextColor="{StaticResource HeartGoldAccentColor}" />
+                            <Label
+                                FontSize="12.5"
+                                Text="{Binding Profile.SavedGamesSummary}"
+                                TextColor="{StaticResource TextSecondaryColor}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Border Style="{StaticResource InsetTileStyle}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Profile.OpenLivingDexCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="15"
+                                    Text="{Binding Profile.LivingDexCaughtDisplay}"
+                                    TextColor="{StaticResource HeartGoldAccentColor}" />
+                                <Label
+                                    FontSize="11"
+                                    Text="Living Dex"
+                                    TextColor="{StaticResource TextMutedColor}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource InsetTileStyle}">
+                            <VerticalStackLayout Spacing="2">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="15"
+                                    Text="{Binding Profile.LivingDexSeenDisplay}"
+                                    TextColor="{StaticResource KantoAccentColor}" />
+                                <Label
+                                    FontSize="11"
+                                    Text="Total Seen"
+                                    TextColor="{StaticResource TextMutedColor}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource InsetTileStyle}">
+                            <VerticalStackLayout Spacing="2">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="15"
+                                    Text="{Binding Profile.TotalPlaytimeDisplay}"
+                                    TextColor="{StaticResource TextPrimaryColor}" />
+                                <Label
+                                    FontSize="11"
+                                    Text="Playtime"
+                                    TextColor="{StaticResource TextMutedColor}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  Saved Games List  -->
+            <VerticalStackLayout
+                IsVisible="{Binding Profile.HasSavedGames}"
+                Spacing="10">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="12"
+                    Text="SAVED GAMES IN THIS PROFILE"
+                    TextColor="{StaticResource TextSecondaryColor}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Profile.GameCards}" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ElevatedCardStyle}">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                        <Image
+                                            Aspect="AspectFit"
+                                            HeightRequest="30"
+                                            Source="{Binding GameLogoUri, Converter={StaticResource SpriteToImage}}"
+                                            WidthRequest="72" />
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                            <Label
+                                                FontAttributes="Bold"
+                                                FontSize="15"
+                                                Text="{Binding GameVersionName}"
+                                                TextColor="{StaticResource TextPrimaryColor}" />
+                                            <Label FontSize="11.5" TextColor="{StaticResource TextMutedColor}">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="{Binding GenerationLabel}" />
+                                                        <Span Text=" · " />
+                                                        <Span Text="{Binding TrainerName}" />
+                                                        <Span Text=" " />
+                                                        <Span Text="{Binding FormattedTrainerId}" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                        </VerticalStackLayout>
+                                        <Label
+                                            Grid.Column="2"
+                                            FontAttributes="Bold"
+                                            FontSize="16"
+                                            Text="{Binding FormattedActivePercent}"
+                                            TextColor="{StaticResource HeartGoldAccentColor}"
+                                            VerticalOptions="Center" />
+                                    </Grid>
+
+                                    <ProgressBar
+                                        Progress="{Binding ActivePercent, Converter={StaticResource PercentToProgress}}"
+                                        ProgressColor="{StaticResource HeartGoldAccentColor}" />
+
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label FontSize="11.5" TextColor="{StaticResource TextSecondaryColor}">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="Badges " />
+                                                    <Span FontAttributes="Bold" Text="{Binding BadgesDisplay}" />
+                                                    <Span Text=" · Dex " />
+                                                    <Span FontAttributes="Bold" Text="{Binding PokedexDisplay}" />
+                                                    <Span Text=" · " />
+                                                    <Span Text="{Binding PlaytimeDisplay}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                        <Label
+                                            Grid.Column="1"
+                                            FontSize="11"
+                                            Text="{Binding SecondaryPercentDisplay}"
+                                            TextColor="{StaticResource TextMutedColor}" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                        <Label
+                                            FontSize="11"
+                                            Text="{Binding UpdatedAtDisplay}"
+                                            TextColor="{StaticResource TextMutedColor}"
+                                            VerticalOptions="Center" />
+                                        <Button
+                                            Grid.Column="1"
+                                            Padding="12,4"
+                                            BackgroundColor="{StaticResource HeartGoldAccentColor}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.OpenGameCommand}"
+                                            CommandParameter="{Binding .}"
+                                            CornerRadius="8"
+                                            FontAttributes="Bold"
+                                            FontSize="12"
+                                            HeightRequest="32"
+                                            Text="Open"
+                                            TextColor="#0E1116" />
+                                        <Button
+                                            Grid.Column="2"
+                                            Padding="10,4"
+                                            BackgroundColor="{StaticResource SurfaceInsetColor}"
+                                            BorderColor="{StaticResource BorderSubtleColor}"
+                                            BorderWidth="1"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.ReplaceGameFromFileCommand}"
+                                            CommandParameter="{Binding .}"
+                                            CornerRadius="8"
+                                            FontSize="12"
+                                            HeightRequest="32"
+                                            Text="Update"
+                                            TextColor="{StaticResource TextPrimaryColor}" />
+                                        <Button
+                                            Grid.Column="3"
+                                            Padding="8,4"
+                                            BackgroundColor="Transparent"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.RemoveGameCommand}"
+                                            CommandParameter="{Binding .}"
+                                            FontSize="12"
+                                            HeightRequest="32"
+                                            Text="✕"
+                                            TextColor="{StaticResource CrimsonAccentColor}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <!--  Empty Profile Prompt  -->
+            <Border
+                IsVisible="{Binding Profile.IsEmptyProfile}"
+                Padding="20"
+                Style="{StaticResource ElevatedCardStyle}">
+                <VerticalStackLayout HorizontalOptions="Center" Spacing="8">
+                    <Image
+                        HeightRequest="64"
+                        HorizontalOptions="Center"
+                        Source="app_logo.png"
+                        WidthRequest="64" />
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="17"
+                        HorizontalTextAlignment="Center"
+                        Text="Import Your First Save"
+                        TextColor="{StaticResource TextPrimaryColor}" />
+                    <Label
+                        FontSize="12.5"
+                        HorizontalTextAlignment="Center"
+                        Text="Supports all 20 Gen I–V mainline games (.sav &amp; .dsv). Saves are read-only and never modified."
+                        TextColor="{StaticResource TextSecondaryColor}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -50,6 +50,7 @@ public sealed partial class PokedexViewModel : ObservableObject
     private int _maxSpeciesId = 493;
 
     public ObservableCollection<DexSpriteRow> Rows { get; } = [];
+    public ObservableCollection<DexTileItem> FlatItems { get; } = [];
 
     [ObservableProperty]
     private string _searchQuery = string.Empty;
@@ -121,6 +122,7 @@ public sealed partial class PokedexViewModel : ObservableObject
     {
         _allEntries.Clear();
         Rows.Clear();
+        FlatItems.Clear();
         SearchQuery = string.Empty;
         ActiveFilter = PokedexFilterMode.All;
         UseBattleSprites = false;
@@ -189,6 +191,7 @@ public sealed partial class PokedexViewModel : ObservableObject
     private void RebuildRows()
     {
         Rows.Clear();
+        FlatItems.Clear();
 
         double spriteWidth = UseBattleSprites ? 80.0 : 68.0;
         double spriteHeight = UseBattleSprites ? 80.0 : 56.0;
@@ -205,7 +208,9 @@ public sealed partial class PokedexViewModel : ObservableObject
                     (true, false) => entry.BattleSpriteUri,
                     (true, true) => entry.BattleShinySpriteUri,
                 };
-                filtered.Add(new DexTileItem(entry, uri, spriteWidth, spriteHeight));
+                var tile = new DexTileItem(entry, uri, spriteWidth, spriteHeight);
+                filtered.Add(tile);
+                FlatItems.Add(tile);
             }
         }
 

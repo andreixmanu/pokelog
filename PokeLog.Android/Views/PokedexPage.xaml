@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="PokeLog.Android.Views.PokedexPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Pokédex">
+
+    <Grid Padding="12,10,12,8" RowDefinitions="Auto,*" RowSpacing="8">
+        <Border Grid.Row="0" Padding="10" Style="{StaticResource ElevatedCardStyle}">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                    <SearchBar
+                        BackgroundColor="{StaticResource SurfaceInsetColor}"
+                        CancelButtonColor="{StaticResource TextSecondaryColor}"
+                        HeightRequest="38"
+                        Placeholder="Search Pokémon or #001…"
+                        PlaceholderColor="{StaticResource TextMutedColor}"
+                        Text="{Binding SearchQuery, Mode=TwoWay}"
+                        TextColor="{StaticResource TextPrimaryColor}" />
+                    <Button
+                        Grid.Column="1"
+                        Padding="10,4"
+                        BackgroundColor="{Binding UseBattleSprites, Converter={StaticResource PillSelectedToBg}}"
+                        BorderColor="{Binding UseBattleSprites, Converter={StaticResource PillSelectedToBorder}}"
+                        BorderWidth="1"
+                        Clicked="ToggleSpriteMode_Clicked"
+                        CornerRadius="8"
+                        FontSize="11.5"
+                        HeightRequest="36"
+                        Text="Battle"
+                        TextColor="{Binding UseBattleSprites, Converter={StaticResource PillSelectedToFg}}" />
+                    <Button
+                        Grid.Column="2"
+                        Padding="10,4"
+                        BackgroundColor="{Binding ShowShinySprites, Converter={StaticResource PillSelectedToBg}}"
+                        BorderColor="{Binding ShowShinySprites, Converter={StaticResource PillSelectedToBorder}}"
+                        BorderWidth="1"
+                        Command="{Binding ToggleShinySpritesCommand}"
+                        CornerRadius="8"
+                        FontSize="11.5"
+                        HeightRequest="36"
+                        Text="★"
+                        TextColor="{Binding ShowShinySprites, Converter={StaticResource PillSelectedToFg}}" />
+                    <Label
+                        Grid.Column="3"
+                        FontAttributes="Bold"
+                        FontSize="12"
+                        Text="{Binding CounterDisplay}"
+                        TextColor="{StaticResource HeartGoldAccentColor}"
+                        VerticalOptions="Center" />
+                </Grid>
+
+                <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
+                    <HorizontalStackLayout Spacing="6">
+                        <Button BackgroundColor="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="All" Style="{StaticResource FilterPillStyle}" Text="All" TextColor="{Binding IsFilterAll, Converter={StaticResource PillSelectedToFg}}" />
+                        <Button BackgroundColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Caught" Style="{StaticResource FilterPillStyle}" Text="Caught" TextColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToFg}}" />
+                        <Button BackgroundColor="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="SeenOnly" Style="{StaticResource FilterPillStyle}" Text="Seen Only" TextColor="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToFg}}" />
+                        <Button BackgroundColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Missing" Style="{StaticResource FilterPillStyle}" Text="Missing" TextColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToFg}}" />
+                        <Button BackgroundColor="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Johto" Style="{StaticResource FilterPillStyle}" Text="{Binding RegionalFilterLabel}" TextColor="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToFg}}" />
+                        <Button BackgroundColor="{Binding IsFilterNational484, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterNational484, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="National484" Style="{StaticResource FilterPillStyle}" Text="{Binding NationalOfficialFilterLabel}" TextColor="{Binding IsFilterNational484, Converter={StaticResource PillSelectedToFg}}" />
+                        <Button BackgroundColor="{Binding IsFilterNational493, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterNational493, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="National493" Style="{StaticResource FilterPillStyle}" Text="{Binding NationalFullFilterLabel}" TextColor="{Binding IsFilterNational493, Converter={StaticResource PillSelectedToFg}}" />
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView
+            Grid.Row="1"
+            ItemSizingStrategy="MeasureFirstItem"
+            ItemsSource="{Binding FlatItems}">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border
+                        Padding="6,6,6,8"
+                        BackgroundColor="{Binding Entry.Status, Converter={StaticResource DexStatusToCardBg}}"
+                        Stroke="{Binding Entry.Status, Converter={StaticResource DexStatusToCardBorder}}"
+                        StrokeShape="RoundRectangle 10"
+                        StrokeThickness="1.2">
+                        <VerticalStackLayout Spacing="2">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label FontSize="10" Text="{Binding Entry.DexNumberDisplay}" TextColor="{StaticResource TextMutedColor}" />
+                                <Label Grid.Column="1" FontSize="11" IsVisible="{Binding Entry.IsCaught}" Text="●" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                <Label Grid.Column="1" FontSize="11" IsVisible="{Binding Entry.IsSeenOnly}" Text="◉" TextColor="{StaticResource KantoAccentColor}" />
+                            </Grid>
+                            <Image
+                                Aspect="AspectFit"
+                                HeightRequest="52"
+                                HorizontalOptions="Center"
+                                Opacity="{Binding Entry.Status, Converter={StaticResource DexStatusToSpriteOpacity}}"
+                                Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
+                                WidthRequest="60" />
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="11"
+                                HorizontalTextAlignment="Center"
+                                LineBreakMode="TailTruncation"
+                                Text="{Binding Entry.Name}"
+                                TextColor="{Binding Entry.Status, Converter={StaticResource DexStatusToNameColor}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

@@ -43,6 +43,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
     private int _columnsPerRow = 7;
 
     public ObservableCollection<LivingDexRow> Rows { get; } = [];
+    public ObservableCollection<LivingDexTileItem> FlatItems { get; } = [];
 
     [ObservableProperty]
     private string _searchQuery = string.Empty;
@@ -205,6 +206,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
     private void RebuildRows()
     {
         Rows.Clear();
+        FlatItems.Clear();
 
         double spriteWidth = UseBattleSprites ? 80.0 : 68.0;
         double spriteHeight = UseBattleSprites ? 80.0 : 56.0;
@@ -222,7 +224,9 @@ public sealed partial class LivingDexViewModel : ObservableObject
                 (true, false) => entry.BattleSpriteUri,
                 (true, true) => entry.BattleShinySpriteUri,
             };
-            filtered.Add(new LivingDexTileItem(entry, uri, spriteWidth, spriteHeight));
+            var tile = new LivingDexTileItem(entry, uri, spriteWidth, spriteHeight);
+            filtered.Add(tile);
+            FlatItems.Add(tile);
         }
 
         int scopeTotal = ActiveFilter switch
