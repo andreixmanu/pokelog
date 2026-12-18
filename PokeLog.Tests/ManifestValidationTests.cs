@@ -32,6 +32,8 @@ public sealed class ManifestValidationTests
         "pwt",
         "join_avenue",
         "key_system",
+        "gen1_misc",
+        "gen2_misc",
         "composite",
     ];
 
@@ -59,6 +61,12 @@ public sealed class ManifestValidationTests
     ];
 
     [Theory]
+    [InlineData("red", 1, 151, 4, 8)]
+    [InlineData("blue", 1, 151, 4, 8)]
+    [InlineData("yellow", 1, 151, 4, 8)]
+    [InlineData("gold", 2, 251, 4, 16)]
+    [InlineData("silver", 2, 251, 4, 16)]
+    [InlineData("crystal", 2, 251, 4, 16)]
     [InlineData("ruby", 3, 386, 4, 8)]
     [InlineData("sapphire", 3, 386, 4, 8)]
     [InlineData("emerald", 3, 386, 4, 8)]
@@ -130,6 +138,12 @@ public sealed class ManifestValidationTests
     }
 
     [Theory]
+    [InlineData("red")]
+    [InlineData("blue")]
+    [InlineData("yellow")]
+    [InlineData("gold")]
+    [InlineData("silver")]
+    [InlineData("crystal")]
     [InlineData("ruby")]
     [InlineData("sapphire")]
     [InlineData("emerald")]

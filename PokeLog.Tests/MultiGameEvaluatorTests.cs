@@ -302,4 +302,86 @@ public sealed class MultiGameEvaluatorTests
         Assert.True(w2Res.Report.ResultsById["legend_reshiram"].IsDone);
         Assert.True(w2Res.Report.ResultsById["dungeon_area_10"].IsDone);
     }
+
+    [Fact]
+    public void RedBlueYellow_EvaluateOfficial4_Badges_Dex150_SilphLapras_AndYellowFriendshipBeach()
+    {
+        var red = new SAV1(LanguageID.English, GameVersion.RB) { OT = "Red" };
+        red.Badges = 0xFF;
+        red.HallOfFameCount = 1;
+        red.IsSilphLaprasReceived = true;
+        red.SetEventFlag(2241, true); // Mewtwo
+        for (ushort s = 1; s <= 150; s++)
+        {
+            red.SetSeen(s, true);
+            red.SetCaught(s, true);
+        }
+
+        var rRes = _service.AnalyzeSave(red, "Pokemon Red.sav");
+        Assert.Equal("Red", rRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(8, rRes.Snapshot.Trainer.TotalBadgeCount);
+        Assert.Equal(4, rRes.Report.OfficialTier.EarnedStarCount);
+        Assert.True(rRes.Report.ResultsById["star_hall_of_fame"].IsDone);
+        Assert.True(rRes.Report.ResultsById["star_badges_8"].IsDone);
+        Assert.True(rRes.Report.ResultsById["star_kanto_dex_150"].IsDone);
+        Assert.True(rRes.Report.ResultsById["star_mewtwo"].IsDone);
+        Assert.True(rRes.Report.ResultsById["gift_silph_lapras"].IsDone);
+        Assert.False(rRes.Report.ResultsById["dex_kanto_151"].IsDone);
+
+        var bRes = _service.AnalyzeSave(red, "Pokemon Blue.sav");
+        Assert.Equal("Blue", bRes.Snapshot.Trainer.GameVersionName);
+
+        var yellow = new SAV1(LanguageID.English, GameVersion.YW) { OT = "Ash" };
+        yellow.PikaFriendship = 255;
+        yellow.PikaBeachScore = 4250;
+        yellow.SetEventFlag(168, true); // Bulbasaur gift
+        var yRes = _service.AnalyzeSave(yellow, "yellow.sav");
+        Assert.Equal("Yellow", yRes.Snapshot.Trainer.GameVersionName);
+        Assert.True(yRes.Report.ResultsById["yellow_pika_friendship"].IsDone);
+        Assert.True(yRes.Report.ResultsById["yellow_pika_beach"].IsDone);
+        Assert.True(yRes.Report.ResultsById["yellow_gift_bulbasaur"].IsDone);
+    }
+
+    [Fact]
+    public void GoldSilverCrystal_Evaluate16Badges_Red_Unown26_BlueCard_AndAlphChambers()
+    {
+        var gold = new SAV2(LanguageID.English, GameVersion.GS) { OT = "Ethan" };
+        gold.Badges = 0xFFFF;
+        gold.SetEventFlag(68, true);   // Hall of Fame
+        gold.SetEventFlag(1890, true); // Red defeated
+        gold.SetEventFlag(1873, true); // Red Gyarados
+        for (ushort s = 1; s <= 250; s++)
+        {
+            gold.SetSeen(s, true);
+            gold.SetCaught(s, true);
+        }
+
+        var gRes = _service.AnalyzeSave(gold, "Pokemon Gold.sav");
+        Assert.Equal("Gold", gRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(16, gRes.Snapshot.Trainer.TotalBadgeCount);
+        Assert.Equal(4, gRes.Report.OfficialTier.EarnedStarCount);
+        Assert.True(gRes.Report.ResultsById["star_badges_16"].IsDone);
+        Assert.True(gRes.Report.ResultsById["star_hall_of_fame"].IsDone);
+        Assert.True(gRes.Report.ResultsById["star_defeat_red"].IsDone);
+        Assert.True(gRes.Report.ResultsById["star_pokedex_250"].IsDone);
+        Assert.True(gRes.Report.ResultsById["unown_dex_26"].IsDone);
+        Assert.True(gRes.Report.ResultsById["static_red_gyarados"].IsDone);
+
+        var sRes = _service.AnalyzeSave(gold, "Pokemon Silver.sav");
+        Assert.Equal("Silver", sRes.Snapshot.Trainer.GameVersionName);
+
+        var crystal = new SAV2(LanguageID.English, GameVersion.C) { OT = "Kris" };
+        crystal.BlueCardPoints = 30;
+        crystal.SetEventFlag(189, true); // Dratini
+        crystal.SetEventFlag(830, true); // Odd Egg
+        for (int w = 58; w <= 61; w++)
+            crystal.SetWork(w, 1);
+
+        var cRes = _service.AnalyzeSave(crystal, "crystal.sav");
+        Assert.Equal("Crystal", cRes.Snapshot.Trainer.GameVersionName);
+        Assert.True(cRes.Report.ResultsById["crystal_blue_card_30"].IsDone);
+        Assert.True(cRes.Report.ResultsById["crystal_extremespeed_dratini"].IsDone);
+        Assert.True(cRes.Report.ResultsById["crystal_odd_egg"].IsDone);
+        Assert.True(cRes.Report.ResultsById["crystal_alph_chambers"].IsDone);
+    }
 }

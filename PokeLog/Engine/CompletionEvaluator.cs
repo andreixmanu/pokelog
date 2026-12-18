@@ -168,6 +168,24 @@ public sealed class CompletionEvaluator
 
     public static int CountUnownForms(SaveFile sav)
     {
+        if (sav is SAV2 sav2)
+        {
+            var ofs = new SAV2Offsets(sav2);
+            var seen = new HashSet<byte>();
+            int baseOfs = ofs.PokedexSeen + 0x1F;
+            if (baseOfs + 26 < sav2.Data.Length)
+            {
+                for (int i = 1; i <= 26; i++)
+                {
+                    byte v = sav2.Data[baseOfs + i];
+                    if (v is >= 1 and <= 26)
+                        seen.Add(v);
+                }
+            }
+
+            return seen.Count;
+        }
+
         if (sav is SAV5 sav5)
         {
             var (startIndex, formCount) = sav5.Zukan.GetFormIndex(201);
@@ -352,6 +370,8 @@ public sealed class CompletionEvaluator
             "pwt" => EvalPwt(ctx, rule),
             "join_avenue" => EvalJoinAvenue(ctx, rule),
             "key_system" => EvalKeySystem(ctx, rule),
+            "gen1_misc" => EvalGen1Misc(ctx, rule),
+            "gen2_misc" => EvalGen2Misc(ctx, rule),
             "composite" => EvalComposite(ctx, rule),
             _ => new RuleEval(false, 0, 1, "Unsupported rule", $"Unknown rule type '{rule.Type}'"),
         };
@@ -380,6 +400,18 @@ public sealed class CompletionEvaluator
             if (flagId < 0 || flagId >= sav3.EventFlagCount)
                 return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
             actual = sav3.GetEventFlag(flagId);
+        }
+        else if (ctx.Sav is SAV2 sav2)
+        {
+            if (flagId < 0 || flagId >= sav2.EventFlagCount)
+                return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
+            actual = sav2.GetEventFlag(flagId);
+        }
+        else if (ctx.Sav is SAV1 sav1)
+        {
+            if (flagId < 0 || flagId >= sav1.EventFlagCount)
+                return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
+            actual = sav1.GetEventFlag(flagId);
         }
         else
         {
@@ -412,6 +444,18 @@ public sealed class CompletionEvaluator
             if (workId < 0 || workId >= sav3.EventWorkCount)
                 return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
             actual = sav3.GetWork(workId);
+        }
+        else if (ctx.Sav is SAV2 sav2)
+        {
+            if (workId < 0 || workId >= sav2.EventWorkCount)
+                return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
+            actual = sav2.GetWork(workId);
+        }
+        else if (ctx.Sav is SAV1 sav1)
+        {
+            if (workId < 0 || workId >= sav1.EventWorkCount)
+                return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
+            actual = sav1.GetWork(workId);
         }
         else
         {
@@ -486,6 +530,18 @@ public sealed class CompletionEvaluator
             return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Entered" : "Not Entered");
         }
 
+        if (ctx.Sav is SAV2 sav2)
+        {
+            bool cleared = rule.FlagId is int fid && fid >= 0 && fid < sav2.EventFlagCount && sav2.GetEventFlag(fid);
+            return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Entered" : "Not Entered");
+        }
+
+        if (ctx.Sav is SAV1 sav1)
+        {
+            bool cleared = sav1.HallOfFameCount > 0;
+            return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Entered" : "Not Entered");
+        }
+
         return new RuleEval(false, 0, 1, "Not Entered");
     }
 
@@ -493,10 +549,10 @@ public sealed class CompletionEvaluator
     {
         string region = (rule.Region ?? "all").ToLowerInvariant();
 
-        if (ctx.Sav is SAV4HGSS hgss)
+        if (ctx.Sav is SAV4HGSS or SAV2)
         {
-            byte johtoMask = hgss.Badges;
-            byte kantoMask = (byte)hgss.Badges16;
+            byte johtoMask = ctx.Sav is SAV4HGSS hgss ? hgss.Badges : (byte)(((SAV2)ctx.Sav).Badges & 0xFF);
+            byte kantoMask = ctx.Sav is SAV4HGSS hgss2 ? (byte)hgss2.Badges16 : (byte)((((SAV2)ctx.Sav).Badges >> 8) & 0xFF);
 
             if (rule.BitIndex is int bit)
             {
@@ -531,6 +587,7 @@ public sealed class CompletionEvaluator
             SAV5 sav5 => (byte)(sav5.Misc.Badges & 0xFF),
             SAV4 sav4 => sav4.Badges,
             SAV3 sav3 => (byte)(sav3.Badges & 0xFF),
+            SAV1 sav1 => (byte)(sav1.Badges & 0xFF),
             _ => 0,
         };
 
@@ -1614,6 +1671,59 @@ public sealed class CompletionEvaluator
         int target = rule.Target ?? allKeys.Length;
         bool done = obtained >= target;
         return new RuleEval(done, Math.Min(obtained, target), target, FormatRatio(obtained, target, rule.Unit ?? "keys"));
+    }
+
+    private static RuleEval EvalGen1Misc(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV1 sav1)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? string.Empty).ToLowerInvariant();
+        switch (metric)
+        {
+            case "silph_lapras":
+            {
+                bool received = sav1.IsSilphLaprasReceived;
+                return new RuleEval(received, received ? 1 : 0, 1, received ? "Received" : "Not Received");
+            }
+
+            case "pika_friendship":
+            {
+                int val = sav1.PikaFriendship;
+                int target = rule.Target ?? 255;
+                bool done = val >= target;
+                return new RuleEval(done, Math.Min(val, target), target, FormatRatio(val, target, rule.Unit ?? "pts"));
+            }
+
+            case "pika_beach_score":
+            {
+                int score = (int)Math.Min(int.MaxValue, sav1.PikaBeachScore);
+                int target = rule.Target ?? 1;
+                bool done = score >= target;
+                string display = done ? $"{score:N0} pts" : "No Record";
+                return new RuleEval(done, Math.Min(score, target), target, display);
+            }
+
+            default:
+                return new RuleEval(false, 0, 1, "Unknown metric");
+        }
+    }
+
+    private static RuleEval EvalGen2Misc(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV2 sav2)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? "blue_card").ToLowerInvariant();
+        if (metric == "blue_card")
+        {
+            int pts = sav2.BlueCardPoints;
+            int target = rule.Target ?? 30;
+            bool done = pts >= target;
+            return new RuleEval(done, Math.Min(pts, target), target, FormatRatio(pts, target, rule.Unit ?? "pts"));
+        }
+
+        return new RuleEval(false, 0, 1, "Unknown metric");
     }
 
     private static RuleEval EvalComposite(EvalContext ctx, CheckRule rule)

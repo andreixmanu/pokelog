@@ -9,15 +9,19 @@ using PokeLog.Models;
 namespace PokeLog.Services;
 
 /// <summary>
-/// Loads Generation III (Ruby, Sapphire, Emerald, FireRed, LeafGreen),
-/// Generation IV (Diamond, Pearl, Platinum, HeartGold, SoulSilver), and
-/// Generation V (Black, White, Black 2, White 2) save files (.sav / .dsv)
-/// via PKHeX.Core and translates them into PokéLog's clean SaveSnapshot and CompletionReport models.
+/// Loads Generation I–V Pokémon save files (.sav / .dsv) via PKHeX.Core
+/// and translates them into PokéLog's clean SaveSnapshot and CompletionReport models.
 /// </summary>
 public sealed class PokemonSaveService
 {
     public static readonly IReadOnlyList<string> SupportedGameIds =
     [
+        "red",
+        "blue",
+        "yellow",
+        "gold",
+        "silver",
+        "crystal",
         "ruby",
         "sapphire",
         "emerald",
@@ -87,14 +91,14 @@ public sealed class PokemonSaveService
         byte[] data = ReadAllBytesShared(filePath);
 
         if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, filePath) || sav is null)
-            throw new InvalidDataException("Unrecognized save format. Please select a valid Gen III, IV, or V Pokémon (.sav or .dsv) save file.");
+            throw new InvalidDataException("Unrecognized save format. Please select a valid Gen I–V Pokémon (.sav or .dsv) save file.");
 
         string? gameId = ResolveGameId(sav, filePath);
         if (gameId is null)
         {
             string detected = sav.Version != GameVersion.Invalid ? sav.Version.ToString() : sav.GetType().Name;
             throw new NotSupportedException(
-                $"Detected a {detected} save file. PokéLog supports Gen III (R/S/E/FR/LG), Gen IV (D/P/Pt/HG/SS), and Gen V (B/W/B2/W2) saves.");
+                $"Detected a {detected} save file. PokéLog supports Generation I–V mainline Pokémon saves.");
         }
 
         return AnalyzeSave(sav, gameId, filePath);
@@ -122,6 +126,12 @@ public sealed class PokemonSaveService
 
     public static string? ResolveGameId(SaveFile sav, string? filePath = null) => sav switch
     {
+        SAV1 s1 => s1.Version == GameVersion.YW
+            ? "yellow"
+            : ResolveGen12Pair(s1, filePath, GameVersion.BU, "red", "blue", "blue"),
+        SAV2 s2 => s2.Version == GameVersion.C
+            ? "crystal"
+            : ResolveGen12Pair(s2, filePath, GameVersion.SI, "gold", "silver", "silver"),
         SAV3RS rs => ResolvePairedVersion(rs, filePath, GameVersion.R, GameVersion.S, "ruby", "sapphire", "sapphire"),
         SAV3E => "emerald",
         SAV3FRLG frlg => ResolvePairedVersion(frlg, filePath, GameVersion.FR, GameVersion.LG, "firered", "leafgreen", "leaf"),
@@ -132,6 +142,24 @@ public sealed class PokemonSaveService
         SAV5B2W2 b2w2 => ResolvePairedVersion(b2w2, filePath, GameVersion.B2, GameVersion.W2, "black2", "white2", "white"),
         _ => null,
     };
+
+    private static string ResolveGen12Pair(
+        SaveFile sav,
+        string? filePath,
+        GameVersion secondaryVersion,
+        string primaryId,
+        string secondaryId,
+        string secondaryFilenameHint)
+    {
+        if (sav.Version == secondaryVersion)
+            return secondaryId;
+
+        string name = Path.GetFileNameWithoutExtension(filePath ?? string.Empty);
+        if (name.Contains(secondaryFilenameHint, StringComparison.OrdinalIgnoreCase))
+            return secondaryId;
+
+        return primaryId;
+    }
 
     private static string ResolvePairedVersion(
         SaveFile sav,
@@ -294,6 +322,38 @@ public sealed class PokemonSaveService
                 $"{CompletionEvaluator.CountMusicalProps(bw)} / 100",
                 "Pokémon Musical Props collected in Prop Case (100 for Trainer Card Upgrade)"),
 
+            SAV2 sav2 when sav2.Version == GameVersion.C => (
+                "Unown Dex",
+                $"{CompletionEvaluator.CountUnownForms(sav2)} / 26",
+                "Alphabetical Unown forms (A–Z) registered in the Ruins of Alph Unown Dex",
+                "Blue Card",
+                $"{sav2.BlueCardPoints} / 30",
+                "Buena's Password Blue Card points (max 30)"),
+
+            SAV2 sav2 => (
+                "Unown Dex",
+                $"{CompletionEvaluator.CountUnownForms(sav2)} / 26",
+                "Alphabetical Unown forms (A–Z) registered in the Ruins of Alph Unown Dex",
+                "Coins",
+                $"{sav2.Coin:N0}",
+                "Goldenrod / Celadon Game Corner Coin Case balance"),
+
+            SAV1 sav1 when sav1.Version == GameVersion.YW => (
+                "Friendship",
+                $"{sav1.PikaFriendship} / 255",
+                "Starter Pikachu Friendship value (0x271C — 255 max)",
+                "Beach Score",
+                $"{sav1.PikaBeachScore:N0}",
+                "Pikachu's Beach Surfing minigame high score (Route 19)"),
+
+            SAV1 sav1 => (
+                "Hall of Fame",
+                $"{sav1.HallOfFameCount}",
+                "Indigo Plateau Hall of Fame clear count",
+                "Coins",
+                $"{sav1.Coin:N0}",
+                "Celadon Game Corner Coin Case balance"),
+
             _ => (
                 "Tower Streak",
                 $"{towerBest}",
@@ -313,9 +373,16 @@ public sealed class PokemonSaveService
             SAV5 sav5 => (byte)(sav5.Misc.Badges & 0xFF),
             SAV4 sav4 => sav4.Badges,
             SAV3 sav3 => (byte)(sav3.Badges & 0xFF),
+            SAV2 sav2 => (byte)(sav2.Badges & 0xFF),
+            SAV1 sav1 => (byte)(sav1.Badges & 0xFF),
             _ => 0,
         };
-        byte secondaryMask = sav is SAV4HGSS hgss ? (byte)hgss.Badges16 : (byte)0;
+        byte secondaryMask = sav switch
+        {
+            SAV4HGSS hgss => (byte)hgss.Badges16,
+            SAV2 sav2 => (byte)((sav2.Badges >> 8) & 0xFF),
+            _ => 0,
+        };
 
         var badges = badgeDefs.Select(def => new BadgeStatus
         {
@@ -332,6 +399,12 @@ public sealed class PokemonSaveService
 
         string versionName = manifest.GameId switch
         {
+            "red" => "Red",
+            "blue" => "Blue",
+            "yellow" => "Yellow",
+            "gold" => "Gold",
+            "silver" => "Silver",
+            "crystal" => "Crystal",
             "ruby" => "Ruby",
             "sapphire" => "Sapphire",
             "emerald" => "Emerald",
@@ -354,6 +427,8 @@ public sealed class PokemonSaveService
             SAV5B2W2 b2w2 => b2w2.RivalName ?? string.Empty,
             SAV4 sav4 => sav4.RivalName ?? string.Empty,
             SAV3FRLG frlg => frlg.RivalName ?? string.Empty,
+            SAV2 sav2 => sav2.RivalName ?? string.Empty,
+            SAV1 sav1 => sav1.RivalName ?? string.Empty,
             _ => string.Empty,
         };
 
@@ -368,6 +443,8 @@ public sealed class PokemonSaveService
         {
             SAV4 sav4 => sav4.Coin,
             SAV3 sav3 => sav3.Coin,
+            SAV2 sav2 => sav2.Coin,
+            SAV1 sav1 => sav1.Coin,
             _ => 0,
         };
 
@@ -376,6 +453,8 @@ public sealed class PokemonSaveService
             SAV5 sav5 => sav5.Zukan.IsNationalDexUnlocked,
             SAV4 sav4 => sav4.NationalDex,
             SAV3 sav3 => sav3.NationalDex,
+            SAV2 => true,
+            SAV1 => true,
             _ => false,
         };
 
@@ -384,6 +463,8 @@ public sealed class PokemonSaveService
             SAV5 sav5 => sav5.EventWork.GetEventFlag(2400) || sav5.AdventureInfo.SecondsToFame > 0,
             SAV4 sav4 => sav4.GameClear,
             SAV3 sav3 => sav3.GetRecord((int)RecID3RuSa.ENTERED_HOF) > 0,
+            SAV2 sav2 => sav2.GetEventFlag(68),
+            SAV1 sav1 => sav1.HallOfFameCount > 0,
             _ => false,
         };
 
@@ -481,8 +562,10 @@ public sealed class PokemonSaveService
             });
         }
 
-        // For Johto (256), RegionalCaught includes Mew/Celebi if regional target is 256; otherwise non-mythical count.
-        int regionalCaughtDisplay = manifest.RegionalDexName == "Johto" ? johto256Caught : regionalCaught;
+        // For HG/SS Johto (256), RegionalCaught includes Mew/Celebi; otherwise non-mythical count.
+        int regionalCaughtDisplay = manifest.RegionalDexName == "Johto" && manifest.RegionalDexTarget == 256
+            ? johto256Caught
+            : regionalCaught;
 
         return new PokedexProgress
         {

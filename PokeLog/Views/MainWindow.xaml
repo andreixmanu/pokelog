@@ -115,41 +115,49 @@
                         Text="Drop Pokémon Save" />
 
                     <TextBlock
-                        Margin="0,6,0,16"
+                        Margin="0,6,0,14"
                         HorizontalAlignment="Center"
                         FontFamily="{StaticResource MonoFontFamily}"
                         FontSize="12"
                         Foreground="{StaticResource HeartGoldAccentBrush}"
-                        Text="Gen III–V · .sav · .dsv" />
+                        Text="Gen I–V · .sav · .dsv" />
 
-                    <!--  Supported Games Logo Strip (Gen III, IV & V — 14 Games)  -->
+                    <!--  Supported Games Logo Strip (Gen I–V — 20 Games)  -->
                     <Border
-                        Margin="0,0,0,22"
+                        Margin="0,0,0,20"
                         Padding="12,10"
                         Background="{StaticResource SurfaceInsetBrush}"
                         BorderBrush="{StaticResource BorderSubtleBrush}"
                         BorderThickness="1"
                         CornerRadius="10">
                         <StackPanel HorizontalAlignment="Center">
+                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/red.png" ToolTip="Pokémon Red" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/blue.png" ToolTip="Pokémon Blue" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/yellow.png" ToolTip="Pokémon Yellow" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/gold.png" ToolTip="Pokémon Gold" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/silver.png" ToolTip="Pokémon Silver" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/crystal.png" ToolTip="Pokémon Crystal" />
+                            </StackPanel>
                             <UniformGrid Columns="5">
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/ruby.png" ToolTip="Pokémon Ruby" />
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/sapphire.png" ToolTip="Pokémon Sapphire" />
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/emerald.png" ToolTip="Pokémon Emerald" />
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/firered.png" ToolTip="Pokémon FireRed" />
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/leafgreen.png" ToolTip="Pokémon LeafGreen" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/ruby.png" ToolTip="Pokémon Ruby" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/sapphire.png" ToolTip="Pokémon Sapphire" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/emerald.png" ToolTip="Pokémon Emerald" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/firered.png" ToolTip="Pokémon FireRed" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/leafgreen.png" ToolTip="Pokémon LeafGreen" />
                             </UniformGrid>
                             <UniformGrid Columns="5">
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/diamond.png" ToolTip="Pokémon Diamond" />
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/pearl.png" ToolTip="Pokémon Pearl" />
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/platinum.png" ToolTip="Pokémon Platinum" />
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/heartgold.png" ToolTip="Pokémon HeartGold" />
-                                <Image Height="24" Margin="6,4" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/soulsilver.png" ToolTip="Pokémon SoulSilver" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/diamond.png" ToolTip="Pokémon Diamond" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/pearl.png" ToolTip="Pokémon Pearl" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/platinum.png" ToolTip="Pokémon Platinum" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/heartgold.png" ToolTip="Pokémon HeartGold" />
+                                <Image Height="22" Margin="6,3" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/soulsilver.png" ToolTip="Pokémon SoulSilver" />
                             </UniformGrid>
                             <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                <Image Height="24" Margin="8,4" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/black.png" ToolTip="Pokémon Black" />
-                                <Image Height="24" Margin="8,4" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white.png" ToolTip="Pokémon White" />
-                                <Image Height="24" Margin="8,4" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/black2.png" ToolTip="Pokémon Black 2" />
-                                <Image Height="24" Margin="8,4" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white2.png" ToolTip="Pokémon White 2" />
+                                <Image Height="22" Margin="8,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/black.png" ToolTip="Pokémon Black" />
+                                <Image Height="22" Margin="8,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white.png" ToolTip="Pokémon White" />
+                                <Image Height="22" Margin="8,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/black2.png" ToolTip="Pokémon Black 2" />
+                                <Image Height="22" Margin="8,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white2.png" ToolTip="Pokémon White 2" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
