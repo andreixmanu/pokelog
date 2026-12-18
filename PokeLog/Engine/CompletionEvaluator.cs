@@ -6,51 +6,54 @@ using PokeLog.Models;
 namespace PokeLog.Engine;
 
 /// <summary>
-/// Evaluates declarative completion manifests (Data/heartgold.json) against a PKHeX SAV4HGSS instance.
+/// Evaluates declarative completion manifests (Data/{gameId}.json) against any supported
+/// PKHeX.Core Generation III (RS, E, FRLG) or Generation IV (DP, Pt, HGSS) SaveFile.
 /// PKHeX.Core access is strictly encapsulated inside Engine/ and Services/.
 /// </summary>
 public sealed class CompletionEvaluator
 {
-    private const int NationalDexMax = 493;
-    private const int PrintWorkStartHgss = 77; // Tower=77, Factory=78, Hall=79, Castle=80, Arcade=81
+    // Verified Gen 4 Battle Frontier Print work offsets (from PKHeX SAV_Misc4):
+    // Order: Tower (+0), Factory (+1), Hall (+2), Castle (+3), Arcade (+4)
+    private const int PrintWorkStartPt = 79;
+    private const int PrintWorkStartHgss = 77;
 
-    // Verified SAV4HGSS Battle Tower offsets (from PKHeX SAV_Misc4):
-    // BFF[0] = { 0, 1, 0x5264, 0x04, 0x5BC1 }; BFV[0] = [2 (Max), 0 (Current)]
-    private const int TowerSinglesMaxOffset = 0x5264;
-    private const int TowerSinglesCurrentOffset = 0x5266;
-    private const int TowerDoublesMaxOffset = 0x5268;
-    private const int TowerDoublesCurrentOffset = 0x526A;
+    // Verified Gen 4 Battle Tower streak offsets inside General block (from PKHeX SAV_Misc4):
+    // Format at base: [0]=SinglesMax, [+2]=SinglesCurrent, [+4]=DoublesMax, [+6]=DoublesCurrent
+    private const int TowerOffsetDp = 0x5FCA;
+    private const int TowerOffsetPt = 0x68E0;
+    private const int TowerOffsetHgss = 0x5264;
 
     private static readonly int[] TrustRoomThresholds = [1, 2, 5, 10, 25, 50, 75, 100, 150, 200];
 
     private static readonly (PokeathlonEvent4 Event, string Name, int FirstRecord, int MasteryRecord, bool UseAthletePoints)[] PokeathlonEvents =
     [
-        (PokeathlonEvent4.HurdleDash, "Hurdle Dash", 115, 143, true),        // <100.0s (>115 AP), <=80.0s (>=143 AP)
-        (PokeathlonEvent4.PennantCapture, "Pennant Capture", 35, 50, false), // >35 flags, >=50 flags
-        (PokeathlonEvent4.CirclePush, "Circle Push", 40, 60, false),         // >40 pts, >=60 pts
-        (PokeathlonEvent4.BlockSmash, "Block Smash", 80, 130, false),        // >80 pcs, >=130 pcs
-        (PokeathlonEvent4.DiscCatch, "Disc Catch", 40, 70, false),           // >40 pts, >=70 pts
-        (PokeathlonEvent4.LampJump, "Lamp Jump", 350, 500, false),           // >350 pts, >=500 pts
-        (PokeathlonEvent4.RelayRun, "Relay Run", 120, 160, true),            // >12.0 laps (>120 AP), >=16.0 laps (>=160 AP)
-        (PokeathlonEvent4.RingDrop, "Ring Drop", 70, 100, false),            // >70 pts, >=100 pts
-        (PokeathlonEvent4.SnowThrow, "Snow Throw", 30, 55, false),           // >30 hits, >=55 hits
-        (PokeathlonEvent4.GoalRoll, "Goal Roll", 3, 9, false),               // >3 pts, >=9 pts
+        (PokeathlonEvent4.HurdleDash, "Hurdle Dash", 115, 143, true),
+        (PokeathlonEvent4.PennantCapture, "Pennant Capture", 35, 50, false),
+        (PokeathlonEvent4.CirclePush, "Circle Push", 40, 60, false),
+        (PokeathlonEvent4.BlockSmash, "Block Smash", 80, 130, false),
+        (PokeathlonEvent4.DiscCatch, "Disc Catch", 40, 70, false),
+        (PokeathlonEvent4.LampJump, "Lamp Jump", 350, 500, false),
+        (PokeathlonEvent4.RelayRun, "Relay Run", 120, 160, true),
+        (PokeathlonEvent4.RingDrop, "Ring Drop", 70, 100, false),
+        (PokeathlonEvent4.SnowThrow, "Snow Throw", 30, 55, false),
+        (PokeathlonEvent4.GoalRoll, "Goal Roll", 3, 9, false),
     ];
 
     private sealed record RuleEval(bool IsDone, int Current, int Target, string DisplayProgress, string? DetailNote = null);
 
-    public CompletionReport Evaluate(SAV4HGSS sav, GameManifest manifest)
+    public CompletionReport Evaluate(SaveFile sav, GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(sav);
         ArgumentNullException.ThrowIfNull(manifest);
 
         var mythicalSet = manifest.MythicalSpeciesIds.ToHashSet();
         var johtoExtras = manifest.JohtoDexExtraSpeciesIds.ToHashSet();
+        var regionalSet = BuildRegionalSpeciesSet(manifest, johtoExtras);
         var allPokemon = CollectPokemon(sav);
         var strings = GameInfo.GetStrings("en");
-        var itemStrings = strings.GetItemStrings(EntityContext.Gen4, GameVersion.HG);
+        var itemStrings = strings.GetItemStrings(sav.Context, sav.Version);
 
-        var ctx = new EvalContext(sav, manifest, mythicalSet, johtoExtras, allPokemon, strings.specieslist, itemStrings);
+        var ctx = new EvalContext(sav, manifest, mythicalSet, johtoExtras, regionalSet, allPokemon, strings.specieslist, itemStrings);
 
         var resultsById = new Dictionary<string, EvaluationResult>(StringComparer.OrdinalIgnoreCase);
 
@@ -63,8 +66,12 @@ public sealed class CompletionEvaluator
             }
         }
 
+        string defaultOfficialSub = manifest.MaxTrainerCardStars == 4
+            ? "4-Star Gold Trainer Card"
+            : "5-Star Black Trainer Card";
+
         var officialDef = manifest.Tiers.FirstOrDefault(t => t.Id == "official_100")
-            ?? new CompletionTier { Id = "official_100", Name = "Official 100%", Subtitle = "5-Star Black Trainer Card", IncludesTiers = ["official_100"] };
+            ?? new CompletionTier { Id = "official_100", Name = "Official 100%", Subtitle = defaultOfficialSub, IncludesTiers = ["official_100"] };
         var absoluteDef = manifest.Tiers.FirstOrDefault(t => t.Id == "absolute_100")
             ?? new CompletionTier { Id = "absolute_100", Name = "Absolute 100%", Subtitle = "Full Mastery", IncludesTiers = ["official_100", "absolute_100"] };
 
@@ -81,34 +88,141 @@ public sealed class CompletionEvaluator
         };
     }
 
-    public static (int SinglesMax, int SinglesCurrent, int DoublesMax, int DoublesCurrent) ReadBattleTowerStreaks(SAV4HGSS sav)
+    public static (int SinglesMax, int SinglesCurrent, int DoublesMax, int DoublesCurrent) ReadBattleTowerStreaks(SaveFile sav)
     {
-        var general = sav.General;
-        if (general.Length < TowerDoublesCurrentOffset + 2)
+        switch (sav)
+        {
+            case SAV4HGSS hgss:
+                return ReadGen4TowerStreaks(hgss.General, TowerOffsetHgss);
+            case SAV4Pt pt:
+                return ReadGen4TowerStreaks(pt.General, TowerOffsetPt);
+            case SAV4DP dp:
+                return ReadGen4TowerStreaks(dp.General, TowerOffsetDp);
+            case SAV3E emerald:
+            {
+                var bf = emerald.SmallBlock.BattleFrontier;
+                int s50 = bf.GetStat(BattleFrontierFacility3.Tower, BattleFrontierBattleMode3.Singles, BattleFrontierRecordType3.Level50, BattleFrontierStatType3.RecordStreak);
+                int sOpen = bf.GetStat(BattleFrontierFacility3.Tower, BattleFrontierBattleMode3.Singles, BattleFrontierRecordType3.OpenLevel, BattleFrontierStatType3.RecordStreak);
+                int d50 = bf.GetStat(BattleFrontierFacility3.Tower, BattleFrontierBattleMode3.Doubles, BattleFrontierRecordType3.Level50, BattleFrontierStatType3.RecordStreak);
+                int dOpen = bf.GetStat(BattleFrontierFacility3.Tower, BattleFrontierBattleMode3.Doubles, BattleFrontierRecordType3.OpenLevel, BattleFrontierStatType3.RecordStreak);
+                int sCur = Math.Max(
+                    bf.GetStat(BattleFrontierFacility3.Tower, BattleFrontierBattleMode3.Singles, BattleFrontierRecordType3.Level50, BattleFrontierStatType3.CurrentStreak),
+                    bf.GetStat(BattleFrontierFacility3.Tower, BattleFrontierBattleMode3.Singles, BattleFrontierRecordType3.OpenLevel, BattleFrontierStatType3.CurrentStreak));
+                int dCur = Math.Max(
+                    bf.GetStat(BattleFrontierFacility3.Tower, BattleFrontierBattleMode3.Doubles, BattleFrontierRecordType3.Level50, BattleFrontierStatType3.CurrentStreak),
+                    bf.GetStat(BattleFrontierFacility3.Tower, BattleFrontierBattleMode3.Doubles, BattleFrontierRecordType3.OpenLevel, BattleFrontierStatType3.CurrentStreak));
+                int sRec = (int)Math.Min(9999, emerald.GetRecord((int)RecID3Emerald.BATTLE_TOWER_BEST_STREAK));
+                return (Math.Max(Math.Max(s50, sOpen), sRec), sCur, Math.Max(d50, dOpen), dCur);
+            }
+            case SAV3RS rs:
+            {
+                int best = (int)Math.Min(9999, rs.GetRecord((int)RecID3RuSa.BATTLE_TOWER_BEST_STREAK));
+                return (best, 0, 0, 0);
+            }
+            default:
+                return (0, 0, 0, 0);
+        }
+    }
+
+    private static (int SinglesMax, int SinglesCurrent, int DoublesMax, int DoublesCurrent) ReadGen4TowerStreaks(Span<byte> general, int baseOffset)
+    {
+        if (general.Length < baseOffset + 8)
             return (0, 0, 0, 0);
 
-        int singlesMax = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[TowerSinglesMaxOffset..]), 9999);
-        int singlesCur = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[TowerSinglesCurrentOffset..]), 9999);
-        int doublesMax = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[TowerDoublesMaxOffset..]), 9999);
-        int doublesCur = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[TowerDoublesCurrentOffset..]), 9999);
+        int singlesMax = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[baseOffset..]), 9999);
+        int singlesCur = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[(baseOffset + 2)..]), 9999);
+        int doublesMax = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[(baseOffset + 4)..]), 9999);
+        int doublesCur = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(general[(baseOffset + 6)..]), 9999);
         return (singlesMax, singlesCur, doublesMax, doublesCur);
     }
 
-    public static int CountUnownForms(SAV4HGSS sav)
+    public static int CountUnownForms(SaveFile sav)
     {
-        // Guard against zero-initialized blank saves where slot bytes are 0x00 instead of Zukan4.FORM_NONE (0xFF).
-        if (!sav.GetSeen(201) && !sav.GetCaught(201))
-            return 0;
-
-        var forms = sav.Dex.GetForms(201);
-        var seen = new HashSet<byte>();
-        foreach (var f in forms)
+        if (sav is SAV4 sav4)
         {
-            if (f < 28)
-                seen.Add(f);
+            if (!sav4.GetSeen(201) && !sav4.GetCaught(201))
+                return 0;
+
+            var forms = sav4.Dex.GetForms(201);
+            var seen = new HashSet<byte>();
+            foreach (var f in forms)
+            {
+                if (f < 28)
+                    seen.Add(f);
+            }
+
+            return seen.Count;
         }
 
-        return seen.Count;
+        // Gen 3 (FireRed / LeafGreen) does not store a 28-form Dex array; scan owned Unown in party & PC boxes.
+        var ownedForms = new HashSet<byte>();
+        foreach (var pk in sav.PartyData)
+        {
+            if (pk.Species == 201 && !pk.IsEgg && pk.Form < 28)
+                ownedForms.Add(pk.Form);
+        }
+
+        foreach (var pk in sav.BoxData)
+        {
+            if (pk.Species == 201 && !pk.IsEgg && pk.Form < 28)
+                ownedForms.Add(pk.Form);
+        }
+
+        return ownedForms.Count;
+    }
+
+    public static int CountMuseumPaintings(SaveFile sav)
+    {
+        int count = 0;
+        if (sav is SAV3RS rs)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                if (rs.LargeBlock.GetPainting(i, rs.Japanese).Species > 0)
+                    count++;
+            }
+        }
+        else if (sav is SAV3E emerald)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                if (emerald.LargeBlock.GetPainting(i, emerald.Japanese).Species > 0)
+                    count++;
+            }
+        }
+
+        return count;
+    }
+
+    public static int CountEmeraldFrontierSymbols(SAV3E emerald, bool goldOnly = false)
+    {
+        int count = 0;
+        for (int i = 0; i < 7; i++)
+        {
+            var fac = (BattleFrontierFacility3)i;
+            if (!goldOnly && emerald.GetEventFlag(BattleFrontier3.GetSymbolSilverFlagIndex(fac)))
+                count++;
+            if (emerald.GetEventFlag(BattleFrontier3.GetSymbolGoldFlagIndex(fac)))
+                count++;
+        }
+
+        return count;
+    }
+
+    public static HashSet<int> BuildRegionalSpeciesSet(GameManifest manifest, HashSet<int>? johtoExtras = null)
+    {
+        if (manifest.RegionalSpeciesIds.Count > 0)
+            return manifest.RegionalSpeciesIds.ToHashSet();
+
+        if (string.Equals(manifest.RegionalDexName, "Kanto", StringComparison.OrdinalIgnoreCase))
+            return Enumerable.Range(1, 151).ToHashSet();
+
+        // Default Johto (HG/SS): #001-#251 + 5 Gen 4 Johto evolutions
+        var set = Enumerable.Range(1, 251).ToHashSet();
+        var extras = johtoExtras ?? manifest.JohtoDexExtraSpeciesIds.ToHashSet();
+        foreach (int id in extras)
+            set.Add(id);
+        return set;
     }
 
     private static EvaluationResult EvaluateItem(EvalContext ctx, CategoryDefinition category, ChecklistItem item)
@@ -171,12 +285,21 @@ public sealed class CompletionEvaluator
             "event_flag" => EvalEventFlag(ctx, rule),
             "event_work" => EvalEventWork(ctx, rule),
             "badge" => EvalBadge(ctx, rule),
+            "hall_of_fame" => EvalHallOfFame(ctx, rule),
             "pokedex_count" => EvalPokedexCount(ctx, rule),
             "pokedex_species" => EvalPokedexSpecies(ctx, rule),
             "pokemon_scan" => EvalPokemonScan(ctx, rule),
             "battle_frontier" => EvalBattleFrontier(ctx, rule),
             "pokeathlon" => EvalPokeathlon(ctx, rule),
             "bag_item" => EvalBagItem(ctx, rule),
+            "game_record" => EvalGameRecord(ctx, rule),
+            "museum_paintings" => EvalMuseumPaintings(ctx, rule),
+            "joyful_minigames" => EvalJoyfulMinigames(ctx, rule),
+            "trainer_hill" => EvalTrainerHill(ctx, rule),
+            "decoration" => EvalDecoration(ctx, rule),
+            "underground" => EvalUnderground(ctx, rule),
+            "poketch" => EvalPoketch(ctx, rule),
+            "villa_furniture" => EvalVillaFurniture(ctx, rule),
             "composite" => EvalComposite(ctx, rule),
             _ => new RuleEval(false, 0, 1, "Unsupported rule", $"Unknown rule type '{rule.Type}'"),
         };
@@ -185,11 +308,26 @@ public sealed class CompletionEvaluator
     private static RuleEval EvalEventFlag(EvalContext ctx, CheckRule rule)
     {
         int flagId = rule.FlagId ?? -1;
-        if (flagId < 0 || flagId >= ctx.Sav.EventFlagCount)
-            return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
-
         bool expected = rule.Expected ?? true;
-        bool actual = ctx.Sav.GetEventFlag(flagId);
+
+        bool actual;
+        if (ctx.Sav is SAV4 sav4)
+        {
+            if (flagId < 0 || flagId >= sav4.EventFlagCount)
+                return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
+            actual = sav4.GetEventFlag(flagId);
+        }
+        else if (ctx.Sav is SAV3 sav3)
+        {
+            if (flagId < 0 || flagId >= sav3.EventFlagCount)
+                return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
+            actual = sav3.GetEventFlag(flagId);
+        }
+        else
+        {
+            return new RuleEval(false, 0, 1, "Unsupported");
+        }
+
         bool done = actual == expected;
         return new RuleEval(done, done ? 1 : 0, 1, done ? "Done" : "Not Done");
     }
@@ -197,10 +335,25 @@ public sealed class CompletionEvaluator
     private static RuleEval EvalEventWork(EvalContext ctx, CheckRule rule)
     {
         int workId = rule.WorkId ?? -1;
-        if (workId < 0 || workId >= ctx.Sav.EventWorkCount)
-            return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
+        int actual;
 
-        int actual = ctx.Sav.GetWork(workId);
+        if (ctx.Sav is SAV4 sav4)
+        {
+            if (workId < 0 || workId >= sav4.EventWorkCount)
+                return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
+            actual = sav4.GetWork(workId);
+        }
+        else if (ctx.Sav is SAV3 sav3)
+        {
+            if (workId < 0 || workId >= sav3.EventWorkCount)
+                return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
+            actual = sav3.GetWork(workId);
+        }
+        else
+        {
+            return new RuleEval(false, 0, 1, "Unsupported");
+        }
+
         int expected = rule.Value ?? 1;
         string op = (rule.Op ?? "eq").ToLowerInvariant();
 
@@ -224,43 +377,104 @@ public sealed class CompletionEvaluator
         return new RuleEval(done, current, target, display);
     }
 
+    private static RuleEval EvalHallOfFame(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is SAV4 sav4)
+        {
+            bool cleared = sav4.GameClear;
+            if (!cleared && rule.FlagId is int fid && fid >= 0 && fid < sav4.EventFlagCount)
+                cleared = sav4.GetEventFlag(fid);
+
+            return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Entered" : "Not Entered");
+        }
+
+        if (ctx.Sav is SAV3 sav3)
+        {
+            bool cleared = false;
+            if (rule.FlagId is int fid && fid >= 0 && fid < sav3.EventFlagCount && sav3.GetEventFlag(fid))
+                cleared = true;
+
+            if (!cleared && sav3.GetRecord((int)RecID3RuSa.ENTERED_HOF) > 0)
+                cleared = true;
+
+            if (!cleared)
+            {
+                try
+                {
+                    var entries = HallFame3Entry.GetEntries(sav3);
+                    cleared = entries.Any(e => e.Team.Any(m => m.Species > 0));
+                }
+                catch
+                {
+                    // Ignore malformed HoF sector on synthetic test saves.
+                }
+            }
+
+            return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Entered" : "Not Entered");
+        }
+
+        return new RuleEval(false, 0, 1, "Not Entered");
+    }
+
     private static RuleEval EvalBadge(EvalContext ctx, CheckRule rule)
     {
         string region = (rule.Region ?? "all").ToLowerInvariant();
-        byte johtoMask = ctx.Sav.Badges;
-        byte kantoMask = (byte)ctx.Sav.Badges16;
 
-        if (rule.BitIndex is int bit)
+        if (ctx.Sav is SAV4HGSS hgss)
         {
-            bool earned = region switch
-            {
-                "johto" => bit is >= 0 and < 8 && ((johtoMask >> bit) & 1) != 0,
-                "kanto" => bit is >= 0 and < 8 && ((kantoMask >> bit) & 1) != 0,
-                _ => bit switch
-                {
-                    >= 0 and < 8 => ((johtoMask >> bit) & 1) != 0,
-                    >= 8 and < 16 => ((kantoMask >> (bit - 8)) & 1) != 0,
-                    _ => false,
-                },
-            };
+            byte johtoMask = hgss.Badges;
+            byte kantoMask = (byte)hgss.Badges16;
 
+            if (rule.BitIndex is int bit)
+            {
+                bool earned = region switch
+                {
+                    "johto" => bit is >= 0 and < 8 && ((johtoMask >> bit) & 1) != 0,
+                    "kanto" => bit is >= 0 and < 8 && ((kantoMask >> bit) & 1) != 0,
+                    _ => bit switch
+                    {
+                        >= 0 and < 8 => ((johtoMask >> bit) & 1) != 0,
+                        >= 8 and < 16 => ((kantoMask >> (bit - 8)) & 1) != 0,
+                        _ => false,
+                    },
+                };
+
+                return new RuleEval(earned, earned ? 1 : 0, 1, earned ? "Earned" : "Missing");
+            }
+
+            int count = region switch
+            {
+                "johto" => BitOperations.PopCount(johtoMask),
+                "kanto" => BitOperations.PopCount(kantoMask),
+                _ => BitOperations.PopCount(johtoMask) + BitOperations.PopCount(kantoMask),
+            };
+            int target = rule.Target ?? (region == "all" ? 16 : 8);
+            bool done = count >= target;
+            return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "badges"));
+        }
+
+        byte mask = ctx.Sav switch
+        {
+            SAV4 sav4 => sav4.Badges,
+            SAV3 sav3 => (byte)(sav3.Badges & 0xFF),
+            _ => 0,
+        };
+
+        if (rule.BitIndex is int singleBit)
+        {
+            bool earned = singleBit is >= 0 and < 8 && ((mask >> singleBit) & 1) != 0;
             return new RuleEval(earned, earned ? 1 : 0, 1, earned ? "Earned" : "Missing");
         }
 
-        int count = region switch
-        {
-            "johto" => BitOperations.PopCount(johtoMask),
-            "kanto" => BitOperations.PopCount(kantoMask),
-            _ => BitOperations.PopCount(johtoMask) + BitOperations.PopCount(kantoMask),
-        };
-        int target = rule.Target ?? (region == "all" ? 16 : 8);
-        bool done = count >= target;
-        return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "badges"));
+        int badgeCount = BitOperations.PopCount(mask);
+        int badgeTarget = rule.Target ?? 8;
+        bool allDone = badgeCount >= badgeTarget;
+        return new RuleEval(allDone, Math.Min(badgeCount, badgeTarget), badgeTarget, FormatRatio(badgeCount, badgeTarget, rule.Unit ?? "badges"));
     }
 
     private static RuleEval EvalPokedexCount(EvalContext ctx, CheckRule rule)
     {
-        string scope = (rule.Scope ?? "national_493").ToLowerInvariant();
+        string scope = (rule.Scope ?? "national_all").ToLowerInvariant();
         bool checkSeen = string.Equals(rule.Mode, "seen", StringComparison.OrdinalIgnoreCase);
 
         if (scope == "unown_forms")
@@ -268,18 +482,26 @@ public sealed class CompletionEvaluator
             int forms = CountUnownForms(ctx.Sav);
             int target = rule.Target ?? 28;
             bool done = forms >= target;
-            return new RuleEval(done, forms, target, FormatRatio(forms, target, rule.Unit ?? "forms"));
+            string? unownNote = ctx.Sav is SAV3
+                ? "Counts distinct Unown forms stored in Party & PC Boxes"
+                : null;
+            return new RuleEval(done, forms, target, FormatRatio(forms, target, rule.Unit ?? "forms"), unownNote);
         }
 
+        int maxSpecies = ctx.Manifest.MaxSpeciesId;
         int count = 0;
         int defaultTarget = 0;
 
-        for (ushort species = 1; species <= NationalDexMax; species++)
+        for (ushort species = 1; species <= maxSpecies; species++)
         {
             bool inScope = scope switch
             {
-                "national_484" => !ctx.Mythicals.Contains(species),
-                "national_493" => true,
+                "national_official" or "national_484" or "national_380" => !ctx.Mythicals.Contains(species),
+                "national_all" or "national_493" or "national_386" => true,
+                "regional" or "regional_official" => ctx.RegionalSpecies.Contains(species) && !ctx.Mythicals.Contains(species),
+                "regional_all" => ctx.RegionalSpecies.Contains(species),
+                "kanto_150" => species <= 150,
+                "kanto_151" => species <= 151,
                 "johto_256" => species <= 251 || ctx.JohtoExtras.Contains(species),
                 "johto_254" => (species <= 251 || ctx.JohtoExtras.Contains(species)) && species is not (151 or 251),
                 _ => true,
@@ -289,24 +511,29 @@ public sealed class CompletionEvaluator
                 continue;
 
             defaultTarget++;
-            bool matched = checkSeen ? ctx.Sav.GetSeen(species) : ctx.Sav.GetCaught(species);
+            bool matched = checkSeen
+                ? (ctx.Sav.GetSeen(species) || ctx.Sav.GetCaught(species))
+                : ctx.Sav.GetCaught(species);
             if (matched)
                 count++;
         }
 
         int finalTarget = rule.Target ?? defaultTarget;
         bool isDone = count >= finalTarget;
-        string note = scope == "national_484"
-            ? $"{finalTarget - Math.Min(count, finalTarget)} non-Mythical remaining"
-            : $"{finalTarget - Math.Min(count, finalTarget)} remaining";
+        int remaining = finalTarget - Math.Min(count, finalTarget);
+        string note = isDone
+            ? "Complete"
+            : scope is "national_official" or "national_484" or "national_380" or "regional" or "regional_official"
+                ? $"{remaining} non-Mythical remaining"
+                : $"{remaining} remaining";
 
-        return new RuleEval(isDone, count, finalTarget, FormatRatio(count, finalTarget, rule.Unit), isDone ? "Complete" : note);
+        return new RuleEval(isDone, Math.Min(count, finalTarget), finalTarget, FormatRatio(count, finalTarget, rule.Unit), note);
     }
 
     private static RuleEval EvalPokedexSpecies(EvalContext ctx, CheckRule rule)
     {
         int id = rule.SpeciesId ?? 0;
-        if (id is < 1 or > NationalDexMax)
+        if (id < 1 || id > ctx.Manifest.MaxSpeciesId)
             return new RuleEval(false, 0, 1, "Invalid species");
 
         ushort species = (ushort)id;
@@ -324,80 +551,224 @@ public sealed class CompletionEvaluator
         string scope = (rule.Scope ?? "party_and_boxes").ToLowerInvariant();
         string predicate = (rule.Predicate ?? "leaf_crown").ToLowerInvariant();
 
-        IEnumerable<(PK4 Pk, string Location)> pool = scope switch
+        IEnumerable<(PKM Pk, string Location)> pool = scope switch
         {
             "party" => ctx.AllPokemon.Where(p => p.IsParty).Select(p => (p.Pk, p.Location)),
             "boxes" => ctx.AllPokemon.Where(p => !p.IsParty).Select(p => (p.Pk, p.Location)),
             _ => ctx.AllPokemon.Select(p => (p.Pk, p.Location)),
         };
 
-        if (predicate is "leaf_crown" or "shiny_leaves_5")
+        switch (predicate)
         {
-            int target = rule.Target ?? 5;
-            int bestLeaves = 0;
-            bool anyCrown = false;
-            string? bestHolder = null;
-
-            foreach (var (pk, loc) in pool)
+            case "leaf_crown" or "shiny_leaves_5":
             {
-                int raw = pk.ShinyLeaf;
-                bool hasCrown = (raw & 0x20) != 0;
-                int leaves = BitOperations.PopCount((uint)(raw & 0x1F));
-                int effectiveLeaves = hasCrown ? 5 : leaves;
+                int target = rule.Target ?? 5;
+                int bestLeaves = 0;
+                bool anyCrown = false;
+                string? bestHolder = null;
 
-                if (hasCrown && !anyCrown)
+                foreach (var (mon, loc) in pool)
                 {
-                    anyCrown = true;
-                    bestLeaves = 5;
-                    bestHolder = $"{GetPokemonDisplayName(ctx, pk)} ({loc})";
+                    if (mon is not PK4 pk)
+                        continue;
+
+                    int raw = pk.ShinyLeaf;
+                    bool hasCrown = (raw & 0x20) != 0;
+                    int leaves = BitOperations.PopCount((uint)(raw & 0x1F));
+                    int effectiveLeaves = hasCrown ? 5 : leaves;
+
+                    if (hasCrown && !anyCrown)
+                    {
+                        anyCrown = true;
+                        bestLeaves = 5;
+                        bestHolder = $"{GetPokemonDisplayName(ctx, pk)} ({loc})";
+                    }
+                    else if (!anyCrown && effectiveLeaves > bestLeaves)
+                    {
+                        bestLeaves = effectiveLeaves;
+                        bestHolder = $"{GetPokemonDisplayName(ctx, pk)} ({loc})";
+                    }
                 }
-                else if (!anyCrown && effectiveLeaves > bestLeaves)
-                {
-                    bestLeaves = effectiveLeaves;
-                    bestHolder = $"{GetPokemonDisplayName(ctx, pk)} ({loc})";
-                }
+
+                bool done = predicate == "leaf_crown"
+                    ? (anyCrown || bestLeaves >= target)
+                    : bestLeaves >= target;
+
+                string display = anyCrown
+                    ? $"5 / {target} (Crown)"
+                    : FormatRatio(bestLeaves, target, rule.Unit ?? "leaves");
+
+                string? note = bestHolder is not null
+                    ? (anyCrown ? $"Crown holder: {bestHolder}" : $"Closest: {bestHolder} ({bestLeaves}/5 leaves)")
+                    : "No Pokémon with Shiny Leaves found yet";
+
+                return new RuleEval(done, bestLeaves, target, display, note);
             }
 
-            bool done = predicate == "leaf_crown"
-                ? (anyCrown || bestLeaves >= target)
-                : bestLeaves >= target;
+            case "shiny_any" or "shiny_count":
+            {
+                int count = pool.Count(p => p.Pk.IsShiny);
+                int target = rule.Target ?? 1;
+                bool done = count >= target;
+                return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "shiny"));
+            }
 
-            string display = anyCrown
-                ? $"5 / {target} (Crown)"
-                : FormatRatio(bestLeaves, target, rule.Unit ?? "leaves");
+            case "level_100":
+            {
+                int count = pool.Count(p => p.Pk.CurrentLevel >= 100);
+                int target = rule.Target ?? 1;
+                bool done = count >= target;
+                return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "Lv.100"));
+            }
 
-            string? note = bestHolder is not null
-                ? (anyCrown ? $"Crown holder: {bestHolder}" : $"Closest: {bestHolder} ({bestLeaves}/5 leaves)")
-                : "No Pokémon with Shiny Leaves found yet";
+            case "legend_ribbon":
+            {
+                int count = pool.Count(p => p.Pk is PK4 pk4 && pk4.RibbonLegend);
+                int target = rule.Target ?? 1;
+                bool done = count >= target;
+                return new RuleEval(done, Math.Min(count, target), target, done ? "Earned" : "Not Earned");
+            }
 
-            return new RuleEval(done, bestLeaves, target, display, note);
+            case "g3_contest_ribbons":
+            {
+                // Max rank (0..4) per category across all owned Gen 3 Pokémon (20 total ribbons).
+                int cool = 0, beauty = 0, cute = 0, smart = 0, tough = 0;
+                foreach (var (mon, _) in pool)
+                {
+                    if (mon is not PK3 pk3) continue;
+                    cool = Math.Max(cool, Math.Min(4, (int)pk3.RibbonCountG3Cool));
+                    beauty = Math.Max(beauty, Math.Min(4, (int)pk3.RibbonCountG3Beauty));
+                    cute = Math.Max(cute, Math.Min(4, (int)pk3.RibbonCountG3Cute));
+                    smart = Math.Max(smart, Math.Min(4, (int)pk3.RibbonCountG3Smart));
+                    tough = Math.Max(tough, Math.Min(4, (int)pk3.RibbonCountG3Tough));
+                }
+
+                int total = cool + beauty + cute + smart + tough;
+                int target = rule.Target ?? 20;
+                bool done = total >= target;
+                string note = $"Cool {cool}/4 · Beauty {beauty}/4 · Cute {cute}/4 · Smart {smart}/4 · Tough {tough}/4";
+                return new RuleEval(done, Math.Min(total, target), target, FormatRatio(total, target, rule.Unit ?? "ribbons"), note);
+            }
+
+            case "g3_artist_ribbon":
+            {
+                int count = pool.Count(p => p.Pk is PK3 pk3 && pk3.RibbonArtist);
+                int target = rule.Target ?? 1;
+                bool done = count >= target;
+                return new RuleEval(done, Math.Min(count, target), target, done ? "Earned" : "Not Earned");
+            }
+
+            case "g4_contest_ribbons":
+            {
+                // Track unique Super Contest ribbons across Cool/Beauty/Cute/Smart/Tough x Normal/Great/Ultra/Master (20 total).
+                var earned = new HashSet<string>();
+                foreach (var (mon, _) in pool)
+                {
+                    if (mon is not PK4 pk4) continue;
+                    if (pk4.RibbonG4Cool) earned.Add("Cool1");
+                    if (pk4.RibbonG4CoolGreat) earned.Add("Cool2");
+                    if (pk4.RibbonG4CoolUltra) earned.Add("Cool3");
+                    if (pk4.RibbonG4CoolMaster) earned.Add("Cool4");
+                    if (pk4.RibbonG4Beauty) earned.Add("Beauty1");
+                    if (pk4.RibbonG4BeautyGreat) earned.Add("Beauty2");
+                    if (pk4.RibbonG4BeautyUltra) earned.Add("Beauty3");
+                    if (pk4.RibbonG4BeautyMaster) earned.Add("Beauty4");
+                    if (pk4.RibbonG4Cute) earned.Add("Cute1");
+                    if (pk4.RibbonG4CuteGreat) earned.Add("Cute2");
+                    if (pk4.RibbonG4CuteUltra) earned.Add("Cute3");
+                    if (pk4.RibbonG4CuteMaster) earned.Add("Cute4");
+                    if (pk4.RibbonG4Smart) earned.Add("Smart1");
+                    if (pk4.RibbonG4SmartGreat) earned.Add("Smart2");
+                    if (pk4.RibbonG4SmartUltra) earned.Add("Smart3");
+                    if (pk4.RibbonG4SmartMaster) earned.Add("Smart4");
+                    if (pk4.RibbonG4Tough) earned.Add("Tough1");
+                    if (pk4.RibbonG4ToughGreat) earned.Add("Tough2");
+                    if (pk4.RibbonG4ToughUltra) earned.Add("Tough3");
+                    if (pk4.RibbonG4ToughMaster) earned.Add("Tough4");
+                }
+
+                int target = rule.Target ?? 20;
+                bool done = earned.Count >= target;
+                return new RuleEval(done, Math.Min(earned.Count, target), target, FormatRatio(earned.Count, target, rule.Unit ?? "ribbons"));
+            }
+
+            case "g4_master_contest_any" or "g4_master_contest_all":
+            {
+                var cats = new HashSet<string>();
+                foreach (var (mon, _) in pool)
+                {
+                    if (mon is not PK4 pk4) continue;
+                    if (pk4.RibbonG4CoolMaster) cats.Add("Cool");
+                    if (pk4.RibbonG4BeautyMaster) cats.Add("Beauty");
+                    if (pk4.RibbonG4CuteMaster) cats.Add("Cute");
+                    if (pk4.RibbonG4SmartMaster) cats.Add("Smart");
+                    if (pk4.RibbonG4ToughMaster) cats.Add("Tough");
+                }
+
+                int target = rule.Target ?? (predicate == "g4_master_contest_any" ? 1 : 5);
+                bool done = cats.Count >= target;
+                return new RuleEval(done, Math.Min(cats.Count, target), target, FormatRatio(cats.Count, target, rule.Unit ?? "master"));
+            }
+
+            case "ribbon_syndicate_10":
+            {
+                int best = 0;
+                string? bestName = null;
+                foreach (var (mon, loc) in pool)
+                {
+                    if (mon is not PK4 pk4) continue;
+                    int rCount = pk4.RibbonCount;
+                    if (rCount > best)
+                    {
+                        best = rCount;
+                        bestName = $"{GetPokemonDisplayName(ctx, pk4)} ({loc})";
+                    }
+                }
+
+                int target = rule.Target ?? 10;
+                bool done = best >= target;
+                string note = bestName is not null ? $"Most ribbons: {bestName} ({best})" : "No Pokémon with ribbons yet";
+                return new RuleEval(done, Math.Min(best, target), target, FormatRatio(best, target, rule.Unit ?? "ribbons"), note);
+            }
+
+            case "gorgeous_royal_ribbons":
+            {
+                bool g = false, r = false, gr = false;
+                foreach (var (mon, _) in pool)
+                {
+                    if (mon is not PK4 pk4) continue;
+                    if (pk4.RibbonGorgeous) g = true;
+                    if (pk4.RibbonRoyal) r = true;
+                    if (pk4.RibbonGorgeousRoyal) gr = true;
+                }
+
+                int total = (g ? 1 : 0) + (r ? 1 : 0) + (gr ? 1 : 0);
+                int target = rule.Target ?? 3;
+                bool done = total >= target;
+                return new RuleEval(done, total, target, FormatRatio(total, target, rule.Unit ?? "ribbons"));
+            }
+
+            case "footprint_ribbon":
+            {
+                bool any = pool.Any(p => p.Pk is PK4 pk4 && pk4.RibbonFootprint);
+                return new RuleEval(any, any ? 1 : 0, 1, any ? "Earned" : "Not Earned");
+            }
+
+            case "ability_ribbon_21":
+            {
+                bool any = pool.Any(p => p.Pk is PK4 pk4 && pk4.RibbonAbility);
+                return new RuleEval(any, any ? 1 : 0, 1, any ? "Earned" : "Not Earned");
+            }
+
+            case "great_ability_ribbon_49":
+            {
+                bool any = pool.Any(p => p.Pk is PK4 pk4 && pk4.RibbonAbilityGreat);
+                return new RuleEval(any, any ? 1 : 0, 1, any ? "Earned" : "Not Earned");
+            }
+
+            default:
+                return new RuleEval(false, 0, 1, "Unknown predicate");
         }
-
-        if (predicate is "shiny_any" or "shiny_count")
-        {
-            int count = pool.Count(p => p.Pk.IsShiny);
-            int target = rule.Target ?? 1;
-            bool done = count >= target;
-            return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "shiny"));
-        }
-
-        if (predicate == "level_100")
-        {
-            int count = pool.Count(p => p.Pk.CurrentLevel >= 100);
-            int target = rule.Target ?? 1;
-            bool done = count >= target;
-            return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "Lv.100"));
-        }
-
-        if (predicate == "legend_ribbon")
-        {
-            int count = pool.Count(p => p.Pk.RibbonLegend);
-            int target = rule.Target ?? 1;
-            bool done = count >= target;
-            return new RuleEval(done, Math.Min(count, target), target, done ? "Earned" : "Not Earned");
-        }
-
-        return new RuleEval(false, 0, 1, "Unknown predicate");
     }
 
     private static RuleEval EvalBattleFrontier(EvalContext ctx, CheckRule rule)
@@ -405,7 +776,7 @@ public sealed class CompletionEvaluator
         string metric = (rule.Metric ?? string.Empty).ToLowerInvariant();
         string facility = (rule.Facility ?? "tower").ToLowerInvariant();
 
-        if (metric is "tower_100_streak" or "tower_singles_streak" or "tower_doubles_streak")
+        if (metric is "tower_100_streak" or "tower_50_streak" or "tower_streak" or "tower_singles_streak" or "tower_doubles_streak")
         {
             var (singlesMax, singlesCur, doublesMax, doublesCur) = ReadBattleTowerStreaks(ctx.Sav);
             int singlesBest = Math.Max(singlesMax, singlesCur);
@@ -418,71 +789,131 @@ public sealed class CompletionEvaluator
                 _ => Math.Max(singlesBest, doublesBest),
             };
 
-            int target = rule.Target ?? 100;
+            int target = rule.Target ?? (metric == "tower_50_streak" ? 50 : 100);
             bool done = best >= target;
-            string note = $"Singles max: {singlesMax} · Doubles max: {doublesMax}";
+            string note = doublesMax > 0
+                ? $"Singles max: {singlesMax} · Doubles max: {doublesMax}"
+                : $"Best streak: {singlesBest}";
             return new RuleEval(done, Math.Min(best, target), target, FormatRatio(best, target, rule.Unit ?? "wins"), note);
         }
 
-        if (metric is "print_silver" or "print_gold")
+        // Gen 3 Emerald Battle Frontier Symbols (7 Silver + 7 Gold)
+        if (ctx.Sav is SAV3E emerald)
         {
-            int offset = facility switch
+            if (metric is "symbol_silver" or "symbol_gold")
             {
-                "tower" => 0,
-                "factory" => 1,
-                "hall" => 2,
-                "castle" => 3,
-                "arcade" => 4,
-                _ => -1,
-            };
+                var fac = ParseEmeraldFacility(facility);
+                if (fac is null)
+                    return new RuleEval(false, 0, 1, "Unknown facility");
 
-            if (offset < 0)
-                return new RuleEval(false, 0, 1, "Unknown facility");
-
-            var status = (BattleFrontierPrintStatus4)ctx.Sav.GetWork(PrintWorkStartHgss + offset);
-            bool wantGold = metric == "print_gold";
-            bool earned = wantGold
-                ? status >= BattleFrontierPrintStatus4.SecondReceived
-                : status >= BattleFrontierPrintStatus4.FirstReceived;
-
-            string statusText = status switch
-            {
-                BattleFrontierPrintStatus4.SecondReceived => "Gold Print Earned",
-                BattleFrontierPrintStatus4.SecondReady => "Silver Earned · Gold Ready",
-                BattleFrontierPrintStatus4.FirstReceived => "Silver Print Earned",
-                BattleFrontierPrintStatus4.FirstReady => "Silver Match Ready",
-                _ => "Not Earned",
-            };
-
-            string display = earned
-                ? (wantGold ? "Gold Earned" : "Silver Earned")
-                : (wantGold && status == BattleFrontierPrintStatus4.SecondReady ? "Challenge Ready" :
-                   !wantGold && status == BattleFrontierPrintStatus4.FirstReady ? "Challenge Ready" : "Not Earned");
-
-            return new RuleEval(earned, earned ? 1 : 0, 1, display, statusText);
-        }
-
-        if (metric == "prints_total")
-        {
-            int count = 0;
-            for (int i = 0; i < 5; i++)
-            {
-                var status = (BattleFrontierPrintStatus4)ctx.Sav.GetWork(PrintWorkStartHgss + i);
-                if (status >= BattleFrontierPrintStatus4.FirstReceived) count++;
-                if (status >= BattleFrontierPrintStatus4.SecondReceived) count++;
+                int flagIdx = metric == "symbol_gold"
+                    ? BattleFrontier3.GetSymbolGoldFlagIndex(fac.Value)
+                    : BattleFrontier3.GetSymbolSilverFlagIndex(fac.Value);
+                bool earned = emerald.GetEventFlag(flagIdx);
+                string label = earned
+                    ? (metric == "symbol_gold" ? "Gold Earned" : "Silver Earned")
+                    : "Not Earned";
+                return new RuleEval(earned, earned ? 1 : 0, 1, label);
             }
 
-            int target = rule.Target ?? 10;
-            bool done = count >= target;
-            return new RuleEval(done, count, target, FormatRatio(count, target, rule.Unit ?? "prints"));
+            if (metric is "symbols_gold_total" or "symbols_silver_total" or "symbols_total")
+            {
+                int count = 0;
+                for (int i = 0; i < 7; i++)
+                {
+                    var fac = (BattleFrontierFacility3)i;
+                    if (metric is "symbols_silver_total" or "symbols_total" && emerald.GetEventFlag(BattleFrontier3.GetSymbolSilverFlagIndex(fac)))
+                        count++;
+                    if (metric is "symbols_gold_total" or "symbols_total" && emerald.GetEventFlag(BattleFrontier3.GetSymbolGoldFlagIndex(fac)))
+                        count++;
+                }
+
+                int target = rule.Target ?? (metric == "symbols_total" ? 14 : 7);
+                bool done = count >= target;
+                return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "symbols"));
+            }
+        }
+
+        // Gen 4 Platinum / HGSS Battle Frontier Prints (5 Silver + 5 Gold)
+        if (ctx.Sav is SAV4 sav4 && (sav4 is SAV4Pt or SAV4HGSS))
+        {
+            int printWorkStart = sav4 is SAV4Pt ? PrintWorkStartPt : PrintWorkStartHgss;
+
+            if (metric is "print_silver" or "print_gold")
+            {
+                int offset = facility switch
+                {
+                    "tower" => 0,
+                    "factory" => 1,
+                    "hall" => 2,
+                    "castle" => 3,
+                    "arcade" => 4,
+                    _ => -1,
+                };
+
+                if (offset < 0)
+                    return new RuleEval(false, 0, 1, "Unknown facility");
+
+                var status = (BattleFrontierPrintStatus4)sav4.GetWork(printWorkStart + offset);
+                bool wantGold = metric == "print_gold";
+                bool earned = wantGold
+                    ? status >= BattleFrontierPrintStatus4.SecondReceived
+                    : status >= BattleFrontierPrintStatus4.FirstReceived;
+
+                string statusText = status switch
+                {
+                    BattleFrontierPrintStatus4.SecondReceived => "Gold Print Earned",
+                    BattleFrontierPrintStatus4.SecondReady => "Silver Earned · Gold Ready",
+                    BattleFrontierPrintStatus4.FirstReceived => "Silver Print Earned",
+                    BattleFrontierPrintStatus4.FirstReady => "Silver Match Ready",
+                    _ => "Not Earned",
+                };
+
+                string display = earned
+                    ? (wantGold ? "Gold Earned" : "Silver Earned")
+                    : (wantGold && status == BattleFrontierPrintStatus4.SecondReady ? "Challenge Ready" :
+                       !wantGold && status == BattleFrontierPrintStatus4.FirstReady ? "Challenge Ready" : "Not Earned");
+
+                return new RuleEval(earned, earned ? 1 : 0, 1, display, statusText);
+            }
+
+            if (metric == "prints_total")
+            {
+                int count = 0;
+                for (int i = 0; i < 5; i++)
+                {
+                    var status = (BattleFrontierPrintStatus4)sav4.GetWork(printWorkStart + i);
+                    if (status >= BattleFrontierPrintStatus4.FirstReceived) count++;
+                    if (status >= BattleFrontierPrintStatus4.SecondReceived) count++;
+                }
+
+                int target = rule.Target ?? 10;
+                bool done = count >= target;
+                return new RuleEval(done, count, target, FormatRatio(count, target, rule.Unit ?? "prints"));
+            }
         }
 
         return new RuleEval(false, 0, 1, "Unknown metric");
     }
 
+    private static BattleFrontierFacility3? ParseEmeraldFacility(string name) => name switch
+    {
+        "tower" => BattleFrontierFacility3.Tower,
+        "dome" => BattleFrontierFacility3.Dome,
+        "palace" => BattleFrontierFacility3.Palace,
+        "arena" => BattleFrontierFacility3.Arena,
+        "factory" => BattleFrontierFacility3.Factory,
+        "pike" => BattleFrontierFacility3.Pike,
+        "pyramid" => BattleFrontierFacility3.Pyramid,
+        _ => null,
+    };
+
     private static RuleEval EvalPokeathlon(EvalContext ctx, CheckRule rule)
     {
-        var pa = ctx.Sav.Pokeathlon;
+        if (ctx.Sav is not SAV4HGSS hgss)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        var pa = hgss.Pokeathlon;
         string metric = (rule.Metric ?? string.Empty).ToLowerInvariant();
 
         switch (metric)
@@ -526,7 +957,7 @@ public sealed class CompletionEvaluator
 
             case "trust_trophies":
             {
-                int medalists = CountMedalistSpecies(pa);
+                int medalists = CountMedalistSpecies(pa, ctx.Manifest.MaxSpeciesId);
                 int trophies = TrustRoomThresholds.Count(t => medalists >= t);
                 int target = rule.Target ?? 10;
                 bool done = trophies >= target;
@@ -590,7 +1021,7 @@ public sealed class CompletionEvaluator
 
             case "medalist_species":
             {
-                int medalists = CountMedalistSpecies(pa);
+                int medalists = CountMedalistSpecies(pa, ctx.Manifest.MaxSpeciesId);
                 int target = rule.Target ?? 200;
                 bool done = medalists >= target;
                 return new RuleEval(done, Math.Min(medalists, target), target, FormatRatio(medalists, target, rule.Unit ?? "species"));
@@ -620,15 +1051,34 @@ public sealed class CompletionEvaluator
             "berries" => InventoryType.Berries,
             "battle_items" => InventoryType.BattleItems,
             "mail" => InventoryType.MailItems,
+            "pc_items" => InventoryType.PCItems,
             _ => InventoryType.Items,
         };
 
-        var pouch = ctx.Sav.Inventory.GetPouch(pouchType);
         var ownedIds = new HashSet<int>();
-        foreach (var item in pouch.Items)
+        var pouches = ctx.Sav.Inventory.Pouches;
+        var matchingPouch = pouches.FirstOrDefault(p => p.Type == pouchType);
+        if (matchingPouch is not null)
         {
-            if (item.Index > 0 && item.Count > 0)
-                ownedIds.Add(item.Index);
+            foreach (var item in matchingPouch.Items)
+            {
+                if (item.Index > 0 && item.Count > 0)
+                    ownedIds.Add(item.Index);
+            }
+        }
+
+        // In Gen 3, players can also store items in PC Storage (InventoryType.PCItems).
+        if (pouchType == InventoryType.Items)
+        {
+            var pcPouch = pouches.FirstOrDefault(p => p.Type == InventoryType.PCItems);
+            if (pcPouch is not null)
+            {
+                foreach (var item in pcPouch.Items)
+                {
+                    if (item.Index > 0 && item.Count > 0)
+                        ownedIds.Add(item.Index);
+                }
+            }
         }
 
         List<int> requiredIds;
@@ -681,6 +1131,172 @@ public sealed class CompletionEvaluator
         return new RuleEval(done, Math.Min(ownedCount, target), target, display, note);
     }
 
+    private static RuleEval EvalGameRecord(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV3 sav3 || rule.RecordId is not int recordId)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int value = (int)Math.Min(int.MaxValue, sav3.GetRecord(recordId));
+        int target = Math.Max(1, rule.Target ?? rule.Value ?? 1);
+        bool done = value >= target;
+        string display = target == 1
+            ? (done ? "Done" : "Not Done")
+            : FormatRatio(Math.Min(value, target), target, rule.Unit);
+        string? note = value > target ? $"Total recorded: {value:N0}" : null;
+
+        return new RuleEval(done, Math.Min(value, target), target, display, note);
+    }
+
+    private static RuleEval EvalMuseumPaintings(EvalContext ctx, CheckRule rule)
+    {
+        int count = CountMuseumPaintings(ctx.Sav);
+        int target = rule.Target ?? 5;
+        bool done = count >= target;
+        return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "paintings"));
+    }
+
+    private static RuleEval EvalJoyfulMinigames(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV3FRLG frlg)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int jump = frlg.SmallBlock.JoyfulJumpInRow;
+        int berries = frlg.SmallBlock.JoyfulBerriesInRow;
+        string metric = (rule.Metric ?? "both").ToLowerInvariant();
+        int target = rule.Target ?? 200;
+
+        if (metric == "jump")
+        {
+            bool done = jump >= target;
+            return new RuleEval(done, Math.Min(jump, target), target, FormatRatio(Math.Min(jump, target), target, rule.Unit ?? "jumps"));
+        }
+
+        if (metric == "berries")
+        {
+            bool done = berries >= target;
+            return new RuleEval(done, Math.Min(berries, target), target, FormatRatio(Math.Min(berries, target), target, rule.Unit ?? "berries"));
+        }
+
+        int doneCount = (jump >= target ? 1 : 0) + (berries >= target ? 1 : 0);
+        bool bothDone = doneCount == 2;
+        string note = $"Pokémon Jump: {jump}/{target} · Dodrio Berry Picking: {berries}/{target}";
+        return new RuleEval(bothDone, doneCount, 2, $"{doneCount} / 2 records", note);
+    }
+
+    private static RuleEval EvalTrainerHill(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV3E emerald)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? "all").ToLowerInvariant();
+        if (metric is "normal" or "variety" or "unique" or "expert")
+        {
+            var mode = metric switch
+            {
+                "normal" => TrainerHillMode3E.Normal,
+                "variety" => TrainerHillMode3E.Variety,
+                "unique" => TrainerHillMode3E.Unique,
+                _ => TrainerHillMode3E.Expert,
+            };
+            uint rec = emerald.LargeBlock.GetTrainerHillRecord(mode);
+            bool cleared = rec > 0;
+            string? note = cleared ? $"Best time: {rec / 60.0:F2}s" : "Not cleared yet";
+            return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Cleared" : "Not Cleared", note);
+        }
+
+        int clearedModes = 0;
+        var remaining = new List<string>();
+        foreach (var mode in Enum.GetValues<TrainerHillMode3E>())
+        {
+            if (emerald.LargeBlock.GetTrainerHillRecord(mode) > 0)
+                clearedModes++;
+            else
+                remaining.Add(mode.ToString());
+        }
+
+        bool allDone = clearedModes >= 4;
+        string summary = allDone ? "All 4 modes cleared" : $"Remaining: {string.Join(", ", remaining)}";
+        return new RuleEval(allDone, clearedModes, 4, FormatRatio(clearedModes, 4, rule.Unit ?? "modes"), summary);
+    }
+
+    private static RuleEval EvalDecoration(EvalContext ctx, CheckRule rule)
+    {
+        if (rule.DecorationId is not int decoId)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        var target = (Decoration3)decoId;
+        bool owned = ctx.Sav switch
+        {
+            SAV3RS rs => HasDecoration(rs.LargeBlock.Decorations, target),
+            SAV3E emerald => HasDecoration(emerald.LargeBlock.Decorations, target),
+            _ => false,
+        };
+
+        return new RuleEval(owned, owned ? 1 : 0, 1, owned ? "Owned" : "Missing");
+    }
+
+    private static bool HasDecoration(DecorationInventory3 decos, Decoration3 target) =>
+        decos.Ornament.Contains(target) ||
+        decos.Doll.Contains(target) ||
+        decos.Desk.Contains(target) ||
+        decos.Chair.Contains(target) ||
+        decos.Plant.Contains(target) ||
+        decos.Poster.Contains(target) ||
+        decos.Mat.Contains(target) ||
+        decos.Cushion.Contains(target);
+
+    private static RuleEval EvalUnderground(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV4Sinnoh sinnoh)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int flags = (int)Math.Min(int.MaxValue, sinnoh.UG_FlagsCaptured);
+        int target = rule.Target ?? 50;
+        bool done = flags >= target;
+        string note = $"Total Secret Base flags captured: {flags:N0}";
+        return new RuleEval(done, Math.Min(flags, target), target, FormatRatio(Math.Min(flags, target), target, rule.Unit ?? "flags"), note);
+    }
+
+    private static RuleEval EvalPoketch(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV4Sinnoh sinnoh)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? "in_game_23").ToLowerInvariant();
+        int maxApps = metric == "all_25" ? 25 : 23;
+        int unlocked = 0;
+
+        for (int i = 0; i < maxApps; i++)
+        {
+            if (sinnoh.GetPoketchAppUnlocked((PoketchApp)i))
+                unlocked++;
+        }
+
+        int target = rule.Target ?? maxApps;
+        bool done = unlocked >= target;
+        return new RuleEval(done, Math.Min(unlocked, target), target, FormatRatio(unlocked, target, rule.Unit ?? "apps"));
+    }
+
+    private static RuleEval EvalVillaFurniture(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV4Pt pt)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int purchased = 0;
+        var values = Enum.GetValues<VillaFurniture4>();
+        foreach (var piece in values)
+        {
+            if (pt.GetVillaFurniturePurchased(piece))
+                purchased++;
+        }
+
+        // Villa comes with 1 free Table plus 19 purchasable catalog pieces = 20 total.
+        int target = rule.Target ?? values.Length;
+        bool done = purchased >= target;
+        string note = $"{purchased}/{values.Length} catalog pieces purchased (+1 default Table)";
+        return new RuleEval(done, Math.Min(purchased, target), target, FormatRatio(purchased, target, rule.Unit ?? "items"), note);
+    }
+
     private static RuleEval EvalComposite(EvalContext ctx, CheckRule rule)
     {
         var children = rule.Rules;
@@ -704,7 +1320,6 @@ public sealed class CompletionEvaluator
             {
                 bool isDone = evaluated.Any(e => e.IsDone);
 
-                // Prefer a rich progress child (Target > 1) so UI shows granular progress (e.g., 3/5 leaves or 7/10 events).
                 var richChild = evaluated
                     .OrderByDescending(e => e.Target > 1 ? 1 : 0)
                     .ThenByDescending(e => e.Target > 0 ? (double)e.Current / e.Target : 0)
@@ -746,7 +1361,6 @@ public sealed class CompletionEvaluator
         if (raw == 0xFFFF || raw == 0)
             return false;
 
-        // First-place preset records must be strictly beaten (not tied).
         return raw > evt.FirstRecord;
     }
 
@@ -759,15 +1373,14 @@ public sealed class CompletionEvaluator
         if (raw == 0xFFFF || raw == 0)
             return false;
 
-        // Mastery records award a Potential Room trophy when met or exceeded.
         return raw >= evt.MasteryRecord;
     }
 
-    private static int CountMedalistSpecies(Pokeathlon4 pa)
+    private static int CountMedalistSpecies(Pokeathlon4 pa, int maxSpecies)
     {
         var medals = pa.Medals;
         int count = 0;
-        for (ushort species = 1; species <= NationalDexMax; species++)
+        for (ushort species = 1; species <= maxSpecies; species++)
         {
             if ((medals.GetMedal(species) & PokeathlonMedalManager4.MaxMedalBits) == PokeathlonMedalManager4.MaxMedalBits)
                 count++;
@@ -840,14 +1453,15 @@ public sealed class CompletionEvaluator
         };
     }
 
-    private static List<ScannedMon> CollectPokemon(SAV4HGSS sav)
+    private static List<ScannedMon> CollectPokemon(SaveFile sav)
     {
         var list = new List<ScannedMon>();
 
         var party = sav.PartyData;
         for (int i = 0; i < party.Count; i++)
         {
-            if (party[i] is PK4 pk && pk.Species > 0 && !pk.IsEgg)
+            var pk = party[i];
+            if (pk.Species > 0 && !pk.IsEgg)
                 list.Add(new ScannedMon(pk, true, $"Party #{i + 1}"));
         }
 
@@ -855,7 +1469,8 @@ public sealed class CompletionEvaluator
         int slotsPerBox = sav.BoxSlotCount > 0 ? sav.BoxSlotCount : 30;
         for (int i = 0; i < boxes.Count; i++)
         {
-            if (boxes[i] is PK4 pk && pk.Species > 0 && !pk.IsEgg)
+            var pk = boxes[i];
+            if (pk.Species > 0 && !pk.IsEgg)
             {
                 int boxNum = (i / slotsPerBox) + 1;
                 list.Add(new ScannedMon(pk, false, $"Box {boxNum}"));
@@ -865,7 +1480,7 @@ public sealed class CompletionEvaluator
         return list;
     }
 
-    private static string GetPokemonDisplayName(EvalContext ctx, PK4 pk)
+    private static string GetPokemonDisplayName(EvalContext ctx, PKM pk)
     {
         if (pk.IsNicknamed && !string.IsNullOrWhiteSpace(pk.Nickname))
             return pk.Nickname;
@@ -877,13 +1492,14 @@ public sealed class CompletionEvaluator
             ? $"{current} / {target}"
             : $"{current} / {target} {unit}";
 
-    private sealed record ScannedMon(PK4 Pk, bool IsParty, string Location);
+    private sealed record ScannedMon(PKM Pk, bool IsParty, string Location);
 
     private sealed record EvalContext(
-        SAV4HGSS Sav,
+        SaveFile Sav,
         GameManifest Manifest,
         HashSet<int> Mythicals,
         HashSet<int> JohtoExtras,
+        HashSet<int> RegionalSpecies,
         List<ScannedMon> AllPokemon,
         string[] SpeciesNames,
         string[] ItemNames);

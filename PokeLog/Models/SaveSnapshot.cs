@@ -1,7 +1,7 @@
 namespace PokeLog.Models;
 
 /// <summary>
-/// Clean, PKHeX-free snapshot of a loaded Pokémon HeartGold/SoulSilver save file.
+/// Clean, PKHeX-free snapshot of a loaded Generation III or IV Pokémon save file.
 /// </summary>
 public sealed class SaveSnapshot
 {
@@ -13,6 +13,15 @@ public sealed class SaveSnapshot
     public int BattleTowerDoublesMaxStreak { get; init; }
     public uint PokeathlonGlobalScore { get; init; }
     public uint PokeathlonPoints { get; init; }
+
+    // Game-adaptive Overview highlight stats (Tiles 3 & 4)
+    public string HighlightStat1Label { get; init; } = "Tower Streak";
+    public string HighlightStat1Value { get; init; } = "0";
+    public string HighlightStat1Tooltip { get; init; } = string.Empty;
+
+    public string HighlightStat2Label { get; init; } = "Pokéathlon";
+    public string HighlightStat2Value { get; init; } = "0";
+    public string HighlightStat2Tooltip { get; init; } = string.Empty;
 }
 
 /// <summary>
@@ -24,6 +33,10 @@ public sealed class TrainerProfile
     public ushort TrainerId { get; init; }
     public ushort SecretId { get; init; }
     public string FormattedTrainerId => TrainerId.ToString("D5");
+
+    public string GameId { get; init; } = "heartgold";
+    public int Generation { get; init; } = 4;
+    public int MaxTrainerCardStars { get; init; } = 5;
 
     public required string GameVersionName { get; init; }
     public bool IsHeartGold { get; init; }
@@ -48,12 +61,17 @@ public sealed class TrainerProfile
     public required string FileName { get; init; }
 
     public required IReadOnlyList<BadgeStatus> Badges { get; init; }
+    public IReadOnlyList<BadgeStatus> PrimaryBadges => Badges.Where(b => !b.IsSecondary).ToList();
+    public IReadOnlyList<BadgeStatus> SecondaryBadges => Badges.Where(b => b.IsSecondary).ToList();
+    public bool HasSecondaryBadges => Badges.Any(b => b.IsSecondary);
+
     public IReadOnlyList<BadgeStatus> JohtoBadges => Badges.Where(b => b.Region == "Johto").ToList();
     public IReadOnlyList<BadgeStatus> KantoBadges => Badges.Where(b => b.Region == "Kanto").ToList();
 
     public int JohtoBadgeCount => Badges.Count(b => b.Region == "Johto" && b.IsEarned);
     public int KantoBadgeCount => Badges.Count(b => b.Region == "Kanto" && b.IsEarned);
     public int TotalBadgeCount => Badges.Count(b => b.IsEarned);
+    public int MaxBadgeCount => Badges.Count;
 }
 
 /// <summary>
@@ -67,6 +85,7 @@ public sealed class BadgeStatus
     public required string ShortCode { get; init; }
     public int BitIndex { get; init; }
     public bool IsEarned { get; init; }
+    public bool IsSecondary { get; init; }
     public bool IsKanto => Region == "Kanto";
     public string BadgeSpriteUri => $"pack://application:,,,/Assets/Sprites/badges/{Name.ToLowerInvariant()}.png";
     public double BadgeOpacity => IsEarned ? 1.0 : 0.18;
@@ -84,7 +103,7 @@ public enum DexEntryStatus
 }
 
 /// <summary>
-/// Single National Pokédex entry (#001–#493).
+/// Single National Pokédex entry (#001–#386 in Gen 3, #001–#493 in Gen 4).
 /// </summary>
 public sealed class DexEntry
 {
@@ -94,9 +113,12 @@ public sealed class DexEntry
     public DexEntryStatus Status { get; init; }
     public bool IsSeen { get; init; }
     public bool IsCaught { get; init; }
+    public bool IsRegional { get; init; }
     public bool IsJohto { get; init; }
     public bool IsMythical { get; init; }
     public bool IsRequiredForOfficial484 => !IsMythical;
+    public bool IsRequiredForOfficialNational => !IsMythical;
+    public string RegionalName { get; init; } = "Johto";
     public required string Type1 { get; init; }
     public string? Type2 { get; init; }
 
@@ -123,7 +145,7 @@ public sealed class DexEntry
 
     public string TooltipText =>
         $"{DexNumberDisplay} {Name} · {TypeDisplay} · {StatusLabel}" +
-        (IsMythical ? " · Mythical (493 only)" : IsJohto ? " · Johto" : string.Empty);
+        (IsMythical ? " · Mythical" : (IsRegional || IsJohto) ? $" · {RegionalName}" : string.Empty);
 
     public string StatusLabel => Status switch
     {
@@ -134,22 +156,28 @@ public sealed class DexEntry
 }
 
 /// <summary>
-/// Aggregate Pokédex statistics and full 493-entry catalog.
+/// Aggregate Pokédex statistics and full species catalog for the loaded game.
 /// </summary>
 public sealed class PokedexProgress
 {
     public required IReadOnlyList<DexEntry> Entries { get; init; }
+    public int MaxSpeciesId { get; init; } = 493;
+    public string RegionalDexName { get; init; } = "Johto";
+    public int RegionalCaught { get; init; }
+    public int RegionalSeen { get; init; }
+    public int RegionalTotal { get; init; } = 256;
     public int NationalCaught { get; init; }
     public int NationalSeen { get; init; }
     public int Official484Caught { get; init; }
     public int Official484Total { get; init; } = 484;
     public int Johto256Caught { get; init; }
     public int Johto254Caught { get; init; }
+    public bool SupportsUnownForms { get; init; } = true;
     public int UnownFormsCaught { get; init; }
 }
 
 /// <summary>
-/// Summary of an active party Pokémon (decrypted PK4 mapped to clean model).
+/// Summary of an active party Pokémon (decrypted PK3/PK4 mapped to clean model).
 /// </summary>
 public sealed class PartyMember
 {
@@ -201,7 +229,7 @@ public sealed class PartyMember
 }
 
 /// <summary>
-/// Combined output returned by HeartGoldSaveService when loading a save file.
+/// Combined output returned by the save service when loading a save file.
 /// </summary>
 public sealed class SaveAnalysisResult
 {

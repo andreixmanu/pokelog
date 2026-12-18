@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace PokeLog.Models;
 
 /// <summary>
-/// Root declarative completion manifest loaded from Data/heartgold.json.
+/// Root declarative completion manifest loaded from Data/{gameId}.json.
 /// </summary>
 public sealed class GameManifest
 {
@@ -16,17 +16,68 @@ public sealed class GameManifest
     [JsonPropertyName("version")]
     public string Version { get; set; } = "1.0.0";
 
+    [JsonPropertyName("generation")]
+    public int Generation { get; set; } = 4;
+
+    [JsonPropertyName("maxSpeciesId")]
+    public int MaxSpeciesId { get; set; } = 493;
+
+    [JsonPropertyName("maxTrainerCardStars")]
+    public int MaxTrainerCardStars { get; set; } = 5;
+
+    [JsonPropertyName("regionalDexName")]
+    public string RegionalDexName { get; set; } = "Johto";
+
+    [JsonPropertyName("regionalDexTarget")]
+    public int RegionalDexTarget { get; set; } = 256;
+
+    [JsonPropertyName("officialNationalTarget")]
+    public int OfficialNationalTarget { get; set; } = 484;
+
+    [JsonPropertyName("supportsUnownForms")]
+    public bool SupportsUnownForms { get; set; } = true;
+
+    [JsonPropertyName("regionalSpeciesIds")]
+    public List<int> RegionalSpeciesIds { get; set; } = [];
+
     [JsonPropertyName("mythicalSpeciesIds")]
     public List<int> MythicalSpeciesIds { get; set; } = [];
 
     [JsonPropertyName("johtoDexExtraSpeciesIds")]
     public List<int> JohtoDexExtraSpeciesIds { get; set; } = [];
 
+    [JsonPropertyName("badges")]
+    public List<BadgeDefinition> Badges { get; set; } = [];
+
     [JsonPropertyName("tiers")]
     public List<CompletionTier> Tiers { get; set; } = [];
 
     [JsonPropertyName("categories")]
     public List<CategoryDefinition> Categories { get; set; } = [];
+}
+
+/// <summary>
+/// Declarative Gym Badge definition used to render the Trainer Card header badge strip.
+/// </summary>
+public sealed class BadgeDefinition
+{
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("leader")]
+    public string Leader { get; set; } = string.Empty;
+
+    [JsonPropertyName("region")]
+    public string Region { get; set; } = string.Empty;
+
+    [JsonPropertyName("shortCode")]
+    public string ShortCode { get; set; } = string.Empty;
+
+    [JsonPropertyName("bitIndex")]
+    public int BitIndex { get; set; }
+
+    [JsonPropertyName("isSecondary")]
+    public bool IsSecondary { get; set; }
 }
 
 /// <summary>
@@ -114,16 +165,14 @@ public sealed class ChecklistItem
 }
 
 /// <summary>
-/// Declarative rule primitive evaluated by CompletionEvaluator.
-/// Supported types: event_flag, event_work, badge, pokedex_count, pokedex_species,
-/// pokemon_scan, battle_frontier, pokeathlon, bag_item, composite.
+/// Declarative rule primitive evaluated by CompletionEvaluator across Gen 3 &amp; Gen 4 saves.
 /// </summary>
 public sealed class CheckRule
 {
     [JsonPropertyName("type")]
     public string Type { get; set; } = string.Empty;
 
-    // event_flag
+    // event_flag / hall_of_fame
     [JsonPropertyName("flagId")]
     public int? FlagId { get; set; }
 
@@ -160,7 +209,7 @@ public sealed class CheckRule
     [JsonPropertyName("predicate")]
     public string? Predicate { get; set; }
 
-    // battle_frontier / pokeathlon
+    // battle_frontier / pokeathlon / joyful_minigames / underground / poketch / villa_furniture / trainer_hill
     [JsonPropertyName("metric")]
     public string? Metric { get; set; }
 
@@ -169,6 +218,14 @@ public sealed class CheckRule
 
     [JsonPropertyName("eventName")]
     public string? EventName { get; set; }
+
+    // game_record (Gen 3 RecID3*)
+    [JsonPropertyName("recordId")]
+    public int? RecordId { get; set; }
+
+    // decoration (Gen 3 Decoration3)
+    [JsonPropertyName("decorationId")]
+    public int? DecorationId { get; set; }
 
     // bag_item
     [JsonPropertyName("pouch")]
