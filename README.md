@@ -15,9 +15,49 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5B041.svg" alt="MIT License" /></a>
 </p>
 
-**PokéLog** inspects raw `.sav` (GBA 128 KB / NDS 512 KB) and DeSmuME `.dsv` saves read-only across **all 10 Generation III & Generation IV mainline games** to track both **Official 100%** (4-Star Gold / 5-Star Black Trainer Card) and **Absolute 100%** mastery progress. Download the latest Windows build from [GitHub Releases](https://github.com/andreixmanu/pokelog/releases) or build from source below.
+**PokéLog** inspects raw `.sav` (GBA 128 KB / NDS 512 KB) and DeSmuME `.dsv` saves read-only across **all 10 Generation III & Generation IV mainline games** to track both **Official 100%** (4-Star Gold / 5-Star Black Trainer Card) and **Absolute 100%** mastery progress. Download the standalone Windows `.exe` from [GitHub Releases](https://github.com/andreixmanu/pokelog/releases) or build from source below.
 
 Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https://github.com/lepoco/wpfui), and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), PokéLog auto-detects the game version and evaluates every completion goal through declarative JSON manifests under [`PokeLog/Data/`](PokeLog/Data/).
+
+<p align="center">
+  <img src="docs/screenshots/overview-heartgold.png" alt="PokéLog — Pokémon HeartGold Overview" width="100%" />
+</p>
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/pokedex.png" alt="Pokédex Grid" width="100%" />
+      <p align="center"><sub><b>Pokédex Grid</b> — Caught (gold + Poké Ball), Seen Only (blue + Eye), and Missing cards with Icons/Battle &amp; Shiny toggles</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/milestones.png" alt="Absolute 100% Milestones" width="100%" />
+      <p align="center"><sub><b>Milestones</b> — Expandable Official &amp; Absolute 100% checklists with badge &amp; Legendary sprites</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/overview-emerald.png" alt="Pokémon Emerald Overview" width="100%" />
+      <p align="center"><sub><b>Gen III Support (Emerald)</b> — 4-Star Gold Card, 8 Hoenn badges, Frontier Symbols &amp; Lilycove Paintings</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/landing.png" alt="Landing Drop Zone" width="100%" />
+      <p align="center"><sub><b>Landing Screen</b> — Read-only drag-and-drop for GBA/NDS <code>.sav</code> and DeSmuME <code>.dsv</code> saves</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## What's New
+
+- **Full Generation III & IV Support (10 Games):** Added Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, and SoulSilver alongside HeartGold, complete with paired-version detection and dedicated declarative completion manifests.
+- **Regional Gym Badge & Battle Sprites:** Added 32 Gym Badge sprites covering Hoenn, Kanto, Sinnoh, and Johto, plus battle sprites for Active Party cards, Pokédex Battle/Shiny view, and Legendary milestone rows.
+- **Clearer Pokédex Status Contrast:** Redesigned Pokédex tiles to clearly distinguish **Caught** (gold highlight + Poké Ball), **Seen Only** (cool-blue highlight + eye icon), and **Missing** (dimmed silhouette) at a glance.
+- **Standalone Windows Executable:** Releases ship directly as a single-file `PokeLog.exe` with no installer required.
 
 ---
 
@@ -34,7 +74,7 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 
 ## Features
 
-- **Drag-and-Drop Multi-Game Inspection:** Drop GBA `.sav` (128 KB), NDS `.sav` (512 KB), or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Version is auto-detected and saves are never modified.
+- **Drag-and-Drop Multi-Game Inspection:** Drop GBA `.sav` (128 KB), NDS `.sav` (512 KB), or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Version is auto-detected—including paired versions like Diamond/Pearl, Ruby/Sapphire, and FireRed/LeafGreen—and saves are never modified.
 - **Persistent Trainer Card Header:** Displays Trainer Name, Version, Trainer ID, Playtime, Money, all 8 or 16 regional Gym Badge sprites (Hoenn, Kanto, Sinnoh, Johto), 4/5 Trainer Card Stars, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
 - **Adaptive Overview Dashboard:** Completion ring, 4/5-Star Trainer Card progress strip, Active Party showcase with battle sprites (including Shiny & Shiny Leaf/Crown icons), game-specific telemetry tiles, and the 5 next closest milestones.
 - **Virtualized 386 / 493 Pokédex:** Sprite-first grid with clear Caught / Seen Only / Missing contrast, instant search by name, Dex number, or type, adaptive Regional & National filter pills, and **Icons / Battle** + **Shiny** sprite toggles.
@@ -50,23 +90,24 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 ```text
 pokelog/
 ├── .github/workflows/            # Windows CI (build, xUnit tests, isolation check) & Release packaging
+├── docs/screenshots/             # Application screenshots
 ├── PokeLog.sln                   # Solution file
 ├── PokeLog/
 │   ├── ARCHITECTURE.md           # Save offset mapping, PKHeX boundary, and rule engine specification
-│   ├── DESIGN_SYSTEM.md          # HeartGold dark-mode tokens, typography, and WPF-UI conventions
-│   ├── Data/heartgold.json       # Declarative completion manifest
+│   ├── DESIGN_SYSTEM.md          # Dark-mode tokens, typography, and WPF-UI conventions
+│   ├── Data/*.json               # Declarative completion manifests for all 10 Gen III & IV games
 │   ├── Models/                   # ManifestModels, EvaluationResult, SaveSnapshot (zero PKHeX imports)
-│   ├── Services/                 # HeartGoldSaveService (SaveUtil -> SAV4HGSS)
-│   ├── Engine/                   # CompletionEvaluator (10 declarative rule primitives)
+│   ├── Services/                 # PokemonSaveService (SaveUtil -> SAV3 / SAV4 + paired version detection)
+│   ├── Engine/                   # CompletionEvaluator (19 declarative rule primitives)
 │   ├── ViewModels/               # Main, Overview, Pokedex, Milestones (CommunityToolkit.Mvvm)
 │   ├── Views/                    # MainWindow, OverviewPage, PokedexPage, MilestonesPage (WPF-UI)
 │   ├── Converters/               # XAML binding converters
-│   └── Assets/AppIcon.ico        # Application icon
-└── PokeLog.Tests/                # xUnit test suite (manifest, all rule primitives, .sav/.dsv loading)
+│   └── Assets/                   # AppIcon.ico, Logo.png, Pokémon & 32 Gym Badge sprites
+└── PokeLog.Tests/                # xUnit test suite (manifests, multi-game evaluators, .sav/.dsv loading)
 ```
 
 Supported rule primitives in [`CompletionEvaluator`](PokeLog/Engine/CompletionEvaluator.cs):
-`event_flag`, `event_work`, `badge`, `pokedex_count`, `pokedex_species`, `pokemon_scan`, `battle_frontier`, `pokeathlon`, `bag_item`, and `composite` (`all_of`, `any_of`, `count_at_least`).
+`event_flag`, `event_work`, `badge`, `hall_of_fame`, `pokedex_count`, `pokedex_species`, `pokemon_scan`, `battle_frontier`, `pokeathlon`, `bag_item`, `game_record`, `museum_paintings`, `joyful_minigames`, `trainer_hill`, `decoration`, `underground`, `poketch`, `villa_furniture`, and `composite` (`all_of`, `any_of`, `count_at_least`).
 
 See [`PokeLog/ARCHITECTURE.md`](PokeLog/ARCHITECTURE.md) and [`PokeLog/DESIGN_SYSTEM.md`](PokeLog/DESIGN_SYSTEM.md) for full technical and visual specifications.
 
@@ -77,7 +118,7 @@ See [`PokeLog/ARCHITECTURE.md`](PokeLog/ARCHITECTURE.md) and [`PokeLog/DESIGN_SY
 ### Prerequisites
 
 - Windows 10 or Windows 11 (x64)
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0):
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (only required when building from source):
 
 ```powershell
 winget install Microsoft.DotNet.SDK.10 --accept-source-agreements --accept-package-agreements
@@ -99,22 +140,22 @@ dotnet run --project PokeLog/PokeLog.csproj
 dotnet test PokeLog.Tests/PokeLog.Tests.csproj --verbosity normal
 ```
 
-### Publish a Standalone Build
+### Publish a Standalone Single-File Executable
 
 ```powershell
-dotnet publish PokeLog/PokeLog.csproj -c Release -r win-x64 --no-self-contained -o publish/PokeLog-win-x64
+dotnet publish PokeLog/PokeLog.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/PokeLog-win-x64
 ```
 
 ---
 
 ## Contributing
 
-Contributions—especially verified HeartGold event flags/offsets for currently unverified entries—are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for guidelines.
+Contributions—especially verified event flags/offsets for currently unverified entries—are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for guidelines.
 
 ## Disclaimer & Acknowledgments
 
-- Powered by [PKHeX.Core](https://github.com/kwsch/PKHeX) for Generation 4 save parsing, [WPF-UI](https://github.com/lepoco/wpfui) for the Windows 11 Fluent shell, [PokéSprite](https://github.com/msikma/pokesprite) (MIT) for box/party and status sprites, and [PokeAPI/sprites](https://github.com/PokeAPI/sprites) for HeartGold/SoulSilver battle sprites and Gym Badges.
-- Pokémon and Pokémon HeartGold are trademarks of Nintendo, Creatures Inc., and GAME FREAK Inc. PokéLog is an independent fan project and is not affiliated with or endorsed by them.
+- Powered by [PKHeX.Core](https://github.com/kwsch/PKHeX) for Generation III & IV save parsing, [WPF-UI](https://github.com/lepoco/wpfui) for the Windows 11 Fluent shell, [PokéSprite](https://github.com/msikma/pokesprite) (MIT) for box/party and status sprites, and [PokeAPI/sprites](https://github.com/PokeAPI/sprites) for battle sprites and regional Gym Badges.
+- Pokémon and its game titles are trademarks of Nintendo, Creatures Inc., and GAME FREAK Inc. PokéLog is an independent fan project and is not affiliated with or endorsed by them.
 
 ## License
 
