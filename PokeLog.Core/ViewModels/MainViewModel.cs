@@ -47,6 +47,7 @@ public sealed partial class MainViewModel : ObservableObject
     public OverviewViewModel Overview { get; } = new();
     public PokedexViewModel Pokedex { get; } = new();
     public MilestonesViewModel Milestones { get; } = new();
+    public DualScreenViewModel DualScreen { get; }
 
     public ObservableCollection<TrainerStarSlot> TrainerCardStarSlots { get; } = [];
 
@@ -117,7 +118,7 @@ public sealed partial class MainViewModel : ObservableObject
     public event EventHandler<MainNavTarget>? NavigationRequested;
 
     public MainViewModel(ISaveFilePicker? filePicker = null)
-        : this(new PokemonSaveService(), new ProfileService(), new LivingDexService(), filePicker)
+        : this(new PokemonSaveService(), new ProfileService(), new LivingDexService(), filePicker, dualScreen: null)
     {
     }
 
@@ -125,12 +126,14 @@ public sealed partial class MainViewModel : ObservableObject
         PokemonSaveService saveService,
         ProfileService? profileService = null,
         LivingDexService? livingDexService = null,
-        ISaveFilePicker? filePicker = null)
+        ISaveFilePicker? filePicker = null,
+        DualScreenViewModel? dualScreen = null)
     {
         _saveService = saveService;
         _profileService = profileService ?? new ProfileService();
         _livingDexService = livingDexService ?? new LivingDexService();
         _filePicker = filePicker;
+        DualScreen = dualScreen ?? new DualScreenViewModel();
 
         WireChildCommands();
         InitializeProfiles();
