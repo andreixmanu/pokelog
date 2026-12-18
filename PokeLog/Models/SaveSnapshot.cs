@@ -125,19 +125,19 @@ public sealed class DexEntry
 
     public string TypeDisplay => string.IsNullOrEmpty(Type2) || Type2 == Type1 ? Type1 : $"{Type1} / {Type2}";
 
-    public string IconSpriteUri => SpeciesId is >= 1 and <= 493
+    public string IconSpriteUri => SpeciesId is >= 1 and <= 649
         ? $"pack://application:,,,/Assets/Sprites/regular/{SpeciesId:D3}.png"
         : "pack://application:,,,/Assets/Sprites/egg.png";
 
-    public string IconShinySpriteUri => SpeciesId is >= 1 and <= 493
+    public string IconShinySpriteUri => SpeciesId is >= 1 and <= 649
         ? $"pack://application:,,,/Assets/Sprites/shiny/{SpeciesId:D3}.png"
         : "pack://application:,,,/Assets/Sprites/egg.png";
 
-    public string BattleSpriteUri => SpeciesId is >= 1 and <= 493
+    public string BattleSpriteUri => SpeciesId is >= 1 and <= 649
         ? $"pack://application:,,,/Assets/Sprites/battle/regular/{SpeciesId:D3}.png"
         : "pack://application:,,,/Assets/Sprites/egg.png";
 
-    public string BattleShinySpriteUri => SpeciesId is >= 1 and <= 493
+    public string BattleShinySpriteUri => SpeciesId is >= 1 and <= 649
         ? $"pack://application:,,,/Assets/Sprites/battle/shiny/{SpeciesId:D3}.png"
         : "pack://application:,,,/Assets/Sprites/egg.png";
 
@@ -206,13 +206,13 @@ public sealed class PartyMember
 
     public string IconSpriteUri => IsEgg
         ? "pack://application:,,,/Assets/Sprites/egg.png"
-        : SpeciesId is >= 1 and <= 493
+        : SpeciesId is >= 1 and <= 649
             ? $"pack://application:,,,/Assets/Sprites/{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
             : "pack://application:,,,/Assets/Sprites/egg.png";
 
     public string BattleSpriteUri => IsEgg
         ? "pack://application:,,,/Assets/Sprites/egg.png"
-        : SpeciesId is >= 1 and <= 493
+        : SpeciesId is >= 1 and <= 649
             ? $"pack://application:,,,/Assets/Sprites/battle/{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png"
             : "pack://application:,,,/Assets/Sprites/egg.png";
 

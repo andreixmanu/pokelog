@@ -9,8 +9,9 @@ using PokeLog.Models;
 namespace PokeLog.Services;
 
 /// <summary>
-/// Loads Generation III (Ruby, Sapphire, Emerald, FireRed, LeafGreen) and
-/// Generation IV (Diamond, Pearl, Platinum, HeartGold, SoulSilver) save files (.sav / .dsv)
+/// Loads Generation III (Ruby, Sapphire, Emerald, FireRed, LeafGreen),
+/// Generation IV (Diamond, Pearl, Platinum, HeartGold, SoulSilver), and
+/// Generation V (Black, White, Black 2, White 2) save files (.sav / .dsv)
 /// via PKHeX.Core and translates them into PokéLog's clean SaveSnapshot and CompletionReport models.
 /// </summary>
 public sealed class PokemonSaveService
@@ -27,6 +28,10 @@ public sealed class PokemonSaveService
         "platinum",
         "heartgold",
         "soulsilver",
+        "black",
+        "white",
+        "black2",
+        "white2",
     ];
 
     private static readonly BadgeDefinition[] FallbackHgssBadges =
@@ -82,14 +87,14 @@ public sealed class PokemonSaveService
         byte[] data = ReadAllBytesShared(filePath);
 
         if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, filePath) || sav is null)
-            throw new InvalidDataException("Unrecognized save format. Please select a valid Gen III or Gen IV Pokémon (.sav or .dsv) save file.");
+            throw new InvalidDataException("Unrecognized save format. Please select a valid Gen III, IV, or V Pokémon (.sav or .dsv) save file.");
 
         string? gameId = ResolveGameId(sav, filePath);
         if (gameId is null)
         {
             string detected = sav.Version != GameVersion.Invalid ? sav.Version.ToString() : sav.GetType().Name;
             throw new NotSupportedException(
-                $"Detected a {detected} save file. PokéLog currently supports Gen III (Ruby, Sapphire, Emerald, FireRed, LeafGreen) and Gen IV (Diamond, Pearl, Platinum, HeartGold, SoulSilver) saves.");
+                $"Detected a {detected} save file. PokéLog supports Gen III (R/S/E/FR/LG), Gen IV (D/P/Pt/HG/SS), and Gen V (B/W/B2/W2) saves.");
         }
 
         return AnalyzeSave(sav, gameId, filePath);
@@ -123,6 +128,8 @@ public sealed class PokemonSaveService
         SAV4DP dp => ResolvePairedVersion(dp, filePath, GameVersion.D, GameVersion.P, "diamond", "pearl", "pearl"),
         SAV4Pt => "platinum",
         SAV4HGSS hgss => ResolvePairedVersion(hgss, filePath, GameVersion.HG, GameVersion.SS, "heartgold", "soulsilver", "silver"),
+        SAV5BW bw => ResolvePairedVersion(bw, filePath, GameVersion.B, GameVersion.W, "black", "white", "white"),
+        SAV5B2W2 b2w2 => ResolvePairedVersion(b2w2, filePath, GameVersion.B2, GameVersion.W2, "black2", "white2", "white"),
         _ => null,
     };
 
@@ -271,6 +278,22 @@ public sealed class PokemonSaveService
                 $"{(frlg.SmallBlock.JoyfulJumpInRow >= 200 ? 1 : 0) + (frlg.SmallBlock.JoyfulBerriesInRow >= 200 ? 1 : 0)} / 2",
                 $"Pokémon Jump: {frlg.SmallBlock.JoyfulJumpInRow}/200 · Dodrio Berry Picking: {frlg.SmallBlock.JoyfulBerriesInRow}/200"),
 
+            SAV5B2W2 b2w2 => (
+                "Medals",
+                $"{CompletionEvaluator.CountB2W2Medals(b2w2)} / 255",
+                "Medal Rally medals obtained in the Medal Box (200 for Legend, 255 total)",
+                "Join Avenue",
+                $"Lv.{b2w2.JoinAvenue.Settings.Rank}",
+                $"Join Avenue Rank (Max 100) · Battle Subway Best: {towerBest}"),
+
+            SAV5BW bw => (
+                "Subway",
+                $"{towerBest}",
+                $"Battle Subway Best Streak — Super Single: {singlesMax} · Super Double: {doublesMax}",
+                "Musical",
+                $"{CompletionEvaluator.CountMusicalProps(bw)} / 100",
+                "Pokémon Musical Props collected in Prop Case (100 for Trainer Card Upgrade)"),
+
             _ => (
                 "Tower Streak",
                 $"{towerBest}",
@@ -287,6 +310,7 @@ public sealed class PokemonSaveService
 
         byte primaryMask = sav switch
         {
+            SAV5 sav5 => (byte)(sav5.Misc.Badges & 0xFF),
             SAV4 sav4 => sav4.Badges,
             SAV3 sav3 => (byte)(sav3.Badges & 0xFF),
             _ => 0,
@@ -318,11 +342,16 @@ public sealed class PokemonSaveService
             "platinum" => "Platinum",
             "heartgold" => "HeartGold",
             "soulsilver" => "SoulSilver",
+            "black" => "Black",
+            "white" => "White",
+            "black2" => "Black 2",
+            "white2" => "White 2",
             _ => manifest.Title,
         };
 
         string rivalName = sav switch
         {
+            SAV5B2W2 b2w2 => b2w2.RivalName ?? string.Empty,
             SAV4 sav4 => sav4.RivalName ?? string.Empty,
             SAV3FRLG frlg => frlg.RivalName ?? string.Empty,
             _ => string.Empty,
@@ -344,6 +373,7 @@ public sealed class PokemonSaveService
 
         bool hasNationalDex = sav switch
         {
+            SAV5 sav5 => sav5.Zukan.IsNationalDexUnlocked,
             SAV4 sav4 => sav4.NationalDex,
             SAV3 sav3 => sav3.NationalDex,
             _ => false,
@@ -351,6 +381,7 @@ public sealed class PokemonSaveService
 
         bool isGameClear = sav switch
         {
+            SAV5 sav5 => sav5.EventWork.GetEventFlag(2400) || sav5.AdventureInfo.SecondsToFame > 0,
             SAV4 sav4 => sav4.GameClear,
             SAV3 sav3 => sav3.GetRecord((int)RecID3RuSa.ENTERED_HOF) > 0,
             _ => false,

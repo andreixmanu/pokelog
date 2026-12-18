@@ -226,9 +226,12 @@ public sealed class CheckRule
     [JsonPropertyName("recordId")]
     public int? RecordId { get; set; }
 
-    // decoration (Gen 3 Decoration3)
+    // decoration (Gen 3 Decoration3) / medal (Gen 5 MedalList5)
     [JsonPropertyName("decorationId")]
     public int? DecorationId { get; set; }
+
+    [JsonPropertyName("medalIndex")]
+    public int? MedalIndex { get; set; }
 
     // bag_item
     [JsonPropertyName("pouch")]

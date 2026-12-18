@@ -186,4 +186,120 @@ public sealed class MultiGameEvaluatorTests
         Assert.True(res.Report.ResultsById["legend_groudon"].IsDone);
         Assert.True(res.Report.ResultsById["legend_latios"].IsDone);
     }
+
+    [Fact]
+    public void BlackAndWhite_EvaluateAll5Upgrades_Badges_Subway_Musical_Entralink_AndSeasonalForms()
+    {
+        var black = new SAV5BW { OT = "Hilbert", Version = GameVersion.B };
+        black.Misc.Badges = 0xFF;
+        black.EventWork.SetEventFlag(2400, true); // Main Story Clear
+        black.EventWork.SetEventFlag(307, true);  // Reshiram
+        black.EventWork.SetEventFlag(1372, true); // Relic Crown
+        black.Musical.UnlockAllMusicalProps();
+        black.Entralink.BlackCityLevel = 30;
+        black.Entralink.WhiteForestLevel = 30;
+        black.BattleSubway.SuperSingleRecord = 49;
+        black.BattleSubway.SuperDoubleRecord = 105;
+
+        // Register all 4 seasonal forms of Deerling (585) and Sawsbuck (586)
+        foreach (ushort sp in new ushort[] { 585, 586 })
+        {
+            var (start, count) = black.Zukan.GetFormIndex(sp);
+            for (int f = 0; f < count; f++)
+                black.Zukan.SetFormSeen(start + f, false, true);
+        }
+
+        // Catch all 636 non-Mythical National Dex species
+        var manifest = _service.LoadManifest("black");
+        var mythicals = manifest.MythicalSpeciesIds.ToHashSet();
+        for (ushort s = 1; s <= 649; s++)
+        {
+            if (mythicals.Contains(s))
+                continue;
+            black.SetSeen(s, true);
+            black.SetCaught(s, true);
+        }
+
+        var bRes = _service.AnalyzeSave(black, "black.sav");
+
+        Assert.Equal("Black", bRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(8, bRes.Snapshot.Trainer.TotalBadgeCount);
+        Assert.Equal(5, bRes.Report.OfficialTier.EarnedStarCount);
+        Assert.True(bRes.Report.ResultsById["star_main_story"].IsDone);
+        Assert.True(bRes.Report.ResultsById["star_national_dex_636"].IsDone);
+        Assert.True(bRes.Report.ResultsById["star_musical_props_100"].IsDone);
+        Assert.True(bRes.Report.ResultsById["star_entralink_pass_powers"].IsDone);
+        Assert.True(bRes.Report.ResultsById["star_subway_49"].IsDone);
+        Assert.True(bRes.Report.ResultsById["legend_reshiram"].IsDone);
+        Assert.True(bRes.Report.ResultsById["abyssal_relic_crown"].IsDone);
+        Assert.True(bRes.Report.ResultsById["dex_seasonal_forms"].IsDone);
+        Assert.True(bRes.Report.ResultsById["subway_105_lansat"].IsDone);
+        Assert.False(bRes.Report.ResultsById["subway_203_starf"].IsDone);
+
+        var white = new SAV5BW { OT = "Hilda", Version = GameVersion.W };
+        white.EventWork.SetEventFlag(307, true);
+        var wRes = _service.AnalyzeSave(white, "white.sav");
+        Assert.Equal("White", wRes.Snapshot.Trainer.GameVersionName);
+        Assert.True(wRes.Report.ResultsById["legend_zekrom"].IsDone);
+    }
+
+    [Fact]
+    public void Black2AndWhite2_EvaluateAll5Upgrades_Medals_PWT_JoinAvenue_Keys_AndLegendaries()
+    {
+        var b2 = new SAV5B2W2 { OT = "Nate", Version = GameVersion.B2 };
+        b2.Misc.Badges = 0xFF;
+        b2.EventWork.SetEventFlag(2400, true); // Hall of Fame
+        b2.EventWork.SetEventFlag(234, true);  // Zekrom
+        b2.EventWork.SetEventFlag(420, true);  // Shiny Haxorus
+        b2.EventWork.SetWork(399, 8);          // Abyssal Ruins Relic Crown
+        b2.Entralink.BlackCityLevel = 30;
+        b2.Entralink.WhiteForestLevel = 30;
+        b2.PWT.SetPWTRecord(PWTRecordID.Champion, 1);
+        b2.JoinAvenue.Settings.Rank = 100;
+
+        // Obtain 200 medals including Masterpiece Star (217) & Tower Master (147)
+        var today = new DateOnly(2026, 12, 18);
+        for (int i = 0; i < 200; i++)
+            b2.Medals[i].Obtain(today);
+        b2.Medals[217].Obtain(today); // Masterpiece Star (All 40 Pokéstar movies)
+
+        foreach (var k in Enum.GetValues<KeyType5>())
+            b2.Keys.SetIsKeyObtained(k, true);
+
+        var manifest = _service.LoadManifest("black2");
+        var mythicals = manifest.MythicalSpeciesIds.ToHashSet();
+        for (ushort s = 1; s <= 649; s++)
+        {
+            if (mythicals.Contains(s))
+                continue;
+            b2.SetSeen(s, true);
+            b2.SetCaught(s, true);
+        }
+
+        var b2Res = _service.AnalyzeSave(b2, "black2.sav");
+
+        Assert.Equal("Black 2", b2Res.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(8, b2Res.Snapshot.Trainer.TotalBadgeCount);
+        Assert.Equal(5, b2Res.Report.OfficialTier.EarnedStarCount);
+        Assert.True(b2Res.Report.ResultsById["star_hall_of_fame"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["star_national_dex_636"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["star_pokestar_movies"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["star_pwt_champions"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["star_entralink_pass_powers"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["dungeon_area_10"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["medals_200_legend"].IsDone);
+        Assert.False(b2Res.Report.ResultsById["medals_255_all"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["join_avenue_rank_100"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["unova_link_keys"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["static_shiny_haxorus"].IsDone);
+        Assert.True(b2Res.Report.ResultsById["abyssal_relic_crown"].IsDone);
+
+        var w2 = new SAV5B2W2 { OT = "Rosa", Version = GameVersion.W2 };
+        w2.EventWork.SetEventFlag(234, true); // Reshiram
+        w2.Medals[149].Obtain(today);         // Treehollow Master
+        var w2Res = _service.AnalyzeSave(w2, "white2.sav");
+        Assert.Equal("White 2", w2Res.Snapshot.Trainer.GameVersionName);
+        Assert.True(w2Res.Report.ResultsById["legend_reshiram"].IsDone);
+        Assert.True(w2Res.Report.ResultsById["dungeon_area_10"].IsDone);
+    }
 }

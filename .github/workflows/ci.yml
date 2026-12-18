@@ -56,8 +56,8 @@ jobs:
         shell: pwsh
         run: |
           $files = Get-ChildItem "PokeLog/Data/*.json"
-          if ($files.Count -lt 10) {
-            Write-Error "Expected at least 10 game manifests, found $($files.Count)."
+          if ($files.Count -lt 14) {
+            Write-Error "Expected at least 14 game manifests, found $($files.Count)."
             exit 1
           }
           foreach ($f in $files) {

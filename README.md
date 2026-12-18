@@ -5,7 +5,7 @@
 <h1 align="center">PokéLog</h1>
 
 <p align="center">
-  Pokémon Gen III &amp; IV save file checker &amp; 100% completion tracker for Windows 11.
+  Pokémon Gen III–V save file checker &amp; 100% completion tracker for Windows 11.
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5B041.svg" alt="MIT License" /></a>
 </p>
 
-**PokéLog** inspects raw `.sav` (GBA 128 KB / NDS 512 KB) and DeSmuME `.dsv` saves read-only across **all 10 Generation III & Generation IV mainline games** to track both **Official 100%** (4-Star Gold / 5-Star Black Trainer Card) and **Absolute 100%** mastery progress. Download the standalone Windows `.exe` from [GitHub Releases](https://github.com/andreixmanu/pokelog/releases) or build from source below.
+**PokéLog** inspects raw `.sav` (GBA 128 KB / NDS 512 KB) and DeSmuME `.dsv` saves read-only across **all 14 Generation III, IV & V mainline games** to track both **Official 100%** (4-Star Gold / 5-Star Black / 5-Rank Trainer Card) and **Absolute 100%** mastery progress. Download the standalone Windows `.exe` from [GitHub Releases](https://github.com/andreixmanu/pokelog/releases) or build from source below.
 
 Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https://github.com/lepoco/wpfui), and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), PokéLog auto-detects the game version and evaluates every completion goal through declarative JSON manifests under [`PokeLog/Data/`](PokeLog/Data/).
 
@@ -54,10 +54,10 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 
 ## What's New
 
-- **Full Generation III & IV Support (10 Games):** Added Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, and SoulSilver alongside HeartGold, complete with paired-version detection and dedicated declarative completion manifests.
-- **Official Game Logos, Milestone Item Icons & Pokérus Badges:** Added official transparent Gen III & IV game logos on the landing screen and Trainer Card header, pixel-art item icons across all milestone categories, and Pokérus infected/cured indicators on Active Party cards.
-- **Regional Gym Badge & Battle Sprites:** Added 32 Gym Badge sprites covering Hoenn, Kanto, Sinnoh, and Johto, plus battle sprites for Active Party cards, Pokédex Battle/Shiny view, and Legendary milestone rows.
-- **Clearer Pokédex Status Contrast:** Redesigned Pokédex tiles to clearly distinguish **Caught** (gold highlight + Poké Ball), **Seen Only** (cool-blue highlight + eye icon), and **Missing** (dimmed silhouette) at a glance.
+- **Full Generation V (Unova) Support:** Added **Pokémon Black, White, Black 2, and White 2** (`SAV5BW` / `SAV5B2W2`), including `#001`–`#649` National Pokédex sprites, all 10 Unova Gym Badges, Battle Subway, Pokémon Musical Props, Entralink Pass Powers, seasonal Deerling/Sawsbuck forms, Medal Rally (255 Medals), PWT brackets, Pokéstar Studios, Join Avenue, Black Tower / White Treehollow, and Unova Link Key System!
+- **Full Generation III & IV Support:** Covers Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold, and SoulSilver with paired-version detection and dedicated declarative completion manifests.
+- **Official Game Logos, Milestone Item Icons & Pokérus Badges:** Official transparent Gen III–V game logos on the landing screen and Trainer Card header, pixel-art item icons across all milestone categories, and Pokérus infected/cured indicators on Active Party cards.
+- **Clearer Pokédex Status Contrast:** Pokédex tiles distinguish **Caught** (gold highlight + Poké Ball), **Seen Only** (cool-blue highlight + eye icon), and **Missing** (dimmed silhouette) at a glance.
 - **Standalone Windows Executable:** Releases ship directly as a single-file `PokeLog.exe` with no installer required.
 
 ---
@@ -70,15 +70,17 @@ Built on `.NET 10`, [PKHeX.Core](https://github.com/kwsch/PKHeX), [WPF-UI](https
 | **Gen III (Kanto)** | **FireRed**, **LeafGreen** | 4-Star Gold Card, 8 Kanto Badges, Sevii Network Machine | 386 National Dex, 28 Unown, League Rematch, 4-Island Stickers (200 HoF / 300 Eggs / 100 Link), 50 TMs + 7 HMs, Key Tools |
 | **Gen IV (Sinnoh)** | **Diamond**, **Pearl**, **Platinum** | 5-Star Black Card, 8 Sinnoh Badges, Stark Mountain | 493 National Dex, 28 Unown, 10 Frontier Prints & 20 Villa Furniture (Platinum), 5 Master Super Contests, 25 Pokétch Apps, Ribbon Syndicate, 16 Plates |
 | **Gen IV (Johto)** | **HeartGold**, **SoulSilver** | 5-Star Black Card, 16 Johto & Kanto Badges, Red at Mt. Silver | 493 National Dex, 28 Unown, 10 Frontier Prints, 40 Pokéathlon Trophies, 16 Gym Leader Dojo Rematches, 92 TMs + 8 HMs |
+| **Gen V (Unova)** | **Black**, **White** | 5-Rank White/Black Card (Story Clear, 636 Dex, 100 Musical Props, Entree Lv. 30/30, 49 Subway Wins), 8 Unova Badges | 649 National Dex, 8 Seasonal Deerling/Sawsbuck Forms, All 3 Super Subway Lines + 105/203 Streaks, Abyssal Ruins Relic Crown, 95 TMs + 6 HMs |
+| **Gen V (Unova Sequels)** | **Black 2**, **White 2** | 5-Rank Black/White Card (HoF, 636 Dex, 40 Pokéstar Movies, PWT Champions, Entree Lv. 30/30), 8 Unova Badges | 649 National Dex, 297 New Unova Dex (Oval & Shiny Charms), 255 Medal Rally, Black Tower / White Treehollow Area 10, All PWT Brackets, Join Avenue Rank 100, Unova Link Keys, 95 TMs + 6 HMs |
 
 ---
 
 ## Features
 
-- **Drag-and-Drop Multi-Game Inspection:** Drop GBA `.sav` (128 KB), NDS `.sav` (512 KB), or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Version is auto-detected—including paired versions like Diamond/Pearl, Ruby/Sapphire, and FireRed/LeafGreen—and saves are never modified.
-- **Persistent Trainer Card Header:** Displays the active game's official logo, Trainer Name, Trainer ID, Playtime, Money, all 8 or 16 regional Gym Badge sprites (Hoenn, Kanto, Sinnoh, Johto), 4/5 Trainer Card Stars, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
+- **Drag-and-Drop Multi-Game Inspection:** Drop GBA `.sav` (128 KB), NDS `.sav` (512 KB), or DeSmuME `.dsv` files anywhere in the window (or use the file picker). Version is auto-detected—including paired versions like Diamond/Pearl, Ruby/Sapphire, FireRed/LeafGreen, Black/White, and Black 2/White 2—and saves are never modified.
+- **Persistent Trainer Card Header:** Displays the active game's official logo, Trainer Name, Trainer ID, Playtime, Money, all 8 or 16 regional Gym Badge sprites (Hoenn, Kanto, Sinnoh, Johto, Unova), 4/5 Trainer Card Stars/Ranks, and an instant **Official 100% ↔ Absolute 100%** mode toggle.
 - **Adaptive Overview Dashboard:** Completion ring, 4/5-Star Trainer Card progress strip, Active Party showcase with battle sprites (including Shiny, Pokérus infected/cured, and Shiny Leaf/Crown icons), game-specific telemetry tiles, and the 5 next closest milestones.
-- **Virtualized 386 / 493 Pokédex:** Sprite-first grid with clear Caught / Seen Only / Missing contrast, instant search by name, Dex number, or type, adaptive Regional & National filter pills, and **Icons / Battle** + **Shiny** sprite toggles.
+- **Virtualized 386 / 493 / 649 Pokédex:** Sprite-first grid with clear Caught / Seen Only / Missing contrast, instant search by name, Dex number, or type, adaptive Regional & National filter pills, and **Icons / Battle** + **Shiny** sprite toggles.
 - **Data-Driven Milestones:** Expandable category cards with Gym Badge, Legendary battle, and item sprites driven purely by JSON manifests.
 - **Honest Unverified Handling:** Any milestone whose save flag/offset cannot be verified directly from `PKHeX.Core` metadata is tagged `"unverified": true` and surfaced cleanly with an `UNVERIFIED` badge instead of guessing offsets.
 
@@ -96,19 +98,19 @@ pokelog/
 ├── PokeLog/
 │   ├── ARCHITECTURE.md           # Save offset mapping, PKHeX boundary, and rule engine specification
 │   ├── DESIGN_SYSTEM.md          # Dark-mode tokens, typography, and WPF-UI conventions
-│   ├── Data/*.json               # Declarative completion manifests for all 10 Gen III & IV games
+│   ├── Data/*.json               # Declarative completion manifests for all 14 Gen III–V games
 │   ├── Models/                   # ManifestModels, EvaluationResult, SaveSnapshot (zero PKHeX imports)
-│   ├── Services/                 # PokemonSaveService (SaveUtil -> SAV3 / SAV4 + paired version detection)
-│   ├── Engine/                   # CompletionEvaluator (19 declarative rule primitives)
+│   ├── Services/                 # PokemonSaveService (SaveUtil -> SAV3 / SAV4 / SAV5)
+│   ├── Engine/                   # CompletionEvaluator (26 declarative rule primitives)
 │   ├── ViewModels/               # Main, Overview, Pokedex, Milestones (CommunityToolkit.Mvvm)
 │   ├── Views/                    # MainWindow, OverviewPage, PokedexPage, MilestonesPage (WPF-UI)
 │   ├── Converters/               # XAML binding converters
-│   └── Assets/                   # AppIcon.ico, Logo.png, game logos, Pokémon, item & 32 Gym Badge sprites
+│   └── Assets/                   # AppIcon.ico, Logo.png, 14 game logos, #001–#649 Pokémon, item & 42 Gym Badge sprites
 └── PokeLog.Tests/                # xUnit test suite (manifests, multi-game evaluators, .sav/.dsv loading)
 ```
 
 Supported rule primitives in [`CompletionEvaluator`](PokeLog/Engine/CompletionEvaluator.cs):
-`event_flag`, `event_work`, `badge`, `hall_of_fame`, `pokedex_count`, `pokedex_species`, `pokemon_scan`, `battle_frontier`, `pokeathlon`, `bag_item`, `game_record`, `museum_paintings`, `joyful_minigames`, `trainer_hill`, `decoration`, `underground`, `poketch`, `villa_furniture`, and `composite` (`all_of`, `any_of`, `count_at_least`).
+`event_flag`, `event_work`, `badge`, `hall_of_fame`, `pokedex_count`, `pokedex_species`, `pokemon_scan`, `battle_frontier`, `pokeathlon`, `bag_item`, `game_record`, `museum_paintings`, `joyful_minigames`, `trainer_hill`, `decoration`, `underground`, `poketch`, `villa_furniture`, `battle_subway`, `musical_props`, `entralink`, `medal`, `pwt`, `join_avenue`, `key_system`, and `composite` (`all_of`, `any_of`, `count_at_least`).
 
 See [`PokeLog/ARCHITECTURE.md`](PokeLog/ARCHITECTURE.md) and [`PokeLog/DESIGN_SYSTEM.md`](PokeLog/DESIGN_SYSTEM.md) for full technical and visual specifications.
 
@@ -155,11 +157,11 @@ Contributions—especially verified event flags/offsets for currently unverified
 
 ## Credits
 
-- **[PKHeX](https://github.com/kwsch/PKHeX)** by Kaphotics and contributors — `PKHeX.Core` Generation III & IV save parsing engine, Champion Ribbon (`hall-of-fame`), and Choice Scarf item sprites.
-- **[PKForge](https://github.com/sofianeelhor/PKForge)** by Sofiane El Hor — curated Gen III & IV game logos, Pokédex item icon, milestone item icon set, and Pokérus status sprites (see [`PokeLog/Assets/Sprites/ATTRIBUTION.md`](PokeLog/Assets/Sprites/ATTRIBUTION.md)).
-- **[SteamGridDB](https://www.steamgriddb.com)** community contributors — transparent Gen III & IV Pokémon game logos (curated via PKForge).
-- **[PokéSprite](https://github.com/msikma/pokesprite)** (MIT License) — Pokémon box/menu icons, Egg sprite, Poké Ball, Shiny stars, Shiny Leaf, and Leaf Crown sprites.
-- **[PokeAPI/sprites](https://github.com/PokeAPI/sprites)** (BSD-3-Clause) — Pokémon battle sprites, 32 regional Gym Badges (Hoenn, Kanto, Sinnoh, Johto), and in-game item sprites.
+- **[PKHeX](https://github.com/kwsch/PKHeX)** by Kaphotics and contributors — `PKHeX.Core` Generation III–V save parsing engine, Champion Ribbon (`hall-of-fame`), and Choice Scarf item sprites.
+- **[PKForge](https://github.com/sofianeelhor/PKForge)** by Sofiane El Hor — curated Gen III–V game logos, Pokédex item icon, milestone item icon set, and Pokérus status sprites (see [`PokeLog/Assets/Sprites/ATTRIBUTION.md`](PokeLog/Assets/Sprites/ATTRIBUTION.md)).
+- **[SteamGridDB](https://www.steamgriddb.com)** community contributors — transparent Gen III–V Pokémon game logos (curated via PKForge).
+- **[PokéSprite](https://github.com/msikma/pokesprite)** (MIT License) — Pokémon box/menu icons (`#001`–`#649`), Egg sprite, Poké Ball, Shiny stars, Shiny Leaf, and Leaf Crown sprites.
+- **[PokeAPI/sprites](https://github.com/PokeAPI/sprites)** (BSD-3-Clause) — Pokémon battle sprites (`#001`–`#649`), 42 regional Gym Badges (Hoenn, Kanto, Sinnoh, Johto, Unova), and in-game item sprites.
 - **[Bulbagarden Archives](https://archives.bulbagarden.net)** — Pokérus infected and cured status sprites.
 - **[WPF-UI](https://github.com/lepoco/wpfui)** — Windows 11 Fluent UI shell and controls.
 - **[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)** — MVVM source generators.

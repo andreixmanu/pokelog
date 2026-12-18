@@ -92,6 +92,12 @@ public sealed class CompletionEvaluator
     {
         switch (sav)
         {
+            case SAV5 sav5:
+                return (
+                    sav5.BattleSubway.SuperSingleRecord,
+                    sav5.BattleSubway.SuperSinglePast,
+                    sav5.BattleSubway.SuperDoubleRecord,
+                    sav5.BattleSubway.SuperDoublePast);
             case SAV4HGSS hgss:
                 return ReadGen4TowerStreaks(hgss.General, TowerOffsetHgss);
             case SAV4Pt pt:
@@ -136,8 +142,45 @@ public sealed class CompletionEvaluator
         return (singlesMax, singlesCur, doublesMax, doublesCur);
     }
 
+    public static int CountMusicalProps(SAV5 sav)
+    {
+        int count = 0;
+        for (int i = 0; i < 100; i++)
+        {
+            if (sav.Musical.GetHasProp(i))
+                count++;
+        }
+
+        return count;
+    }
+
+    public static int CountB2W2Medals(SAV5B2W2 sav)
+    {
+        int count = 0;
+        for (int i = 0; i < 255; i++)
+        {
+            if (sav.Medals[i].IsObtained)
+                count++;
+        }
+
+        return count;
+    }
+
     public static int CountUnownForms(SaveFile sav)
     {
+        if (sav is SAV5 sav5)
+        {
+            var (startIndex, formCount) = sav5.Zukan.GetFormIndex(201);
+            int seen = 0;
+            for (int f = 0; f < formCount; f++)
+            {
+                if (sav5.Zukan.GetFormSeen(startIndex + f, false) || sav5.Zukan.GetFormSeen(startIndex + f, true))
+                    seen++;
+            }
+
+            return seen;
+        }
+
         if (sav is SAV4 sav4)
         {
             if (!sav4.GetSeen(201) && !sav4.GetCaught(201))
@@ -302,6 +345,13 @@ public sealed class CompletionEvaluator
             "underground" => EvalUnderground(ctx, rule),
             "poketch" => EvalPoketch(ctx, rule),
             "villa_furniture" => EvalVillaFurniture(ctx, rule),
+            "battle_subway" => EvalBattleSubway(ctx, rule),
+            "musical_props" => EvalMusicalProps(ctx, rule),
+            "entralink" => EvalEntralink(ctx, rule),
+            "medal" => EvalMedal(ctx, rule),
+            "pwt" => EvalPwt(ctx, rule),
+            "join_avenue" => EvalJoinAvenue(ctx, rule),
+            "key_system" => EvalKeySystem(ctx, rule),
             "composite" => EvalComposite(ctx, rule),
             _ => new RuleEval(false, 0, 1, "Unsupported rule", $"Unknown rule type '{rule.Type}'"),
         };
@@ -313,7 +363,13 @@ public sealed class CompletionEvaluator
         bool expected = rule.Expected ?? true;
 
         bool actual;
-        if (ctx.Sav is SAV4 sav4)
+        if (ctx.Sav is SAV5 sav5)
+        {
+            if (flagId < 0 || flagId >= sav5.EventWork.EventFlagCount)
+                return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
+            actual = sav5.EventWork.GetEventFlag(flagId);
+        }
+        else if (ctx.Sav is SAV4 sav4)
         {
             if (flagId < 0 || flagId >= sav4.EventFlagCount)
                 return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
@@ -339,7 +395,13 @@ public sealed class CompletionEvaluator
         int workId = rule.WorkId ?? -1;
         int actual;
 
-        if (ctx.Sav is SAV4 sav4)
+        if (ctx.Sav is SAV5 sav5)
+        {
+            if (workId < 0 || workId >= sav5.EventWork.EventWorkCount)
+                return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
+            actual = sav5.EventWork.GetWork(workId);
+        }
+        else if (ctx.Sav is SAV4 sav4)
         {
             if (workId < 0 || workId >= sav4.EventWorkCount)
                 return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
@@ -361,12 +423,12 @@ public sealed class CompletionEvaluator
 
         bool done = op switch
         {
-            "eq" => actual == expected,
-            "neq" => actual != expected,
-            "gte" => actual >= expected,
-            "gt" => actual > expected,
-            "lte" => actual <= expected,
-            "lt" => actual < expected,
+            "eq" or "==" => actual == expected,
+            "neq" or "!=" => actual != expected,
+            "gte" or ">=" => actual >= expected,
+            "gt" or ">" => actual > expected,
+            "lte" or "<=" => actual <= expected,
+            "lt" or "<" => actual < expected,
             _ => actual == expected,
         };
 
@@ -381,6 +443,15 @@ public sealed class CompletionEvaluator
 
     private static RuleEval EvalHallOfFame(EvalContext ctx, CheckRule rule)
     {
+        if (ctx.Sav is SAV5 sav5)
+        {
+            bool cleared = sav5.AdventureInfo.SecondsToFame > 0;
+            if (!cleared && rule.FlagId is int fid && fid >= 0 && fid < sav5.EventWork.EventFlagCount)
+                cleared = sav5.EventWork.GetEventFlag(fid);
+
+            return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Entered" : "Not Entered");
+        }
+
         if (ctx.Sav is SAV4 sav4)
         {
             bool cleared = sav4.GameClear;
@@ -457,6 +528,7 @@ public sealed class CompletionEvaluator
 
         byte mask = ctx.Sav switch
         {
+            SAV5 sav5 => (byte)(sav5.Misc.Badges & 0xFF),
             SAV4 sav4 => sav4.Badges,
             SAV3 sav3 => (byte)(sav3.Badges & 0xFF),
             _ => 0,
@@ -490,6 +562,27 @@ public sealed class CompletionEvaluator
             return new RuleEval(done, forms, target, FormatRatio(forms, target, rule.Unit ?? "forms"), unownNote);
         }
 
+        if (scope == "seasonal_forms")
+        {
+            int forms = 0;
+            if (ctx.Sav is SAV5 sav5)
+            {
+                foreach (ushort sp in new ushort[] { 585, 586 })
+                {
+                    var (startIndex, formCount) = sav5.Zukan.GetFormIndex(sp);
+                    for (int f = 0; f < formCount; f++)
+                    {
+                        if (sav5.Zukan.GetFormSeen(startIndex + f, false) || sav5.Zukan.GetFormSeen(startIndex + f, true))
+                            forms++;
+                    }
+                }
+            }
+
+            int target = rule.Target ?? 8;
+            bool done = forms >= target;
+            return new RuleEval(done, Math.Min(forms, target), target, FormatRatio(forms, target, rule.Unit ?? "forms"), "Spring, Summer, Autumn, Winter for Deerling & Sawsbuck");
+        }
+
         int maxSpecies = ctx.Manifest.MaxSpeciesId;
         int count = 0;
         int defaultTarget = 0;
@@ -498,9 +591,9 @@ public sealed class CompletionEvaluator
         {
             bool inScope = scope switch
             {
-                "national_official" or "national_484" or "national_380" => !ctx.Mythicals.Contains(species),
-                "national_all" or "national_493" or "national_386" => true,
-                "regional" or "regional_official" => ctx.RegionalSpecies.Contains(species) && !ctx.Mythicals.Contains(species),
+                "national_official" or "national_636" or "national_484" or "national_380" => !ctx.Mythicals.Contains(species),
+                "national_all" or "national_649" or "national_493" or "national_386" => true,
+                "regional" or "regional_official" or "regional_non_mythical" => ctx.RegionalSpecies.Contains(species) && !ctx.Mythicals.Contains(species),
                 "regional_all" => ctx.RegionalSpecies.Contains(species),
                 "kanto_150" => species <= 150,
                 "kanto_151" => species <= 151,
@@ -525,7 +618,7 @@ public sealed class CompletionEvaluator
         int remaining = finalTarget - Math.Min(count, finalTarget);
         string note = isDone
             ? "Complete"
-            : scope is "national_official" or "national_484" or "national_380" or "regional" or "regional_official"
+            : scope is "national_official" or "national_636" or "national_484" or "national_380" or "regional" or "regional_official" or "regional_non_mythical"
                 ? $"{remaining} non-Mythical remaining"
                 : $"{remaining} remaining";
 
@@ -1297,6 +1390,230 @@ public sealed class CompletionEvaluator
         bool done = purchased >= target;
         string note = $"{purchased}/{values.Length} catalog pieces purchased (+1 default Table)";
         return new RuleEval(done, Math.Min(purchased, target), target, FormatRatio(purchased, target, rule.Unit ?? "items"), note);
+    }
+
+    private static RuleEval EvalBattleSubway(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV5 sav5)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        var sw = sav5.BattleSubway;
+        int superSingle = sw.SuperSingleRecord;
+        int superDouble = sw.SuperDoubleRecord;
+        int superMulti = Math.Max(sw.SuperMultiNPCRecord, sw.SuperMultiFriendsRecord);
+        string metric = (rule.Metric ?? "super_any_49").ToLowerInvariant();
+
+        switch (metric)
+        {
+            case "super_single":
+            {
+                int target = rule.Target ?? 49;
+                bool done = superSingle >= target;
+                return new RuleEval(done, Math.Min(superSingle, target), target, FormatRatio(superSingle, target, rule.Unit ?? "wins"));
+            }
+
+            case "super_double":
+            {
+                int target = rule.Target ?? 49;
+                bool done = superDouble >= target;
+                return new RuleEval(done, Math.Min(superDouble, target), target, FormatRatio(superDouble, target, rule.Unit ?? "wins"));
+            }
+
+            case "super_multi":
+            {
+                int target = rule.Target ?? 49;
+                bool done = superMulti >= target;
+                return new RuleEval(done, Math.Min(superMulti, target), target, FormatRatio(superMulti, target, rule.Unit ?? "wins"));
+            }
+
+            case "super_all_3":
+            {
+                int cleared = (superSingle >= 49 ? 1 : 0) + (superDouble >= 49 ? 1 : 0) + (superMulti >= 49 ? 1 : 0);
+                int target = rule.Target ?? 3;
+                bool done = cleared >= target;
+                string note = $"Super Single: {superSingle} · Super Double: {superDouble} · Super Multi: {superMulti}";
+                return new RuleEval(done, cleared, target, FormatRatio(cleared, target, rule.Unit ?? "lines"), note);
+            }
+
+            case "any_streak":
+            {
+                int best = Math.Max(superSingle, Math.Max(superDouble, superMulti));
+                int target = rule.Target ?? 105;
+                bool done = best >= target;
+                string note = $"Best Super Streak — Single: {superSingle} · Double: {superDouble} · Multi: {superMulti}";
+                return new RuleEval(done, Math.Min(best, target), target, FormatRatio(best, target, rule.Unit ?? "wins"), note);
+            }
+
+            case "super_any_49":
+            default:
+            {
+                int best = Math.Max(superSingle, superDouble);
+                int target = rule.Target ?? 49;
+                bool done = best >= target;
+                string note = $"Super Single: {superSingle} · Super Double: {superDouble}";
+                return new RuleEval(done, Math.Min(best, target), target, FormatRatio(best, target, rule.Unit ?? "wins"), note);
+            }
+        }
+    }
+
+    private static RuleEval EvalMusicalProps(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV5 sav5)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int count = CountMusicalProps(sav5);
+        int target = rule.Target ?? 100;
+        bool done = count >= target;
+        return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "props"));
+    }
+
+    private static RuleEval EvalEntralink(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV5 sav5)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int reqLevel = rule.Target ?? 30;
+        int blackLv = sav5.Entralink.BlackCityLevel;
+        int whiteLv = sav5.Entralink.WhiteForestLevel;
+        bool done = blackLv >= reqLevel && whiteLv >= reqLevel;
+        int combined = Math.Min(blackLv, reqLevel) + Math.Min(whiteLv, reqLevel);
+        int totalTarget = reqLevel * 2;
+        string note = $"Black Entree Lv.{blackLv}/{reqLevel} · White Entree Lv.{whiteLv}/{reqLevel}";
+        string display = done ? $"Lv.{blackLv} / Lv.{whiteLv}" : $"B:{blackLv} · W:{whiteLv}";
+        return new RuleEval(done, combined, totalTarget, display, note);
+    }
+
+    private static RuleEval EvalMedal(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV5B2W2 b2w2)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? "count").ToLowerInvariant();
+        if (metric == "single" && rule.MedalIndex is int idx)
+        {
+            if (idx < 0 || idx >= 255)
+                return new RuleEval(false, 0, 1, "Invalid medal");
+
+            bool obtained = b2w2.Medals[idx].IsObtained;
+            return new RuleEval(obtained, obtained ? 1 : 0, 1, obtained ? "Earned" : "Not Earned");
+        }
+
+        int count = CountB2W2Medals(b2w2);
+        int target = rule.Target ?? 255;
+        bool done = count >= target;
+        return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "medals"));
+    }
+
+    private static readonly PWTRecordID[] PwtMainBrackets =
+    [
+        PWTRecordID.Driftveil,
+        PWTRecordID.Unova,
+        PWTRecordID.Kanto,
+        PWTRecordID.Johto,
+        PWTRecordID.Hoenn,
+        PWTRecordID.Sinnoh,
+        PWTRecordID.World,
+        PWTRecordID.Champion,
+    ];
+
+    private static readonly PWTRecordID[] PwtTypeExperts =
+    [
+        PWTRecordID.Normal, PWTRecordID.Fighting, PWTRecordID.Flying, PWTRecordID.Poison,
+        PWTRecordID.Ground, PWTRecordID.Rock, PWTRecordID.Bug, PWTRecordID.Ghost,
+        PWTRecordID.Steel, PWTRecordID.Fire, PWTRecordID.Water, PWTRecordID.Grass,
+        PWTRecordID.Electric, PWTRecordID.Psychic, PWTRecordID.Ice, PWTRecordID.Dragon,
+        PWTRecordID.Dark,
+    ];
+
+    private static readonly PWTRecordID[] PwtSpecialFormats =
+    [
+        PWTRecordID.Rental,
+        PWTRecordID.RentalMaster,
+        PWTRecordID.Mix,
+        PWTRecordID.MixMaster,
+    ];
+
+    private static RuleEval EvalPwt(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV5B2W2 b2w2)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? "champion").ToLowerInvariant();
+        switch (metric)
+        {
+            case "champion":
+            {
+                ushort wins = b2w2.PWT.GetPWTRecord(PWTRecordID.Champion);
+                bool done = wins > 0;
+                return new RuleEval(done, done ? 1 : 0, 1, done ? "Won" : "Not Won", $"Champions Tournament wins: {wins}");
+            }
+
+            case "main_brackets":
+            {
+                int won = PwtMainBrackets.Count(id => b2w2.PWT.GetPWTRecord(id) > 0);
+                int target = rule.Target ?? PwtMainBrackets.Length;
+                bool done = won >= target;
+                return new RuleEval(done, Math.Min(won, target), target, FormatRatio(won, target, rule.Unit ?? "brackets"));
+            }
+
+            case "type_experts":
+            {
+                int won = PwtTypeExperts.Count(id => b2w2.PWT.GetPWTRecord(id) > 0);
+                int target = rule.Target ?? PwtTypeExperts.Length;
+                bool done = won >= target;
+                return new RuleEval(done, Math.Min(won, target), target, FormatRatio(won, target, rule.Unit ?? "types"));
+            }
+
+            case "special_formats":
+            {
+                int won = PwtSpecialFormats.Count(id => b2w2.PWT.GetPWTRecord(id) > 0);
+                int target = rule.Target ?? PwtSpecialFormats.Length;
+                bool done = won >= target;
+                return new RuleEval(done, Math.Min(won, target), target, FormatRatio(won, target, rule.Unit ?? "brackets"));
+            }
+
+            default:
+                return new RuleEval(false, 0, 1, "Unknown metric");
+        }
+    }
+
+    private static RuleEval EvalJoinAvenue(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV5B2W2 b2w2)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? "rank").ToLowerInvariant();
+        if (metric == "shops_max")
+        {
+            int maxShops = 0;
+            for (int i = 0; i < JoinAvenue5.OccupantCount; i++)
+            {
+                var shop = b2w2.JoinAvenue.GetOccupant(i).ShopTypeTuple;
+                if (shop is { Rank: >= JoinAvenueVisitor5.ShopMaxRank })
+                    maxShops++;
+            }
+
+            int target = rule.Target ?? JoinAvenue5.OccupantCount;
+            bool done = maxShops >= target;
+            return new RuleEval(done, Math.Min(maxShops, target), target, FormatRatio(maxShops, target, rule.Unit ?? "shops"));
+        }
+
+        int rank = b2w2.JoinAvenue.Settings.Rank;
+        int rankTarget = rule.Target ?? 100;
+        bool rankDone = rank >= rankTarget;
+        return new RuleEval(rankDone, Math.Min(rank, rankTarget), rankTarget, FormatRatio(rank, rankTarget, rule.Unit ?? "rank"));
+    }
+
+    private static RuleEval EvalKeySystem(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV5B2W2 b2w2)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        KeyType5[] allKeys = [KeyType5.Easy, KeyType5.Challenge, KeyType5.City, KeyType5.Iron, KeyType5.Iceberg];
+        int obtained = allKeys.Count(k => b2w2.Keys.GetIsKeyObtained(k) || b2w2.Keys.GetIsKeyUnlocked(k));
+        int target = rule.Target ?? allKeys.Length;
+        bool done = obtained >= target;
+        return new RuleEval(done, Math.Min(obtained, target), target, FormatRatio(obtained, target, rule.Unit ?? "keys"));
     }
 
     private static RuleEval EvalComposite(EvalContext ctx, CheckRule rule)

@@ -25,6 +25,13 @@ public sealed class ManifestValidationTests
         "underground",
         "poketch",
         "villa_furniture",
+        "battle_subway",
+        "musical_props",
+        "entralink",
+        "medal",
+        "pwt",
+        "join_avenue",
+        "key_system",
         "composite",
     ];
 
@@ -38,6 +45,8 @@ public sealed class ManifestValidationTests
         "stone", "knuckle", "dynamo", "heat", "balance", "feather", "mind", "rain",
         // Sinnoh (8)
         "coal", "forest", "cobble", "fen", "relic", "mine", "icicle", "beacon",
+        // Unova (10)
+        "trio", "basic", "toxic", "insect", "bolt", "quake", "jet", "freeze", "legend", "wave",
     ];
 
     private static readonly HashSet<string> SupportedItemSprites =
@@ -60,6 +69,10 @@ public sealed class ManifestValidationTests
     [InlineData("platinum", 4, 493, 5, 8)]
     [InlineData("heartgold", 4, 493, 5, 16)]
     [InlineData("soulsilver", 4, 493, 5, 16)]
+    [InlineData("black", 5, 649, 5, 8)]
+    [InlineData("white", 5, 649, 5, 8)]
+    [InlineData("black2", 5, 649, 5, 8)]
+    [InlineData("white2", 5, 649, 5, 8)]
     public void AllManifests_Load_AndHaveValidStructureAndSprites(
         string gameId,
         int expectedGen,
@@ -127,6 +140,10 @@ public sealed class ManifestValidationTests
     [InlineData("platinum")]
     [InlineData("heartgold")]
     [InlineData("soulsilver")]
+    [InlineData("black")]
+    [InlineData("white")]
+    [InlineData("black2")]
+    [InlineData("white2")]
     public void EmbeddedManifestResources_ArePresentForAllSupportedGames(string gameId)
     {
         using var stream = typeof(PokemonSaveService).Assembly
