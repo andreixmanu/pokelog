@@ -319,6 +319,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 1,
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "hall_of_fame",
             "flagId": 2052
@@ -332,6 +333,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 2,
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "regional_official",
@@ -347,6 +349,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 3,
+          "itemSprite": "pokeblock-case",
           "rule": {
             "type": "museum_paintings",
             "target": 5,
@@ -361,6 +364,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 4,
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "tower_50_streak",
@@ -382,6 +386,7 @@
           "description": "Earn every Gym Badge across the Hoenn region.",
           "tier": "official_100",
           "group": "Summary",
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "badge",
             "region": "hoenn",
@@ -507,6 +512,7 @@
           "description": "Register all 202 Hoenn Pokédex species including Jirachi and Deoxys.",
           "tier": "absolute_100",
           "group": "Regional",
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "regional_all",
@@ -520,6 +526,7 @@
           "description": "Catch all 380 non-Mythical Generation I–III Pokémon.",
           "tier": "absolute_100",
           "group": "National",
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_official",
@@ -533,6 +540,7 @@
           "description": "Register every Generation I–III species including Mew, Celebi, Jirachi, and Deoxys.",
           "tier": "absolute_100",
           "group": "National",
+          "itemSprite": "master-ball",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_all",
@@ -708,6 +716,7 @@
           "description": "Reach a 100-win streak in the Battle Tower to earn the Gold Shield.",
           "tier": "absolute_100",
           "group": "Battle Tower",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "tower_100_streak",
@@ -721,6 +730,7 @@
           "description": "Earn the Silver Shield Secret Base decoration (50 Battle Tower wins).",
           "tier": "absolute_100",
           "group": "Battle Tower",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "decoration",
             "decorationId": 42
@@ -732,6 +742,7 @@
           "description": "Earn the Gold Shield Secret Base decoration (100 Battle Tower wins).",
           "tier": "absolute_100",
           "group": "Battle Tower",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "decoration",
             "decorationId": 43
@@ -743,6 +754,7 @@
           "description": "Earn Normal, Super, Hyper, and Master Ribbons across Cool, Beauty, Cute, Smart, and Tough.",
           "tier": "absolute_100",
           "group": "Contests",
+          "itemSprite": "pokeblock-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "g3_contest_ribbons",
@@ -756,6 +768,7 @@
           "description": "Receive the Glass Ornament Secret Base decoration after hanging all 5 Museum portraits.",
           "tier": "absolute_100",
           "group": "Contests",
+          "itemSprite": "pokeblock-case",
           "rule": {
             "type": "decoration",
             "decorationId": 44
@@ -767,6 +780,7 @@
           "description": "Clear all 8 Route 110 Trick House stages to claim the Blue Tent decoration.",
           "tier": "absolute_100",
           "group": "Side Quests",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "decoration",
             "decorationId": 32
@@ -786,6 +800,7 @@
           "description": "Own all 50 Generation III Technical Machines in the TM/HM pocket.",
           "tier": "absolute_100",
           "group": "TMs & HMs",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -801,6 +816,7 @@
           "description": "Obtain Cut, Fly, Surf, Strength, Flash, Rock Smash, Waterfall, and Dive.",
           "tier": "absolute_100",
           "group": "TMs & HMs",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -816,6 +832,7 @@
           "description": "Collect essential Hoenn exploration gear (Rods, Itemfinder, Devon Scope, Go-Goggles, Wailmer Pail, Pokéblock Case, Coin Case, Soot Sack, Contest Pass, S.S. Ticket, Basement & Storage Keys).",
           "tier": "absolute_100",
           "group": "Key Items",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "bag_item",
             "pouch": "key_items",
@@ -845,6 +862,7 @@
           "description": "Hold all 43 Gen III Berries (Cheri #01 through Starf #43) in your Berry pocket.",
           "tier": "absolute_100",
           "group": "Berries",
+          "itemSprite": "oran-berry",
           "rule": {
             "type": "bag_item",
             "pouch": "berries",

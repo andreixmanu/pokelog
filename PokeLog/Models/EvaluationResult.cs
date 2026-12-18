@@ -26,16 +26,21 @@ public sealed class EvaluationResult
     public int? SpriteSpeciesId { get; init; }
     public bool SpriteShiny { get; init; }
     public string? BadgeSprite { get; init; }
+    public string? ItemSprite { get; init; }
 
     public bool HasSprite =>
-        !string.IsNullOrWhiteSpace(BadgeSprite) || SpriteSpeciesId is >= 1 and <= 493;
+        !string.IsNullOrWhiteSpace(BadgeSprite)
+        || SpriteSpeciesId is >= 1 and <= 493
+        || !string.IsNullOrWhiteSpace(ItemSprite);
 
     public string? SpriteUri =>
         !string.IsNullOrWhiteSpace(BadgeSprite)
             ? $"pack://application:,,,/Assets/Sprites/badges/{BadgeSprite.ToLowerInvariant()}.png"
             : SpriteSpeciesId is >= 1 and <= 493
                 ? $"pack://application:,,,/Assets/Sprites/battle/{(SpriteShiny ? "shiny" : "regular")}/{SpriteSpeciesId.Value:D3}.png"
-                : null;
+                : !string.IsNullOrWhiteSpace(ItemSprite)
+                    ? $"pack://application:,,,/Assets/Sprites/items/{ItemSprite.ToLowerInvariant()}.png"
+                    : null;
 
     public double SpriteOpacity => IsDone ? 1.0 : 0.45;
 

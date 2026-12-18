@@ -40,6 +40,15 @@ public sealed class ManifestValidationTests
         "coal", "forest", "cobble", "fen", "relic", "mine", "icicle", "beacon",
     ];
 
+    private static readonly HashSet<string> SupportedItemSprites =
+    [
+        "choice-scarf", "dowsing-machine", "explorer-kit", "fashion-case",
+        "gracidea", "hall-of-fame", "journal", "master-ball",
+        "mystery-egg", "oran-berry", "pal-pad", "poffin-case",
+        "poke-radar", "pokeblock-case", "pokedex", "rare-candy",
+        "tm-case", "town-map", "vs-recorder", "vs-seeker",
+    ];
+
     [Theory]
     [InlineData("ruby", 3, 386, 4, 8)]
     [InlineData("sapphire", 3, 386, 4, 8)]
@@ -91,6 +100,9 @@ public sealed class ManifestValidationTests
 
             if (!string.IsNullOrWhiteSpace(item.BadgeSprite))
                 Assert.Contains(item.BadgeSprite.ToLowerInvariant(), SupportedBadgeSprites);
+
+            if (!string.IsNullOrWhiteSpace(item.ItemSprite))
+                Assert.Contains(item.ItemSprite.ToLowerInvariant(), SupportedItemSprites);
 
             if (item.Unverified)
             {

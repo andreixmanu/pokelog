@@ -160,6 +160,9 @@ public sealed class ChecklistItem
     [JsonPropertyName("badgeSprite")]
     public string? BadgeSprite { get; set; }
 
+    [JsonPropertyName("itemSprite")]
+    public string? ItemSprite { get; set; }
+
     [JsonPropertyName("rule")]
     public CheckRule? Rule { get; set; }
 }

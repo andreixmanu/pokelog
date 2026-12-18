@@ -319,6 +319,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 1,
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "hall_of_fame",
             "flagId": 2148
@@ -332,6 +333,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 2,
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "regional_official",
@@ -347,6 +349,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 3,
+          "itemSprite": "pokeblock-case",
           "rule": {
             "type": "museum_paintings",
             "target": 5,
@@ -361,6 +364,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 4,
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "symbols_gold_total",
@@ -382,6 +386,7 @@
           "description": "Earn every Gym Badge across Hoenn.",
           "tier": "official_100",
           "group": "Summary",
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "badge",
             "region": "hoenn",
@@ -507,6 +512,7 @@
           "description": "Earn both Silver and Gold Symbols across all 7 Battle Frontier facilities.",
           "tier": "absolute_100",
           "group": "Summary",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "symbols_total",
@@ -520,6 +526,7 @@
           "description": "Defeat Salon Maiden Anabel for the Silver Ability Symbol.",
           "tier": "absolute_100",
           "group": "Silver Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "tower",
@@ -532,6 +539,7 @@
           "description": "Defeat Dome Ace Tucker for the Silver Tactics Symbol.",
           "tier": "absolute_100",
           "group": "Silver Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "dome",
@@ -544,6 +552,7 @@
           "description": "Defeat Palace Maven Spenser for the Silver Spirits Symbol.",
           "tier": "absolute_100",
           "group": "Silver Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "palace",
@@ -556,6 +565,7 @@
           "description": "Defeat Arena Tycoon Greta for the Silver Guts Symbol.",
           "tier": "absolute_100",
           "group": "Silver Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "arena",
@@ -568,6 +578,7 @@
           "description": "Defeat Factory Head Noland for the Silver Knowledge Symbol.",
           "tier": "absolute_100",
           "group": "Silver Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "factory",
@@ -580,6 +591,7 @@
           "description": "Defeat Pike Queen Lucy for the Silver Luck Symbol.",
           "tier": "absolute_100",
           "group": "Silver Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "pike",
@@ -592,6 +604,7 @@
           "description": "Defeat Pyramid King Brandon for the Silver Brave Symbol.",
           "tier": "absolute_100",
           "group": "Silver Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "pyramid",
@@ -604,6 +617,7 @@
           "description": "Defeat Salon Maiden Anabel for the Gold Ability Symbol.",
           "tier": "absolute_100",
           "group": "Gold Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "tower",
@@ -616,6 +630,7 @@
           "description": "Defeat Dome Ace Tucker for the Gold Tactics Symbol.",
           "tier": "absolute_100",
           "group": "Gold Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "dome",
@@ -628,6 +643,7 @@
           "description": "Defeat Palace Maven Spenser for the Gold Spirits Symbol.",
           "tier": "absolute_100",
           "group": "Gold Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "palace",
@@ -640,6 +656,7 @@
           "description": "Defeat Arena Tycoon Greta for the Gold Guts Symbol.",
           "tier": "absolute_100",
           "group": "Gold Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "arena",
@@ -652,6 +669,7 @@
           "description": "Defeat Factory Head Noland for the Gold Knowledge Symbol.",
           "tier": "absolute_100",
           "group": "Gold Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "factory",
@@ -664,6 +682,7 @@
           "description": "Defeat Pike Queen Lucy for the Gold Luck Symbol.",
           "tier": "absolute_100",
           "group": "Gold Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "pike",
@@ -676,6 +695,7 @@
           "description": "Defeat Pyramid King Brandon for the Gold Brave Symbol.",
           "tier": "absolute_100",
           "group": "Gold Symbols",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "pyramid",
@@ -688,6 +708,7 @@
           "description": "Reach 100 consecutive Battle Tower wins for the Gold Shield.",
           "tier": "absolute_100",
           "group": "Bonus",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "tower_100_streak",
@@ -701,6 +722,7 @@
           "description": "Claim the Gold Shield Secret Base decoration from Battle Tower.",
           "tier": "absolute_100",
           "group": "Bonus",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "decoration",
             "decorationId": 43
@@ -712,6 +734,7 @@
           "description": "Clear Normal, Variety, Unique, and Expert Tag modes at Route 111 Trainer Hill.",
           "tier": "absolute_100",
           "group": "Bonus",
+          "itemSprite": "vs-seeker",
           "rule": {
             "type": "trainer_hill",
             "metric": "all",
@@ -962,7 +985,8 @@
           "tier": "absolute_100",
           "group": "Rematches",
           "unverified": true,
-          "unverifiedReason": "Per-leader Match Call Tier 4 rematch counters are not exposed as verified public flags in PKHeX.Core."
+          "unverifiedReason": "Per-leader Match Call Tier 4 rematch counters are not exposed as verified public flags in PKHeX.Core.",
+          "itemSprite": "vs-seeker"
         }
       ]
     },
@@ -978,6 +1002,7 @@
           "description": "Catch all 202 Hoenn species including Jirachi and Deoxys.",
           "tier": "absolute_100",
           "group": "Pokédex",
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "regional_all",
@@ -991,6 +1016,7 @@
           "description": "Catch all 380 non-Mythical Gen I–III Pokémon.",
           "tier": "absolute_100",
           "group": "Pokédex",
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_official",
@@ -1004,6 +1030,7 @@
           "description": "Catch all 386 Gen I–III species including Mew, Celebi, Jirachi, and Deoxys.",
           "tier": "absolute_100",
           "group": "Pokédex",
+          "itemSprite": "master-ball",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_all",
@@ -1017,6 +1044,7 @@
           "description": "Earn Normal, Super, Hyper, and Master Ribbons across all 5 categories.",
           "tier": "absolute_100",
           "group": "Contests",
+          "itemSprite": "pokeblock-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "g3_contest_ribbons",
@@ -1030,6 +1058,7 @@
           "description": "Claim the Glass Ornament Secret Base decoration after all 5 paintings.",
           "tier": "absolute_100",
           "group": "Contests",
+          "itemSprite": "pokeblock-case",
           "rule": {
             "type": "decoration",
             "decorationId": 44
@@ -1041,6 +1070,7 @@
           "description": "Clear all 8 Trick House stages to earn the Red or Blue Tent.",
           "tier": "absolute_100",
           "group": "Side Quests",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "composite",
             "operator": "any_of",
@@ -1063,7 +1093,8 @@
           "tier": "absolute_100",
           "group": "Side Quests",
           "unverified": true,
-          "unverifiedReason": "Emerald Battle Tent clear bits are not documented as verified flags in PKHeX.Core flags_e_en.txt."
+          "unverifiedReason": "Emerald Battle Tent clear bits are not documented as verified flags in PKHeX.Core flags_e_en.txt.",
+          "itemSprite": "vs-recorder"
         },
         {
           "id": "bag_50_tms",
@@ -1071,6 +1102,7 @@
           "description": "Own all 50 Gen III Technical Machines.",
           "tier": "absolute_100",
           "group": "Collectibles",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -1086,6 +1118,7 @@
           "description": "Obtain Cut, Fly, Surf, Strength, Flash, Rock Smash, Waterfall, and Dive.",
           "tier": "absolute_100",
           "group": "Collectibles",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -1101,6 +1134,7 @@
           "description": "Collect essential Hoenn exploration tools (Rods, Itemfinder, Devon Scope, Go-Goggles, Wailmer Pail, Pokéblock Case, Coin Case, Soot Sack, Contest Pass, Powder Jar, S.S. Ticket, Basement Key).",
           "tier": "absolute_100",
           "group": "Collectibles",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "bag_item",
             "pouch": "key_items",
@@ -1130,6 +1164,7 @@
           "description": "Hold all 43 Gen III Berries including Scott's Lansat and Starf Berries.",
           "tier": "absolute_100",
           "group": "Collectibles",
+          "itemSprite": "oran-berry",
           "rule": {
             "type": "bag_item",
             "pouch": "berries",

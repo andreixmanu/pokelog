@@ -509,6 +509,8 @@ public sealed class PokemonSaveService
                 Level = pk.CurrentLevel,
                 IsShiny = pk.IsShiny,
                 IsEgg = pk.IsEgg,
+                IsPokerusActive = pk.IsPokerusInfected && !pk.IsPokerusCured,
+                IsPokerusCured = pk.IsPokerusCured,
                 HeldItemName = heldItem,
                 ShinyLeafCount = leafCount,
                 HasLeafCrown = hasCrown,

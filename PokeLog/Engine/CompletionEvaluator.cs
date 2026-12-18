@@ -250,6 +250,7 @@ public sealed class CompletionEvaluator
                 SpriteSpeciesId = item.SpriteSpeciesId,
                 SpriteShiny = item.SpriteShiny,
                 BadgeSprite = item.BadgeSprite,
+                ItemSprite = item.ItemSprite,
             };
         }
 
@@ -275,6 +276,7 @@ public sealed class CompletionEvaluator
             SpriteSpeciesId = item.SpriteSpeciesId,
             SpriteShiny = item.SpriteShiny,
             BadgeSprite = item.BadgeSprite,
+            ItemSprite = item.ItemSprite,
         };
     }
 

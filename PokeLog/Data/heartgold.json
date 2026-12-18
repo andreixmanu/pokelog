@@ -54,6 +54,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 1,
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "event_flag",
             "flagId": 2404,
@@ -68,6 +69,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 2,
+          "itemSprite": "gracidea",
           "rule": {
             "type": "composite",
             "operator": "any_of",
@@ -95,6 +97,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 3,
+          "itemSprite": "choice-scarf",
           "rule": {
             "type": "composite",
             "operator": "any_of",
@@ -121,6 +124,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 4,
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "tower_100_streak",
@@ -137,6 +141,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 5,
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_484",
@@ -375,6 +380,7 @@
           "description": "Climb Mt. Silver summit and defeat Pokémon Trainer Red (unlocks Hoenn starters).",
           "tier": "official_100",
           "group": "Apex Bosses",
+          "itemSprite": "vs-seeker",
           "rule": {
             "type": "composite",
             "operator": "any_of",
@@ -400,7 +406,8 @@
           "tier": "absolute_100",
           "group": "Apex Bosses",
           "unverified": true,
-          "unverifiedReason": "PKHeX.Core flags_hgss_en.txt and const_hgss_en.txt do not expose a verified standalone flag distinguishing the post-16-badge Elite Four rematch from initial Hall of Fame clears."
+          "unverifiedReason": "PKHeX.Core flags_hgss_en.txt and const_hgss_en.txt do not expose a verified standalone flag distinguishing the post-16-badge Elite Four rematch from initial Hall of Fame clears.",
+          "itemSprite": "hall-of-fame"
         },
         {
           "id": "legend_ho_oh",
@@ -607,6 +614,7 @@
           "description": "Defeat all 16 Johto & Kanto Gym Leaders in rematches at the Saffron City Fighting Dojo.",
           "tier": "absolute_100",
           "group": "Gym Leader Dojo Rematches",
+          "itemSprite": "vs-seeker",
           "rule": {
             "type": "composite",
             "operator": "count_at_least",
@@ -918,6 +926,7 @@
           "description": "Defeat Tower Tycoon Palmer at Battle #21.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_silver",
@@ -930,6 +939,7 @@
           "description": "Defeat Tower Tycoon Palmer at Battle #49.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_gold",
@@ -942,6 +952,7 @@
           "description": "Defeat Factory Head Thorton at Battle #21.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_silver",
@@ -954,6 +965,7 @@
           "description": "Defeat Factory Head Thorton at Battle #49.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_gold",
@@ -966,6 +978,7 @@
           "description": "Defeat Arcade Star Dahlia at Battle #21.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_silver",
@@ -978,6 +991,7 @@
           "description": "Defeat Arcade Star Dahlia at Battle #49.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_gold",
@@ -990,6 +1004,7 @@
           "description": "Defeat Castle Valet Darach at Battle #21.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_silver",
@@ -1002,6 +1017,7 @@
           "description": "Defeat Castle Valet Darach at Battle #49.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_gold",
@@ -1014,6 +1030,7 @@
           "description": "Defeat Hall Matron Argenta at Battle #50.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_silver",
@@ -1026,6 +1043,7 @@
           "description": "Defeat Hall Matron Argenta at Battle #170.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "print_gold",
@@ -1046,6 +1064,7 @@
           "description": "Score 420+ (1st crown) and 450+ (2nd crown) in all 5 Courses: Speed, Power, Skill, Stamina, Jump.",
           "tier": "absolute_100",
           "group": "Basement Trophies (40)",
+          "itemSprite": "choice-scarf",
           "rule": {
             "type": "pokeathlon",
             "metric": "solidarity_trophies",
@@ -1059,6 +1078,7 @@
           "description": "Earn all 5 Course Medals on 1, 2, 5, 10, 25, 50, 75, 100, 150, and 200 distinct Pokémon species.",
           "tier": "absolute_100",
           "group": "Basement Trophies (40)",
+          "itemSprite": "choice-scarf",
           "rule": {
             "type": "pokeathlon",
             "metric": "trust_trophies",
@@ -1072,6 +1092,7 @@
           "description": "Achieve the Mastery Record in all 10 individual Pokéathlon events.",
           "tier": "absolute_100",
           "group": "Basement Trophies (40)",
+          "itemSprite": "choice-scarf",
           "rule": {
             "type": "pokeathlon",
             "metric": "potential_trophies",
@@ -1085,6 +1106,7 @@
           "description": "Reach a Global Pokéathlon Score of 4,500+ across courses, events, and Trust medals.",
           "tier": "absolute_100",
           "group": "Basement Trophies (40)",
+          "itemSprite": "choice-scarf",
           "rule": {
             "type": "pokeathlon",
             "metric": "friendship_trophies",
@@ -1098,6 +1120,7 @@
           "description": "Purchase all 27 Data Cards from the Pokéathlon Dome reception desk.",
           "tier": "absolute_100",
           "group": "Pokéathlon Extras",
+          "itemSprite": "journal",
           "rule": {
             "type": "pokeathlon",
             "metric": "data_cards",
@@ -1119,6 +1142,7 @@
           "description": "Catch all 254 non-Mythical Pokémon in the HGSS Johto Pokédex.",
           "tier": "absolute_100",
           "group": "Pokédex Completion",
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "johto_254",
@@ -1133,6 +1157,7 @@
           "description": "Catch all 493 Pokémon including all 9 Mythical species.",
           "tier": "absolute_100",
           "group": "Pokédex Completion",
+          "itemSprite": "master-ball",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_493",
@@ -1162,6 +1187,7 @@
           "description": "Solve all 4 secret wall inscription chambers (Escape Rope, Flash, Water Stone, Ho-Oh).",
           "tier": "absolute_100",
           "group": "Pokédex Completion",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "composite",
             "operator": "all_of",
@@ -1196,6 +1222,7 @@
           "description": "Hold at least one copy of every TM (TM01 through TM92) in the TM/HM Bag pocket.",
           "tier": "absolute_100",
           "group": "Machines & Bag",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -1211,6 +1238,7 @@
           "description": "Collect all 8 HMs (Cut, Fly, Surf, Strength, Whirlpool, Rock Smash, Waterfall, Rock Climb).",
           "tier": "absolute_100",
           "group": "Machines & Bag",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -1226,6 +1254,7 @@
           "description": "Collect the 24 permanent HeartGold Key Items (Rods, Bike, Coin Case, Dowsing Machine, GB Sounds, Photo Album, Bells, Wings, Orbs, etc.).",
           "tier": "absolute_100",
           "group": "Machines & Bag",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "bag_item",
             "pouch": "key_items",
@@ -1266,7 +1295,8 @@
           "tier": "absolute_100",
           "group": "Memories",
           "unverified": true,
-          "unverifiedReason": "PKHeX.Core SAV4HGSS does not expose the Photo Album save block or commemorative photo flags; marked unverified instead of reading unverified offsets."
+          "unverifiedReason": "PKHeX.Core SAV4HGSS does not expose the Photo Album save block or commemorative photo flags; marked unverified instead of reading unverified offsets.",
+          "itemSprite": "journal"
         }
       ]
     }

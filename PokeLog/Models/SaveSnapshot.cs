@@ -35,6 +35,7 @@ public sealed class TrainerProfile
     public string FormattedTrainerId => TrainerId.ToString("D5");
 
     public string GameId { get; init; } = "heartgold";
+    public string GameLogoUri => $"pack://application:,,,/Assets/Sprites/logos/{GameId.ToLowerInvariant()}.png";
     public int Generation { get; init; } = 4;
     public int MaxTrainerCardStars { get; init; } = 5;
 
@@ -196,6 +197,8 @@ public sealed class PartyMember
     public string LevelDisplay => IsEgg ? "EGG" : $"Lv.{Level}";
     public bool IsShiny { get; init; }
     public bool IsEgg { get; init; }
+    public bool IsPokerusActive { get; init; }
+    public bool IsPokerusCured { get; init; }
     public string HeldItemName { get; init; } = string.Empty;
     public bool HasHeldItem => !string.IsNullOrWhiteSpace(HeldItemName) && !string.Equals(HeldItemName, "No Item", StringComparison.OrdinalIgnoreCase);
     public int ShinyLeafCount { get; init; }
@@ -225,6 +228,7 @@ public sealed class PartyMember
         $"{DisplayName} ({SpeciesName} {DexNumberDisplay}) · {LevelDisplay}" +
         (HasHeldItem ? $" · @ {HeldItemName}" : string.Empty) +
         (IsShiny ? " · Shiny" : string.Empty) +
+        (IsPokerusActive ? " · Pokérus" : IsPokerusCured ? " · Pokérus (Cured)" : string.Empty) +
         (HasAnyShinyLeaves ? $" · {ShinyLeafDisplay}" : string.Empty);
 }
 

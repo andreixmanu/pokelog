@@ -270,6 +270,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 1,
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "hall_of_fame",
             "flagId": 2092
@@ -283,6 +284,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 2,
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "kanto_150",
@@ -298,6 +300,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 3,
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_official",
@@ -313,6 +316,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 4,
+          "itemSprite": "pal-pad",
           "rule": {
             "type": "joyful_minigames",
             "metric": "both",
@@ -333,6 +337,7 @@
           "description": "Earn all 8 Kanto Gym Badges.",
           "tier": "official_100",
           "group": "Summary",
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "badge",
             "region": "kanto",
@@ -458,6 +463,7 @@
           "description": "Recover the Ruby & Sapphire plates across the Sevii Islands and link with Hoenn.",
           "tier": "official_100",
           "group": "Sevii Islands",
+          "itemSprite": "town-map",
           "rule": {
             "type": "event_flag",
             "flagId": 2116
@@ -469,6 +475,7 @@
           "description": "Defeat the upgraded Elite Four & Champion Blue (Lv. 64–75) post-Network Machine.",
           "tier": "absolute_100",
           "group": "Bosses",
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "composite",
             "operator": "any_of",
@@ -687,6 +694,7 @@
           "description": "Register all 151 Kanto species including Mew.",
           "tier": "absolute_100",
           "group": "Pokédex",
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "kanto_151",
@@ -700,6 +708,7 @@
           "description": "Register all 386 Generation I–III Pokémon including all Mythicals & event legends.",
           "tier": "absolute_100",
           "group": "Pokédex",
+          "itemSprite": "master-ball",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_all",
@@ -727,6 +736,7 @@
           "description": "Reach Tier 4 (200 Hall of Fame entries) for the Four Island Sticker Man.",
           "tier": "absolute_100",
           "group": "Four Island Stickers",
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "game_record",
             "recordId": 10,
@@ -740,6 +750,7 @@
           "description": "Reach Tier 4 (300 Eggs hatched) for the Four Island Sticker Man.",
           "tier": "absolute_100",
           "group": "Four Island Stickers",
+          "itemSprite": "mystery-egg",
           "rule": {
             "type": "game_record",
             "recordId": 13,
@@ -753,6 +764,7 @@
           "description": "Reach Tier 4 (100 Link Battle victories) for the Four Island Sticker Man.",
           "tier": "absolute_100",
           "group": "Four Island Stickers",
+          "itemSprite": "pal-pad",
           "rule": {
             "type": "game_record",
             "recordId": 23,
@@ -767,7 +779,8 @@
           "tier": "absolute_100",
           "group": "Side Facilities",
           "unverified": true,
-          "unverifiedReason": "FRLG Trainer Tower per-mode clear flags are not exposed via a verified PKHeX.Core API."
+          "unverifiedReason": "FRLG Trainer Tower per-mode clear flags are not exposed via a verified PKHeX.Core API.",
+          "itemSprite": "vs-seeker"
         },
         {
           "id": "fame_checker_96",
@@ -776,7 +789,8 @@
           "tier": "absolute_100",
           "group": "Side Facilities",
           "unverified": true,
-          "unverifiedReason": "Fame Checker bitfield offsets are not exposed via a verified PKHeX.Core API."
+          "unverifiedReason": "Fame Checker bitfield offsets are not exposed via a verified PKHeX.Core API.",
+          "itemSprite": "journal"
         }
       ]
     },
@@ -792,6 +806,7 @@
           "description": "Own all 50 Gen III Technical Machines in the TM Case.",
           "tier": "absolute_100",
           "group": "TMs & HMs",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -807,6 +822,7 @@
           "description": "Obtain Cut, Fly, Surf, Strength, Flash, Rock Smash, and Waterfall (HM08 Dive does not exist in FRLG).",
           "tier": "absolute_100",
           "group": "TMs & HMs",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -822,6 +838,7 @@
           "description": "Collect Bicycle, Town Map, Rods, Itemfinder, Silph Scope, Poké Flute, Coin Case, Vs. Seeker, Powder Jar, Fame Checker, Teachy TV, Berry Pouch, TM Case, and Rainbow Pass.",
           "tier": "absolute_100",
           "group": "Key Items",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "bag_item",
             "pouch": "key_items",

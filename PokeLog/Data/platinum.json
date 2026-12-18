@@ -332,6 +332,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 1,
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "hall_of_fame",
             "flagId": 2404
@@ -345,6 +346,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 2,
+          "itemSprite": "rare-candy",
           "rule": {
             "type": "composite",
             "operator": "any_of",
@@ -385,6 +387,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 3,
+          "itemSprite": "explorer-kit",
           "rule": {
             "type": "underground",
             "target": 50,
@@ -399,6 +402,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 4,
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "tower_100_streak",
@@ -414,6 +418,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 5,
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_official",
@@ -435,6 +440,7 @@
           "description": "Earn all 8 Sinnoh Gym Badges.",
           "tier": "official_100",
           "group": "Summary",
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "badge",
             "region": "sinnoh",
@@ -560,6 +566,7 @@
           "description": "Earn both Silver and Gold Prints at Tower, Factory, Arcade, Castle, and Hall.",
           "tier": "absolute_100",
           "group": "Summary",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "prints_total",
@@ -573,6 +580,7 @@
           "description": "Defeat Tower Tycoon Palmer to earn the Battle Tower Silver Print.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "tower",
@@ -585,6 +593,7 @@
           "description": "Defeat Factory Head Thorton to earn the Battle Factory Silver Print.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "factory",
@@ -597,6 +606,7 @@
           "description": "Defeat Arcade Star Dahlia to earn the Battle Arcade Silver Print.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "arcade",
@@ -609,6 +619,7 @@
           "description": "Defeat Castle Valet Darach to earn the Battle Castle Silver Print.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "castle",
@@ -621,6 +632,7 @@
           "description": "Defeat Hall Matron Argenta to earn the Battle Hall Silver Print.",
           "tier": "absolute_100",
           "group": "Silver Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "hall",
@@ -633,6 +645,7 @@
           "description": "Defeat Tower Tycoon Palmer to earn the Battle Tower Gold Print.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "tower",
@@ -645,6 +658,7 @@
           "description": "Defeat Factory Head Thorton to earn the Battle Factory Gold Print.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "factory",
@@ -657,6 +671,7 @@
           "description": "Defeat Arcade Star Dahlia to earn the Battle Arcade Gold Print.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "arcade",
@@ -669,6 +684,7 @@
           "description": "Defeat Castle Valet Darach to earn the Battle Castle Gold Print.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "castle",
@@ -681,6 +697,7 @@
           "description": "Defeat Hall Matron Argenta to earn the Battle Hall Gold Print.",
           "tier": "absolute_100",
           "group": "Gold Prints",
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "facility": "hall",
@@ -701,6 +718,7 @@
           "description": "Partner with Buck inside Stark Mountain and unlock Heatran & upgraded League teams.",
           "tier": "official_100",
           "group": "Post-Game",
+          "itemSprite": "town-map",
           "rule": {
             "type": "event_flag",
             "flagId": 214
@@ -997,7 +1015,8 @@
           "tier": "absolute_100",
           "group": "Rematches",
           "unverified": true,
-          "unverifiedReason": "Platinum flags_pt_en.txt only stores daily-resetting '(Today)' flags (2744–2765) for Battleground trainers, not lifetime clear bits."
+          "unverifiedReason": "Platinum flags_pt_en.txt only stores daily-resetting '(Today)' flags (2744–2765) for Battleground trainers, not lifetime clear bits.",
+          "itemSprite": "vs-seeker"
         },
         {
           "id": "rematch_e4_upgraded",
@@ -1006,7 +1025,8 @@
           "tier": "absolute_100",
           "group": "Rematches",
           "unverified": true,
-          "unverifiedReason": "Platinum does not expose a separate verified permanent event flag distinguishing upgraded E4 clears from initial Hall of Fame entry."
+          "unverifiedReason": "Platinum does not expose a separate verified permanent event flag distinguishing upgraded E4 clears from initial Hall of Fame entry.",
+          "itemSprite": "hall-of-fame"
         }
       ]
     },
@@ -1022,6 +1042,7 @@
           "description": "Unlock and purchase all 19 Resort Area Villa catalog pieces (20 total with default Table).",
           "tier": "absolute_100",
           "group": "Resort Villa",
+          "itemSprite": "fashion-case",
           "rule": {
             "type": "villa_furniture",
             "target": 19,
@@ -1034,6 +1055,7 @@
           "description": "See all 210 Platinum Sinnoh species to unlock the National Pokédex.",
           "tier": "absolute_100",
           "group": "Pokédex",
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "regional_all",
@@ -1048,6 +1070,7 @@
           "description": "Catch all 493 Generation I–IV Pokémon including all 9 Mythicals.",
           "tier": "absolute_100",
           "group": "Pokédex",
+          "itemSprite": "master-ball",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_all",
@@ -1075,6 +1098,7 @@
           "description": "Win Master Rank in all 5 categories to hang all 5 Contest Hall portraits.",
           "tier": "absolute_100",
           "group": "Super Contests",
+          "itemSprite": "poffin-case",
           "rule": {
             "type": "composite",
             "operator": "all_of",
@@ -1109,6 +1133,7 @@
           "description": "Collect Normal, Great, Ultra, and Master ribbons across all 5 categories.",
           "tier": "absolute_100",
           "group": "Super Contests",
+          "itemSprite": "poffin-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "g4_contest_ribbons",
@@ -1122,6 +1147,7 @@
           "description": "Have a Pokémon with 10+ ribbons to access the Resort Area Ribbon Syndicate.",
           "tier": "absolute_100",
           "group": "Ribbons",
+          "itemSprite": "fashion-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "ribbon_syndicate_10",
@@ -1135,6 +1161,7 @@
           "description": "Purchase all three luxury ribbons at the Ribbon Syndicate.",
           "tier": "absolute_100",
           "group": "Ribbons",
+          "itemSprite": "fashion-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "gorgeous_royal_ribbons",
@@ -1148,6 +1175,7 @@
           "description": "Earn the Footprint Ribbon on Route 213.",
           "tier": "absolute_100",
           "group": "Ribbons",
+          "itemSprite": "fashion-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "footprint_ribbon"
@@ -1167,6 +1195,7 @@
           "description": "Collect all 23 obtainable in-game Pokétch applications.",
           "tier": "absolute_100",
           "group": "Pokétch",
+          "itemSprite": "poke-radar",
           "rule": {
             "type": "poketch",
             "metric": "in_game_23",
@@ -1180,6 +1209,7 @@
           "description": "Unlock all 25 Pokétch applications including Stopwatch & Alarm Clock.",
           "tier": "absolute_100",
           "group": "Pokétch",
+          "itemSprite": "poke-radar",
           "rule": {
             "type": "poketch",
             "metric": "all_25",
@@ -1193,6 +1223,7 @@
           "description": "Own all 92 Gen IV Technical Machines in the TM/HM pocket.",
           "tier": "absolute_100",
           "group": "TMs & HMs",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -1208,6 +1239,7 @@
           "description": "Obtain Cut, Fly, Surf, Strength, Defog, Rock Smash, Waterfall, and Rock Climb.",
           "tier": "absolute_100",
           "group": "TMs & HMs",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -1223,6 +1255,7 @@
           "description": "Collect all 16 elemental Type Plates across Sinnoh and the Underground.",
           "tier": "absolute_100",
           "group": "Collectibles",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "bag_item",
             "pouch": "items",
@@ -1238,6 +1271,7 @@
           "description": "Collect Explorer Kit, Poké Radar, Fashion Case, Town Map, Vs. Seeker, Coin Case, Rods, Sprayduck, Poffin Case, and Vs. Recorder.",
           "tier": "absolute_100",
           "group": "Collectibles",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "bag_item",
             "pouch": "key_items",

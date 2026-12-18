@@ -273,6 +273,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 1,
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "hall_of_fame",
             "flagId": 2404
@@ -286,6 +287,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 2,
+          "itemSprite": "rare-candy",
           "rule": {
             "type": "composite",
             "operator": "any_of",
@@ -326,6 +328,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 3,
+          "itemSprite": "explorer-kit",
           "rule": {
             "type": "underground",
             "target": 50,
@@ -340,6 +343,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 4,
+          "itemSprite": "vs-recorder",
           "rule": {
             "type": "battle_frontier",
             "metric": "tower_100_streak",
@@ -355,6 +359,7 @@
           "group": "Trainer Card Stars",
           "isTrainerCardStar": true,
           "starIndex": 5,
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_official",
@@ -376,6 +381,7 @@
           "description": "Earn all 8 Sinnoh Gym Badges.",
           "tier": "official_100",
           "group": "Summary",
+          "itemSprite": "hall-of-fame",
           "rule": {
             "type": "badge",
             "region": "sinnoh",
@@ -501,6 +507,7 @@
           "description": "Escort Buck to the Magma Stone chamber and finish the Stark Mountain story.",
           "tier": "official_100",
           "group": "Post-Game",
+          "itemSprite": "town-map",
           "rule": {
             "type": "event_flag",
             "flagId": 214
@@ -512,6 +519,7 @@
           "description": "Defeat Palmer at 21 Battle Tower wins to earn the Ability Ribbon.",
           "tier": "absolute_100",
           "group": "Battle Tower",
+          "itemSprite": "vs-seeker",
           "rule": {
             "type": "composite",
             "operator": "any_of",
@@ -535,6 +543,7 @@
           "description": "Defeat Palmer's legendary team at 49 wins for the Great Ability Ribbon.",
           "tier": "absolute_100",
           "group": "Battle Tower",
+          "itemSprite": "vs-seeker",
           "rule": {
             "type": "composite",
             "operator": "any_of",
@@ -792,6 +801,7 @@
           "description": "See all 150 original Sinnoh species to unlock the National Pokédex.",
           "tier": "absolute_100",
           "group": "Pokédex",
+          "itemSprite": "pokedex",
           "rule": {
             "type": "pokedex_count",
             "scope": "regional_official",
@@ -806,6 +816,7 @@
           "description": "Catch all 493 Generation I–IV Pokémon including all 9 Mythicals.",
           "tier": "absolute_100",
           "group": "Pokédex",
+          "itemSprite": "master-ball",
           "rule": {
             "type": "pokedex_count",
             "scope": "national_all",
@@ -833,6 +844,7 @@
           "description": "Win Master Rank in Cool, Beauty, Cute, Smart, and Tough to hang all 5 Contest Hall portraits.",
           "tier": "absolute_100",
           "group": "Super Contests",
+          "itemSprite": "poffin-case",
           "rule": {
             "type": "composite",
             "operator": "all_of",
@@ -867,6 +879,7 @@
           "description": "Collect Normal, Great, Ultra, and Master ribbons across all 5 categories.",
           "tier": "absolute_100",
           "group": "Super Contests",
+          "itemSprite": "poffin-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "g4_contest_ribbons",
@@ -880,6 +893,7 @@
           "description": "Have a Pokémon with at least 10 ribbons to enter the Resort Area Ribbon Syndicate.",
           "tier": "absolute_100",
           "group": "Ribbons",
+          "itemSprite": "fashion-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "ribbon_syndicate_10",
@@ -893,6 +907,7 @@
           "description": "Purchase all three luxury ribbons inside the Ribbon Syndicate.",
           "tier": "absolute_100",
           "group": "Ribbons",
+          "itemSprite": "fashion-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "gorgeous_royal_ribbons",
@@ -906,6 +921,7 @@
           "description": "Earn the Footprint Ribbon on Route 213 at maximum friendship.",
           "tier": "absolute_100",
           "group": "Ribbons",
+          "itemSprite": "fashion-case",
           "rule": {
             "type": "pokemon_scan",
             "predicate": "footprint_ribbon"
@@ -925,6 +941,7 @@
           "description": "Collect all 23 obtainable in-game Pokétch applications.",
           "tier": "absolute_100",
           "group": "Pokétch",
+          "itemSprite": "poke-radar",
           "rule": {
             "type": "poketch",
             "metric": "in_game_23",
@@ -938,6 +955,7 @@
           "description": "Unlock all 25 Pokétch applications including Stopwatch & Alarm Clock.",
           "tier": "absolute_100",
           "group": "Pokétch",
+          "itemSprite": "poke-radar",
           "rule": {
             "type": "poketch",
             "metric": "all_25",
@@ -951,6 +969,7 @@
           "description": "Own all 92 Gen IV Technical Machines in the TM/HM pocket.",
           "tier": "absolute_100",
           "group": "TMs & HMs",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -966,6 +985,7 @@
           "description": "Obtain Cut, Fly, Surf, Strength, Defog, Rock Smash, Waterfall, and Rock Climb.",
           "tier": "absolute_100",
           "group": "TMs & HMs",
+          "itemSprite": "tm-case",
           "rule": {
             "type": "bag_item",
             "pouch": "tmhms",
@@ -981,6 +1001,7 @@
           "description": "Excavate or find all 16 Type Plates across Sinnoh and the Underground.",
           "tier": "absolute_100",
           "group": "Collectibles",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "bag_item",
             "pouch": "items",
@@ -996,6 +1017,7 @@
           "description": "Collect Explorer Kit, Poké Radar, Fashion Case, Town Map, Vs. Seeker, Coin Case, Old/Good/Super Rods, Sprayduck, and Poffin Case.",
           "tier": "absolute_100",
           "group": "Collectibles",
+          "itemSprite": "dowsing-machine",
           "rule": {
             "type": "bag_item",
             "pouch": "key_items",
