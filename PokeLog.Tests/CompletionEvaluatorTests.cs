@@ -9,7 +9,7 @@ namespace PokeLog.Tests;
 
 public sealed class CompletionEvaluatorTests
 {
-    private readonly HeartGoldSaveService _service = new();
+    private readonly PokemonSaveService _service = new();
 
     [Fact]
     public void BlankSave_ReportsZeroProgress_AndGuardsUnownZeroBuffer()
@@ -25,7 +25,7 @@ public sealed class CompletionEvaluatorTests
         Assert.Equal(0, result.Snapshot.Pokedex.UnownFormsCaught);
         Assert.Equal(493, result.Snapshot.Pokedex.Entries.Count);
         Assert.Equal(256, result.Snapshot.Pokedex.Entries.Count(e => e.IsJohto));
-        Assert.Equal(484, result.Snapshot.Pokedex.Entries.Count(e => e.IsRequiredForOfficial484));
+        Assert.Equal(484, result.Snapshot.Pokedex.Entries.Count(e => e.IsRequiredForOfficialNational));
     }
 
     [Fact]

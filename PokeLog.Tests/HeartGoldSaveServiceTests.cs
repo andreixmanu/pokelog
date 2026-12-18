@@ -9,7 +9,7 @@ namespace PokeLog.Tests;
 
 public sealed class HeartGoldSaveServiceTests
 {
-    private readonly HeartGoldSaveService _service = new();
+    private readonly PokemonSaveService _service = new();
 
     [Fact]
     public void LoadSave_LoadsRawSavAndDeSmuMeDsv()

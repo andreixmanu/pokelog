@@ -210,6 +210,75 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Equal(0.0, vm.Profile.GlobalCompletionPercent);
         Assert.Empty(vm.Profile.GameCards);
         Assert.Equal(0, vm.LivingDex.CaughtCount);
+        Assert.Null(vm.DualScreen.SelectedDexEntry);
+        Assert.Null(vm.DualScreen.SelectedMilestoneCategory);
+    }
+
+    [Fact]
+    public void ProfileService_RejectsUnsafeProfileIdsAndFilenamesOnLoad()
+    {
+        string storeDir = Path.Combine(_tempRoot, "unsafe-profiles");
+        Directory.CreateDirectory(storeDir);
+
+        string maliciousJson = """
+        {
+          "SchemaVersion": 1,
+          "ActiveProfileId": "../escape",
+          "Profiles": [
+            { "Id": "../escape", "Name": "Bad", "Saves": [] },
+            { "Id": "good123", "Name": "Valid", "Saves": [
+              { "GameId": "heartgold", "StoredFileName": "../../secret.sav" }
+            ]}
+          ]
+        }
+        """;
+        File.WriteAllText(Path.Combine(storeDir, "profiles.json"), maliciousJson);
+
+        var service = new ProfileService(storeDir);
+        service.Load();
+
+        Assert.Single(service.Profiles);
+        Assert.Equal("good123", service.ActiveProfile.Id);
+        Assert.Empty(service.ActiveProfile.Saves);
+    }
+
+    [Fact]
+    public void PokedexViewModel_Uses26ForGen2UnownAnd28ForGen4Unown()
+    {
+        var vm = new PokedexViewModel();
+
+        var gold = new SAV2(version: GameVersion.GD) { OT = "Gold" };
+        gold.SetCaught(201, true);
+        var goldResult = _saveService.AnalyzeSave(gold, "gold.sav");
+        vm.Load(goldResult.Snapshot.Pokedex);
+        Assert.Equal("Unown 26/26", vm.UnownDisplay);
+
+        var hg = CreateHeartGoldSave("Ethan", badges: 0x01, caughtSpecies: []);
+        var hgResult = _saveService.AnalyzeSave(hg, "heartgold.sav");
+        vm.Load(hgResult.Snapshot.Pokedex);
+        Assert.Equal("Unown 0/28", vm.UnownDisplay);
+    }
+
+    [Fact]
+    public void MainViewModel_ResyncsDualScreenSelectionAcrossTierToggleAndClose()
+    {
+        string storeDir = Path.Combine(_tempRoot, "ds-sync");
+        var vm = new MainViewModel(_saveService, new ProfileService(storeDir), _livingDexService);
+
+        string hgPath = WriteSave("hg_ds.sav", CreateHeartGoldSave("Ethan", badges: 0x01, caughtSpecies: [152]));
+        vm.LoadSaveFile(hgPath);
+
+        Assert.NotNull(vm.DualScreen.SelectedDexEntry);
+        var officialCategory = vm.DualScreen.SelectedMilestoneCategory;
+        Assert.NotNull(officialCategory);
+
+        vm.IsAbsoluteMode = true;
+        Assert.NotNull(vm.DualScreen.SelectedMilestoneCategory);
+        Assert.NotSame(officialCategory, vm.DualScreen.SelectedMilestoneCategory);
+
+        vm.CloseSaveCommand.Execute(null);
+        Assert.Null(vm.DualScreen.SelectedDexEntry);
+        Assert.Null(vm.DualScreen.SelectedMilestoneCategory);
     }
 
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
