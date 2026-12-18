@@ -79,6 +79,7 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Equal(ProfileSaveState.NotInProfile, profiles.GetSaveState(profiles.ActiveProfile.Id, "heartgold", pathV1));
 
         var entryV1 = profiles.ImportSave(profiles.ActiveProfile.Id, pathV1, analysisV1);
+        double pctV1 = entryV1.OfficialPercent;
         Assert.Equal("heartgold", entryV1.GameId);
         Assert.Equal(ProfileSaveState.UpToDate, profiles.GetSaveState(profiles.ActiveProfile.Id, "heartgold", pathV1));
         Assert.True(File.Exists(profiles.GetStoredSavePath(profiles.ActiveProfile.Id, entryV1)));
@@ -93,7 +94,7 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         var entryV2 = profiles.ImportSave(profiles.ActiveProfile.Id, pathV2, analysisV2);
         Assert.Single(profiles.ActiveProfile.Saves);
         Assert.Equal(ProfileSaveState.UpToDate, profiles.GetSaveState(profiles.ActiveProfile.Id, "heartgold", pathV2));
-        Assert.True(entryV2.OfficialPercent > entryV1.OfficialPercent);
+        Assert.True(entryV2.OfficialPercent > pctV1);
 
         profiles.RemoveSave(profiles.ActiveProfile.Id, "heartgold");
         Assert.Empty(profiles.ActiveProfile.Saves);
