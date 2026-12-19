@@ -257,6 +257,56 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Equal(0, vm.LivingDex.CaughtCount);
     }
 
+    [Theory]
+    [InlineData("Bulbasaur", "https://bulbapedia.bulbagarden.net/wiki/Bulbasaur_(Pok%C3%A9mon)")]
+    [InlineData("Nidoran♀", "https://bulbapedia.bulbagarden.net/wiki/Nidoran%E2%99%80_(Pok%C3%A9mon)")]
+    [InlineData("Nidoran♂", "https://bulbapedia.bulbagarden.net/wiki/Nidoran%E2%99%82_(Pok%C3%A9mon)")]
+    [InlineData("Farfetch\u2019d", "https://bulbapedia.bulbagarden.net/wiki/Farfetch%27d_(Pok%C3%A9mon)")]
+    [InlineData("Mr. Mime", "https://bulbapedia.bulbagarden.net/wiki/Mr._Mime_(Pok%C3%A9mon)")]
+    [InlineData("Porygon2", "https://bulbapedia.bulbagarden.net/wiki/Porygon2_(Pok%C3%A9mon)")]
+    [InlineData("Ho-Oh", "https://bulbapedia.bulbagarden.net/wiki/Ho-Oh_(Pok%C3%A9mon)")]
+    [InlineData("Mime Jr.", "https://bulbapedia.bulbagarden.net/wiki/Mime_Jr._(Pok%C3%A9mon)")]
+    [InlineData("Porygon-Z", "https://bulbapedia.bulbagarden.net/wiki/Porygon-Z_(Pok%C3%A9mon)")]
+    public void LivingDexEntry_BuildBulbapediaUrl_FormatsSpeciesNamesCorrectly(string speciesName, string expectedUrl)
+    {
+        Assert.Equal(expectedUrl, LivingDexEntry.BuildBulbapediaUrl(speciesName));
+    }
+
+    [Fact]
+    public void LivingDex_AllNationalSpecies_ProduceValidBulbapediaUrlsAndOpenCommandWorks()
+    {
+        var report = _livingDexService.BuildReport([]);
+        Assert.Equal(LivingDexReport.NationalTotal, report.Entries.Count);
+
+        foreach (var entry in report.Entries)
+        {
+            Assert.StartsWith("https://bulbapedia.bulbagarden.net/wiki/", entry.BulbapediaUrl);
+            Assert.EndsWith("_(Pok%C3%A9mon)", entry.BulbapediaUrl);
+            Assert.DoesNotContain(' ', entry.BulbapediaUrl);
+            Assert.DoesNotContain("%E2%80%99", entry.BulbapediaUrl);
+            Assert.True(Uri.TryCreate(entry.BulbapediaUrl, UriKind.Absolute, out _));
+        }
+
+        var vm = new LivingDexViewModel();
+        string? openedUrl = null;
+        vm.OpenUrlAction = url => openedUrl = url;
+        vm.Load(report, "Test Profile");
+
+        // No-op when nothing is selected.
+        vm.OpenBulbapediaCommand.Execute(null);
+        Assert.Null(openedUrl);
+
+        // Opens Bulbasaur's Bulbapedia page when selected.
+        vm.SelectEntryCommand.Execute(report.Entries[0]);
+        vm.OpenBulbapediaCommand.Execute(null);
+        Assert.Equal("https://bulbapedia.bulbagarden.net/wiki/Bulbasaur_(Pok%C3%A9mon)", openedUrl);
+
+        // Opens Farfetch'd's Bulbapedia page with ASCII apostrophe encoding.
+        vm.SelectEntryCommand.Execute(report.Entries[82]);
+        vm.OpenBulbapediaCommand.Execute(null);
+        Assert.Equal("https://bulbapedia.bulbagarden.net/wiki/Farfetch%27d_(Pok%C3%A9mon)", openedUrl);
+    }
+
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
         byte[] raw = new byte[SaveUtil.SIZE_G4RAW];

@@ -95,6 +95,16 @@ public sealed class LivingDexEntry
     public string TooltipText =>
         $"{DexNumberDisplay} {Name} · {TypeDisplay} · {StatusLabel}" +
         (Sources.Count > 0 ? $" · {Sources.Count} save(s)" : string.Empty);
+
+    public string BulbapediaUrl => BuildBulbapediaUrl(Name);
+
+    public static string BuildBulbapediaUrl(string speciesName)
+    {
+        string normalized = speciesName.Trim()
+            .Replace('\u2019', '\'')
+            .Replace(' ', '_');
+        return $"https://bulbapedia.bulbagarden.net/wiki/{Uri.EscapeDataString(normalized)}_(Pok%C3%A9mon)";
+    }
 }
 
 /// <summary>
