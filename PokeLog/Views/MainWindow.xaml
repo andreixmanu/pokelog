@@ -19,10 +19,14 @@
     PreviewDragLeave="Window_PreviewDragLeave"
     PreviewDragOver="Window_PreviewDragOver"
     PreviewDrop="Window_PreviewDrop"
+    DragEnter="Window_PreviewDragEnter"
+    DragLeave="Window_PreviewDragLeave"
+    DragOver="Window_PreviewDragOver"
+    Drop="Window_PreviewDrop"
     WindowBackdropType="Mica"
     WindowStartupLocation="CenterScreen">
 
-    <Grid Background="{StaticResource AppBackgroundBrush}">
+    <Grid AllowDrop="True" Background="{StaticResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -475,6 +479,7 @@
             x:Name="RootNavigation"
             Grid.Row="3"
             Margin="8,0,8,8"
+            AllowDrop="True"
             Background="{StaticResource AppBackgroundBrush}"
             FrameMargin="6,0,6,6"
             IsBackButtonVisible="Collapsed"
@@ -516,31 +521,40 @@
         </ui:NavigationView>
 
         <!--  DRAG-OVER OVERLAY  -->
-        <Border
+        <Grid
             Grid.Row="0"
             Grid.RowSpan="4"
-            Margin="14"
+            Panel.ZIndex="100"
+            AllowDrop="True"
             Background="#CC0E1116"
-            BorderBrush="{StaticResource HeartGoldAccentBrush}"
-            BorderThickness="2"
-            CornerRadius="14"
-            IsHitTestVisible="False"
+            DragEnter="Window_PreviewDragEnter"
+            DragLeave="Window_PreviewDragLeave"
+            DragOver="Window_PreviewDragOver"
+            Drop="Window_PreviewDrop"
             Visibility="{Binding IsDragOver, Converter={StaticResource BoolToVis}}">
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Image
-                    Width="84"
-                    Height="84"
-                    RenderOptions.BitmapScalingMode="HighQuality"
-                    Source="/Assets/Logo.png" />
-                <TextBlock
-                    Margin="0,12,0,0"
-                    HorizontalAlignment="Center"
-                    FontFamily="{StaticResource DisplayFontFamily}"
-                    FontSize="20"
-                    FontWeight="SemiBold"
-                    Foreground="{StaticResource HeartGoldAccentBrush}"
-                    Text="Drop to import or update save" />
-            </StackPanel>
-        </Border>
+            <Border
+                Margin="14"
+                Background="Transparent"
+                BorderBrush="{StaticResource HeartGoldAccentBrush}"
+                BorderThickness="2"
+                CornerRadius="14"
+                IsHitTestVisible="False">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image
+                        Width="84"
+                        Height="84"
+                        RenderOptions.BitmapScalingMode="HighQuality"
+                        Source="/Assets/Logo.png" />
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        HorizontalAlignment="Center"
+                        FontFamily="{StaticResource DisplayFontFamily}"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource HeartGoldAccentBrush}"
+                        Text="Drop to load save or restore backup" />
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </ui:FluentWindow>
