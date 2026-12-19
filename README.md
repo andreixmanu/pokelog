@@ -29,6 +29,7 @@ Drop any Pokémon Gen I–V `.sav` or DeSmuME `.dsv` save file into **PokéLog**
 - **Read-Only Drag & Drop:** Drop `.sav` or `.dsv` files straight into the window. The game version is detected automatically and your saves are never altered.
 - **Official & Absolute 100% Modes:** Switch anytime between Trainer Card goals (Official 100%) and full mastery checklists (Absolute 100%).
 - **Multi-Save Profiles:** Group saves into named profiles (one per game), refresh them as you play, and track your combined completion percentage.
+- **Seamless Updates & Profile Backups (`.pkl`):** Update to any new release whenever you want—PokéLog stores your profiles and data in `%LocalAppData%\PokeLog\profiles\` outside `PokeLog.exe`. You can also export and import portable `.pkl` profile backups anytime (or drag and drop them into the window).
 - **Global Living Dex (`#001`–`#649`):** Track Caught, Stored, Seen, and Missing Pokémon across every save in your profile, with a details drawer showing which game and box each Pokémon is in.
 - **Interactive Pokédex:** Filter by generation, region, or status, search by name, number, or type, and toggle Shiny and Icon/Battle sprites.
 - **Visual Overview & Milestones:** View your Trainer Card, Badges, Active Party (with Shiny & Pokérus indicators), next closest goals, and categorized checklists.
@@ -72,15 +73,18 @@ Drop any Pokémon Gen I–V `.sav` or DeSmuME `.dsv` save file into **PokéLog**
 
 ---
 
-## Supported Games
+## Profiles, Updates & Backups
 
-| Generation | Games | Highlights Tracked |
-|---|---|---|
-| **Gen I** | Red, Blue, Yellow | 8 Badges, Hall of Fame, 151 Pokédex, Legendaries, Pikachu Friendship &amp; Beach (Yellow), HMs &amp; Key Items |
-| **Gen II** | Gold, Silver, Crystal | 16 Badges, Red at Mt. Silver, 251 Pokédex, 26 Unown, Ruins of Alph, GS Ball / Odd Egg / Blue Card (Crystal), TMs &amp; HMs |
-| **Gen III** | Ruby, Sapphire, Emerald, FireRed, LeafGreen | 4-Star Gold Card, 386 Pokédex, Battle Frontier / Trainer Hill, Contests, Sevii Islands &amp; 4-Island Stickers, TMs &amp; Berries |
-| **Gen IV** | Diamond, Pearl, Platinum, HeartGold, SoulSilver | 5-Star Black Card, 493 Pokédex, Battle Frontier, Pokéathlon, Super Contests, Pokétch, Villa Furniture, Gym Rematches |
-| **Gen V** | Black, White, Black 2, White 2 | 5-Rank Trainer Card, 649 Pokédex, Battle Subway, Musical Props, Entralink, 255 Medals, PWT, Pokéstar Studios, Join Avenue, Black Tower / White Treehollow |
+PokéLog stores your profiles and imported save copies in Windows' user data folder rather than next to `PokeLog.exe`:
+
+```text
+%LocalAppData%\PokeLog\profiles\
+```
+
+(`C:\Users\<YourUser>\AppData\Local\PokeLog\profiles\`)
+
+- **Seamless Updates:** Because your data lives outside the executable, you can download and run any new release of `PokeLog.exe` at any time and your existing profiles and saves will be picked up automatically.
+- **Portable Backups (`.pkl`):** Use **Backup** and **Restore** on the Profile page (or drag and drop a `.pkl` file onto the window) to export a profile and all its saves into a single portable archive—ideal for moving to another PC, syncing to Google Drive/USB, or keeping a snapshot before reinstalling Windows.
 
 ---
 
