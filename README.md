@@ -42,7 +42,7 @@ Drop any Pokémon Gen I–V `.sav` or DeSmuME `.dsv` save file into **PokéLog**
   <tr>
     <td width="50%">
       <img src="docs/screenshots/profile-dashboard.png" alt="Multi-Save Profile Dashboard" width="100%" />
-      <p align="center"><sub><b>Multi-Save Profiles</b> — Global Completion %, Living Dex summary &amp; per-game cards</sub></p>
+      <p align="center"><sub><b>Multi-Save Profiles</b> — Global Completion %, Living Dex summary, per-game cards &amp; <code>.pkl</code> Backup/Restore</sub></p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/living-dex.png" alt="Global Living Dex with Details Drawer" width="100%" />
@@ -62,11 +62,11 @@ Drop any Pokémon Gen I–V `.sav` or DeSmuME `.dsv` save file into **PokéLog**
   <tr>
     <td width="50%">
       <img src="docs/screenshots/overview-emerald.png" alt="Pokémon Emerald Overview" width="100%" />
-      <p align="center"><sub><b>Game Overview (Emerald)</b> — Trainer Card, Badges, Active Party &amp; Frontier progress</sub></p>
+      <p align="center"><sub><b>Game Overview (Emerald)</b> — Redesigned dashboard with Trainer Card, Badges, Party &amp; Frontier progress</sub></p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/landing.png" alt="Landing Drop Zone" width="100%" />
-      <p align="center"><sub><b>Landing Screen</b> — Read-only drag-and-drop for <code>.sav</code> and <code>.dsv</code> saves</sub></p>
+      <p align="center"><sub><b>Empty Profile &amp; Drop Zone</b> — All 20 Gen I–V games via read-only drag-and-drop for <code>.sav</code>, <code>.dsv</code> &amp; <code>.pkl</code></sub></p>
     </td>
   </tr>
 </table>
