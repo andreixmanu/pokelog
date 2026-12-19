@@ -1,5 +1,7 @@
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using PokeLog.ViewModels;
 using Wpf.Ui.Abstractions;
@@ -17,6 +19,9 @@ public partial class MainWindow : FluentWindow
     private readonly PokedexPage _pokedexPage;
     private readonly MilestonesPage _milestonesPage;
 
+    private readonly DispatcherTimer _toastTimer;
+    private int _toastGeneration;
+
     public MainWindow()
     {
         ViewModel = new MainViewModel();
@@ -28,6 +33,16 @@ public partial class MainWindow : FluentWindow
         _pokedexPage = new PokedexPage(ViewModel.Pokedex);
         _milestonesPage = new MilestonesPage(ViewModel.Milestones);
 
+        _toastTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(3500),
+        };
+        _toastTimer.Tick += (_, _) =>
+        {
+            _toastTimer.Stop();
+            HideToast(clearStatusMessage: true);
+        };
+
         InitializeComponent();
 
         RootNavigation.SetPageProviderService(new PokeLogPageProvider(
@@ -37,6 +52,7 @@ public partial class MainWindow : FluentWindow
             _pokedexPage,
             _milestonesPage));
 
+        ViewModel.PropertyChanged += ViewModel_PropertyChanged;
         ViewModel.SaveLoaded += (_, _) => NavigateSafe(typeof(OverviewPage));
         ViewModel.NavigationRequested += (_, target) => NavigateSafe(target switch
         {
@@ -51,7 +67,86 @@ public partial class MainWindow : FluentWindow
         Loaded += (_, _) =>
         {
             NavigateSafe(ViewModel.HasSave ? typeof(OverviewPage) : typeof(ProfilePage));
+            if (ViewModel.HasStatusMessage)
+                ShowToast();
         };
+    }
+
+    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MainViewModel.StatusMessage))
+            return;
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (ViewModel.HasStatusMessage)
+                ShowToast();
+            else if (ToastHost.Visibility == Visibility.Visible)
+                HideToast(clearStatusMessage: false);
+        });
+    }
+
+    private void ToastDismiss_Click(object sender, RoutedEventArgs e)
+    {
+        _toastTimer.Stop();
+        HideToast(clearStatusMessage: true);
+    }
+
+    private void ShowToast()
+    {
+        _toastTimer.Stop();
+        _toastGeneration++;
+
+        ToastHost.Visibility = Visibility.Visible;
+
+        var fadeIn = new DoubleAnimation
+        {
+            To = 1.0,
+            Duration = TimeSpan.FromMilliseconds(180),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        };
+        var slideIn = new DoubleAnimation
+        {
+            To = 0.0,
+            Duration = TimeSpan.FromMilliseconds(180),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        };
+
+        ToastHost.BeginAnimation(OpacityProperty, fadeIn);
+        ToastTranslate.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, slideIn);
+
+        _toastTimer.Start();
+    }
+
+    private void HideToast(bool clearStatusMessage)
+    {
+        int generation = ++_toastGeneration;
+
+        var fadeOut = new DoubleAnimation
+        {
+            To = 0.0,
+            Duration = TimeSpan.FromMilliseconds(220),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
+        };
+        var slideOut = new DoubleAnimation
+        {
+            To = 6.0,
+            Duration = TimeSpan.FromMilliseconds(220),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
+        };
+
+        fadeOut.Completed += (_, _) =>
+        {
+            if (_toastGeneration != generation)
+                return;
+
+            ToastHost.Visibility = Visibility.Collapsed;
+            if (clearStatusMessage && ViewModel.HasStatusMessage)
+                ViewModel.StatusMessage = null;
+        };
+
+        ToastHost.BeginAnimation(OpacityProperty, fadeOut);
+        ToastTranslate.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, slideOut);
     }
 
     private void NavigateSafe(Type pageType)

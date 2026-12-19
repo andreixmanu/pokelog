@@ -11,22 +11,35 @@
         HorizontalScrollBarVisibility="Disabled"
         VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <!--  COMPACT HERO: RING + 4 STAT TILES  -->
-            <Border Margin="0,0,0,14" Padding="18,14" Style="{StaticResource ElevatedCardStyle}">
+            <!--  HERO COMPLETION CARD: AMBIENT GLOW RING + DIVIDED KPI COLUMNS  -->
+            <Border
+                Margin="0,0,0,14"
+                Padding="20,16"
+                ClipToBounds="True"
+                Style="{StaticResource ElevatedCardStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!--  Completion Ring  -->
+                    <!--  Completion Ring with Subtle Game-Tinted Ambient Glow  -->
                     <Grid
                         Grid.Column="0"
-                        Width="108"
-                        Height="108"
-                        Margin="0,0,20,0"
+                        Width="112"
+                        Height="112"
+                        Margin="0,0,18,0"
                         VerticalAlignment="Center">
+                        <Ellipse
+                            Width="168"
+                            Height="168"
+                            Margin="-28"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Fill="{Binding GameId, Converter={StaticResource GameIdToAmbientGlow}}"
+                            IsHitTestVisible="False" />
                         <ui:ProgressRing
                             Width="104"
                             Height="104"
@@ -45,8 +58,11 @@
                             Text="{Binding FormattedPercent}" />
                     </Grid>
 
-                    <!--  Tier Title & Ratio  -->
-                    <StackPanel Grid.Column="1" Margin="0,0,20,0" VerticalAlignment="Center">
+                    <!--  Tier Title & Verified Ratio  -->
+                    <StackPanel
+                        Grid.Column="1"
+                        Margin="0,0,16,0"
+                        VerticalAlignment="Center">
                         <TextBlock
                             FontFamily="{StaticResource DisplayFontFamily}"
                             FontSize="20"
@@ -78,133 +94,214 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!--  4 Minimal Numeric Stat Tiles  -->
-                    <UniformGrid
+                    <Border
                         Grid.Column="2"
-                        VerticalAlignment="Center"
-                        Columns="4">
-                        <Border
-                            Margin="4,0"
-                            Padding="11,11"
-                            Background="{StaticResource SurfaceInsetBrush}"
-                            BorderBrush="{StaticResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8">
-                            <StackPanel>
-                                <Viewbox
-                                    Height="24"
-                                    HorizontalAlignment="Left"
-                                    Stretch="Uniform"
-                                    StretchDirection="DownOnly">
-                                    <TextBlock
-                                        FontFamily="{StaticResource MonoFontFamily}"
-                                        FontSize="18"
-                                        FontWeight="Bold"
-                                        Foreground="{StaticResource TextPrimaryBrush}"
-                                        Text="{Binding PokedexQuickDisplay}" />
-                                </Viewbox>
+                        Width="1"
+                        Margin="4,8,16,8"
+                        Background="{StaticResource SubtleDividerBrush}" />
+
+                    <!--  4 Unified KPI Columns Separated by 1px Subtle Vertical Dividers  -->
+                    <Grid Grid.Column="3" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  KPI 1: Pokédex  -->
+                        <StackPanel Grid.Column="0" Margin="4,0,8,0" VerticalAlignment="Center">
+                            <StackPanel Margin="0,0,0,5" Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{StaticResource SlateMutedBrush}"
+                                    Symbol="BookOpen20" />
                                 <TextBlock
-                                    Margin="0,3,0,0"
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextMutedBrush}"
+                                    VerticalAlignment="Center"
+                                    FontSize="11.5"
+                                    FontWeight="Medium"
+                                    Foreground="{StaticResource SlateMutedBrush}"
                                     Text="{Binding PokedexQuickLabel}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                        </Border>
+                            <Viewbox
+                                Height="24"
+                                HorizontalAlignment="Left"
+                                Stretch="Uniform"
+                                StretchDirection="DownOnly">
+                                <TextBlock
+                                    FontFamily="{StaticResource MonoFontFamily}"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="{Binding PokedexQuickPercent, Converter={StaticResource KpiProgressToBrush}}"
+                                    Text="{Binding PokedexQuickDisplay}" />
+                            </Viewbox>
+                            <ProgressBar
+                                Margin="0,6,0,4"
+                                Style="{StaticResource ThinProgressBarStyle}"
+                                Value="{Binding PokedexQuickPercent, Mode=OneWay}" />
+                            <TextBlock
+                                FontSize="10.5"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="{Binding PokedexQuickSubtitle}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
 
                         <Border
-                            Margin="4,0"
-                            Padding="11,11"
-                            Background="{StaticResource SurfaceInsetBrush}"
-                            BorderBrush="{StaticResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8">
-                            <StackPanel>
-                                <Viewbox
-                                    Height="24"
-                                    HorizontalAlignment="Left"
-                                    Stretch="Uniform"
-                                    StretchDirection="DownOnly">
-                                    <TextBlock
-                                        FontFamily="{StaticResource MonoFontFamily}"
-                                        FontSize="18"
-                                        FontWeight="Bold"
-                                        Foreground="{StaticResource HeartGoldAccentBrush}"
-                                        Text="{Binding BadgesQuickDisplay}" />
-                                </Viewbox>
+                            Grid.Column="1"
+                            Width="1"
+                            Margin="6,6"
+                            Background="{StaticResource SubtleDividerBrush}" />
+
+                        <!--  KPI 2: Badges  -->
+                        <StackPanel Grid.Column="2" Margin="8,0" VerticalAlignment="Center">
+                            <StackPanel Margin="0,0,0,5" Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{StaticResource SlateMutedBrush}"
+                                    Symbol="Shield20" />
                                 <TextBlock
-                                    Margin="0,3,0,0"
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextMutedBrush}"
+                                    VerticalAlignment="Center"
+                                    FontSize="11.5"
+                                    FontWeight="Medium"
+                                    Foreground="{StaticResource SlateMutedBrush}"
                                     Text="Badges" />
                             </StackPanel>
-                        </Border>
+                            <Viewbox
+                                Height="24"
+                                HorizontalAlignment="Left"
+                                Stretch="Uniform"
+                                StretchDirection="DownOnly">
+                                <TextBlock
+                                    FontFamily="{StaticResource MonoFontFamily}"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="{Binding BadgesQuickPercent, Converter={StaticResource KpiProgressToBrush}}"
+                                    Text="{Binding BadgesQuickDisplay}" />
+                            </Viewbox>
+                            <ProgressBar
+                                Margin="0,6,0,4"
+                                Style="{StaticResource ThinProgressBarStyle}"
+                                Value="{Binding BadgesQuickPercent, Mode=OneWay}" />
+                            <TextBlock
+                                FontSize="10.5"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="{Binding BadgesQuickSubtitle}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
 
                         <Border
-                            Margin="4,0"
-                            Padding="11,11"
-                            Background="{StaticResource SurfaceInsetBrush}"
-                            BorderBrush="{StaticResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
+                            Grid.Column="3"
+                            Width="1"
+                            Margin="6,6"
+                            Background="{StaticResource SubtleDividerBrush}" />
+
+                        <!--  KPI 3: Highlight Stat 1 (e.g. Tower Streak 0 / 100)  -->
+                        <StackPanel
+                            Grid.Column="4"
+                            Margin="8,0"
+                            VerticalAlignment="Center"
                             ToolTip="{Binding HighlightStat1Tooltip}">
-                            <StackPanel>
-                                <Viewbox
-                                    Height="24"
-                                    HorizontalAlignment="Left"
-                                    Stretch="Uniform"
-                                    StretchDirection="DownOnly">
-                                    <TextBlock
-                                        FontFamily="{StaticResource MonoFontFamily}"
-                                        FontSize="18"
-                                        FontWeight="Bold"
-                                        Foreground="{StaticResource TextPrimaryBrush}"
-                                        Text="{Binding HighlightStat1Value}" />
-                                </Viewbox>
+                            <StackPanel Margin="0,0,0,5" Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{StaticResource SlateMutedBrush}"
+                                    Symbol="{Binding HighlightStat1Icon, Converter={StaticResource StringToSymbol}}" />
                                 <TextBlock
-                                    Margin="0,3,0,0"
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextMutedBrush}"
+                                    VerticalAlignment="Center"
+                                    FontSize="11.5"
+                                    FontWeight="Medium"
+                                    Foreground="{StaticResource SlateMutedBrush}"
                                     Text="{Binding HighlightStat1Label}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                        </Border>
+                            <Viewbox
+                                Height="24"
+                                HorizontalAlignment="Left"
+                                Stretch="Uniform"
+                                StretchDirection="DownOnly">
+                                <TextBlock
+                                    FontFamily="{StaticResource MonoFontFamily}"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="{Binding HighlightStat1Percent, Converter={StaticResource KpiProgressToBrush}}"
+                                    Text="{Binding HighlightStat1Value}" />
+                            </Viewbox>
+                            <ProgressBar
+                                Margin="0,6,0,4"
+                                Style="{StaticResource ThinProgressBarStyle}"
+                                Value="{Binding HighlightStat1Percent, Mode=OneWay}" />
+                            <TextBlock
+                                FontSize="10.5"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="{Binding HighlightStat1Subtitle}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
 
                         <Border
-                            Margin="4,0,0,0"
-                            Padding="11,11"
-                            Background="{StaticResource SurfaceInsetBrush}"
-                            BorderBrush="{StaticResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
+                            Grid.Column="5"
+                            Width="1"
+                            Margin="6,6"
+                            Background="{StaticResource SubtleDividerBrush}" />
+
+                        <!--  KPI 4: Highlight Stat 2 (e.g. Pokéathlon 0 / 10)  -->
+                        <StackPanel
+                            Grid.Column="6"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
                             ToolTip="{Binding HighlightStat2Tooltip}">
-                            <StackPanel>
-                                <Viewbox
-                                    Height="24"
-                                    HorizontalAlignment="Left"
-                                    Stretch="Uniform"
-                                    StretchDirection="DownOnly">
-                                    <TextBlock
-                                        FontFamily="{StaticResource MonoFontFamily}"
-                                        FontSize="18"
-                                        FontWeight="Bold"
-                                        Foreground="{StaticResource KantoAccentBrush}"
-                                        Text="{Binding HighlightStat2Value}" />
-                                </Viewbox>
+                            <StackPanel Margin="0,0,0,5" Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{StaticResource SlateMutedBrush}"
+                                    Symbol="{Binding HighlightStat2Icon, Converter={StaticResource StringToSymbol}}" />
                                 <TextBlock
-                                    Margin="0,3,0,0"
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextMutedBrush}"
+                                    VerticalAlignment="Center"
+                                    FontSize="11.5"
+                                    FontWeight="Medium"
+                                    Foreground="{StaticResource SlateMutedBrush}"
                                     Text="{Binding HighlightStat2Label}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                        </Border>
-                    </UniformGrid>
+                            <Viewbox
+                                Height="24"
+                                HorizontalAlignment="Left"
+                                Stretch="Uniform"
+                                StretchDirection="DownOnly">
+                                <TextBlock
+                                    FontFamily="{StaticResource MonoFontFamily}"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="{Binding HighlightStat2Percent, Converter={StaticResource KpiProgressToBrush}}"
+                                    Text="{Binding HighlightStat2Value}" />
+                            </Viewbox>
+                            <ProgressBar
+                                Margin="0,6,0,4"
+                                Style="{StaticResource ThinProgressBarStyle}"
+                                Value="{Binding HighlightStat2Percent, Mode=OneWay}" />
+                            <TextBlock
+                                FontSize="10.5"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="{Binding HighlightStat2Subtitle}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
                 </Grid>
             </Border>
 
-            <!--  4/5-STAR TRAINER CARD STRIP (NO WALLS OF TEXT — DESCRIPTIONS IN TOOLTIP)  -->
-            <ItemsControl Margin="0,0,0,14" ItemsSource="{Binding TrainerCardStars}">
+            <!--  5-STAR MILESTONE STRIP  -->
+            <ItemsControl Margin="0,0,-8,14" ItemsSource="{Binding TrainerCardStars}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="{Binding TrainerCardStarColumns}" />
@@ -214,20 +311,51 @@
                     <DataTemplate>
                         <Border
                             Margin="0,0,8,0"
-                            Padding="12,11"
+                            Padding="13,11"
                             Background="{StaticResource SurfaceElevatedBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
                             CornerRadius="10"
                             ToolTip="{Binding TooltipText}">
                             <StackPanel>
-                                <DockPanel Margin="0,0,0,6">
-                                    <ui:SymbolIcon
+                                <DockPanel Margin="0,0,0,8">
+                                    <!--  Relevant Milestone Icon (Top-Left)  -->
+                                    <Border
+                                        Width="26"
+                                        Height="26"
+                                        VerticalAlignment="Center"
                                         DockPanel.Dock="Left"
-                                        Filled="{Binding IsDone}"
-                                        FontSize="17"
-                                        Foreground="{Binding IsDone, Converter={StaticResource StarEarnedToBrush}}"
-                                        Symbol="Star20" />
+                                        Background="{Binding Converter={StaticResource EvalStatusToTint}}"
+                                        CornerRadius="7">
+                                        <ui:SymbolIcon
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Filled="{Binding IsDone}"
+                                            FontSize="14"
+                                            Foreground="{Binding Converter={StaticResource EvalStatusToBrush}}"
+                                            Symbol="{Binding Converter={StaticResource StarItemToSymbol}}" />
+                                    </Border>
+
+                                    <!--  Compact Gold-Tinted Done Pill (Top-Right when Completed)  -->
+                                    <Border
+                                        Padding="8,2"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        DockPanel.Dock="Right"
+                                        Background="{StaticResource HeartGoldMutedBrush}"
+                                        BorderBrush="{StaticResource PriorityHighlightBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Visibility="{Binding IsDone, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock
+                                            FontFamily="{StaticResource UiFontFamily}"
+                                            FontSize="10.5"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource HeartGoldAccentBrush}"
+                                            Text="Done" />
+                                    </Border>
+
+                                    <!--  Muted Slate / Soft Amber Progress (Top-Right when Incomplete)  -->
                                     <TextBlock
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Center"
@@ -236,11 +364,12 @@
                                         FontSize="11.5"
                                         FontWeight="SemiBold"
                                         Foreground="{Binding Converter={StaticResource EvalStatusToBrush}}"
-                                        Text="{Binding DisplayProgress}" />
+                                        Text="{Binding DisplayProgress}"
+                                        Visibility="{Binding IsDone, Converter={StaticResource InverseBoolToVis}}" />
                                 </DockPanel>
 
                                 <TextBlock
-                                    Margin="0,0,0,8"
+                                    Margin="0,0,0,9"
                                     FontSize="12.5"
                                     FontWeight="SemiBold"
                                     Foreground="{StaticResource TextPrimaryBrush}"
@@ -249,7 +378,7 @@
 
                                 <ProgressBar
                                     Foreground="{Binding Converter={StaticResource EvalStatusToBrush}}"
-                                    Style="{StaticResource GoldProgressBarStyle}"
+                                    Style="{StaticResource ThinProgressBarStyle}"
                                     Value="{Binding ProgressPercent, Mode=OneWay}" />
                             </StackPanel>
                         </Border>
@@ -257,7 +386,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <!--  LOWER ROW: SPRITE PARTY SHOWCASE + NEXT MILESTONES  -->
+            <!--  LOWER ROW: TYPE-TINTED PARTY SHOWCASE + SMARTER NEXT UP PANEL  -->
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.25*" />
@@ -265,7 +394,7 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!--  Active Party (Sprite-First 3x2 Grid)  -->
+                <!--  Active Party (Type-Tinted 2x3 Grid)  -->
                 <Border Grid.Column="0" Padding="14" Style="{StaticResource ElevatedCardStyle}">
                     <StackPanel>
                         <DockPanel Margin="2,0,2,10">
@@ -282,7 +411,7 @@
                                 DockPanel.Dock="Right"
                                 FontFamily="{StaticResource MonoFontFamily}"
                                 FontSize="11.5"
-                                Foreground="{StaticResource TextMutedBrush}">
+                                Foreground="{StaticResource SlateMutedBrush}">
                                 <Run Text="{Binding PartyMembers.Count, Mode=OneWay}" /><Run Text="/6" />
                             </TextBlock>
                         </DockPanel>
@@ -306,8 +435,8 @@
                                     <Border
                                         Margin="4"
                                         Padding="10,8,10,10"
-                                        Background="{StaticResource SurfaceInsetBrush}"
-                                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        Background="{Binding Type1, Converter={StaticResource PokemonTypeToCardBg}}"
+                                        BorderBrush="{Binding Type1, Converter={StaticResource PokemonTypeToCardBorder}}"
                                         BorderThickness="1"
                                         CornerRadius="10"
                                         ToolTip="{Binding TooltipText}">
@@ -318,18 +447,33 @@
                                                 <RowDefinition Height="Auto" />
                                             </Grid.RowDefinitions>
 
-                                            <!--  Top Corner Badges: Level left, Shiny / Leaf icons right  -->
+                                            <!--  Top Bar: Poké Ball + Lv. XX (left), Pokérus / Shiny / Shiny Leaves (right)  -->
                                             <DockPanel Grid.Row="0">
-                                                <TextBlock
+                                                <StackPanel
+                                                    VerticalAlignment="Center"
                                                     DockPanel.Dock="Left"
-                                                    FontFamily="{StaticResource MonoFontFamily}"
-                                                    FontSize="10.5"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{StaticResource HeartGoldAccentBrush}"
-                                                    Text="{Binding LevelDisplay}" />
+                                                    Orientation="Horizontal">
+                                                    <Image
+                                                        Width="14"
+                                                        Height="14"
+                                                        Margin="0,0,4,0"
+                                                        VerticalAlignment="Center"
+                                                        RenderOptions.BitmapScalingMode="HighQuality"
+                                                        Source="{Binding BallSpriteUri, Converter={StaticResource SpriteToImage}}"
+                                                        Stretch="Uniform"
+                                                        ToolTip="{Binding BallName}" />
+                                                    <TextBlock
+                                                        VerticalAlignment="Center"
+                                                        FontFamily="{StaticResource MonoFontFamily}"
+                                                        FontSize="10.5"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{StaticResource TextPrimaryBrush}"
+                                                        Text="{Binding LevelDisplay}" />
+                                                </StackPanel>
 
                                                 <StackPanel
                                                     HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"
                                                     DockPanel.Dock="Right"
                                                     Orientation="Horizontal">
                                                     <Image
@@ -353,6 +497,7 @@
                                                         Width="14"
                                                         Height="14"
                                                         Margin="0,0,3,0"
+                                                        VerticalAlignment="Center"
                                                         RenderOptions.BitmapScalingMode="NearestNeighbor"
                                                         Source="pack://application:,,,/Assets/Sprites/icons/shiny-stars.png"
                                                         ToolTip="Shiny"
@@ -360,32 +505,47 @@
                                                     <Image
                                                         Width="18"
                                                         Height="13"
+                                                        VerticalAlignment="Center"
                                                         RenderOptions.BitmapScalingMode="NearestNeighbor"
                                                         Source="pack://application:,,,/Assets/Sprites/icons/leaf-crown.png"
                                                         ToolTip="Leaf Crown (5/5)"
                                                         Visibility="{Binding HasLeafCrown, Converter={StaticResource BoolToVis}}" />
-                                                    <Image
-                                                        Width="13"
-                                                        Height="13"
-                                                        RenderOptions.BitmapScalingMode="NearestNeighbor"
-                                                        Source="pack://application:,,,/Assets/Sprites/icons/shiny-leaf.png"
+                                                    <ItemsControl
+                                                        VerticalAlignment="Center"
+                                                        ItemsSource="{Binding ShinyLeafIndicators}"
                                                         ToolTip="{Binding ShinyLeafDisplay}"
-                                                        Visibility="{Binding HasShinyLeavesOnly, Converter={StaticResource BoolToVis}}" />
+                                                        Visibility="{Binding HasShinyLeavesOnly, Converter={StaticResource BoolToVis}}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Image
+                                                                    Width="11"
+                                                                    Height="11"
+                                                                    Margin="0,0,1,0"
+                                                                    RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                                                    Source="pack://application:,,,/Assets/Sprites/icons/shiny-leaf.png" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
                                                 </StackPanel>
                                             </DockPanel>
 
-                                            <!--  Crisp HGSS Battle Sprite  -->
+                                            <!--  Crisp Battle Sprite  -->
                                             <Image
                                                 Grid.Row="1"
                                                 Width="80"
                                                 Height="80"
-                                                Margin="0,2,0,4"
+                                                Margin="0,4,0,4"
                                                 HorizontalAlignment="Center"
                                                 RenderOptions.BitmapScalingMode="NearestNeighbor"
                                                 Source="{Binding BattleSpriteUri, Converter={StaticResource SpriteToImage}}"
                                                 Stretch="Uniform" />
 
-                                            <!--  Name & Optional Held Item  -->
+                                            <!--  Name & Held Item (Sprite/Icon + Name or Muted None)  -->
                                             <StackPanel Grid.Row="2" HorizontalAlignment="Center">
                                                 <TextBlock
                                                     HorizontalAlignment="Center"
@@ -394,14 +554,43 @@
                                                     Foreground="{StaticResource TextPrimaryBrush}"
                                                     Text="{Binding DisplayName}"
                                                     TextTrimming="CharacterEllipsis" />
+
+                                                <StackPanel
+                                                    Margin="0,3,0,0"
+                                                    HorizontalAlignment="Center"
+                                                    Orientation="Horizontal"
+                                                    Visibility="{Binding HasHeldItem, Converter={StaticResource BoolToVis}}">
+                                                    <Image
+                                                        Width="14"
+                                                        Height="14"
+                                                        Margin="0,0,4,0"
+                                                        VerticalAlignment="Center"
+                                                        RenderOptions.BitmapScalingMode="HighQuality"
+                                                        Source="{Binding HeldItemSpriteUri, Converter={StaticResource SpriteToImage}}"
+                                                        Stretch="Uniform"
+                                                        Visibility="{Binding HasHeldItemSprite, Converter={StaticResource BoolToVis}}" />
+                                                    <ui:SymbolIcon
+                                                        Margin="0,0,4,0"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="12"
+                                                        Foreground="{StaticResource HeartGoldAccentBrush}"
+                                                        Symbol="Backpack16"
+                                                        Visibility="{Binding HasHeldItemFallbackIcon, Converter={StaticResource BoolToVis}}" />
+                                                    <TextBlock
+                                                        VerticalAlignment="Center"
+                                                        FontSize="10.5"
+                                                        Foreground="{StaticResource TextSecondaryBrush}"
+                                                        Text="{Binding HeldItemDisplay}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+
                                                 <TextBlock
-                                                    Margin="0,1,0,0"
+                                                    Margin="0,3,0,0"
                                                     HorizontalAlignment="Center"
                                                     FontSize="10.5"
                                                     Foreground="{StaticResource TextMutedBrush}"
-                                                    Text="{Binding HeldItemName}"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    Visibility="{Binding HasHeldItem, Converter={StaticResource BoolToVis}}" />
+                                                    Text="None"
+                                                    Visibility="{Binding HasHeldItem, Converter={StaticResource InverseBoolToVis}}" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -411,7 +600,7 @@
                     </StackPanel>
                 </Border>
 
-                <!--  Next Up Milestones (Compact)  -->
+                <!--  Smarter "Next Up" Panel  -->
                 <Border Grid.Column="2" Padding="14" Style="{StaticResource ElevatedCardStyle}">
                     <StackPanel>
                         <TextBlock
@@ -420,7 +609,7 @@
                             FontSize="14.5"
                             FontWeight="SemiBold"
                             Foreground="{StaticResource TextPrimaryBrush}"
-                            Text="Next Up" />
+                            Text="{Binding NextUpHeader}" />
 
                         <Border
                             Padding="14"
@@ -447,49 +636,74 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border
-                                        Margin="0,0,0,7"
+                                        Margin="0,0,0,8"
                                         Padding="11,9"
-                                        Background="{StaticResource SurfaceInsetBrush}"
-                                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        Background="{Binding IsTopPriority, Converter={StaticResource PriorityCardBg}}"
+                                        BorderBrush="{Binding IsTopPriority, Converter={StaticResource PriorityCardBorder}}"
                                         BorderThickness="1"
                                         CornerRadius="8"
                                         ToolTip="{Binding TooltipText}">
                                         <StackPanel>
-                                            <DockPanel Margin="0,0,0,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
                                                 <Image
-                                                    Width="28"
-                                                    Height="28"
-                                                    Margin="0,0,8,0"
+                                                    Grid.Column="0"
+                                                    Width="26"
+                                                    Height="26"
+                                                    Margin="0,0,10,0"
                                                     VerticalAlignment="Center"
-                                                    DockPanel.Dock="Left"
                                                     Opacity="{Binding SpriteOpacity}"
                                                     RenderOptions.BitmapScalingMode="HighQuality"
                                                     Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
                                                     Stretch="Uniform"
                                                     Visibility="{Binding HasSprite, Converter={StaticResource BoolToVis}}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Right"
-                                                    VerticalAlignment="Center"
-                                                    DockPanel.Dock="Right"
-                                                    FontFamily="{StaticResource MonoFontFamily}"
-                                                    FontSize="11.5"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{StaticResource CrimsonAccentBrush}"
-                                                    Text="{Binding DisplayProgress}" />
-                                                <TextBlock
+
+                                                <StackPanel
+                                                    Grid.Column="1"
                                                     Margin="0,0,8,0"
+                                                    VerticalAlignment="Center">
+                                                    <TextBlock
+                                                        FontSize="12.5"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{StaticResource TextPrimaryBrush}"
+                                                        Text="{Binding Title}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock
+                                                        Margin="0,2,0,0"
+                                                        FontSize="11"
+                                                        Foreground="{StaticResource SlateMutedBrush}"
+                                                        Text="{Binding Subtitle}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+
+                                                <Border
+                                                    Grid.Column="2"
+                                                    Padding="8,3"
                                                     VerticalAlignment="Center"
-                                                    FontSize="12.5"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{StaticResource TextPrimaryBrush}"
-                                                    Text="{Binding Title}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                            </DockPanel>
+                                                    Background="{Binding StatusTone, Converter={StaticResource NextUpPillBg}}"
+                                                    BorderBrush="{Binding StatusTone, Converter={StaticResource NextUpPillBorder}}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10">
+                                                    <TextBlock
+                                                        FontFamily="{StaticResource MonoFontFamily}"
+                                                        FontSize="10.5"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{Binding StatusTone, Converter={StaticResource NextUpPillFg}}"
+                                                        Text="{Binding StatusPillText}" />
+                                                </Border>
+                                            </Grid>
 
                                             <ProgressBar
+                                                Margin="0,7,0,0"
                                                 Foreground="{StaticResource HeartGoldAccentBrush}"
-                                                Style="{StaticResource GoldProgressBarStyle}"
-                                                Value="{Binding ProgressPercent, Mode=OneWay}" />
+                                                Style="{StaticResource ThinProgressBarStyle}"
+                                                Value="{Binding ProgressPercent, Mode=OneWay}"
+                                                Visibility="{Binding ShowProgressBar, Converter={StaticResource BoolToVis}}" />
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>

@@ -221,11 +221,12 @@ public sealed class PokemonSaveService
         var strings = GameInfo.GetStrings("en");
         var speciesNames = strings.specieslist;
         var typeNames = strings.types;
+        var ballNames = strings.balllist;
         var itemNames = strings.GetItemStrings(sav.Context, sav.Version);
 
         var trainer = BuildTrainerProfile(sav, manifest, filePath);
         var pokedex = BuildPokedexProgress(sav, manifest, speciesNames, typeNames);
-        var party = BuildParty(sav, speciesNames, itemNames);
+        var party = BuildParty(sav, speciesNames, typeNames, ballNames, itemNames);
 
         int pcCount = 0;
         foreach (var pk in sav.BoxData)
@@ -242,7 +243,7 @@ public sealed class PokemonSaveService
         uint pokeathlonScore = sav is SAV4HGSS hgss ? hgss.Pokeathlon.CalculateGlobalScore() : 0;
         uint pokeathlonPoints = sav is SAV4HGSS hgss2 ? hgss2.Pokeathlon.Points : 0;
 
-        var (h1Label, h1Value, h1Tip, h2Label, h2Value, h2Tip) = BuildHighlightStats(sav, pokedex, singlesMax, doublesMax, towerBest, pokeathlonScore);
+        var (h1, h2) = BuildHighlightStats(sav, pokedex, singlesMax, doublesMax, towerBest, pokeathlonScore);
 
         return new SaveSnapshot
         {
@@ -255,16 +256,33 @@ public sealed class PokemonSaveService
             BattleTowerDoublesMaxStreak = doublesMax,
             PokeathlonGlobalScore = pokeathlonScore,
             PokeathlonPoints = pokeathlonPoints,
-            HighlightStat1Label = h1Label,
-            HighlightStat1Value = h1Value,
-            HighlightStat1Tooltip = h1Tip,
-            HighlightStat2Label = h2Label,
-            HighlightStat2Value = h2Value,
-            HighlightStat2Tooltip = h2Tip,
+            HighlightStat1Label = h1.Label,
+            HighlightStat1Value = h1.Value,
+            HighlightStat1Tooltip = h1.Tooltip,
+            HighlightStat1Current = h1.Current,
+            HighlightStat1Target = h1.Target,
+            HighlightStat1Subtitle = h1.Subtitle,
+            HighlightStat1Icon = h1.Icon,
+            HighlightStat2Label = h2.Label,
+            HighlightStat2Value = h2.Value,
+            HighlightStat2Tooltip = h2.Tooltip,
+            HighlightStat2Current = h2.Current,
+            HighlightStat2Target = h2.Target,
+            HighlightStat2Subtitle = h2.Subtitle,
+            HighlightStat2Icon = h2.Icon,
         };
     }
 
-    private static (string L1, string V1, string T1, string L2, string V2, string T2) BuildHighlightStats(
+    private sealed record HighlightStatInfo(
+        string Label,
+        string Value,
+        string Tooltip,
+        int Current,
+        int Target,
+        string Subtitle,
+        string Icon);
+
+    private static (HighlightStatInfo Stat1, HighlightStatInfo Stat2) BuildHighlightStats(
         SaveFile sav,
         PokedexProgress pokedex,
         int singlesMax,
@@ -274,110 +292,279 @@ public sealed class PokemonSaveService
     {
         return sav switch
         {
-            SAV4HGSS => (
-                "Tower Streak",
-                $"{towerBest}",
-                $"Battle Tower Best Streak — Singles: {singlesMax} · Doubles: {doublesMax}",
-                "Pokéathlon",
-                $"{pokeathlonScore:N0}",
-                "Pokéathlon Global Score (4,500 needed for all Friendship trophies)"),
+            SAV4HGSS hgss => BuildHgssHighlights(hgss, singlesMax, doublesMax, towerBest, pokeathlonScore),
 
             SAV4Pt pt => (
-                "Tower Streak",
-                $"{towerBest}",
-                $"Battle Tower Best Streak — Singles: {singlesMax} · Doubles: {doublesMax}",
-                "Underground",
-                $"{pt.UG_FlagsCaptured} / 50",
-                "Sinnoh Underground Secret Base flags captured (50 for Platinum Flag Star)"),
+                new HighlightStatInfo(
+                    "Tower Streak",
+                    $"{towerBest} / 100",
+                    $"Battle Tower Best Streak — Singles: {singlesMax} · Doubles: {doublesMax}",
+                    Math.Min(towerBest, 100),
+                    100,
+                    towerBest >= 100 ? "Complete" : towerBest > 0 ? "In Progress" : "Not Started",
+                    "Trophy20"),
+                new HighlightStatInfo(
+                    "Underground",
+                    $"{pt.UG_FlagsCaptured} / 50",
+                    "Sinnoh Underground Secret Base flags captured (50 for Platinum Flag Star)",
+                    (int)Math.Min(pt.UG_FlagsCaptured, 50u),
+                    50,
+                    pt.UG_FlagsCaptured >= 50 ? "Platinum Flag" : pt.UG_FlagsCaptured > 0 ? "In Progress" : "Not Started",
+                    "Flag20")),
 
             SAV4DP dp => (
+                new HighlightStatInfo(
+                    "Tower Streak",
+                    $"{towerBest} / 100",
+                    $"Battle Tower Best Streak — Singles: {singlesMax} · Doubles: {doublesMax}",
+                    Math.Min(towerBest, 100),
+                    100,
+                    towerBest >= 100 ? "Complete" : towerBest > 0 ? "In Progress" : "Not Started",
+                    "Trophy20"),
+                new HighlightStatInfo(
+                    "Underground",
+                    $"{dp.UG_FlagsCaptured} / 50",
+                    "Sinnoh Underground Secret Base flags captured (50 for Platinum Flag Star)",
+                    (int)Math.Min(dp.UG_FlagsCaptured, 50u),
+                    50,
+                    dp.UG_FlagsCaptured >= 50 ? "Platinum Flag" : dp.UG_FlagsCaptured > 0 ? "In Progress" : "Not Started",
+                    "Flag20")),
+
+            SAV3E emerald => BuildEmeraldHighlights(emerald, towerBest),
+
+            SAV3RS rs => BuildRsHighlights(rs, towerBest),
+
+            SAV3FRLG frlg => BuildFrlgHighlights(frlg, pokedex),
+
+            SAV5B2W2 b2w2 => BuildB2W2Highlights(b2w2, towerBest),
+
+            SAV5BW bw => BuildBwHighlights(bw, singlesMax, doublesMax, towerBest),
+
+            SAV2 sav2 when sav2.Version == GameVersion.C => BuildCrystalHighlights(sav2),
+
+            SAV2 sav2 => BuildGsHighlights(sav2),
+
+            SAV1 sav1 when sav1.Version == GameVersion.YW => (
+                new HighlightStatInfo(
+                    "Friendship",
+                    $"{sav1.PikaFriendship} / 255",
+                    "Starter Pikachu Friendship value (0x271C — 255 max)",
+                    Math.Min((int)sav1.PikaFriendship, 255),
+                    255,
+                    sav1.PikaFriendship >= 255 ? "Maxed" : sav1.PikaFriendship > 0 ? "Growing" : "Not Started",
+                    "Heart20"),
+                new HighlightStatInfo(
+                    "Beach Score",
+                    $"{sav1.PikaBeachScore:N0}",
+                    "Pikachu's Beach Surfing minigame high score (Route 19)",
+                    sav1.PikaBeachScore > 0 ? 1 : 0,
+                    1,
+                    sav1.PikaBeachScore > 0 ? "Record Set" : "Not Started",
+                    "Trophy20")),
+
+            SAV1 sav1 => (
+                new HighlightStatInfo(
+                    "Hall of Fame",
+                    $"{sav1.HallOfFameCount}",
+                    "Indigo Plateau Hall of Fame clear count",
+                    sav1.HallOfFameCount > 0 ? 1 : 0,
+                    1,
+                    sav1.HallOfFameCount > 0 ? "Champion" : "Not Cleared",
+                    "Trophy20"),
+                new HighlightStatInfo(
+                    "Coins",
+                    $"{sav1.Coin:N0}",
+                    "Celadon Game Corner Coin Case balance",
+                    (int)Math.Min(sav1.Coin, 9999),
+                    9999,
+                    sav1.Coin > 0 ? "Coin Case" : "Empty",
+                    "Sparkle20")),
+
+            _ => (
+                new HighlightStatInfo("Tower Streak", $"{towerBest} / 100", string.Empty, Math.Min(towerBest, 100), 100, "Not Started", "Trophy20"),
+                new HighlightStatInfo("PC Boxes", "0", string.Empty, 0, 1, string.Empty, "Box20")),
+        };
+    }
+
+    private static (HighlightStatInfo, HighlightStatInfo) BuildHgssHighlights(
+        SAV4HGSS hgss, int singlesMax, int doublesMax, int towerBest, uint pokeathlonScore)
+    {
+        int recordsBeaten = CompletionEvaluator.CountPokeathlonRecordsBeaten(hgss);
+        return (
+            new HighlightStatInfo(
                 "Tower Streak",
-                $"{towerBest}",
+                $"{towerBest} / 100",
                 $"Battle Tower Best Streak — Singles: {singlesMax} · Doubles: {doublesMax}",
-                "Underground",
-                $"{dp.UG_FlagsCaptured} / 50",
-                "Sinnoh Underground Secret Base flags captured (50 for Platinum Flag Star)"),
+                Math.Min(towerBest, 100),
+                100,
+                towerBest >= 100 ? "Star Complete" : towerBest > 0 ? "In Progress" : "Not Started",
+                "Trophy20"),
+            new HighlightStatInfo(
+                "Pokéathlon",
+                $"{recordsBeaten} / 10",
+                $"Pokéathlon 1st-Place Event Records: {recordsBeaten}/10 · Global Score: {pokeathlonScore:N0}",
+                Math.Min(recordsBeaten, 10),
+                10,
+                recordsBeaten >= 10 ? "All Records" : recordsBeaten > 0 ? "In Progress" : "Not Started",
+                "Ribbon20"));
+    }
 
-            SAV3E emerald => (
+    private static (HighlightStatInfo, HighlightStatInfo) BuildEmeraldHighlights(SAV3E emerald, int towerBest)
+    {
+        int symbols = CompletionEvaluator.CountEmeraldFrontierSymbols(emerald);
+        int goldSymbols = CompletionEvaluator.CountEmeraldFrontierSymbols(emerald, goldOnly: true);
+        int paintings = CompletionEvaluator.CountMuseumPaintings(emerald);
+        return (
+            new HighlightStatInfo(
                 "Frontier",
-                $"{CompletionEvaluator.CountEmeraldFrontierSymbols(emerald)} / 14",
-                $"Battle Frontier Symbols (Gold: {CompletionEvaluator.CountEmeraldFrontierSymbols(emerald, goldOnly: true)}/7 · Tower Best: {towerBest})",
+                $"{symbols} / 14",
+                $"Battle Frontier Symbols (Gold: {goldSymbols}/7 · Tower Best: {towerBest})",
+                Math.Min(symbols, 14),
+                14,
+                symbols >= 14 ? "All Symbols" : symbols > 0 ? $"{goldSymbols} Gold" : "Not Started",
+                "Trophy20"),
+            new HighlightStatInfo(
                 "Paintings",
-                $"{CompletionEvaluator.CountMuseumPaintings(emerald)} / 5",
-                "Lilycove Museum Master Contest portraits hung (5 for Star 3)"),
+                $"{paintings} / 5",
+                "Lilycove Museum Master Contest portraits hung (5 for Star 3)",
+                Math.Min(paintings, 5),
+                5,
+                paintings >= 5 ? "Gallery Full" : paintings > 0 ? "In Progress" : "Not Started",
+                "Ribbon20"));
+    }
 
-            SAV3RS rs => (
+    private static (HighlightStatInfo, HighlightStatInfo) BuildRsHighlights(SAV3RS rs, int towerBest)
+    {
+        int paintings = CompletionEvaluator.CountMuseumPaintings(rs);
+        return (
+            new HighlightStatInfo(
                 "Tower Streak",
-                $"{towerBest}",
+                $"{towerBest} / 50",
                 $"Battle Tower Best Streak: {towerBest} (50 for Star 4 · 100 for Gold Shield)",
+                Math.Min(towerBest, 50),
+                50,
+                towerBest >= 50 ? "Star Complete" : towerBest > 0 ? "In Progress" : "Not Started",
+                "Trophy20"),
+            new HighlightStatInfo(
                 "Paintings",
-                $"{CompletionEvaluator.CountMuseumPaintings(rs)} / 5",
-                "Lilycove Museum Master Contest portraits hung (5 for Star 3)"),
+                $"{paintings} / 5",
+                "Lilycove Museum Master Contest portraits hung (5 for Star 3)",
+                Math.Min(paintings, 5),
+                5,
+                paintings >= 5 ? "Gallery Full" : paintings > 0 ? "In Progress" : "Not Started",
+                "Ribbon20"));
+    }
 
-            SAV3FRLG frlg => (
+    private static (HighlightStatInfo, HighlightStatInfo) BuildFrlgHighlights(SAV3FRLG frlg, PokedexProgress pokedex)
+    {
+        int miniDone = (frlg.SmallBlock.JoyfulJumpInRow >= 200 ? 1 : 0) + (frlg.SmallBlock.JoyfulBerriesInRow >= 200 ? 1 : 0);
+        return (
+            new HighlightStatInfo(
                 "Kanto Dex",
                 $"{pokedex.RegionalCaught} / 150",
                 "Kanto Pokédex non-Mythical species caught (150 for Star 2)",
+                Math.Min(pokedex.RegionalCaught, 150),
+                150,
+                pokedex.RegionalCaught >= 150 ? "Complete" : pokedex.RegionalCaught > 0 ? "In Progress" : "Not Started",
+                "BookOpen20"),
+            new HighlightStatInfo(
                 "Mini-Games",
-                $"{(frlg.SmallBlock.JoyfulJumpInRow >= 200 ? 1 : 0) + (frlg.SmallBlock.JoyfulBerriesInRow >= 200 ? 1 : 0)} / 2",
-                $"Pokémon Jump: {frlg.SmallBlock.JoyfulJumpInRow}/200 · Dodrio Berry Picking: {frlg.SmallBlock.JoyfulBerriesInRow}/200"),
+                $"{miniDone} / 2",
+                $"Pokémon Jump: {frlg.SmallBlock.JoyfulJumpInRow}/200 · Dodrio Berry Picking: {frlg.SmallBlock.JoyfulBerriesInRow}/200",
+                miniDone,
+                2,
+                miniDone >= 2 ? "Complete" : miniDone > 0 ? "1 Remaining" : "Not Started",
+                "Trophy20"));
+    }
 
-            SAV5B2W2 b2w2 => (
+    private static (HighlightStatInfo, HighlightStatInfo) BuildB2W2Highlights(SAV5B2W2 b2w2, int towerBest)
+    {
+        int medals = CompletionEvaluator.CountB2W2Medals(b2w2);
+        int rank = b2w2.JoinAvenue.Settings.Rank;
+        return (
+            new HighlightStatInfo(
                 "Medals",
-                $"{CompletionEvaluator.CountB2W2Medals(b2w2)} / 255",
+                $"{medals} / 255",
                 "Medal Rally medals obtained in the Medal Box (200 for Legend, 255 total)",
+                Math.Min(medals, 255),
+                255,
+                medals >= 255 ? "All Medals" : medals > 0 ? "In Progress" : "Not Started",
+                "Ribbon20"),
+            new HighlightStatInfo(
                 "Join Avenue",
-                $"Lv.{b2w2.JoinAvenue.Settings.Rank}",
-                $"Join Avenue Rank (Max 100) · Battle Subway Best: {towerBest}"),
+                $"Lv. {rank} / 100",
+                $"Join Avenue Rank (Max 100) · Battle Subway Best: {towerBest}",
+                Math.Min(rank, 100),
+                100,
+                rank >= 100 ? "Max Rank" : rank > 0 ? "Active" : "Not Started",
+                "Trophy20"));
+    }
 
-            SAV5BW bw => (
+    private static (HighlightStatInfo, HighlightStatInfo) BuildBwHighlights(SAV5BW bw, int singlesMax, int doublesMax, int towerBest)
+    {
+        int props = CompletionEvaluator.CountMusicalProps(bw);
+        return (
+            new HighlightStatInfo(
                 "Subway",
-                $"{towerBest}",
+                $"{towerBest} / 49",
                 $"Battle Subway Best Streak — Super Single: {singlesMax} · Super Double: {doublesMax}",
+                Math.Min(towerBest, 49),
+                49,
+                towerBest >= 49 ? "Super Clear" : towerBest > 0 ? "In Progress" : "Not Started",
+                "Trophy20"),
+            new HighlightStatInfo(
                 "Musical",
-                $"{CompletionEvaluator.CountMusicalProps(bw)} / 100",
-                "Pokémon Musical Props collected in Prop Case (100 for Trainer Card Upgrade)"),
+                $"{props} / 100",
+                "Pokémon Musical Props collected in Prop Case (100 for Trainer Card Upgrade)",
+                Math.Min(props, 100),
+                100,
+                props >= 100 ? "Complete" : props > 0 ? "In Progress" : "Not Started",
+                "Ribbon20"));
+    }
 
-            SAV2 sav2 when sav2.Version == GameVersion.C => (
+    private static (HighlightStatInfo, HighlightStatInfo) BuildCrystalHighlights(SAV2 sav2)
+    {
+        int unown = CompletionEvaluator.CountUnownForms(sav2);
+        int blue = sav2.BlueCardPoints;
+        return (
+            new HighlightStatInfo(
                 "Unown Dex",
-                $"{CompletionEvaluator.CountUnownForms(sav2)} / 26",
+                $"{unown} / 26",
                 "Alphabetical Unown forms (A–Z) registered in the Ruins of Alph Unown Dex",
+                Math.Min(unown, 26),
+                26,
+                unown >= 26 ? "Complete" : unown > 0 ? "In Progress" : "Not Started",
+                "BookOpen20"),
+            new HighlightStatInfo(
                 "Blue Card",
-                $"{sav2.BlueCardPoints} / 30",
-                "Buena's Password Blue Card points (max 30)"),
+                $"{blue} / 30",
+                "Buena's Password Blue Card points (max 30)",
+                Math.Min(blue, 30),
+                30,
+                blue >= 30 ? "Maxed" : blue > 0 ? "In Progress" : "Not Started",
+                "Ribbon20"));
+    }
 
-            SAV2 sav2 => (
+    private static (HighlightStatInfo, HighlightStatInfo) BuildGsHighlights(SAV2 sav2)
+    {
+        int unown = CompletionEvaluator.CountUnownForms(sav2);
+        return (
+            new HighlightStatInfo(
                 "Unown Dex",
-                $"{CompletionEvaluator.CountUnownForms(sav2)} / 26",
+                $"{unown} / 26",
                 "Alphabetical Unown forms (A–Z) registered in the Ruins of Alph Unown Dex",
+                Math.Min(unown, 26),
+                26,
+                unown >= 26 ? "Complete" : unown > 0 ? "In Progress" : "Not Started",
+                "BookOpen20"),
+            new HighlightStatInfo(
                 "Coins",
                 $"{sav2.Coin:N0}",
-                "Goldenrod / Celadon Game Corner Coin Case balance"),
-
-            SAV1 sav1 when sav1.Version == GameVersion.YW => (
-                "Friendship",
-                $"{sav1.PikaFriendship} / 255",
-                "Starter Pikachu Friendship value (0x271C — 255 max)",
-                "Beach Score",
-                $"{sav1.PikaBeachScore:N0}",
-                "Pikachu's Beach Surfing minigame high score (Route 19)"),
-
-            SAV1 sav1 => (
-                "Hall of Fame",
-                $"{sav1.HallOfFameCount}",
-                "Indigo Plateau Hall of Fame clear count",
-                "Coins",
-                $"{sav1.Coin:N0}",
-                "Celadon Game Corner Coin Case balance"),
-
-            _ => (
-                "Tower Streak",
-                $"{towerBest}",
-                string.Empty,
-                "PC Boxes",
-                "0",
-                string.Empty),
-        };
+                "Goldenrod / Celadon Game Corner Coin Case balance",
+                (int)Math.Min(sav2.Coin, 9999),
+                9999,
+                sav2.Coin > 0 ? "Coin Case" : "Empty",
+                "Sparkle20"));
     }
 
     private static TrainerProfile BuildTrainerProfile(SaveFile sav, GameManifest manifest, string filePath)
@@ -604,10 +791,16 @@ public sealed class PokemonSaveService
         };
     }
 
-    private static List<PartyMember> BuildParty(SaveFile sav, string[] speciesNames, string[] itemNames)
+    private static List<PartyMember> BuildParty(
+        SaveFile sav,
+        string[] speciesNames,
+        string[] typeNames,
+        string[] ballNames,
+        string[] itemNames)
     {
         var members = new List<PartyMember>(6);
         var party = sav.PartyData;
+        var personal = sav.Personal;
 
         for (int i = 0; i < party.Count; i++)
         {
@@ -629,6 +822,26 @@ public sealed class PokemonSaveService
                 ? itemNames[pk.HeldItem]
                 : "No Item";
 
+            string type1 = "Normal";
+            string? type2 = null;
+            if (!pk.IsEgg)
+            {
+                var info = personal.GetFormEntry(pk.Species, pk.Form);
+                if (info.Type1 < typeNames.Length)
+                    type1 = typeNames[info.Type1];
+                if (info.Type2 != info.Type1 && info.Type2 < typeNames.Length)
+                    type2 = typeNames[info.Type2];
+            }
+            else
+            {
+                type1 = "Egg";
+            }
+
+            int ballId = pk.Ball > 0 ? pk.Ball : 4;
+            string ballName = ballId < ballNames.Length && !string.IsNullOrWhiteSpace(ballNames[ballId])
+                ? ballNames[ballId]
+                : "Poké Ball";
+
             members.Add(new PartyMember
             {
                 Slot = i + 1,
@@ -637,10 +850,15 @@ public sealed class PokemonSaveService
                 Nickname = pk.Nickname ?? string.Empty,
                 IsNicknamed = pk.IsNicknamed,
                 Level = pk.CurrentLevel,
+                Type1 = type1,
+                Type2 = type2,
+                BallId = ballId,
+                BallName = ballName,
                 IsShiny = pk.IsShiny,
                 IsEgg = pk.IsEgg,
                 IsPokerusActive = pk.IsPokerusInfected && !pk.IsPokerusCured,
                 IsPokerusCured = pk.IsPokerusCured,
+                HeldItemId = pk.HeldItem,
                 HeldItemName = heldItem,
                 ShinyLeafCount = leafCount,
                 HasLeafCrown = hasCrown,

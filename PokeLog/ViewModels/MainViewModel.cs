@@ -94,7 +94,14 @@ public sealed partial class MainViewModel : ObservableObject
     private TierEvaluation? _activeTier;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StarRatingSubtitle))]
     private int _earnedStarCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StarRatingSubtitle))]
+    private int _maxStarCount = 5;
+
+    public string StarRatingSubtitle => $"{EarnedStarCount} / {MaxStarCount} Stars";
 
     [ObservableProperty]
     private string _trainerCardColorLabel = "Normal Card";
@@ -304,6 +311,7 @@ public sealed partial class MainViewModel : ObservableObject
         HasSave = false;
         CanRefreshActiveSave = false;
         EarnedStarCount = 0;
+        MaxStarCount = 5;
         TrainerCardColorLabel = "Normal Card";
         TrainerCardStarSlots.Clear();
         ClearPendingOverwrite();
@@ -589,6 +597,7 @@ public sealed partial class MainViewModel : ObservableObject
         var official = analysis.Report.OfficialTier;
         var absolute = analysis.Report.AbsoluteTier;
         EarnedStarCount = official.EarnedStarCount;
+        MaxStarCount = Math.Max(1, official.TrainerCardStars.Count > 0 ? official.TrainerCardStars.Count : Trainer.MaxTrainerCardStars);
         OfficialModeTooltip = $"Official 100% — {official.TierSubtitle}";
         AbsoluteModeTooltip = $"Absolute 100% — {absolute.TierSubtitle}";
 
