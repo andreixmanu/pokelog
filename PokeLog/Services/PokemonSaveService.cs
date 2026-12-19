@@ -91,7 +91,11 @@ public sealed class PokemonSaveService
         byte[] data = ReadAllBytesShared(filePath);
 
         if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, filePath) || sav is null)
-            throw new InvalidDataException("Unrecognized save format. Please select a valid Gen I–V Pokémon (.sav or .dsv) save file.");
+        {
+            string message = TryDescribeIncompleteSave(data)
+                ?? "Unrecognized save format. Please select a valid Gen I–V Pokémon (.sav or .dsv) save file.";
+            throw new InvalidDataException(message);
+        }
 
         string? gameId = ResolveGameId(sav, filePath);
         if (gameId is null)
@@ -697,6 +701,57 @@ public sealed class PokemonSaveService
 
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
+    }
+
+    internal static string? TryDescribeIncompleteSave(ReadOnlySpan<byte> data)
+    {
+        if (data.Length == 0)
+            return "The selected save file is empty (0 bytes).";
+
+        if (data.Length >= 0x8000 && IsAllFilledWith(data, 0x00, 0xFF))
+            return "The selected save file is completely blank (no in-game save has been written yet). Save your game in-game at least once and try again.";
+
+        // Standard 512 KB DS save (.sav) or DeSmuME save (.dsv = 512 KB + 122-byte footer).
+        if (data.Length is 0x80000 or 0x8007A)
+        {
+            byte versionByte = data[0x1941F];
+            string? gen5Game = versionByte switch
+            {
+                (byte)GameVersion.W => "Pokémon White",
+                (byte)GameVersion.B => "Pokémon Black",
+                (byte)GameVersion.W2 => "Pokémon White 2",
+                (byte)GameVersion.B2 => "Pokémon Black 2",
+                _ => null,
+            };
+
+            if (gen5Game is not null)
+            {
+                int checksumBlockOffset = versionByte is (byte)GameVersion.B2 or (byte)GameVersion.W2
+                    ? 0x25F00
+                    : 0x23F00;
+                int checksumBlockLength = versionByte is (byte)GameVersion.B2 or (byte)GameVersion.W2
+                    ? 0x94
+                    : 0x8C;
+
+                if (IsAllFilledWith(data.Slice(checksumBlockOffset, checksumBlockLength), 0x00, 0xFF))
+                {
+                    return $"This {gen5Game} save file is empty or incomplete (no in-game save has been written yet — its Pokédex and checksum blocks are unwritten). Open the game, save in-game at least once, and try loading the file again.";
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsAllFilledWith(ReadOnlySpan<byte> span, byte a, byte b)
+    {
+        foreach (byte value in span)
+        {
+            if (value != a && value != b)
+                return false;
+        }
+
+        return true;
     }
 
     private static byte[] ReadAllBytesShared(string filePath)

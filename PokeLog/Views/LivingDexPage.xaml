@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Background="{StaticResource AppBackgroundBrush}"
-    Foreground="{StaticResource TextPrimaryBrush}">
+    Foreground="{StaticResource TextPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False">
 
     <Grid Margin="12,4,12,8">
         <Grid.RowDefinitions>
