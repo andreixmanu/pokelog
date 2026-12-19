@@ -384,4 +384,25 @@ public sealed class MultiGameEvaluatorTests
         Assert.True(cRes.Report.ResultsById["crystal_odd_egg"].IsDone);
         Assert.True(cRes.Report.ResultsById["crystal_alph_chambers"].IsDone);
     }
+
+    [Fact]
+    public void IncompleteGen5Save_ProducesClearDiagnosticMessage()
+    {
+        byte[] blank = new byte[0x80000];
+        Array.Fill(blank, (byte)0xFF);
+
+        string? blankMessage = PokemonSaveService.TryDescribeIncompleteSave(blank);
+        Assert.NotNull(blankMessage);
+        Assert.Contains("completely blank", blankMessage, StringComparison.OrdinalIgnoreCase);
+
+        byte[] uninitializedBlack2 = new byte[0x80000];
+        Array.Fill(uninitializedBlack2, (byte)0xFF);
+        uninitializedBlack2[0x1941E] = (byte)LanguageID.Italian;
+        uninitializedBlack2[0x1941F] = (byte)GameVersion.B2;
+
+        string? b2Message = PokemonSaveService.TryDescribeIncompleteSave(uninitializedBlack2);
+        Assert.NotNull(b2Message);
+        Assert.Contains("Pokémon Black 2", b2Message);
+        Assert.Contains("empty or incomplete", b2Message, StringComparison.OrdinalIgnoreCase);
+    }
 }
