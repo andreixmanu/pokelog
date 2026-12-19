@@ -26,10 +26,17 @@
             <Color x:Key="CrimsonAccentColor">#E05252</Color>
             <Color x:Key="CrimsonMutedColor">#26E05252</Color>
             <Color x:Key="SuccessAccentColor">#3FB950</Color>
+            <Color x:Key="SuccessMutedColor">#243FB950</Color>
             <Color x:Key="WarningAccentColor">#D29922</Color>
             <Color x:Key="WarningMutedColor">#26D29922</Color>
             <Color x:Key="KantoAccentColor">#58A6FF</Color>
             <Color x:Key="KantoMutedColor">#2658A6FF</Color>
+            <Color x:Key="SlateMutedColor">#8B949E</Color>
+            <Color x:Key="SlatePillBgColor">#1C8B949E</Color>
+            <Color x:Key="SlatePillBorderColor">#338B949E</Color>
+            <Color x:Key="SubtleDividerColor">#10FFFFFF</Color>
+            <Color x:Key="PriorityHighlightBgColor">#14F5B041</Color>
+            <Color x:Key="PriorityHighlightBorderColor">#66F5B041</Color>
 
             <Color x:Key="TextPrimaryColor">#F0F4F8</Color>
             <Color x:Key="TextSecondaryColor">#9BA7B8</Color>
@@ -48,10 +55,17 @@
             <SolidColorBrush x:Key="CrimsonAccentBrush" Color="{StaticResource CrimsonAccentColor}" />
             <SolidColorBrush x:Key="CrimsonMutedBrush" Color="{StaticResource CrimsonMutedColor}" />
             <SolidColorBrush x:Key="SuccessAccentBrush" Color="{StaticResource SuccessAccentColor}" />
+            <SolidColorBrush x:Key="SuccessMutedBrush" Color="{StaticResource SuccessMutedColor}" />
             <SolidColorBrush x:Key="WarningAccentBrush" Color="{StaticResource WarningAccentColor}" />
             <SolidColorBrush x:Key="WarningMutedBrush" Color="{StaticResource WarningMutedColor}" />
             <SolidColorBrush x:Key="KantoAccentBrush" Color="{StaticResource KantoAccentColor}" />
             <SolidColorBrush x:Key="KantoMutedBrush" Color="{StaticResource KantoMutedColor}" />
+            <SolidColorBrush x:Key="SlateMutedBrush" Color="{StaticResource SlateMutedColor}" />
+            <SolidColorBrush x:Key="SlatePillBgBrush" Color="{StaticResource SlatePillBgColor}" />
+            <SolidColorBrush x:Key="SlatePillBorderBrush" Color="{StaticResource SlatePillBorderColor}" />
+            <SolidColorBrush x:Key="SubtleDividerBrush" Color="{StaticResource SubtleDividerColor}" />
+            <SolidColorBrush x:Key="PriorityHighlightBgBrush" Color="{StaticResource PriorityHighlightBgColor}" />
+            <SolidColorBrush x:Key="PriorityHighlightBorderBrush" Color="{StaticResource PriorityHighlightBorderColor}" />
 
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
             <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
@@ -85,6 +99,16 @@
             <conv:PillSelectedToBackgroundConverter x:Key="PillSelectedToBg" />
             <conv:PillSelectedToBorderConverter x:Key="PillSelectedToBorder" />
             <conv:PillSelectedToForegroundConverter x:Key="PillSelectedToFg" />
+            <conv:GameIdToAmbientGlowConverter x:Key="GameIdToAmbientGlow" />
+            <conv:PokemonTypeToCardBackgroundConverter x:Key="PokemonTypeToCardBg" />
+            <conv:PokemonTypeToCardBorderConverter x:Key="PokemonTypeToCardBorder" />
+            <conv:StarItemToSymbolConverter x:Key="StarItemToSymbol" />
+            <conv:KpiProgressToBrushConverter x:Key="KpiProgressToBrush" />
+            <conv:PriorityCardBackgroundConverter x:Key="PriorityCardBg" />
+            <conv:PriorityCardBorderConverter x:Key="PriorityCardBorder" />
+            <conv:NextUpPillBackgroundConverter x:Key="NextUpPillBg" />
+            <conv:NextUpPillBorderConverter x:Key="NextUpPillBorder" />
+            <conv:NextUpPillForegroundConverter x:Key="NextUpPillFg" />
 
             <!--  Shared Elevated Card Style  -->
             <Style x:Key="ElevatedCardStyle" TargetType="Border">
@@ -115,6 +139,32 @@
                                     HorizontalAlignment="Left"
                                     Background="{TemplateBinding Foreground}"
                                     CornerRadius="3" />
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  Ultra-Thin 4px ProgressBar Style for Hero Stats & 5-Star Cards  -->
+            <Style x:Key="ThinProgressBarStyle" TargetType="ProgressBar">
+                <Setter Property="Height" Value="4" />
+                <Setter Property="Minimum" Value="0" />
+                <Setter Property="Maximum" Value="100" />
+                <Setter Property="Background" Value="{StaticResource SurfaceInsetBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource HeartGoldAccentBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ProgressBar">
+                            <Grid x:Name="TemplateRoot" SnapsToDevicePixels="True">
+                                <Border
+                                    x:Name="PART_Track"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="2" />
+                                <Border
+                                    x:Name="PART_Indicator"
+                                    HorizontalAlignment="Left"
+                                    Background="{TemplateBinding Foreground}"
+                                    CornerRadius="2" />
                             </Grid>
                         </ControlTemplate>
                     </Setter.Value>

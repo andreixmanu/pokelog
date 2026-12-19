@@ -1818,6 +1818,19 @@ public sealed class CompletionEvaluator
         return count;
     }
 
+    public static int CountPokeathlonRecordsBeaten(SAV4HGSS hgss)
+    {
+        var pa = hgss.Pokeathlon;
+        int beaten = 0;
+        foreach (var evt in PokeathlonEvents)
+        {
+            if (HasBeatenFirstPlaceRecord(pa, evt))
+                beaten++;
+        }
+
+        return beaten;
+    }
+
     private static TierEvaluation BuildTierEvaluation(
         CompletionTier tierDef,
         GameManifest manifest,
@@ -1856,13 +1869,7 @@ public sealed class CompletionEvaluator
             .OrderBy(r => r.StarIndex ?? int.MaxValue)
             .ToList();
 
-        var nextClosest = allTierItems
-            .Where(r => !r.IsDone && !r.IsUnverified)
-            .OrderByDescending(r => r.ProgressFraction)
-            .ThenBy(r => r.Target - r.Current)
-            .ThenByDescending(r => r.IsTrainerCardStar)
-            .Take(5)
-            .ToList();
+        var nextClosest = BuildDiversifiedNextMilestones(allTierItems, maxCount: 5);
 
         int completed = allTierItems.Count(r => !r.IsUnverified && r.IsDone);
         int verified = allTierItems.Count(r => !r.IsUnverified);
@@ -1880,6 +1887,81 @@ public sealed class CompletionEvaluator
             VerifiedCount = verified,
             UnverifiedCount = unverified,
         };
+    }
+
+    private static List<EvaluationResult> BuildDiversifiedNextMilestones(
+        List<EvaluationResult> allTierItems,
+        int maxCount)
+    {
+        var incomplete = allTierItems
+            .Where(r => !r.IsDone && !r.IsUnverified)
+            .ToList();
+
+        if (incomplete.Count <= maxCount)
+            return incomplete;
+
+        var selected = new List<EvaluationResult>(maxCount);
+        var selectedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        static bool IsBadgeItem(EvaluationResult r) =>
+            string.Equals(r.CategoryId, "badges", StringComparison.OrdinalIgnoreCase)
+            || !string.IsNullOrWhiteSpace(r.BadgeSprite);
+
+        // 1. Prioritize the next immediate unearned Gym Badge (at most 1 badge so badges don't crowd the list).
+        var nextBadge = incomplete.FirstOrDefault(IsBadgeItem);
+        if (nextBadge is not null)
+        {
+            selected.Add(nextBadge);
+            selectedIds.Add(nextBadge.ItemId);
+        }
+
+        // 2. Mix in actionable non-badge milestones: active progress first, then Trainer Card Stars,
+        //    then other categories, avoiding duplicate categories/groups where possible.
+        var nonBadgePool = incomplete
+            .Where(r => !IsBadgeItem(r) && !selectedIds.Contains(r.ItemId))
+            .OrderByDescending(r => r.ProgressFraction > 0 ? 1 : 0)
+            .ThenByDescending(r => r.IsTrainerCardStar ? 1 : 0)
+            .ThenByDescending(r => r.ProgressFraction)
+            .ThenBy(r => r.Target - r.Current)
+            .ToList();
+
+        var usedBuckets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var candidate in nonBadgePool)
+        {
+            if (selected.Count >= maxCount)
+                break;
+
+            // Trainer Card Stars represent distinct game pillars (Dex, Leaf Crown, Pokéathlon, Tower, HoF),
+            // so allow multiple stars by bucketing each star individually while deduplicating other categories.
+            string bucket = candidate.IsTrainerCardStar
+                ? $"star:{candidate.ItemId}"
+                : candidate.CategoryId;
+
+            if (usedBuckets.Add(bucket))
+            {
+                selected.Add(candidate);
+                selectedIds.Add(candidate.ItemId);
+            }
+        }
+
+        // 3. Fill any remaining slots from non-badge milestones first, then remaining badges if needed.
+        foreach (var candidate in nonBadgePool)
+        {
+            if (selected.Count >= maxCount)
+                break;
+            if (selectedIds.Add(candidate.ItemId))
+                selected.Add(candidate);
+        }
+
+        foreach (var candidate in incomplete)
+        {
+            if (selected.Count >= maxCount)
+                break;
+            if (selectedIds.Add(candidate.ItemId))
+                selected.Add(candidate);
+        }
+
+        return selected;
     }
 
     private static List<ScannedMon> CollectPokemon(SaveFile sav)
