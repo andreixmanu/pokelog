@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PokeLog.Android</RootNamespace>
+    <AssemblyName>PokeLog.Android</AssemblyName>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <ApplicationTitle>PokéLog</ApplicationTitle>
+    <ApplicationId>com.andreixmanu.pokelog</ApplicationId>
+    <ApplicationDisplayVersion>0.5.0</ApplicationDisplayVersion>
+    <ApplicationVersion>5</ApplicationVersion>
+
+    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PokeLog.Core\PokeLog.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- App icon, splash screen, and logo (lowercase names required by Android Resizetizer) -->
+    <MauiIcon Include="Resources\AppIcon\appicon.png" Color="#0E1116" />
+    <MauiSplashScreen Include="Resources\Splash\splash.png" Color="#0E1116" BaseSize="160,160" />
+    <MauiImage Include="Resources\Images\app_logo.png" BaseSize="128,128" />
+
+    <!-- Shared Pokémon, badge, logo, item, and UI sprites bundled as MAUI assets -->
+    <MauiAsset Include="..\PokeLog\Assets\Sprites\**\*.png"
+               LogicalName="sprites/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

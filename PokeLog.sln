@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PokeLog", "PokeLog\PokeLog.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PokeLog.Tests", "PokeLog.Tests\PokeLog.Tests.csproj", "{021E7E48-071B-41C2-AC58-9ABDEBCC993F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PokeLog.Core", "PokeLog.Core\PokeLog.Core.csproj", "{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{021E7E48-071B-41C2-AC58-9ABDEBCC993F}.Release|x64.Build.0 = Release|Any CPU
 		{021E7E48-071B-41C2-AC58-9ABDEBCC993F}.Release|x86.ActiveCfg = Release|Any CPU
 		{021E7E48-071B-41C2-AC58-9ABDEBCC993F}.Release|x86.Build.0 = Release|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Debug|x64.Build.0 = Debug|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Debug|x86.Build.0 = Debug|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Release|x64.ActiveCfg = Release|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Release|x64.Build.0 = Release|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Release|x86.ActiveCfg = Release|Any CPU
+		{BFE20CC6-4ED4-41A5-BBB1-194CECEC8DBE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -5,7 +5,7 @@
 <h1 align="center">PokéLog</h1>
 
 <p align="center">
-  Pokémon Gen I–V save file checker &amp; 100% completion tracker for Windows.
+  Pokémon Gen I–VI save file checker &amp; 100% completion tracker for Windows &amp; Android.
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5B041.svg" alt="MIT License" /></a>
 </p>
 
-Drop any Pokémon Gen I–V `.sav` or DeSmuME `.dsv` save file into **PokéLog** to track both **Official 100%** (Trainer Card) and **Absolute 100%** completion across all 20 mainline games. Your save files are opened read-only and are never modified.
+Drop any Pokémon Gen I–VI `.sav`, DeSmuME `.dsv`, or decrypted 3DS `main` save file into **PokéLog** to track both **Official 100%** (Trainer Card) and **Absolute 100%** completion across all 24 mainline games. Your save files are opened read-only and are never modified.
 
 **[Download PokéLog for Windows](https://github.com/andreixmanu/pokelog/releases)** — standalone `PokeLog.exe`, no installer required (Windows 10 / 11).
 
@@ -25,12 +25,12 @@ Drop any Pokémon Gen I–V `.sav` or DeSmuME `.dsv` save file into **PokéLog**
 
 ## Features
 
-- **All 20 Gen I–V Games:** Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, and White 2.
-- **Read-Only Drag & Drop:** Drop `.sav` or `.dsv` files straight into the window. The game version is detected automatically and your saves are never altered.
+- **All 24 Gen I–VI Games:** Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, White 2, X, Y, Omega Ruby, and Alpha Sapphire.
+- **Read-Only Drag & Drop:** Drop `.sav`, `.dsv`, or 3DS `main` files straight into the window. The game version is detected automatically and your saves are never altered.
 - **Official & Absolute 100% Modes:** Switch anytime between Trainer Card goals (Official 100%) and full mastery checklists (Absolute 100%).
 - **Multi-Save Profiles:** Group saves into named profiles (one per game), refresh them as you play, and track your combined completion percentage.
 - **Seamless Updates & Profile Backups (`.pkl`):** Update to any new release whenever you want—PokéLog stores your profiles and data in `%LocalAppData%\PokeLog\profiles\` outside `PokeLog.exe`. You can also export and import portable `.pkl` profile backups anytime (or drag and drop them into the window).
-- **Global Living Dex (`#001`–`#649`):** Track Caught, Stored, Seen, and Missing Pokémon across every save in your profile, with a details drawer showing which game and box each Pokémon is in.
+- **Global Living Dex (`#001`–`#721`):** Track Caught, Stored, Seen, and Missing Pokémon across every save in your profile, with a details drawer showing which game and box each Pokémon is in plus a direct Bulbapedia link.
 - **Interactive Pokédex:** Filter by generation, region, or status, search by name, number, or type, and toggle Shiny and Icon/Battle sprites.
 - **Visual Overview & Milestones:** View your Trainer Card, Badges, Active Party (with Shiny & Pokérus indicators), next closest goals, and categorized checklists.
 
@@ -46,7 +46,7 @@ Drop any Pokémon Gen I–V `.sav` or DeSmuME `.dsv` save file into **PokéLog**
     </td>
     <td width="50%">
       <img src="docs/screenshots/living-dex.png" alt="Global Living Dex with Details Drawer" width="100%" />
-      <p align="center"><sub><b>Global Living Dex (#001–#649)</b> — Cross-save tracking with clickable Species Details</sub></p>
+      <p align="center"><sub><b>Global Living Dex (#001–#721)</b> — Cross-save tracking with clickable Species Details</sub></p>
     </td>
   </tr>
   <tr>
@@ -66,7 +66,7 @@ Drop any Pokémon Gen I–V `.sav` or DeSmuME `.dsv` save file into **PokéLog**
     </td>
     <td width="50%">
       <img src="docs/screenshots/landing.png" alt="Landing Drop Zone" width="100%" />
-      <p align="center"><sub><b>Empty Profile &amp; Drop Zone</b> — All 20 Gen I–V games via read-only drag-and-drop for <code>.sav</code>, <code>.dsv</code> &amp; <code>.pkl</code></sub></p>
+      <p align="center"><sub><b>Empty Profile &amp; Drop Zone</b> — Read-only drag-and-drop for <code>.sav</code>, <code>.dsv</code>, 3DS <code>main</code> &amp; <code>.pkl</code></sub></p>
     </td>
   </tr>
 </table>
@@ -90,11 +90,11 @@ PokéLog stores your profiles and imported save copies in Windows' user data fol
 
 ## Credits
 
-- **[PKHeX](https://github.com/kwsch/PKHeX)** by Kaphotics and contributors — `PKHeX.Core` Generation I–V save parsing engine, Champion Ribbon (`hall-of-fame`), and Choice Scarf item sprites.
-- **[PKForge](https://github.com/sofianeelhor/PKForge)** by Sofiane El Hor — curated Gen I–V game logos, Pokédex item icon, milestone item icon set, and Pokérus status sprites (see [`PokeLog/Assets/Sprites/ATTRIBUTION.md`](PokeLog/Assets/Sprites/ATTRIBUTION.md)).
-- **[SteamGridDB](https://www.steamgriddb.com)** community contributors — transparent Gen I–V Pokémon game logos (curated via PKForge).
-- **[PokéSprite](https://github.com/msikma/pokesprite)** (MIT License) — Pokémon box/menu icons (`#001`–`#649`), Egg sprite, Poké Ball, Shiny stars, Shiny Leaf, and Leaf Crown sprites.
-- **[PokeAPI/sprites](https://github.com/PokeAPI/sprites)** (BSD-3-Clause) — Pokémon battle sprites (`#001`–`#649`), 42 regional Gym Badges (Hoenn, Kanto, Sinnoh, Johto, Unova), and in-game item sprites.
+- **[PKHeX](https://github.com/kwsch/PKHeX)** by Kaphotics and contributors — `PKHeX.Core` Generation I–VI save parsing engine, Champion Ribbon (`hall-of-fame`), and Choice Scarf item sprites.
+- **[PKForge](https://github.com/sofianeelhor/PKForge)** by Sofiane El Hor — curated Gen I–VI game logos, Pokédex item icon, milestone item icon set, and Pokérus status sprites (see [`PokeLog/Assets/Sprites/ATTRIBUTION.md`](PokeLog/Assets/Sprites/ATTRIBUTION.md)).
+- **[SteamGridDB](https://www.steamgriddb.com)** community contributors — transparent Gen I–VI Pokémon game logos (curated via PKForge).
+- **[PokéSprite](https://github.com/msikma/pokesprite)** (MIT License) — Pokémon box/menu icons (`#001`–`#721`), Egg sprite, Poké Ball, Shiny stars, Shiny Leaf, and Leaf Crown sprites.
+- **[PokeAPI/sprites](https://github.com/PokeAPI/sprites)** (BSD-3-Clause) — Pokémon battle sprites (`#001`–`#721`), 50 regional Gym Badges (Hoenn, Kanto, Sinnoh, Johto, Unova, Kalos), and in-game item sprites.
 - **[Bulbagarden Archives](https://archives.bulbagarden.net)** — Pokérus infected and cured status sprites.
 - **[WPF-UI](https://github.com/lepoco/wpfui)** — Windows 11 Fluent UI shell and controls.
 - **[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)** — MVVM source generators.

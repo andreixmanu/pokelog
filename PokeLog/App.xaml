@@ -85,15 +85,11 @@
             <conv:DexStatusToNameBrushConverter x:Key="DexStatusToNameBrush" />
             <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
             <conv:BoolToVisibilityConverter x:Key="InverseBoolToVis" Invert="True" />
-            <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVis" />
             <conv:EvalStatusToBrushConverter x:Key="EvalStatusToBrush" />
             <conv:EvalStatusToTintBrushConverter x:Key="EvalStatusToTint" />
             <conv:EvalStatusToSymbolConverter x:Key="EvalStatusToSymbol" />
             <conv:DexStatusToBrushConverter x:Key="DexStatusToBrush" />
             <conv:DexStatusToTintBrushConverter x:Key="DexStatusToTint" />
-            <conv:BadgeToBackgroundConverter x:Key="BadgeToBackground" />
-            <conv:BadgeToForegroundConverter x:Key="BadgeToForeground" />
-            <conv:BadgeToBorderConverter x:Key="BadgeToBorder" />
             <conv:StarEarnedToBrushConverter x:Key="StarEarnedToBrush" />
             <conv:StringToSymbolConverter x:Key="StringToSymbol" />
             <conv:PillSelectedToBackgroundConverter x:Key="PillSelectedToBg" />

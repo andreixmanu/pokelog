@@ -1,0 +1,310 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PokeLog.Models;
+
+namespace PokeLog.ViewModels;
+
+public enum LivingDexFilterMode
+{
+    All,
+    Caught,
+    Owned,
+    SeenOnly,
+    Missing,
+    Gen1,
+    Gen2,
+    Gen3,
+    Gen4,
+    Gen5,
+    Gen6,
+}
+
+public sealed class LivingDexTileItem(LivingDexEntry entry, string spriteUri, double spriteWidth, double spriteHeight)
+{
+    public LivingDexEntry Entry { get; } = entry;
+    public string SpriteUri { get; } = spriteUri;
+    public double SpriteWidth { get; } = spriteWidth;
+    public double SpriteHeight { get; } = spriteHeight;
+}
+
+public sealed class LivingDexRow(IReadOnlyList<LivingDexTileItem> items, int columns)
+{
+    public IReadOnlyList<LivingDexTileItem> Items { get; } = items;
+    public int Columns { get; } = columns;
+}
+
+/// <summary>
+/// ViewModel for LivingDexPage: cross-save #001–#721 National Living Dex grid
+/// with filter pills, search, sprite toggles, and a species Details drawer.
+/// </summary>
+public sealed partial class LivingDexViewModel : ObservableObject
+{
+    private readonly List<LivingDexEntry> _allEntries = [];
+    private int _columnsPerRow = 7;
+
+    public ObservableCollection<LivingDexRow> Rows { get; } = [];
+    public ObservableCollection<LivingDexTileItem> FlatItems { get; } = [];
+
+    [ObservableProperty]
+    private string _searchQuery = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFilterAll))]
+    [NotifyPropertyChangedFor(nameof(IsFilterCaught))]
+    [NotifyPropertyChangedFor(nameof(IsFilterOwned))]
+    [NotifyPropertyChangedFor(nameof(IsFilterSeenOnly))]
+    [NotifyPropertyChangedFor(nameof(IsFilterMissing))]
+    [NotifyPropertyChangedFor(nameof(IsFilterGen1))]
+    [NotifyPropertyChangedFor(nameof(IsFilterGen2))]
+    [NotifyPropertyChangedFor(nameof(IsFilterGen3))]
+    [NotifyPropertyChangedFor(nameof(IsFilterGen4))]
+    [NotifyPropertyChangedFor(nameof(IsFilterGen5))]
+    [NotifyPropertyChangedFor(nameof(IsFilterGen6))]
+    private LivingDexFilterMode _activeFilter = LivingDexFilterMode.All;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIconSpritesMode))]
+    private bool _useBattleSprites;
+
+    [ObservableProperty]
+    private bool _showShinySprites;
+
+    [ObservableProperty]
+    private int _caughtCount;
+
+    [ObservableProperty]
+    private int _seenOnlyCount;
+
+    [ObservableProperty]
+    private int _missingCount = LivingDexReport.NationalTotal;
+
+    [ObservableProperty]
+    private int _ownedCount;
+
+    [ObservableProperty]
+    private int _saveCount;
+
+    [ObservableProperty]
+    private string _caughtPercentDisplay = "0.0%";
+
+    [ObservableProperty]
+    private string _counterDisplay = $"0 / {LivingDexReport.NationalTotal}";
+
+    [ObservableProperty]
+    private string _profileSummaryLabel = "No saves in profile yet";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedEntry))]
+    [NotifyPropertyChangedFor(nameof(SelectedSpriteUri))]
+    [NotifyPropertyChangedFor(nameof(SelectedHasSources))]
+    [NotifyPropertyChangedFor(nameof(SelectedHasNoSources))]
+    private LivingDexEntry? _selectedEntry;
+
+    public bool HasSelectedEntry => SelectedEntry is not null;
+    public bool SelectedHasSources => SelectedEntry is { Sources.Count: > 0 };
+    public bool SelectedHasNoSources => SelectedEntry is { Sources.Count: 0 };
+
+    public string? SelectedSpriteUri => SelectedEntry is null
+        ? null
+        : ShowShinySprites ? SelectedEntry.BattleShinySpriteUri : SelectedEntry.BattleSpriteUri;
+
+    public bool IsFilterAll => ActiveFilter == LivingDexFilterMode.All;
+    public bool IsFilterCaught => ActiveFilter == LivingDexFilterMode.Caught;
+    public bool IsFilterOwned => ActiveFilter == LivingDexFilterMode.Owned;
+    public bool IsFilterSeenOnly => ActiveFilter == LivingDexFilterMode.SeenOnly;
+    public bool IsFilterMissing => ActiveFilter == LivingDexFilterMode.Missing;
+    public bool IsFilterGen1 => ActiveFilter == LivingDexFilterMode.Gen1;
+    public bool IsFilterGen2 => ActiveFilter == LivingDexFilterMode.Gen2;
+    public bool IsFilterGen3 => ActiveFilter == LivingDexFilterMode.Gen3;
+    public bool IsFilterGen4 => ActiveFilter == LivingDexFilterMode.Gen4;
+    public bool IsFilterGen5 => ActiveFilter == LivingDexFilterMode.Gen5;
+    public bool IsFilterGen6 => ActiveFilter == LivingDexFilterMode.Gen6;
+    public bool IsIconSpritesMode => !UseBattleSprites;
+
+    public Action<string>? OpenSourceGameAction { get; set; }
+    public Action<string>? OpenUrlAction { get; set; }
+
+    public void Load(LivingDexReport report, string profileName)
+    {
+        int? previousSelectedId = SelectedEntry?.SpeciesId;
+
+        _allEntries.Clear();
+        _allEntries.AddRange(report.Entries);
+
+        CaughtCount = report.CaughtCount;
+        SeenOnlyCount = report.SeenOnlyCount;
+        MissingCount = report.MissingCount;
+        OwnedCount = report.OwnedCount;
+        SaveCount = report.SaveCount;
+        CaughtPercentDisplay = $"{report.CaughtPercent:F1}%";
+        ProfileSummaryLabel = report.SaveCount == 0
+            ? $"{profileName} · Import saves to track your Living Dex"
+            : $"{profileName} · Aggregated across {report.SaveCount} {(report.SaveCount == 1 ? "save" : "saves")}";
+
+        if (previousSelectedId is int id)
+            SelectedEntry = _allEntries.FirstOrDefault(e => e.SpeciesId == id);
+        else
+            SelectedEntry = null;
+
+        RebuildRows();
+    }
+
+    public void SetColumns(int columns)
+    {
+        int clamped = Math.Clamp(columns, 4, 12);
+        if (clamped == _columnsPerRow)
+            return;
+
+        _columnsPerRow = clamped;
+        RebuildRows();
+    }
+
+    [RelayCommand]
+    private void SetFilter(string? filterName)
+    {
+        if (Enum.TryParse<LivingDexFilterMode>(filterName, ignoreCase: true, out var mode))
+            ActiveFilter = mode;
+    }
+
+    [RelayCommand]
+    private void SelectIconSprites() => UseBattleSprites = false;
+
+    [RelayCommand]
+    private void SelectBattleSprites() => UseBattleSprites = true;
+
+    [RelayCommand]
+    private void ToggleShinySprites()
+    {
+        ShowShinySprites = !ShowShinySprites;
+        OnPropertyChanged(nameof(SelectedSpriteUri));
+    }
+
+    [RelayCommand]
+    private void SelectEntry(LivingDexEntry? entry)
+    {
+        SelectedEntry = entry;
+    }
+
+    [RelayCommand]
+    private void CloseDetails()
+    {
+        SelectedEntry = null;
+    }
+
+    [RelayCommand]
+    private void OpenSourceGame(LivingDexSource? source)
+    {
+        if (source is not null)
+            OpenSourceGameAction?.Invoke(source.GameId);
+    }
+
+    [RelayCommand]
+    private void OpenBulbapedia()
+    {
+        if (SelectedEntry is null)
+            return;
+
+        string url = SelectedEntry.BulbapediaUrl;
+        if (OpenUrlAction is not null)
+        {
+            OpenUrlAction(url);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch
+        {
+            // Ignore shell-launch failures (e.g. no default browser configured).
+        }
+    }
+
+    partial void OnSearchQueryChanged(string value) => RebuildRows();
+
+    partial void OnActiveFilterChanged(LivingDexFilterMode value) => RebuildRows();
+
+    partial void OnUseBattleSpritesChanged(bool value) => RebuildRows();
+
+    partial void OnShowShinySpritesChanged(bool value) => RebuildRows();
+
+    private void RebuildRows()
+    {
+        Rows.Clear();
+        FlatItems.Clear();
+
+        double spriteWidth = UseBattleSprites ? 80.0 : 68.0;
+        double spriteHeight = UseBattleSprites ? 80.0 : 56.0;
+
+        var filtered = new List<LivingDexTileItem>(_allEntries.Count);
+        foreach (var entry in _allEntries)
+        {
+            if (!MatchesFilter(entry))
+                continue;
+
+            string uri = (UseBattleSprites, ShowShinySprites) switch
+            {
+                (false, false) => entry.IconSpriteUri,
+                (false, true) => $"shiny/{entry.SpeciesId:D3}.png",
+                (true, false) => entry.BattleSpriteUri,
+                (true, true) => entry.BattleShinySpriteUri,
+            };
+            var tile = new LivingDexTileItem(entry, uri, spriteWidth, spriteHeight);
+            filtered.Add(tile);
+            FlatItems.Add(tile);
+        }
+
+        int scopeTotal = ActiveFilter switch
+        {
+            LivingDexFilterMode.Gen1 => 151,
+            LivingDexFilterMode.Gen2 => 100,
+            LivingDexFilterMode.Gen3 => 135,
+            LivingDexFilterMode.Gen4 => 107,
+            LivingDexFilterMode.Gen5 => 156,
+            LivingDexFilterMode.Gen6 => 72,
+            _ => _allEntries.Count,
+        };
+        CounterDisplay = $"{filtered.Count} / {scopeTotal}";
+
+        for (int i = 0; i < filtered.Count; i += _columnsPerRow)
+        {
+            int sliceLen = Math.Min(_columnsPerRow, filtered.Count - i);
+            Rows.Add(new LivingDexRow(filtered.GetRange(i, sliceLen), _columnsPerRow));
+        }
+    }
+
+    private bool MatchesFilter(LivingDexEntry entry)
+    {
+        bool passesPill = ActiveFilter switch
+        {
+            LivingDexFilterMode.Caught => entry.IsCaught,
+            LivingDexFilterMode.Owned => entry.IsOwned,
+            LivingDexFilterMode.SeenOnly => entry.IsSeenOnly,
+            LivingDexFilterMode.Missing => entry.IsMissing,
+            LivingDexFilterMode.Gen1 => entry.Generation == 1,
+            LivingDexFilterMode.Gen2 => entry.Generation == 2,
+            LivingDexFilterMode.Gen3 => entry.Generation == 3,
+            LivingDexFilterMode.Gen4 => entry.Generation == 4,
+            LivingDexFilterMode.Gen5 => entry.Generation == 5,
+            LivingDexFilterMode.Gen6 => entry.Generation == 6,
+            _ => true,
+        };
+
+        if (!passesPill)
+            return false;
+
+        if (string.IsNullOrWhiteSpace(SearchQuery))
+            return true;
+
+        string q = SearchQuery.Trim();
+        string qNoHash = q.TrimStart('#');
+
+        return entry.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || entry.DexNumberDisplay.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || entry.SpeciesId.ToString().Contains(qNoHash, StringComparison.OrdinalIgnoreCase)
+            || entry.TypeDisplay.Contains(q, StringComparison.OrdinalIgnoreCase);
+    }
+}

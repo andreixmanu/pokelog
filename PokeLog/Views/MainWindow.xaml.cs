@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using PokeLog.Desktop.Services;
 using PokeLog.ViewModels;
 using Wpf.Ui.Abstractions;
 using Wpf.Ui.Controls;
@@ -24,7 +25,7 @@ public partial class MainWindow : FluentWindow
 
     public MainWindow()
     {
-        ViewModel = new MainViewModel();
+        ViewModel = new MainViewModel(new WpfSaveFilePicker());
         DataContext = ViewModel;
 
         _profilePage = new ProfilePage(ViewModel.Profile);
@@ -191,7 +192,7 @@ public partial class MainWindow : FluentWindow
             e.Handled = true;
             ViewModel.ImportProfileBackupFile(backupPath);
         }
-        else if (ExtractFirstFileWithExtensions(e.Data, ".sav", ".dsv") is string savePath)
+        else if (ExtractFirstSupportedSaveFile(e.Data) is string savePath)
         {
             e.Handled = true;
             ViewModel.LoadSaveFile(savePath);
@@ -199,13 +200,14 @@ public partial class MainWindow : FluentWindow
         else if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Handled = true;
-            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon .sav/.dsv save or a .pkl profile backup.";
+            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon .sav, .dsv, or 3DS main save, or a .pkl profile backup.";
         }
     }
 
     private void UpdateDragState(DragEventArgs e)
     {
-        if (ExtractFirstFileWithExtensions(e.Data, ".sav", ".dsv", ".pkl") is not null
+        if (ExtractFirstFileWithExtensions(e.Data, ".pkl") is not null
+            || ExtractFirstSupportedSaveFile(e.Data) is not null
             || e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
@@ -218,6 +220,29 @@ public partial class MainWindow : FluentWindow
         }
 
         e.Handled = true;
+    }
+
+    private static string? ExtractFirstSupportedSaveFile(IDataObject data)
+    {
+        if (!data.GetDataPresent(DataFormats.FileDrop))
+            return null;
+
+        if (data.GetData(DataFormats.FileDrop) is not string[] files || files.Length == 0)
+            return null;
+
+        foreach (string path in files)
+        {
+            string ext = Path.GetExtension(path);
+            if (ext.Equals(".sav", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".dsv", StringComparison.OrdinalIgnoreCase)
+                || Path.GetFileName(path).Equals("main", StringComparison.OrdinalIgnoreCase)
+                || (string.IsNullOrEmpty(ext) && File.Exists(path) && new FileInfo(path).Length is 415_232 or 483_328))
+            {
+                return path;
+            }
+        }
+
+        return null;
     }
 
     private static string? ExtractFirstFileWithExtensions(IDataObject data, params string[] extensions)

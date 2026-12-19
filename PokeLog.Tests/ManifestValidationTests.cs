@@ -34,6 +34,10 @@ public sealed class ManifestValidationTests
         "key_system",
         "gen1_misc",
         "gen2_misc",
+        "battle_maison",
+        "opowers",
+        "super_training",
+        "gen6_misc",
         "composite",
     ];
 
@@ -49,6 +53,8 @@ public sealed class ManifestValidationTests
         "coal", "forest", "cobble", "fen", "relic", "mine", "icicle", "beacon",
         // Unova (10)
         "trio", "basic", "toxic", "insect", "bolt", "quake", "jet", "freeze", "legend", "wave",
+        // Kalos (8)
+        "bug", "cliff", "rumble", "plant", "voltage", "fairy", "psychic", "iceberg",
     ];
 
     private static readonly HashSet<string> SupportedItemSprites =
@@ -81,6 +87,10 @@ public sealed class ManifestValidationTests
     [InlineData("white", 5, 649, 5, 8)]
     [InlineData("black2", 5, 649, 5, 8)]
     [InlineData("white2", 5, 649, 5, 8)]
+    [InlineData("x", 6, 721, 3, 8)]
+    [InlineData("y", 6, 721, 3, 8)]
+    [InlineData("omegaruby", 6, 721, 3, 8)]
+    [InlineData("alphasapphire", 6, 721, 3, 8)]
     public void AllManifests_Load_AndHaveValidStructureAndSprites(
         string gameId,
         int expectedGen,
@@ -158,6 +168,10 @@ public sealed class ManifestValidationTests
     [InlineData("white")]
     [InlineData("black2")]
     [InlineData("white2")]
+    [InlineData("x")]
+    [InlineData("y")]
+    [InlineData("omegaruby")]
+    [InlineData("alphasapphire")]
     public void EmbeddedManifestResources_ArePresentForAllSupportedGames(string gameId)
     {
         using var stream = typeof(PokemonSaveService).Assembly

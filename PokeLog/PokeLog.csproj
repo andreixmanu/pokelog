@@ -13,30 +13,23 @@
     <Version>0.6.0</Version>
     <Product>PokéLog</Product>
     <Authors>Andrei Manu</Authors>
-    <Description>Pokémon Gen I–V save file checker and 100% completion tracker for Windows 11.</Description>
+    <Description>Pokémon Gen I–VI save file checker and 100% completion tracker for Windows 11.</Description>
     <RepositoryUrl>https://github.com/andreixmanu/pokelog</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="PKHeX.Core" Version="26.12.2" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Data\*.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-    </Content>
-    <EmbeddedResource Include="Data\*.json" LogicalName="PokeLog.Data.%(Filename)%(Extension)" />
-    <Resource Include="Assets\AppIcon.ico" />
-    <Resource Include="Assets\Logo.png" />
-    <Resource Include="Assets\Sprites\**\*.png" />
+    <ProjectReference Include="..\PokeLog.Core\PokeLog.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="PokeLog.Tests" />
+    <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\Logo.png" />
+    <Resource Include="Assets\Sprites\**\*.png" />
   </ItemGroup>
 
 </Project>

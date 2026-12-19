@@ -22,9 +22,13 @@ public sealed class SpriteUriToImageSourceConverter : IValueConverter
         {
             try
             {
+                string resolved = key.StartsWith("pack://", StringComparison.OrdinalIgnoreCase)
+                    ? key
+                    : $"pack://application:,,,/Assets/Sprites/{key.TrimStart('/')}";
+
                 var bmp = new BitmapImage();
                 bmp.BeginInit();
-                bmp.UriSource = new Uri(key, UriKind.Absolute);
+                bmp.UriSource = new Uri(resolved, UriKind.Absolute);
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
                 bmp.EndInit();
                 bmp.Freeze();
@@ -165,15 +169,6 @@ public sealed class BoolToVisibilityConverter : IValueConverter
         value is Visibility.Visible ^ Invert;
 }
 
-public sealed class StringNotEmptyToVisibilityConverter : IValueConverter
-{
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is string s && !string.IsNullOrWhiteSpace(s) ? Visibility.Visible : Visibility.Collapsed;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-}
-
 public sealed class EvalStatusToBrushConverter : IValueConverter
 {
     private static readonly SolidColorBrush GoldBrush = Freeze(0xF5, 0xB0, 0x41);
@@ -292,78 +287,6 @@ public sealed class DexStatusToTintBrushConverter : IValueConverter
                 _ => MissingTint,
             }
             : MissingTint;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-
-    private static SolidColorBrush Freeze(byte a, byte r, byte g, byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
-        brush.Freeze();
-        return brush;
-    }
-}
-
-public sealed class BadgeToBackgroundConverter : IValueConverter
-{
-    private static readonly SolidColorBrush JohtoEarned = Freeze(0x33, 0xF5, 0xB0, 0x41);
-    private static readonly SolidColorBrush KantoEarned = Freeze(0x33, 0x58, 0xA6, 0xFF);
-    private static readonly SolidColorBrush Dimmed = Freeze(0xFF, 0x11, 0x16, 0x1D);
-
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        if (value is BadgeStatus b && b.IsEarned)
-            return b.IsKanto ? KantoEarned : JohtoEarned;
-        return Dimmed;
-    }
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-
-    private static SolidColorBrush Freeze(byte a, byte r, byte g, byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
-        brush.Freeze();
-        return brush;
-    }
-}
-
-public sealed class BadgeToForegroundConverter : IValueConverter
-{
-    private static readonly SolidColorBrush JohtoEarned = Freeze(0xF5, 0xB0, 0x41);
-    private static readonly SolidColorBrush KantoEarned = Freeze(0x58, 0xA6, 0xFF);
-    private static readonly SolidColorBrush Dimmed = Freeze(0x4E, 0x5A, 0x6B);
-
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        if (value is BadgeStatus b && b.IsEarned)
-            return b.IsKanto ? KantoEarned : JohtoEarned;
-        return Dimmed;
-    }
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-
-    private static SolidColorBrush Freeze(byte r, byte g, byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
-    }
-}
-
-public sealed class BadgeToBorderConverter : IValueConverter
-{
-    private static readonly SolidColorBrush JohtoEarned = Freeze(0x99, 0xF5, 0xB0, 0x41);
-    private static readonly SolidColorBrush KantoEarned = Freeze(0x99, 0x58, 0xA6, 0xFF);
-    private static readonly SolidColorBrush Dimmed = Freeze(0xFF, 0x26, 0x2E, 0x3B);
-
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        if (value is BadgeStatus b && b.IsEarned)
-            return b.IsKanto ? KantoEarned : JohtoEarned;
-        return Dimmed;
-    }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -511,6 +434,10 @@ public sealed class GameIdToAmbientGlowConverter : IValueConverter
         "platinum" => Color.FromRgb(0xB8, 0xC4, 0xD0),
         "black" or "black2" => Color.FromRgb(0x8B, 0x94, 0x9E),
         "white" or "white2" => Color.FromRgb(0xD0, 0xD7, 0xDE),
+        "x" => Color.FromRgb(0x3B, 0x82, 0xF6),
+        "y" => Color.FromRgb(0xE0, 0x52, 0x52),
+        "omegaruby" => Color.FromRgb(0xDC, 0x3C, 0x3C),
+        "alphasapphire" => Color.FromRgb(0x3A, 0x8F, 0xE6),
         _ => Color.FromRgb(0xF5, 0xB0, 0x41),
     };
 }
