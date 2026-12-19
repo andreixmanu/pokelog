@@ -68,7 +68,7 @@ public enum ProfileSaveState
 }
 
 /// <summary>
-/// Manifest written as <c>profile.json</c> inside a portable <c>.pokelog</c> backup archive.
+/// Manifest written as <c>profile.json</c> inside a portable <c>.pkl</c> backup archive.
 /// </summary>
 public sealed class ProfileBackupManifest
 {

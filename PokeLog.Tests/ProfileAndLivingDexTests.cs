@@ -113,7 +113,7 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         var hgAnalysis = _saveService.LoadSave(hgPath);
         var originalEntry = sourceProfiles.ImportSave(runProfile.Id, hgPath, hgAnalysis);
 
-        string backupPath = Path.Combine(_tempRoot, "MasterRun.pokelog");
+        string backupPath = Path.Combine(_tempRoot, "MasterRun.pkl");
         sourceProfiles.ExportProfileBackup(runProfile.Id, backupPath);
         Assert.True(File.Exists(backupPath));
 
@@ -140,7 +140,7 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.NotEqual(restored.Id, restoredAgain.Id);
 
         // Invalid backup files fail cleanly with InvalidDataException.
-        string corruptPath = Path.Combine(_tempRoot, "not-a-backup.pokelog");
+        string corruptPath = Path.Combine(_tempRoot, "not-a-backup.pkl");
         File.WriteAllText(corruptPath, "not a zip archive");
         Assert.Throws<InvalidDataException>(() => targetProfiles.ImportProfileBackup(corruptPath));
     }

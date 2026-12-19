@@ -407,7 +407,7 @@ public sealed partial class MainViewModel : ObservableObject
         var dialog = new SaveFileDialog
         {
             Title = $"Backup Profile \"{activeProfile.Name}\"",
-            Filter = "PokéLog Profile Backup (*.pokelog)|*.pokelog|All Files (*.*)|*.*",
+            Filter = "PokéLog Profile Backup (*.pkl)|*.pkl|All Files (*.*)|*.*",
             DefaultExt = ProfileService.BackupFileExtension,
             AddExtension = true,
             FileName = $"{safeName}-{DateTime.Now:yyyy-MM-dd}{ProfileService.BackupFileExtension}",
@@ -435,7 +435,7 @@ public sealed partial class MainViewModel : ObservableObject
         var dialog = new OpenFileDialog
         {
             Title = "Restore PokéLog Profile Backup",
-            Filter = "PokéLog Profile Backup (*.pokelog;*.zip)|*.pokelog;*.zip|All Files (*.*)|*.*",
+            Filter = "PokéLog Profile Backup (*.pkl;*.zip)|*.pkl;*.zip|All Files (*.*)|*.*",
             CheckFileExists = true,
             Multiselect = false,
         };

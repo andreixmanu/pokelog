@@ -16,7 +16,7 @@ namespace PokeLog.Services;
 public sealed class ProfileService
 {
     public const string DefaultProfileName = "Profile 1";
-    public const string BackupFileExtension = ".pokelog";
+    public const string BackupFileExtension = ".pkl";
     private const string StoreFileName = "profiles.json";
     private const string BackupManifestEntryName = "profile.json";
     private const string BackupSavesPrefix = "saves/";
@@ -259,7 +259,7 @@ public sealed class ProfileService
     }
 
     /// <summary>
-    /// Exports a profile (metadata + all stored save copies) into a single portable <c>.pokelog</c> archive.
+    /// Exports a profile (metadata + all stored save copies) into a single portable <c>.pkl</c> archive.
     /// </summary>
     public void ExportProfileBackup(string profileId, string destinationPath)
     {
@@ -356,7 +356,7 @@ public sealed class ProfileService
     }
 
     /// <summary>
-    /// Restores a profile from a portable <c>.pokelog</c> backup archive as a new active profile.
+    /// Restores a profile from a portable <c>.pkl</c> backup archive as a new active profile.
     /// </summary>
     public SaveProfile ImportProfileBackup(string backupFilePath)
     {
@@ -371,7 +371,7 @@ public sealed class ProfileService
         }
         catch (InvalidDataException)
         {
-            throw new InvalidDataException("The selected file is not a valid PokéLog profile backup (.pokelog).");
+            throw new InvalidDataException("The selected file is not a valid PokéLog profile backup (.pkl).");
         }
 
         using (archive)

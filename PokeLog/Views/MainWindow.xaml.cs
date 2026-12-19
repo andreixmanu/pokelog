@@ -89,7 +89,7 @@ public partial class MainWindow : FluentWindow
     {
         ViewModel.IsDragOver = false;
 
-        if (ExtractFirstFileWithExtensions(e.Data, ".pokelog") is string backupPath)
+        if (ExtractFirstFileWithExtensions(e.Data, ".pkl") is string backupPath)
         {
             e.Handled = true;
             ViewModel.ImportProfileBackupFile(backupPath);
@@ -102,13 +102,13 @@ public partial class MainWindow : FluentWindow
         else if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Handled = true;
-            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon .sav/.dsv save or a .pokelog profile backup.";
+            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon .sav/.dsv save or a .pkl profile backup.";
         }
     }
 
     private void UpdateDragState(DragEventArgs e)
     {
-        if (ExtractFirstFileWithExtensions(e.Data, ".sav", ".dsv", ".pokelog") is not null
+        if (ExtractFirstFileWithExtensions(e.Data, ".sav", ".dsv", ".pkl") is not null
             || e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
