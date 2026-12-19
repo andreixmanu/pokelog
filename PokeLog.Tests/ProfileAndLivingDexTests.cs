@@ -101,6 +101,51 @@ public sealed class ProfileAndLivingDexTests : IDisposable
     }
 
     [Fact]
+    public void ProfileService_ExportAndImportBackup_RoundTripsSavesAndHandlesCollisions()
+    {
+        string sourceStoreDir = Path.Combine(_tempRoot, "store-source");
+        var sourceProfiles = new ProfileService(sourceStoreDir);
+        sourceProfiles.Load();
+
+        var runProfile = sourceProfiles.CreateProfile("Master Run");
+        var hgSav = CreateHeartGoldSave("Ethan", badges: 0xFF, caughtSpecies: [152, 155, 250]);
+        string hgPath = WriteSave("hg_backup_src.sav", hgSav);
+        var hgAnalysis = _saveService.LoadSave(hgPath);
+        var originalEntry = sourceProfiles.ImportSave(runProfile.Id, hgPath, hgAnalysis);
+
+        string backupPath = Path.Combine(_tempRoot, "MasterRun.pokelog");
+        sourceProfiles.ExportProfileBackup(runProfile.Id, backupPath);
+        Assert.True(File.Exists(backupPath));
+
+        // Restore into a completely fresh profile store (e.g., new machine or clean install).
+        string targetStoreDir = Path.Combine(_tempRoot, "store-target");
+        var targetProfiles = new ProfileService(targetStoreDir);
+        targetProfiles.Load();
+
+        var restored = targetProfiles.ImportProfileBackup(backupPath);
+        Assert.Equal("Master Run", restored.Name);
+        Assert.Equal(restored.Id, targetProfiles.ActiveProfile.Id);
+        Assert.Single(restored.Saves);
+        Assert.Equal("heartgold", restored.Saves[0].GameId);
+        Assert.Equal(originalEntry.Sha256, restored.Saves[0].Sha256);
+
+        string restoredSavePath = targetProfiles.GetStoredSavePath(restored.Id, restored.Saves[0]);
+        Assert.True(File.Exists(restoredSavePath));
+        var reanalyzed = _saveService.LoadSave(restoredSavePath, preferredGameId: "heartgold");
+        Assert.Equal("Ethan", reanalyzed.Snapshot.Trainer.Name);
+
+        // Restoring the same backup again disambiguates the profile name instead of colliding.
+        var restoredAgain = targetProfiles.ImportProfileBackup(backupPath);
+        Assert.Equal("Master Run (2)", restoredAgain.Name);
+        Assert.NotEqual(restored.Id, restoredAgain.Id);
+
+        // Invalid backup files fail cleanly with InvalidDataException.
+        string corruptPath = Path.Combine(_tempRoot, "not-a-backup.pokelog");
+        File.WriteAllText(corruptPath, "not a zip archive");
+        Assert.Throws<InvalidDataException>(() => targetProfiles.ImportProfileBackup(corruptPath));
+    }
+
+    [Fact]
     public void LivingDexService_AggregatesAcrossSavesWithOwnedLocationsAndShinyFlag()
     {
         // HeartGold: Chikorita (#152) in Party Lv.40 Shiny, Pikachu (#025) caught in Dex only, Bulbasaur (#001) seen only.

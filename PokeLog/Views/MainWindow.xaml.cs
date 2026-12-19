@@ -89,7 +89,12 @@ public partial class MainWindow : FluentWindow
     {
         ViewModel.IsDragOver = false;
 
-        if (ExtractFirstSupportedSaveFile(e.Data) is string savePath)
+        if (ExtractFirstFileWithExtensions(e.Data, ".pokelog") is string backupPath)
+        {
+            e.Handled = true;
+            ViewModel.ImportProfileBackupFile(backupPath);
+        }
+        else if (ExtractFirstFileWithExtensions(e.Data, ".sav", ".dsv") is string savePath)
         {
             e.Handled = true;
             ViewModel.LoadSaveFile(savePath);
@@ -97,13 +102,14 @@ public partial class MainWindow : FluentWindow
         else if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Handled = true;
-            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon .sav or .dsv file.";
+            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon .sav/.dsv save or a .pokelog profile backup.";
         }
     }
 
     private void UpdateDragState(DragEventArgs e)
     {
-        if (ExtractFirstSupportedSaveFile(e.Data) is not null || e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (ExtractFirstFileWithExtensions(e.Data, ".sav", ".dsv", ".pokelog") is not null
+            || e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
             ViewModel.IsDragOver = true;
@@ -117,7 +123,7 @@ public partial class MainWindow : FluentWindow
         e.Handled = true;
     }
 
-    private static string? ExtractFirstSupportedSaveFile(IDataObject data)
+    private static string? ExtractFirstFileWithExtensions(IDataObject data, params string[] extensions)
     {
         if (!data.GetDataPresent(DataFormats.FileDrop))
             return null;
@@ -128,10 +134,10 @@ public partial class MainWindow : FluentWindow
         foreach (string path in files)
         {
             string ext = Path.GetExtension(path);
-            if (ext.Equals(".sav", StringComparison.OrdinalIgnoreCase) ||
-                ext.Equals(".dsv", StringComparison.OrdinalIgnoreCase))
+            foreach (string candidate in extensions)
             {
-                return path;
+                if (ext.Equals(candidate, StringComparison.OrdinalIgnoreCase))
+                    return path;
             }
         }
 

@@ -23,6 +23,22 @@
                             DockPanel.Dock="Right"
                             Orientation="Horizontal">
                             <ui:Button
+                                Margin="0,0,6,0"
+                                Padding="11,7"
+                                Appearance="Secondary"
+                                Command="{Binding ExportProfileBackupCommand}"
+                                Content="Backup"
+                                Icon="{ui:SymbolIcon ArrowExportUp20}"
+                                ToolTip="Export active profile and all its saves to a portable .pokelog backup file" />
+                            <ui:Button
+                                Margin="0,0,8,0"
+                                Padding="11,7"
+                                Appearance="Secondary"
+                                Command="{Binding ImportProfileBackupCommand}"
+                                Content="Restore"
+                                Icon="{ui:SymbolIcon ArrowImport20}"
+                                ToolTip="Import a profile from a .pokelog backup file" />
+                            <ui:Button
                                 Padding="14,7"
                                 Appearance="Primary"
                                 Background="{StaticResource HeartGoldAccentBrush}"

@@ -66,3 +66,14 @@ public enum ProfileSaveState
     /// <summary>The profile stores a different save for this game (older or from another file).</summary>
     Differs = 3,
 }
+
+/// <summary>
+/// Manifest written as <c>profile.json</c> inside a portable <c>.pokelog</c> backup archive.
+/// </summary>
+public sealed class ProfileBackupManifest
+{
+    public int SchemaVersion { get; set; } = 1;
+    public DateTimeOffset ExportedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string AppVersion { get; set; } = string.Empty;
+    public required SaveProfile Profile { get; set; }
+}
