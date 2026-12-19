@@ -396,6 +396,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
@@ -427,7 +428,7 @@
                     <!--  Sprite + Status Summary  -->
                     <Border
                         Grid.Row="1"
-                        Margin="0,0,0,12"
+                        Margin="0,0,0,10"
                         Padding="12"
                         Background="{StaticResource SurfaceInsetBrush}"
                         BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -480,9 +481,22 @@
                         </StackPanel>
                     </Border>
 
+                    <!--  Bulbapedia Link  -->
+                    <ui:Button
+                        Grid.Row="2"
+                        Margin="0,0,0,12"
+                        Padding="10,7"
+                        HorizontalAlignment="Stretch"
+                        Appearance="Secondary"
+                        Command="{Binding OpenBulbapediaCommand}"
+                        Content="Open on Bulbapedia"
+                        FontSize="12"
+                        Icon="{ui:SymbolIcon Open20}"
+                        ToolTip="{Binding SelectedEntry.BulbapediaUrl}" />
+
                     <!--  Per-Save Presence List  -->
                     <ScrollViewer
-                        Grid.Row="2"
+                        Grid.Row="3"
                         HorizontalScrollBarVisibility="Disabled"
                         VerticalScrollBarVisibility="Auto">
                         <StackPanel>
