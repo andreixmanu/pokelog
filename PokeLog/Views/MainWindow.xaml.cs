@@ -82,7 +82,9 @@ public partial class MainWindow : FluentWindow
 
     private void Window_PreviewDragLeave(object sender, DragEventArgs e)
     {
-        ViewModel.IsDragOver = false;
+        Point pos = e.GetPosition(this);
+        if (pos.X <= 0 || pos.Y <= 0 || pos.X >= ActualWidth || pos.Y >= ActualHeight)
+            ViewModel.IsDragOver = false;
     }
 
     private void Window_PreviewDrop(object sender, DragEventArgs e)
