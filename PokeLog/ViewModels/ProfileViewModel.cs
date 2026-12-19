@@ -120,6 +120,8 @@ public sealed partial class ProfileViewModel : ObservableObject
     public Action<string>? CreateProfileAction { get; set; }
     public Action<string>? RenameActiveProfileAction { get; set; }
     public Action? DeleteActiveProfileAction { get; set; }
+    public Action? ExportProfileBackupAction { get; set; }
+    public Action? ImportProfileBackupAction { get; set; }
     public Action? ImportSaveAction { get; set; }
     public Action<string>? OpenGameAction { get; set; }
     public Action<string>? RefreshGameFromDiskAction { get; set; }
@@ -227,6 +229,20 @@ public sealed partial class ProfileViewModel : ObservableObject
     {
         IsEditingProfileName = false;
         DeleteActiveProfileAction?.Invoke();
+    }
+
+    [RelayCommand]
+    private void ExportProfileBackup()
+    {
+        IsEditingProfileName = false;
+        ExportProfileBackupAction?.Invoke();
+    }
+
+    [RelayCommand]
+    private void ImportProfileBackup()
+    {
+        IsEditingProfileName = false;
+        ImportProfileBackupAction?.Invoke();
     }
 
     [RelayCommand]

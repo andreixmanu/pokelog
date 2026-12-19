@@ -137,6 +137,8 @@ public sealed partial class MainViewModel : ObservableObject
         Profile.CreateProfileAction = CreateProfile;
         Profile.RenameActiveProfileAction = RenameActiveProfile;
         Profile.DeleteActiveProfileAction = DeleteActiveProfile;
+        Profile.ExportProfileBackupAction = ExportActiveProfileBackup;
+        Profile.ImportProfileBackupAction = BrowseProfileBackup;
         Profile.ImportSaveAction = BrowseSaveFile;
         Profile.OpenGameAction = OpenProfileSave;
         Profile.RefreshGameFromDiskAction = RefreshGameFromDisk;
@@ -396,6 +398,87 @@ public sealed partial class MainViewModel : ObservableObject
         {
             ErrorMessage = ex.Message;
         }
+    }
+
+    public void ExportActiveProfileBackup()
+    {
+        var activeProfile = _profileService.ActiveProfile;
+        string safeName = SanitizeFileName(activeProfile.Name);
+        var dialog = new SaveFileDialog
+        {
+            Title = $"Backup Profile \"{activeProfile.Name}\"",
+            Filter = "PokéLog Profile Backup (*.pkl)|*.pkl|All Files (*.*)|*.*",
+            DefaultExt = ProfileService.BackupFileExtension,
+            AddExtension = true,
+            FileName = $"{safeName}-{DateTime.Now:yyyy-MM-dd}{ProfileService.BackupFileExtension}",
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            ErrorMessage = null;
+            _profileService.ExportProfileBackup(activeProfile.Id, dialog.FileName);
+            int count = activeProfile.Saves.Count;
+            string savesLabel = count == 1 ? "1 save" : $"{count} saves";
+            StatusMessage = $"Backed up \"{activeProfile.Name}\" ({savesLabel}) to {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to back up profile: {ex.Message}";
+        }
+    }
+
+    public void BrowseProfileBackup()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Restore PokéLog Profile Backup",
+            Filter = "PokéLog Profile Backup (*.pkl;*.zip)|*.pkl;*.zip|All Files (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false,
+        };
+
+        if (dialog.ShowDialog() == true)
+            ImportProfileBackupFile(dialog.FileName);
+    }
+
+    public void ImportProfileBackupFile(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+            return;
+
+        try
+        {
+            ErrorMessage = null;
+            StatusMessage = null;
+            ClearPendingOverwrite();
+
+            var imported = _profileService.ImportProfileBackup(filePath);
+            ReloadActiveProfileAnalyses();
+
+            if (HasSave)
+                CloseSave();
+            else
+                NavigationRequested?.Invoke(this, MainNavTarget.Profile);
+
+            int count = imported.Saves.Count;
+            string savesLabel = count == 1 ? "1 save" : $"{count} saves";
+            StatusMessage = $"Restored profile \"{imported.Name}\" ({savesLabel}).";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to restore profile backup: {ex.Message}";
+        }
+    }
+
+    private static string SanitizeFileName(string name)
+    {
+        char[] invalid = Path.GetInvalidFileNameChars();
+        string cleaned = new(name.Select(c => invalid.Contains(c) ? '_' : c).ToArray());
+        cleaned = cleaned.Trim().Trim('.');
+        return string.IsNullOrWhiteSpace(cleaned) ? "PokeLog-Profile" : cleaned;
     }
 
     public void OpenProfileSave(string gameId)
