@@ -115,7 +115,7 @@
                             <Label
                                 FontAttributes="Bold"
                                 FontSize="11"
-                                Text="SUPPORTED GENERATIONS (I–VI · 22 GAMES)"
+                                Text="SUPPORTED GENERATIONS (I–VI · 24 GAMES)"
                                 TextColor="{StaticResource TextSecondaryColor}" />
                             <FlexLayout
                                 AlignItems="Center"
@@ -143,6 +143,8 @@
                                 <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/white2.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
                                 <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/x.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
                                 <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/y.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
+                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/omegaruby.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
+                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/alphasapphire.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
                             </FlexLayout>
                         </VerticalStackLayout>
                     </Border>

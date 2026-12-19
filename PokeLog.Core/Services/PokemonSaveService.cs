@@ -38,6 +38,8 @@ public sealed class PokemonSaveService
         "white2",
         "x",
         "y",
+        "omegaruby",
+        "alphasapphire",
     ];
 
     private static readonly BadgeDefinition[] FallbackHgssBadges =
@@ -168,6 +170,7 @@ public sealed class PokemonSaveService
         SAV5BW bw => ResolvePairedVersion(bw, filePath, GameVersion.B, GameVersion.W, "black", "white", "white"),
         SAV5B2W2 b2w2 => ResolvePairedVersion(b2w2, filePath, GameVersion.B2, GameVersion.W2, "black2", "white2", "white"),
         SAV6XY xy => xy.Version == GameVersion.Y ? "y" : "x",
+        SAV6AO ao => ao.Version == GameVersion.AS ? "alphasapphire" : "omegaruby",
         _ => null,
     };
 
@@ -353,6 +356,8 @@ public sealed class PokemonSaveService
 
             SAV6XY xy => BuildXyHighlights(xy),
 
+            SAV6AO ao => BuildOrasHighlights(ao),
+
             SAV5B2W2 b2w2 => BuildB2W2Highlights(b2w2, towerBest),
 
             SAV5BW bw => BuildBwHighlights(bw, singlesMax, doublesMax, towerBest),
@@ -517,6 +522,29 @@ public sealed class PokemonSaveService
                 "Sparkle20"));
     }
 
+    private static (HighlightStatInfo, HighlightStatInfo) BuildOrasHighlights(SAV6AO ao)
+    {
+        int best = CompletionEvaluator.ReadMaisonBestSuperStreak(ao);
+        int flags = Math.Max(0, ao.Records.GetRecord(80));
+        return (
+            new HighlightStatInfo(
+                "Battle Maison",
+                $"{best} / 50",
+                "Battle Maison Best Super Streak across all 5 modes (50 for Gold Trainer Card)",
+                Math.Min(best, 50),
+                50,
+                best >= 50 ? "Chatelaine Beaten" : best > 0 ? "In Progress" : "Not Started",
+                "Trophy20"),
+            new HighlightStatInfo(
+                "Secret Base",
+                $"{flags:N0} / 1,000",
+                "Super-Secret Base flags collected (1,000 for Platinum Rank & Garchompite)",
+                Math.Min(flags, 1000),
+                1000,
+                CompletionEvaluator.GetSecretBaseRankName(flags),
+                "Flag20"));
+    }
+
     private static (HighlightStatInfo, HighlightStatInfo) BuildB2W2Highlights(SAV5B2W2 b2w2, int towerBest)
     {
         int medals = CompletionEvaluator.CountB2W2Medals(b2w2);
@@ -665,6 +693,8 @@ public sealed class PokemonSaveService
             "white2" => "White 2",
             "x" => "X",
             "y" => "Y",
+            "omegaruby" => "Omega Ruby",
+            "alphasapphire" => "Alpha Sapphire",
             _ => manifest.Title,
         };
 
@@ -698,6 +728,7 @@ public sealed class PokemonSaveService
         bool hasNationalDex = sav switch
         {
             SAV6XY xy => xy.Zukan.IsNationalDexUnlocked,
+            SAV6AO ao => ao.Zukan.IsNationalDexUnlocked,
             SAV5 sav5 => sav5.Zukan.IsNationalDexUnlocked,
             SAV4 sav4 => sav4.NationalDex,
             SAV3 sav3 => sav3.NationalDex,
@@ -709,6 +740,7 @@ public sealed class PokemonSaveService
         bool isGameClear = sav switch
         {
             SAV6XY xy => xy.EventWork.GetEventFlag(2640) || xy.SecondsToFame > 0,
+            SAV6AO ao => ao.EventWork.GetEventFlag(2720) || ao.SecondsToFame > 0,
             SAV5 sav5 => sav5.EventWork.GetEventFlag(2400) || sav5.AdventureInfo.SecondsToFame > 0,
             SAV4 sav4 => sav4.GameClear,
             SAV3 sav3 => sav3.GetRecord((int)RecID3RuSa.ENTERED_HOF) > 0,
@@ -761,6 +793,7 @@ public sealed class PokemonSaveService
         int regionalCaught = 0;
         int regionalSeen = 0;
         int johto256Caught = 0;
+        int hoenn210Caught = 0;
 
         for (ushort species = 1; species <= maxSpecies; species++)
         {
@@ -776,6 +809,7 @@ public sealed class PokemonSaveService
                 if (!isMythical) officialNationalCaught++;
                 if (isRegional && !isMythical) regionalCaught++;
                 if (isJohto) johto256Caught++;
+                if (isRegional && species != 385) hoenn210Caught++;
             }
 
             if (seen)
@@ -804,10 +838,12 @@ public sealed class PokemonSaveService
             });
         }
 
-        // For HG/SS Johto (256), RegionalCaught includes Mew/Celebi; otherwise non-mythical count.
+        // For HG/SS Johto (256), include Mew/Celebi; for ORAS Hoenn (210), include Deoxys (#386) and exclude only Jirachi (#385).
         int regionalCaughtDisplay = manifest.RegionalDexName == "Johto" && manifest.RegionalDexTarget == 256
             ? johto256Caught
-            : regionalCaught;
+            : manifest.RegionalDexName == "Hoenn" && manifest.RegionalDexTarget == 210
+                ? hoenn210Caught
+                : regionalCaught;
 
         return new PokedexProgress
         {

@@ -434,6 +434,10 @@ public sealed class GameIdToAmbientGlowConverter : IValueConverter
         "platinum" => Color.FromRgb(0xB8, 0xC4, 0xD0),
         "black" or "black2" => Color.FromRgb(0x8B, 0x94, 0x9E),
         "white" or "white2" => Color.FromRgb(0xD0, 0xD7, 0xDE),
+        "x" => Color.FromRgb(0x3B, 0x82, 0xF6),
+        "y" => Color.FromRgb(0xE0, 0x52, 0x52),
+        "omegaruby" => Color.FromRgb(0xDC, 0x3C, 0x3C),
+        "alphasapphire" => Color.FromRgb(0x3A, 0x8F, 0xE6),
         _ => Color.FromRgb(0xF5, 0xB0, 0x41),
     };
 }

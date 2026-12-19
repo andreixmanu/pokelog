@@ -479,7 +479,7 @@
                         FontFamily="{StaticResource MonoFontFamily}"
                         FontSize="12"
                         Foreground="{StaticResource HeartGoldAccentBrush}"
-                        Text="Gen I–VI · .sav · .dsv · main · Up to 22 games per profile" />
+                        Text="Gen I–VI · .sav · .dsv · main · Up to 24 games per profile" />
 
                     <Border
                         Margin="0,0,0,18"
@@ -516,8 +516,12 @@
                                 <Image Height="20" Margin="6,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white.png" ToolTip="Pokémon White" />
                                 <Image Height="20" Margin="6,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/black2.png" ToolTip="Pokémon Black 2" />
                                 <Image Height="20" Margin="6,3" Opacity="0.92" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/white2.png" ToolTip="Pokémon White 2" />
+                            </StackPanel>
+                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
                                 <Image Height="20" Margin="6,3" Opacity="0.95" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/x.png" ToolTip="Pokémon X" />
                                 <Image Height="20" Margin="6,3" Opacity="0.95" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/y.png" ToolTip="Pokémon Y" />
+                                <Image Height="20" Margin="6,3" Opacity="0.95" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/omegaruby.png" ToolTip="Pokémon Omega Ruby" />
+                                <Image Height="20" Margin="6,3" Opacity="0.95" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/Sprites/logos/alphasapphire.png" ToolTip="Pokémon Alpha Sapphire" />
                             </StackPanel>
                         </StackPanel>
                     </Border>

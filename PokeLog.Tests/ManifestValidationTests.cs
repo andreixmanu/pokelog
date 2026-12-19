@@ -89,6 +89,8 @@ public sealed class ManifestValidationTests
     [InlineData("white2", 5, 649, 5, 8)]
     [InlineData("x", 6, 721, 3, 8)]
     [InlineData("y", 6, 721, 3, 8)]
+    [InlineData("omegaruby", 6, 721, 3, 8)]
+    [InlineData("alphasapphire", 6, 721, 3, 8)]
     public void AllManifests_Load_AndHaveValidStructureAndSprites(
         string gameId,
         int expectedGen,
@@ -168,6 +170,8 @@ public sealed class ManifestValidationTests
     [InlineData("white2")]
     [InlineData("x")]
     [InlineData("y")]
+    [InlineData("omegaruby")]
+    [InlineData("alphasapphire")]
     public void EmbeddedManifestResources_ArePresentForAllSupportedGames(string gameId)
     {
         using var stream = typeof(PokemonSaveService).Assembly

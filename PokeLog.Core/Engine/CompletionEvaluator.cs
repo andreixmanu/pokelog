@@ -96,12 +96,21 @@ public sealed class CompletionEvaluator
             ? xy.GetCaught(species) || (species <= 649 && xy.Zukan.GetForeignFlag(species))
             : sav.GetCaught(species);
 
-    public static int ReadMaisonBestSuperStreak(SAV6XY xy)
+    public static int ReadMaisonBestSuperStreak(SaveFile sav)
     {
+        MaisonBlock? maison = sav switch
+        {
+            SAV6XY xy => xy.Maison,
+            SAV6AO ao => ao.Maison,
+            _ => null,
+        };
+        if (maison is null)
+            return 0;
+
         int best = 0;
         for (int i = 0; i < 5; i++)
         {
-            int streak = xy.Maison.GetMaisonStat((BattleStyle6)i, streak: true, super: true);
+            int streak = maison.GetMaisonStat((BattleStyle6)i, streak: true, super: true);
             if (streak > best)
                 best = streak;
         }
@@ -119,6 +128,16 @@ public sealed class CompletionEvaluator
         >= 5 => "Grand Duke / Grand Duchess",
     };
 
+    public static string GetSecretBaseRankName(int flags) => flags switch
+    {
+        >= 1000 => "Platinum Rank",
+        >= 500 => "Gold Rank",
+        >= 100 => "Silver Rank",
+        >= 30 => "Bronze Rank",
+        > 0 => "Normal Rank",
+        _ => "Not Started",
+    };
+
     public static (int SinglesMax, int SinglesCurrent, int DoublesMax, int DoublesCurrent) ReadBattleTowerStreaks(SaveFile sav)
     {
         switch (sav)
@@ -129,6 +148,12 @@ public sealed class CompletionEvaluator
                     xy.Maison.GetMaisonStat(BattleStyle6.Single, streak: false, super: true),
                     xy.Maison.GetMaisonStat(BattleStyle6.Double, streak: true, super: true),
                     xy.Maison.GetMaisonStat(BattleStyle6.Double, streak: false, super: true));
+            case SAV6AO ao:
+                return (
+                    ao.Maison.GetMaisonStat(BattleStyle6.Single, streak: true, super: true),
+                    ao.Maison.GetMaisonStat(BattleStyle6.Single, streak: false, super: true),
+                    ao.Maison.GetMaisonStat(BattleStyle6.Double, streak: true, super: true),
+                    ao.Maison.GetMaisonStat(BattleStyle6.Double, streak: false, super: true));
             case SAV5 sav5:
                 return (
                     sav5.BattleSubway.SuperSingleRecord,
@@ -715,6 +740,7 @@ public sealed class CompletionEvaluator
                 "national_all" or "national_721" or "national_649" or "national_493" or "national_386" => true,
                 "regional" or "regional_official" or "regional_non_mythical" => ctx.RegionalSpecies.Contains(species) && !ctx.Mythicals.Contains(species),
                 "regional_all" => ctx.RegionalSpecies.Contains(species),
+                "hoenn_oras_210" => ctx.RegionalSpecies.Contains(species) && species != 385,
                 "kanto_150" => species <= 150,
                 "kanto_151" => species <= 151,
                 "johto_256" => species <= 251 || ctx.JohtoExtras.Contains(species),
@@ -980,6 +1006,39 @@ public sealed class CompletionEvaluator
             {
                 bool any = pool.Any(p => p.Pk is PK4 pk4 && pk4.RibbonAbilityGreat);
                 return new RuleEval(any, any ? 1 : 0, 1, any ? "Earned" : "Not Earned");
+            }
+
+            case "g6_contest_star":
+            {
+                bool hasStar = false;
+                string? starHolder = null;
+                var cats = new HashSet<string>();
+                foreach (var (mon, loc) in pool)
+                {
+                    if (mon is not PK6 pk6) continue;
+                    if (pk6.RibbonMasterCoolness) cats.Add("Coolness");
+                    if (pk6.RibbonMasterBeauty) cats.Add("Beauty");
+                    if (pk6.RibbonMasterCuteness) cats.Add("Cuteness");
+                    if (pk6.RibbonMasterCleverness) cats.Add("Cleverness");
+                    if (pk6.RibbonMasterToughness) cats.Add("Toughness");
+
+                    bool monAll5 = pk6.RibbonMasterCoolness && pk6.RibbonMasterBeauty && pk6.RibbonMasterCuteness
+                        && pk6.RibbonMasterCleverness && pk6.RibbonMasterToughness;
+                    if ((pk6.RibbonContestStar || monAll5) && !hasStar)
+                    {
+                        hasStar = true;
+                        starHolder = $"{GetPokemonDisplayName(ctx, pk6)} ({loc})";
+                    }
+                }
+
+                int target = rule.Target ?? 5;
+                int current = hasStar ? target : Math.Min(cats.Count, target);
+                bool done = hasStar || cats.Count >= target;
+                string display = hasStar ? "Contest Star" : FormatRatio(cats.Count, target, rule.Unit ?? "master");
+                string? note = starHolder is not null
+                    ? $"Contest Star: {starHolder}"
+                    : cats.Count > 0 ? $"Master ribbons: {string.Join(", ", cats)}" : "No Master Contest ribbons yet";
+                return new RuleEval(done, current, target, display, note);
             }
 
             default:
@@ -1820,20 +1879,28 @@ public sealed class CompletionEvaluator
 
     private static RuleEval EvalBattleMaison(EvalContext ctx, CheckRule rule)
     {
-        if (ctx.Sav is not SAV6XY xy)
+        MaisonBlock? maison = ctx.Sav switch
+        {
+            SAV6XY xy => xy.Maison,
+            SAV6AO ao => ao.Maison,
+            _ => null,
+        };
+        if (maison is null || ctx.Sav is not SAV6 sav6)
             return new RuleEval(false, 0, 1, "Unsupported");
 
-        int sSingle = xy.Maison.GetMaisonStat(BattleStyle6.Single, streak: true, super: true);
-        int sDouble = xy.Maison.GetMaisonStat(BattleStyle6.Double, streak: true, super: true);
-        int sTriple = xy.Maison.GetMaisonStat(BattleStyle6.Triple, streak: true, super: true);
-        int sRotation = xy.Maison.GetMaisonStat(BattleStyle6.Rotation, streak: true, super: true);
-        int sMulti = xy.Maison.GetMaisonStat(BattleStyle6.Multi, streak: true, super: true);
+        int sSingle = maison.GetMaisonStat(BattleStyle6.Single, streak: true, super: true);
+        int sDouble = maison.GetMaisonStat(BattleStyle6.Double, streak: true, super: true);
+        int sTriple = maison.GetMaisonStat(BattleStyle6.Triple, streak: true, super: true);
+        int sRotation = maison.GetMaisonStat(BattleStyle6.Rotation, streak: true, super: true);
+        int sMulti = maison.GetMaisonStat(BattleStyle6.Multi, streak: true, super: true);
 
-        bool tSingle = sSingle >= 50 || xy.EventWork.GetEventFlag(381);
-        bool tDouble = sDouble >= 50 || xy.EventWork.GetEventFlag(382);
-        bool tTriple = sTriple >= 50 || xy.EventWork.GetEventFlag(383);
-        bool tRotation = sRotation >= 50 || xy.EventWork.GetEventFlag(384);
-        bool tMulti = sMulti >= 50 || xy.EventWork.GetEventFlag(385);
+        // Verified PKHeX script flags: XY trophies are 381..385 (+ 771 Chatelaine); ORAS trophies are 380..384.
+        int baseFlag = ctx.Sav is SAV6AO ? 380 : 381;
+        bool tSingle = sSingle >= 50 || sav6.EventWork.GetEventFlag(baseFlag);
+        bool tDouble = sDouble >= 50 || sav6.EventWork.GetEventFlag(baseFlag + 1);
+        bool tTriple = sTriple >= 50 || sav6.EventWork.GetEventFlag(baseFlag + 2);
+        bool tRotation = sRotation >= 50 || sav6.EventWork.GetEventFlag(baseFlag + 3);
+        bool tMulti = sMulti >= 50 || sav6.EventWork.GetEventFlag(baseFlag + 4);
 
         string metric = (rule.Metric ?? "super_any_50").ToLowerInvariant();
         switch (metric)
@@ -1889,7 +1956,7 @@ public sealed class CompletionEvaluator
 
             case "super_any_streak":
             {
-                int best = ReadMaisonBestSuperStreak(xy);
+                int best = ReadMaisonBestSuperStreak(ctx.Sav);
                 int target = rule.Target ?? 100;
                 bool done = best >= target;
                 string note = $"Best Super Streak — Single:{sSingle} · Double:{sDouble} · Triple:{sTriple} · Rotation:{sRotation} · Multi:{sMulti}";
@@ -1899,9 +1966,10 @@ public sealed class CompletionEvaluator
             case "super_any_50":
             default:
             {
-                int best = ReadMaisonBestSuperStreak(xy);
+                int best = ReadMaisonBestSuperStreak(ctx.Sav);
                 int target = rule.Target ?? 50;
-                bool anyTrophy = tSingle || tDouble || tTriple || tRotation || tMulti || xy.EventWork.GetEventFlag(771);
+                bool xyChatelaine = ctx.Sav is SAV6XY && sav6.EventWork.GetEventFlag(771);
+                bool anyTrophy = tSingle || tDouble || tTriple || tRotation || tMulti || xyChatelaine;
                 bool done = best >= target || (target <= 50 && anyTrophy);
                 int cur = done ? target : Math.Min(best, target);
                 string note = $"Single:{sSingle} · Double:{sDouble} · Triple:{sTriple} · Rotation:{sRotation} · Multi:{sMulti}";
@@ -1912,10 +1980,16 @@ public sealed class CompletionEvaluator
 
     private static RuleEval EvalOPowers(EvalContext ctx, CheckRule rule)
     {
-        if (ctx.Sav is not SAV6XY xy)
+        OPower6? opower = ctx.Sav switch
+        {
+            SAV6XY xy => xy.OPower,
+            SAV6AO ao => ao.OPower,
+            _ => null,
+        };
+        if (opower is null)
             return new RuleEval(false, 0, 1, "Unsupported");
 
-        int unlocked = Gen6Lv3OPowers.Count(idx => xy.OPower.GetState(idx) == OPowerFlagState.Unlocked);
+        int unlocked = Gen6Lv3OPowers.Count(idx => opower.GetState(idx) == OPowerFlagState.Unlocked);
         int target = rule.Target ?? Gen6Lv3OPowers.Length;
         bool done = unlocked >= target;
         return new RuleEval(done, Math.Min(unlocked, target), target, FormatRatio(unlocked, target, rule.Unit ?? "O-Powers"));
@@ -1923,7 +1997,13 @@ public sealed class CompletionEvaluator
 
     private static RuleEval EvalSuperTraining(EvalContext ctx, CheckRule rule)
     {
-        if (ctx.Sav is not SAV6XY xy)
+        SuperTrainBlock? superTrain = ctx.Sav switch
+        {
+            SAV6XY xy => xy.SuperTrain,
+            SAV6AO ao => ao.SuperTrain,
+            _ => null,
+        };
+        if (superTrain is null)
             return new RuleEval(false, 0, 1, "Unsupported");
 
         string metric = (rule.Metric ?? "all_30").ToLowerInvariant();
@@ -1937,7 +2017,7 @@ public sealed class CompletionEvaluator
         int cleared = 0;
         for (int i = start; i <= end; i++)
         {
-            if (xy.SuperTrain.GetHolder1(i).Species > 0 || xy.SuperTrain.GetTime1(i) > 0f)
+            if (superTrain.GetHolder1(i).Species > 0 || superTrain.GetTime1(i) > 0f)
                 cleared++;
         }
 
@@ -1948,10 +2028,22 @@ public sealed class CompletionEvaluator
 
     private static RuleEval EvalGen6Misc(EvalContext ctx, CheckRule rule)
     {
+        string metric = (rule.Metric ?? string.Empty).ToLowerInvariant();
+
+        if (metric == "secret_base_flags")
+        {
+            if (ctx.Sav is not SAV6AO ao)
+                return new RuleEval(false, 0, 1, "Unsupported");
+
+            int flags = Math.Max(0, ao.Records.GetRecord(80));
+            int target = rule.Target ?? 1000;
+            bool done = flags >= target;
+            return new RuleEval(done, Math.Min(flags, target), target, FormatRatio(flags, target, rule.Unit ?? "flags"), GetSecretBaseRankName(flags));
+        }
+
         if (ctx.Sav is not SAV6XY xy)
             return new RuleEval(false, 0, 1, "Unsupported");
 
-        string metric = (rule.Metric ?? string.Empty).ToLowerInvariant();
         switch (metric)
         {
             case "lumiose_style":

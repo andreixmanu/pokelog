@@ -501,6 +501,154 @@ public sealed class MultiGameEvaluatorTests
     }
 
     [Fact]
+    public void ORAS_EvaluateGoldCard_HoennDex210_DeltaEpisode_Maison_SecretBase1000_Contests_And47MegaStones()
+    {
+        var or = new SAV6AO { OT = "Brendan", Version = GameVersion.OR, Badges = 0xFF, BP = 650 };
+        or.EventWork.SetEventFlag(2720, true); // Hall of Fame
+        or.EventWork.SetEventFlag(2729, true); // Delta Episode
+        or.EventWork.SetEventFlag(361, true);  // Upgraded Pokémon League Rematch
+        or.EventWork.SetEventFlag(310, true);  // Birch Johto Starter
+        or.EventWork.SetEventFlag(311, true);  // Birch Unova Starter
+        or.EventWork.SetEventFlag(349, true);  // Birch Sinnoh Starter
+        or.EventWork.SetEventFlag(119, true);  // Castform
+        or.EventWork.SetEventFlag(249, true);  // Steven's Beldum
+        or.EventWork.SetEventFlag(303, true);  // Sea Mauville Spiritomb
+        or.EventWork.SetWork(168, 1);          // Southern Island Eon Gift
+        or.EventWork.SetWork(217, 2);          // Cosplay Pikachu
+        or.EventWork.SetWork(215, 21);         // Master Contests + Lisia & Wallace
+        or.EventWork.SetWork(196, 18);         // All 6 Trick House puzzles
+        or.EventWork.SetWork(218, 7);          // Mauville Food Court all 3 courses
+        or.Zukan.IsNationalDexUnlocked = true;
+
+        // Expanded Hoenn Dex: all 210 non-Jirachi species caught (INCLUDES Deoxys #386, EXCLUDES Jirachi #385)
+        var manifest = _service.LoadManifest("omegaruby");
+        foreach (int sp in manifest.RegionalSpeciesIds.Where(s => s != 385))
+            or.Zukan.SetCaughtFlag((ushort)sp, GameVersion.OR);
+
+        // Battle Maison: Single = 200 wins, plus ORAS trophy flags 380..384 for Double..Multi
+        or.Maison.SetMaisonStat(BattleStyle6.Single, streak: true, super: true, 200);
+        for (int fid = 380; fid <= 384; fid++)
+            or.EventWork.SetEventFlag(fid, true);
+
+        // Super-Secret Base Platinum Rank (1,000 flags in record 80)
+        or.Records.SetRecord(80, 1000);
+
+        // All 30 Super Training Regimens & all 17 Lv. 3 O-Powers
+        for (int i = 2; i <= 31; i++)
+            or.SuperTrain.SetTime1(i, 10.5f);
+        or.OPower.UnlockAll();
+
+        // 46 Mega Stones + Primal Orbs in Bag, 47th Mega Stone (Swampertite #752) held by Party Contest Star Swampert
+        var bag = or.Inventory;
+        var itemPouch = bag.Pouches.First(p => p.Type == InventoryType.Items);
+        int slot = 0;
+        int[] megaStones =
+        [
+            .. Enumerable.Range(656, 30),
+            .. Enumerable.Range(752, 13),
+            .. Enumerable.Range(767, 4),
+        ];
+        foreach (int stoneId in megaStones)
+        {
+            if (stoneId == 752)
+                continue;
+            itemPouch.Items[slot++] = new InventoryItem { Index = stoneId, Count = 1 };
+        }
+        itemPouch.Items[slot++] = new InventoryItem { Index = 534, Count = 1 }; // Red Orb
+        itemPouch.Items[slot++] = new InventoryItem { Index = 535, Count = 1 }; // Blue Orb
+
+        // Dual Bikes (Mach 718 + Acro 719) & Oval/Shiny Charms
+        var keyPouch = bag.Pouches.First(p => p.Type == InventoryType.KeyItems);
+        keyPouch.Items[0] = new InventoryItem { Index = 718, Count = 1 };
+        keyPouch.Items[1] = new InventoryItem { Index = 719, Count = 1 };
+        keyPouch.Items[2] = new InventoryItem { Index = 631, Count = 1 };
+        keyPouch.Items[3] = new InventoryItem { Index = 632, Count = 1 };
+
+        // All 7 HMs (HM01..HM06 = 420..425, HM07 Dive = 737)
+        var tmPouch = bag.Pouches.First(p => p.Type == InventoryType.TMHMs);
+        int[] hmIds = [420, 421, 422, 423, 424, 425, 737];
+        for (int i = 0; i < hmIds.Length; i++)
+            tmPouch.Items[i] = new InventoryItem { Index = hmIds[i], Count = 1 };
+
+        bag.CopyTo(or);
+
+        var swampert = new PK6
+        {
+            Species = 260,
+            CurrentLevel = 70,
+            HeldItem = 752,
+            Nickname = "Swampert",
+            RibbonContestStar = true,
+        };
+        or.SetPartySlotAtIndex(swampert, 0);
+
+        // Round-trip through raw 3DS extensionless `main` bytes (483,328 bytes, BEEF magic at Length - 0x1F0)
+        byte[] mainBytes = or.Write().ToArray();
+        Assert.Equal(483_328, mainBytes.Length);
+        BinaryPrimitives.WriteUInt32LittleEndian(mainBytes.AsSpan(mainBytes.Length - 0x1F0, 4), 0x42454546u);
+        var orRes = _service.LoadSaveBytes(mainBytes, "main");
+
+        Assert.Equal("omegaruby", orRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Omega Ruby", orRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(6, orRes.Snapshot.Trainer.Generation);
+        Assert.Equal(8, orRes.Snapshot.Trainer.TotalBadgeCount);
+        Assert.Equal(721, orRes.Snapshot.Pokedex.Entries.Count);
+        Assert.Equal(210, orRes.Snapshot.Pokedex.RegionalCaught);
+        Assert.Equal(3, orRes.Report.OfficialTier.EarnedStarCount);
+        Assert.Equal(100.0, orRes.Report.OfficialTier.CompletionPercent);
+
+        // Verify Deoxys (#386) counted toward 210 Hoenn Dex while Jirachi (#385) keeps 211 incomplete
+        Assert.True(orRes.Report.ResultsById["star_hoenn_dex_210"].IsDone);
+        Assert.True(orRes.Report.ResultsById["dex_hoenn_210_seen"].IsDone);
+        Assert.False(orRes.Report.ResultsById["dex_hoenn_211"].IsDone);
+        Assert.Equal(210, orRes.Report.ResultsById["dex_hoenn_211"].Current);
+
+        Assert.True(orRes.Report.ResultsById["story_delta_episode"].IsDone);
+        Assert.True(orRes.Report.ResultsById["boss_league_rematch"].IsDone);
+        Assert.True(orRes.Report.ResultsById["gift_birch_starters_3"].IsDone);
+        Assert.True(orRes.Report.ResultsById["gift_eon_story"].IsDone);
+        Assert.True(orRes.Report.ResultsById["gift_cosplay_pikachu"].IsDone);
+        Assert.True(orRes.Report.ResultsById["gift_castform"].IsDone);
+        Assert.True(orRes.Report.ResultsById["gift_steven_beldum"].IsDone);
+        Assert.True(orRes.Report.ResultsById["static_spiritomb"].IsDone);
+        Assert.True(orRes.Report.ResultsById["legend_groudon"].IsDone);
+        Assert.True(orRes.Report.ResultsById["legend_rayquaza"].IsDone);
+        Assert.True(orRes.Report.ResultsById["legend_deoxys"].IsDone);
+        Assert.True(orRes.Report.ResultsById["maison_all_5_trophies"].IsDone);
+        Assert.True(orRes.Report.ResultsById["maison_100_streak"].IsDone);
+        Assert.True(orRes.Report.ResultsById["maison_200_streak"].IsDone);
+        Assert.True(orRes.Report.ResultsById["secret_base_platinum_1000"].IsDone);
+        Assert.True(orRes.Report.ResultsById["contest_all_5_master"].IsDone);
+        Assert.True(orRes.Report.ResultsById["contest_lisia_wallace"].IsDone);
+        Assert.True(orRes.Report.ResultsById["trick_house_all_6"].IsDone);
+        Assert.True(orRes.Report.ResultsById["mauville_food_court"].IsDone);
+        Assert.True(orRes.Report.ResultsById["super_training_base_18"].IsDone);
+        Assert.True(orRes.Report.ResultsById["super_training_secret_12"].IsDone);
+        Assert.True(orRes.Report.ResultsById["opowers_all_17_lv3"].IsDone);
+        Assert.True(orRes.Report.ResultsById["collect_mega_stones_47"].IsDone);
+        Assert.True(orRes.Report.ResultsById["collect_primal_orbs"].IsDone);
+        Assert.True(orRes.Report.ResultsById["collect_dual_bikes"].IsDone);
+        Assert.True(orRes.Report.ResultsById["collect_hms_7"].IsDone);
+        Assert.True(orRes.Report.ResultsById["collect_oval_charm"].IsDone);
+        Assert.True(orRes.Report.ResultsById["collect_shiny_charm"].IsDone);
+        Assert.True(orRes.Report.ResultsById["boss_wally_final"].IsUnverified);
+        Assert.True(orRes.Report.ResultsById["dexnav_platinum_crowns"].IsUnverified);
+        Assert.Equal("200 / 50", orRes.Snapshot.HighlightStat1Value);
+        Assert.Equal("1,000 / 1,000", orRes.Snapshot.HighlightStat2Value);
+        Assert.Equal("Platinum Rank", orRes.Snapshot.HighlightStat2Subtitle);
+
+        // Verify Pokémon Alpha Sapphire detection & Primal Kyogre (#382)
+        var alpha = new SAV6AO { OT = "May", Version = GameVersion.AS };
+        alpha.Zukan.SetCaughtFlag(382, GameVersion.AS);
+        byte[] asBytes = alpha.Write().ToArray();
+        BinaryPrimitives.WriteUInt32LittleEndian(asBytes.AsSpan(asBytes.Length - 0x1F0, 4), 0x42454546u);
+        var asRes = _service.LoadSaveBytes(asBytes, "main");
+        Assert.Equal("alphasapphire", asRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Alpha Sapphire", asRes.Snapshot.Trainer.GameVersionName);
+        Assert.True(asRes.Report.ResultsById["legend_kyogre"].IsDone);
+    }
+
+    [Fact]
     public void IncompleteGen5Save_ProducesClearDiagnosticMessage()
     {
         byte[] blank = new byte[0x80000];
