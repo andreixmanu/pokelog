@@ -97,7 +97,17 @@ public sealed partial class MainViewModel : ObservableObject
     private TierEvaluation? _activeTier;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StarRatingSubtitle))]
     private int _earnedStarCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StarRatingSubtitle))]
+    private int _maxStarCount = 5;
+
+    public string StarRatingSubtitle => $"{EarnedStarCount} / {MaxStarCount} Stars";
+
+    [ObservableProperty]
+    private string _trainerCardColorLabel = "Normal Card";
 
     [ObservableProperty]
     private string _officialModeTooltip = "Official 100% — In-game Trainer Card & League completion";
@@ -142,6 +152,8 @@ public sealed partial class MainViewModel : ObservableObject
         Profile.CreateProfileAction = CreateProfile;
         Profile.RenameActiveProfileAction = RenameActiveProfile;
         Profile.DeleteActiveProfileAction = DeleteActiveProfile;
+        Profile.ExportProfileBackupAction = () => _ = ExportActiveProfileBackupAsync();
+        Profile.ImportProfileBackupAction = () => _ = BrowseProfileBackupAsync();
         Profile.ImportSaveAction = () => _ = BrowseSaveFileAsync();
         Profile.OpenGameAction = OpenProfileSave;
         Profile.RefreshGameFromDiskAction = RefreshGameFromDisk;
@@ -356,6 +368,8 @@ public sealed partial class MainViewModel : ObservableObject
         HasSave = false;
         CanRefreshActiveSave = false;
         EarnedStarCount = 0;
+        MaxStarCount = 5;
+        TrainerCardColorLabel = "Normal Card";
         TrainerCardStarSlots.Clear();
         ClearPendingOverwrite();
         Overview.Clear();
@@ -451,6 +465,89 @@ public sealed partial class MainViewModel : ObservableObject
         {
             ErrorMessage = ex.Message;
         }
+    }
+
+    public async Task ExportActiveProfileBackupAsync()
+    {
+        if (_filePicker is null)
+            return;
+
+        var activeProfile = _profileService.ActiveProfile;
+        string safeName = SanitizeFileName(activeProfile.Name);
+        string suggested = $"{safeName}-{DateTime.Now:yyyy-MM-dd}{ProfileService.BackupFileExtension}";
+
+        try
+        {
+            string? targetPath = await _filePicker.PickBackupSavePathAsync(
+                suggested,
+                $"Backup Profile \"{activeProfile.Name}\"");
+            if (string.IsNullOrWhiteSpace(targetPath))
+                return;
+
+            ErrorMessage = null;
+            _profileService.ExportProfileBackup(activeProfile.Id, targetPath);
+            int count = activeProfile.Saves.Count;
+            string savesLabel = count == 1 ? "1 save" : $"{count} saves";
+            StatusMessage = $"Backed up \"{activeProfile.Name}\" ({savesLabel}) to {Path.GetFileName(targetPath)}.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to back up profile: {ex.Message}";
+        }
+    }
+
+    public async Task BrowseProfileBackupAsync()
+    {
+        if (_filePicker is null)
+            return;
+
+        try
+        {
+            string? path = await _filePicker.PickBackupRestorePathAsync("Restore PokéLog Profile Backup");
+            if (!string.IsNullOrWhiteSpace(path))
+                ImportProfileBackupFile(path);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to restore profile backup: {ex.Message}";
+        }
+    }
+
+    public void ImportProfileBackupFile(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+            return;
+
+        try
+        {
+            ErrorMessage = null;
+            StatusMessage = null;
+            ClearPendingOverwrite();
+
+            var imported = _profileService.ImportProfileBackup(filePath);
+            ReloadActiveProfileAnalyses();
+
+            if (HasSave)
+                CloseSave();
+            else
+                NavigationRequested?.Invoke(this, MainNavTarget.Profile);
+
+            int count = imported.Saves.Count;
+            string savesLabel = count == 1 ? "1 save" : $"{count} saves";
+            StatusMessage = $"Restored profile \"{imported.Name}\" ({savesLabel}).";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to restore profile backup: {ex.Message}";
+        }
+    }
+
+    private static string SanitizeFileName(string name)
+    {
+        char[] invalid = Path.GetInvalidFileNameChars();
+        string cleaned = new(name.Select(c => invalid.Contains(c) ? '_' : c).ToArray());
+        cleaned = cleaned.Trim().Trim('.');
+        return string.IsNullOrWhiteSpace(cleaned) ? "PokeLog-Profile" : cleaned;
     }
 
     public void OpenProfileSave(string gameId)
@@ -569,6 +666,7 @@ public sealed partial class MainViewModel : ObservableObject
         var official = analysis.Report.OfficialTier;
         var absolute = analysis.Report.AbsoluteTier;
         EarnedStarCount = official.EarnedStarCount;
+        MaxStarCount = Math.Max(1, official.TrainerCardStars.Count > 0 ? official.TrainerCardStars.Count : Trainer.MaxTrainerCardStars);
         OfficialModeTooltip = $"Official 100% — {official.TierSubtitle}";
         AbsoluteModeTooltip = $"Absolute 100% — {absolute.TierSubtitle}";
 

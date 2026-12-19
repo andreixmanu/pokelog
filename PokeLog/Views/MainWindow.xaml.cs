@@ -1,5 +1,7 @@
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using PokeLog.Desktop.Services;
 using PokeLog.ViewModels;
@@ -18,6 +20,9 @@ public partial class MainWindow : FluentWindow
     private readonly PokedexPage _pokedexPage;
     private readonly MilestonesPage _milestonesPage;
 
+    private readonly DispatcherTimer _toastTimer;
+    private int _toastGeneration;
+
     public MainWindow()
     {
         ViewModel = new MainViewModel(new WpfSaveFilePicker());
@@ -29,6 +34,16 @@ public partial class MainWindow : FluentWindow
         _pokedexPage = new PokedexPage(ViewModel.Pokedex);
         _milestonesPage = new MilestonesPage(ViewModel.Milestones);
 
+        _toastTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(3500),
+        };
+        _toastTimer.Tick += (_, _) =>
+        {
+            _toastTimer.Stop();
+            HideToast(clearStatusMessage: true);
+        };
+
         InitializeComponent();
 
         RootNavigation.SetPageProviderService(new PokeLogPageProvider(
@@ -38,6 +53,7 @@ public partial class MainWindow : FluentWindow
             _pokedexPage,
             _milestonesPage));
 
+        ViewModel.PropertyChanged += ViewModel_PropertyChanged;
         ViewModel.SaveLoaded += (_, _) => NavigateSafe(typeof(OverviewPage));
         ViewModel.NavigationRequested += (_, target) => NavigateSafe(target switch
         {
@@ -52,7 +68,86 @@ public partial class MainWindow : FluentWindow
         Loaded += (_, _) =>
         {
             NavigateSafe(ViewModel.HasSave ? typeof(OverviewPage) : typeof(ProfilePage));
+            if (ViewModel.HasStatusMessage)
+                ShowToast();
         };
+    }
+
+    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MainViewModel.StatusMessage))
+            return;
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (ViewModel.HasStatusMessage)
+                ShowToast();
+            else if (ToastHost.Visibility == Visibility.Visible)
+                HideToast(clearStatusMessage: false);
+        });
+    }
+
+    private void ToastDismiss_Click(object sender, RoutedEventArgs e)
+    {
+        _toastTimer.Stop();
+        HideToast(clearStatusMessage: true);
+    }
+
+    private void ShowToast()
+    {
+        _toastTimer.Stop();
+        _toastGeneration++;
+
+        ToastHost.Visibility = Visibility.Visible;
+
+        var fadeIn = new DoubleAnimation
+        {
+            To = 1.0,
+            Duration = TimeSpan.FromMilliseconds(180),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        };
+        var slideIn = new DoubleAnimation
+        {
+            To = 0.0,
+            Duration = TimeSpan.FromMilliseconds(180),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        };
+
+        ToastHost.BeginAnimation(OpacityProperty, fadeIn);
+        ToastTranslate.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, slideIn);
+
+        _toastTimer.Start();
+    }
+
+    private void HideToast(bool clearStatusMessage)
+    {
+        int generation = ++_toastGeneration;
+
+        var fadeOut = new DoubleAnimation
+        {
+            To = 0.0,
+            Duration = TimeSpan.FromMilliseconds(220),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
+        };
+        var slideOut = new DoubleAnimation
+        {
+            To = 6.0,
+            Duration = TimeSpan.FromMilliseconds(220),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
+        };
+
+        fadeOut.Completed += (_, _) =>
+        {
+            if (_toastGeneration != generation)
+                return;
+
+            ToastHost.Visibility = Visibility.Collapsed;
+            if (clearStatusMessage && ViewModel.HasStatusMessage)
+                ViewModel.StatusMessage = null;
+        };
+
+        ToastHost.BeginAnimation(OpacityProperty, fadeOut);
+        ToastTranslate.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, slideOut);
     }
 
     private void NavigateSafe(Type pageType)
@@ -83,14 +178,21 @@ public partial class MainWindow : FluentWindow
 
     private void Window_PreviewDragLeave(object sender, DragEventArgs e)
     {
-        ViewModel.IsDragOver = false;
+        Point pos = e.GetPosition(this);
+        if (pos.X <= 0 || pos.Y <= 0 || pos.X >= ActualWidth || pos.Y >= ActualHeight)
+            ViewModel.IsDragOver = false;
     }
 
     private void Window_PreviewDrop(object sender, DragEventArgs e)
     {
         ViewModel.IsDragOver = false;
 
-        if (ExtractFirstSupportedSaveFile(e.Data) is string savePath)
+        if (ExtractFirstFileWithExtensions(e.Data, ".pkl") is string backupPath)
+        {
+            e.Handled = true;
+            ViewModel.ImportProfileBackupFile(backupPath);
+        }
+        else if (ExtractFirstSupportedSaveFile(e.Data) is string savePath)
         {
             e.Handled = true;
             ViewModel.LoadSaveFile(savePath);
@@ -98,13 +200,15 @@ public partial class MainWindow : FluentWindow
         else if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Handled = true;
-            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon .sav or .dsv file.";
+            ViewModel.ErrorMessage = "Unsupported file extension. Please drop a Pokémon .sav, .dsv, or 3DS main save, or a .pkl profile backup.";
         }
     }
 
     private void UpdateDragState(DragEventArgs e)
     {
-        if (ExtractFirstSupportedSaveFile(e.Data) is not null || e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (ExtractFirstFileWithExtensions(e.Data, ".pkl") is not null
+            || ExtractFirstSupportedSaveFile(e.Data) is not null
+            || e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
             ViewModel.IsDragOver = true;
@@ -132,9 +236,30 @@ public partial class MainWindow : FluentWindow
             if (ext.Equals(".sav", StringComparison.OrdinalIgnoreCase)
                 || ext.Equals(".dsv", StringComparison.OrdinalIgnoreCase)
                 || Path.GetFileName(path).Equals("main", StringComparison.OrdinalIgnoreCase)
-                || (string.IsNullOrEmpty(ext) && File.Exists(path) && new FileInfo(path).Length == 415_232))
+                || (string.IsNullOrEmpty(ext) && File.Exists(path) && new FileInfo(path).Length is 415_232 or 483_328))
             {
                 return path;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? ExtractFirstFileWithExtensions(IDataObject data, params string[] extensions)
+    {
+        if (!data.GetDataPresent(DataFormats.FileDrop))
+            return null;
+
+        if (data.GetData(DataFormats.FileDrop) is not string[] files || files.Length == 0)
+            return null;
+
+        foreach (string path in files)
+        {
+            string ext = Path.GetExtension(path);
+            foreach (string candidate in extensions)
+            {
+                if (ext.Equals(candidate, StringComparison.OrdinalIgnoreCase))
+                    return path;
             }
         }
 

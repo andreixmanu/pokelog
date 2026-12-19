@@ -1,4 +1,6 @@
 using System.IO;
+using System.IO.Compression;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using PokeLog.Models;
@@ -14,7 +16,10 @@ namespace PokeLog.Services;
 public sealed class ProfileService
 {
     public const string DefaultProfileName = "Profile 1";
+    public const string BackupFileExtension = ".pkl";
     private const string StoreFileName = "profiles.json";
+    private const string BackupManifestEntryName = "profile.json";
+    private const string BackupSavesPrefix = "saves/";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -299,6 +304,221 @@ public sealed class ProfileService
         Persist();
     }
 
+    /// <summary>
+    /// Exports a profile (metadata + all stored save copies) into a single portable <c>.pkl</c> archive.
+    /// </summary>
+    public void ExportProfileBackup(string profileId, string destinationPath)
+    {
+        if (string.IsNullOrWhiteSpace(destinationPath))
+            throw new ArgumentException("Backup destination path cannot be empty.", nameof(destinationPath));
+
+        var source = GetProfile(profileId);
+        string fullDest = Path.GetFullPath(destinationPath);
+        string? parentDir = Path.GetDirectoryName(fullDest);
+        if (!string.IsNullOrWhiteSpace(parentDir))
+            Directory.CreateDirectory(parentDir);
+
+        var exportProfile = new SaveProfile
+        {
+            Id = source.Id,
+            Name = source.Name,
+            CreatedAt = source.CreatedAt,
+            Saves = [],
+        };
+
+        var filesToPack = new List<(string EntryName, string SourcePath)>();
+        foreach (var save in source.Saves)
+        {
+            string storedPath = GetStoredSavePath(profileId, save);
+            if (!File.Exists(storedPath))
+                continue;
+
+            string safeFileName = Path.GetFileName(save.StoredFileName);
+            if (string.IsNullOrWhiteSpace(safeFileName))
+                continue;
+
+            exportProfile.Saves.Add(new ProfileSaveEntry
+            {
+                GameId = save.GameId,
+                GameVersionName = save.GameVersionName,
+                Generation = save.Generation,
+                TrainerName = save.TrainerName,
+                TrainerId = save.TrainerId,
+                PlaytimeDisplay = save.PlaytimeDisplay,
+                StoredFileName = safeFileName,
+                OriginalFilePath = save.OriginalFilePath,
+                Sha256 = save.Sha256,
+                ImportedAt = save.ImportedAt,
+                UpdatedAt = save.UpdatedAt,
+                OfficialPercent = save.OfficialPercent,
+                AbsolutePercent = save.AbsolutePercent,
+            });
+
+            filesToPack.Add((BackupSavesPrefix + safeFileName, storedPath));
+        }
+
+        var manifest = new ProfileBackupManifest
+        {
+            SchemaVersion = 1,
+            ExportedAt = DateTimeOffset.UtcNow,
+            AppVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? string.Empty,
+            Profile = exportProfile,
+        };
+
+        string tempPath = fullDest + ".tmp";
+        try
+        {
+            using (var fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var archive = new ZipArchive(fs, ZipArchiveMode.Create))
+            {
+                var manifestEntry = archive.CreateEntry(BackupManifestEntryName, CompressionLevel.Optimal);
+                using (var entryStream = manifestEntry.Open())
+                {
+                    byte[] manifestBytes = System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(manifest, JsonOptions));
+                    entryStream.Write(manifestBytes, 0, manifestBytes.Length);
+                }
+
+                foreach (var (entryName, sourcePath) in filesToPack)
+                {
+                    byte[] saveBytes = PokemonSaveService.ReadAllBytesShared(sourcePath);
+                    var saveEntry = archive.CreateEntry(entryName, CompressionLevel.Optimal);
+                    using var entryStream = saveEntry.Open();
+                    entryStream.Write(saveBytes, 0, saveBytes.Length);
+                }
+            }
+
+            File.Move(tempPath, fullDest, overwrite: true);
+        }
+        catch
+        {
+            if (File.Exists(tempPath))
+            {
+                try { File.Delete(tempPath); }
+                catch { }
+            }
+
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Restores a profile from a portable <c>.pkl</c> backup archive as a new active profile.
+    /// </summary>
+    public SaveProfile ImportProfileBackup(string backupFilePath)
+    {
+        if (string.IsNullOrWhiteSpace(backupFilePath) || !File.Exists(backupFilePath))
+            throw new FileNotFoundException("The selected profile backup file does not exist.", backupFilePath);
+
+        ZipArchive archive;
+        try
+        {
+            var fs = new FileStream(backupFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false);
+        }
+        catch (InvalidDataException)
+        {
+            throw new InvalidDataException("The selected file is not a valid PokéLog profile backup (.pkl).");
+        }
+
+        using (archive)
+        {
+            var manifestEntry = archive.GetEntry(BackupManifestEntryName)
+                ?? throw new InvalidDataException("This archive is not a valid PokéLog profile backup (missing profile.json).");
+
+            ProfileBackupManifest? manifest;
+            try
+            {
+                using var reader = new StreamReader(manifestEntry.Open());
+                manifest = JsonSerializer.Deserialize<ProfileBackupManifest>(reader.ReadToEnd(), JsonOptions);
+            }
+            catch (JsonException)
+            {
+                throw new InvalidDataException("This profile backup contains a corrupted profile.json manifest.");
+            }
+
+            if (manifest?.Profile is null)
+                throw new InvalidDataException("This profile backup does not contain valid profile data.");
+
+            string newId = Guid.NewGuid().ToString("N")[..12];
+            string newDir = GetProfileDirectory(newId);
+            string restoredName = MakeUniqueProfileName(NormalizeName(manifest.Profile.Name, $"Profile {_store.Profiles.Count + 1}"));
+
+            var imported = new SaveProfile
+            {
+                Id = newId,
+                Name = restoredName,
+                CreatedAt = manifest.Profile.CreatedAt == default ? DateTimeOffset.Now : manifest.Profile.CreatedAt,
+                Saves = [],
+            };
+
+            try
+            {
+                var seenGames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var save in manifest.Profile.Saves ?? [])
+                {
+                    if (string.IsNullOrWhiteSpace(save.GameId) || string.IsNullOrWhiteSpace(save.StoredFileName))
+                        continue;
+
+                    string normalizedGameId = save.GameId.Trim().ToLowerInvariant();
+                    if (!seenGames.Add(normalizedGameId))
+                        continue;
+
+                    string safeFileName = Path.GetFileName(save.StoredFileName);
+                    if (string.IsNullOrWhiteSpace(safeFileName))
+                        continue;
+
+                    var zipSaveEntry = archive.GetEntry(BackupSavesPrefix + safeFileName)
+                        ?? archive.Entries.FirstOrDefault(e =>
+                            string.Equals(e.FullName.Replace('\\', '/'), BackupSavesPrefix + safeFileName, StringComparison.OrdinalIgnoreCase));
+                    if (zipSaveEntry is null)
+                        continue;
+
+                    using var ms = new MemoryStream();
+                    using (var zs = zipSaveEntry.Open())
+                        zs.CopyTo(ms);
+                    byte[] bytes = ms.ToArray();
+
+                    Directory.CreateDirectory(newDir);
+                    WriteAtomically(Path.Combine(newDir, safeFileName), bytes);
+
+                    imported.Saves.Add(new ProfileSaveEntry
+                    {
+                        GameId = normalizedGameId,
+                        GameVersionName = save.GameVersionName,
+                        Generation = save.Generation,
+                        TrainerName = save.TrainerName,
+                        TrainerId = save.TrainerId,
+                        PlaytimeDisplay = save.PlaytimeDisplay,
+                        StoredFileName = safeFileName,
+                        OriginalFilePath = save.OriginalFilePath,
+                        Sha256 = ComputeHash(bytes),
+                        ImportedAt = save.ImportedAt == default ? DateTimeOffset.Now : save.ImportedAt,
+                        UpdatedAt = save.UpdatedAt == default ? DateTimeOffset.Now : save.UpdatedAt,
+                        OfficialPercent = save.OfficialPercent,
+                        AbsolutePercent = save.AbsolutePercent,
+                    });
+                }
+
+                SortSaves(imported);
+                _store.Profiles.Add(imported);
+                _store.ActiveProfileId = imported.Id;
+                Persist();
+                return imported;
+            }
+            catch
+            {
+                if (Directory.Exists(newDir))
+                {
+                    try { Directory.Delete(newDir, recursive: true); }
+                    catch { }
+                }
+
+                throw;
+            }
+        }
+    }
+
     public void Persist()
     {
         Directory.CreateDirectory(_rootDirectory);
@@ -307,6 +527,25 @@ public sealed class ProfileService
     }
 
     public static string ComputeHash(byte[] data) => Convert.ToHexString(SHA256.HashData(data));
+
+    private string MakeUniqueProfileName(string baseName)
+    {
+        if (_store.Profiles.All(p => !string.Equals(p.Name, baseName, StringComparison.OrdinalIgnoreCase)))
+            return baseName;
+
+        for (int suffix = 2; suffix < 1000; suffix++)
+        {
+            string suffixText = $" ({suffix})";
+            int maxBaseLen = Math.Max(1, 40 - suffixText.Length);
+            string trimmedBase = baseName.Length > maxBaseLen ? baseName[..maxBaseLen].TrimEnd() : baseName;
+            string candidate = trimmedBase + suffixText;
+
+            if (_store.Profiles.All(p => !string.Equals(p.Name, candidate, StringComparison.OrdinalIgnoreCase)))
+                return candidate;
+        }
+
+        return NormalizeName($"{baseName} ({Guid.NewGuid().ToString("N")[..4]})", baseName);
+    }
 
     private string StorePath => Path.Combine(_rootDirectory, StoreFileName);
 

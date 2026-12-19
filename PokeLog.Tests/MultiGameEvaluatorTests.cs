@@ -486,7 +486,7 @@ public sealed class MultiGameEvaluatorTests
         Assert.True(xRes.Report.ResultsById["dex_vivillon_18"].IsDone);
         Assert.True(xRes.Report.ResultsById["collect_mega_stones_28"].IsDone);
         Assert.True(xRes.Report.ResultsById["battle_institute_master"].IsUnverified);
-        Assert.Equal("200", xRes.Snapshot.HighlightStat1Value);
+        Assert.Equal("200 / 50", xRes.Snapshot.HighlightStat1Value);
         Assert.Equal("255 / 255", xRes.Snapshot.HighlightStat2Value);
 
         // Verify Pokémon Y detection & Yveltal (#717)
@@ -498,5 +498,26 @@ public sealed class MultiGameEvaluatorTests
         Assert.Equal("y", yRes.Snapshot.Trainer.GameId);
         Assert.Equal("Y", yRes.Snapshot.Trainer.GameVersionName);
         Assert.True(yRes.Report.ResultsById["legend_yveltal"].IsDone);
+    }
+
+    [Fact]
+    public void IncompleteGen5Save_ProducesClearDiagnosticMessage()
+    {
+        byte[] blank = new byte[0x80000];
+        Array.Fill(blank, (byte)0xFF);
+
+        string? blankMessage = PokemonSaveService.TryDescribeIncompleteSave(blank);
+        Assert.NotNull(blankMessage);
+        Assert.Contains("completely blank", blankMessage, StringComparison.OrdinalIgnoreCase);
+
+        byte[] uninitializedBlack2 = new byte[0x80000];
+        Array.Fill(uninitializedBlack2, (byte)0xFF);
+        uninitializedBlack2[0x1941E] = (byte)LanguageID.Italian;
+        uninitializedBlack2[0x1941F] = (byte)GameVersion.B2;
+
+        string? b2Message = PokemonSaveService.TryDescribeIncompleteSave(uninitializedBlack2);
+        Assert.NotNull(b2Message);
+        Assert.Contains("Pokémon Black 2", b2Message);
+        Assert.Contains("empty or incomplete", b2Message, StringComparison.OrdinalIgnoreCase);
     }
 }

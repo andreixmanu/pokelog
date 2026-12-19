@@ -28,4 +28,31 @@ public sealed class WpfSaveFilePicker : ISaveFilePicker
             bytes,
             dialog.FileName));
     }
+
+    public Task<string?> PickBackupSavePathAsync(string suggestedFileName, string title)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = title,
+            Filter = "PokéLog Profile Backup (*.pkl)|*.pkl|All Files (*.*)|*.*",
+            DefaultExt = ProfileService.BackupFileExtension,
+            AddExtension = true,
+            FileName = suggestedFileName,
+        };
+
+        return Task.FromResult(dialog.ShowDialog() == true ? dialog.FileName : null);
+    }
+
+    public Task<string?> PickBackupRestorePathAsync(string title = "Restore PokéLog Profile Backup")
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = title,
+            Filter = "PokéLog Profile Backup (*.pkl;*.zip)|*.pkl;*.zip|All Files (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false,
+        };
+
+        return Task.FromResult(dialog.ShowDialog() == true ? dialog.FileName : null);
+    }
 }

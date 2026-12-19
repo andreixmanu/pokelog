@@ -19,12 +19,20 @@ public sealed class SaveSnapshot
 
     // Game-adaptive Overview highlight stats (Tiles 3 & 4)
     public string HighlightStat1Label { get; init; } = "Tower Streak";
-    public string HighlightStat1Value { get; init; } = "0";
+    public string HighlightStat1Value { get; init; } = "0 / 100";
     public string HighlightStat1Tooltip { get; init; } = string.Empty;
+    public int HighlightStat1Current { get; init; }
+    public int HighlightStat1Target { get; init; } = 100;
+    public string HighlightStat1Subtitle { get; init; } = string.Empty;
+    public string HighlightStat1Icon { get; init; } = "Trophy20";
 
     public string HighlightStat2Label { get; init; } = "Pokéathlon";
-    public string HighlightStat2Value { get; init; } = "0";
+    public string HighlightStat2Value { get; init; } = "0 / 10";
     public string HighlightStat2Tooltip { get; init; } = string.Empty;
+    public int HighlightStat2Current { get; init; }
+    public int HighlightStat2Target { get; init; } = 10;
+    public string HighlightStat2Subtitle { get; init; } = string.Empty;
+    public string HighlightStat2Icon { get; init; } = "Ribbon20";
 }
 
 /// <summary>
@@ -67,6 +75,18 @@ public sealed class TrainerProfile
     public IReadOnlyList<BadgeStatus> PrimaryBadges => Badges.Where(b => !b.IsSecondary).ToList();
     public IReadOnlyList<BadgeStatus> SecondaryBadges => Badges.Where(b => b.IsSecondary).ToList();
     public bool HasSecondaryBadges => Badges.Any(b => b.IsSecondary);
+
+    public string PrimaryRegionName => PrimaryBadges.FirstOrDefault()?.Region ?? "Badges";
+    public int PrimaryBadgeCount => PrimaryBadges.Count(b => b.IsEarned);
+    public int PrimaryBadgeMax => PrimaryBadges.Count;
+    public string PrimaryBadgeHeader => $"{PrimaryRegionName} ({PrimaryBadgeCount}/{PrimaryBadgeMax})";
+
+    public string SecondaryRegionName => SecondaryBadges.FirstOrDefault()?.Region ?? string.Empty;
+    public int SecondaryBadgeCount => SecondaryBadges.Count(b => b.IsEarned);
+    public int SecondaryBadgeMax => SecondaryBadges.Count;
+    public string SecondaryBadgeHeader => HasSecondaryBadges
+        ? $"{SecondaryRegionName} ({SecondaryBadgeCount}/{SecondaryBadgeMax})"
+        : string.Empty;
 
     public IReadOnlyList<BadgeStatus> JohtoBadges => Badges.Where(b => b.Region == "Johto").ToList();
     public IReadOnlyList<BadgeStatus> KantoBadges => Badges.Where(b => b.Region == "Kanto").ToList();
@@ -193,15 +213,31 @@ public sealed class PartyMember
         : DexNumberDisplay;
 
     public int Level { get; init; }
-    public string LevelDisplay => IsEgg ? "EGG" : $"Lv.{Level}";
+    public string LevelDisplay => IsEgg ? "EGG" : $"Lv. {Level}";
+    public string Type1 { get; init; } = "Normal";
+    public string? Type2 { get; init; }
+    public string TypeDisplay => string.IsNullOrEmpty(Type2) || Type2 == Type1 ? Type1 : $"{Type1} / {Type2}";
+    public int BallId { get; init; } = 4;
+    public string BallName { get; init; } = "Poké Ball";
+    public string BallSpriteUri => BallId == 1
+        ? "pack://application:,,,/Assets/Sprites/items/master-ball.png"
+        : "pack://application:,,,/Assets/Sprites/icons/pokeball.png";
     public bool IsShiny { get; init; }
     public bool IsEgg { get; init; }
     public bool IsPokerusActive { get; init; }
     public bool IsPokerusCured { get; init; }
+    public int HeldItemId { get; init; }
     public string HeldItemName { get; init; } = string.Empty;
     public bool HasHeldItem => !string.IsNullOrWhiteSpace(HeldItemName) && !string.Equals(HeldItemName, "No Item", StringComparison.OrdinalIgnoreCase);
+    public string HeldItemDisplay => HasHeldItem ? HeldItemName : "None";
+    public string? HeldItemSpriteUri => ResolveBundledItemSprite(HeldItemName);
+    public bool HasHeldItemSprite => HasHeldItem && !string.IsNullOrWhiteSpace(HeldItemSpriteUri);
+    public bool HasHeldItemFallbackIcon => HasHeldItem && string.IsNullOrWhiteSpace(HeldItemSpriteUri);
     public int ShinyLeafCount { get; init; }
     public bool HasLeafCrown { get; init; }
+    public IReadOnlyList<int> ShinyLeafIndicators => HasShinyLeavesOnly
+        ? Enumerable.Range(1, Math.Clamp(ShinyLeafCount, 0, 5)).ToList()
+        : [];
 
     public string IconSpriteUri => IsEgg
         ? "egg.png"
@@ -224,11 +260,28 @@ public sealed class PartyMember
     public bool HasShinyLeavesOnly => !HasLeafCrown && ShinyLeafCount > 0;
 
     public string TooltipText =>
-        $"{DisplayName} ({SpeciesName} {DexNumberDisplay}) · {LevelDisplay}" +
+        $"{DisplayName} ({SpeciesName} {DexNumberDisplay}) · {TypeDisplay} · {LevelDisplay}" +
+        $" · {BallName}" +
         (HasHeldItem ? $" · @ {HeldItemName}" : string.Empty) +
         (IsShiny ? " · Shiny" : string.Empty) +
         (IsPokerusActive ? " · Pokérus" : IsPokerusCured ? " · Pokérus (Cured)" : string.Empty) +
         (HasAnyShinyLeaves ? $" · {ShinyLeafDisplay}" : string.Empty);
+
+    private static string? ResolveBundledItemSprite(string itemName)
+    {
+        if (string.IsNullOrWhiteSpace(itemName))
+            return null;
+
+        return itemName.Trim().ToLowerInvariant() switch
+        {
+            "choice scarf" => "pack://application:,,,/Assets/Sprites/items/choice-scarf.png",
+            "gracidea" => "pack://application:,,,/Assets/Sprites/items/gracidea.png",
+            "master ball" => "pack://application:,,,/Assets/Sprites/items/master-ball.png",
+            "oran berry" => "pack://application:,,,/Assets/Sprites/items/oran-berry.png",
+            "rare candy" => "pack://application:,,,/Assets/Sprites/items/rare-candy.png",
+            _ => null,
+        };
+    }
 }
 
 /// <summary>

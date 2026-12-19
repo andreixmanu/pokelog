@@ -13,4 +13,10 @@ public sealed record PickedSaveFile(string FileName, byte[] Bytes, string? FileP
 public interface ISaveFilePicker
 {
     Task<PickedSaveFile?> PickSaveFileAsync(string title = "Open Pokémon Save File (Gen I–VI)");
+
+    Task<string?> PickBackupSavePathAsync(string suggestedFileName, string title) =>
+        Task.FromResult<string?>(null);
+
+    Task<string?> PickBackupRestorePathAsync(string title = "Restore PokéLog Profile Backup") =>
+        Task.FromResult<string?>(null);
 }

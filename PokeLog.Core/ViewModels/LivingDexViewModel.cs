@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PokeLog.Models;
@@ -123,6 +124,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
     public bool IsIconSpritesMode => !UseBattleSprites;
 
     public Action<string>? OpenSourceGameAction { get; set; }
+    public Action<string>? OpenUrlAction { get; set; }
 
     public void Load(LivingDexReport report, string profileName)
     {
@@ -196,6 +198,29 @@ public sealed partial class LivingDexViewModel : ObservableObject
     {
         if (source is not null)
             OpenSourceGameAction?.Invoke(source.GameId);
+    }
+
+    [RelayCommand]
+    private void OpenBulbapedia()
+    {
+        if (SelectedEntry is null)
+            return;
+
+        string url = SelectedEntry.BulbapediaUrl;
+        if (OpenUrlAction is not null)
+        {
+            OpenUrlAction(url);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch
+        {
+            // Ignore shell-launch failures (e.g. no default browser configured).
+        }
     }
 
     partial void OnSearchQueryChanged(string value) => RebuildRows();
