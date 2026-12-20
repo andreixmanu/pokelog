@@ -125,6 +125,19 @@ public sealed class DualScreenTests
         Assert.Equal("Anbernic RG DDS", vm.Metrics.DeviceLabel);
     }
 
+    [Fact]
+    public async Task DualScreenViewModel_NotifiesModeStatusText_WhenPreferenceChangesWithoutHost()
+    {
+        var vm = new DualScreenViewModel();
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        await vm.SetPreferenceAsync(DisplayModePreference.DualScreen);
+
+        Assert.Contains(nameof(DualScreenViewModel.ModeStatusText), changed);
+        Assert.Contains("waiting for 2nd display", vm.ModeStatusText, StringComparison.OrdinalIgnoreCase);
+    }
+
     private sealed class FakeSecondaryDisplay(ScreenPanel main, ScreenPanel second) : ISecondaryDisplay
     {
         public bool IsHardwareAvailable => true;
