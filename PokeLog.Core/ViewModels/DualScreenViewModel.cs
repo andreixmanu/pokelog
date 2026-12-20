@@ -22,6 +22,7 @@ public sealed partial class DualScreenViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsSingleScreenMode))]
     [NotifyPropertyChangedFor(nameof(IsDualScreenMode))]
     [NotifyPropertyChangedFor(nameof(ModeShortLabel))]
+    [NotifyPropertyChangedFor(nameof(ModeStatusText))]
     private DisplayModePreference _preference = DisplayModePreference.Auto;
 
     [ObservableProperty]

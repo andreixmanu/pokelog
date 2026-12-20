@@ -206,9 +206,7 @@ public partial class MainWindow : FluentWindow
 
     private void UpdateDragState(DragEventArgs e)
     {
-        if (ExtractFirstFileWithExtensions(e.Data, ".pkl") is not null
-            || ExtractFirstSupportedSaveFile(e.Data) is not null
-            || e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
             ViewModel.IsDragOver = true;

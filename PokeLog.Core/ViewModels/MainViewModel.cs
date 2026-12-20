@@ -35,6 +35,8 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly LivingDexService _livingDexService;
     private readonly ISaveFilePicker? _filePicker;
     private readonly Dictionary<string, SaveAnalysisResult> _profileAnalyses = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, bool> _diskUpdateCache = new(StringComparer.OrdinalIgnoreCase);
+    private LivingDexReport _cachedLivingDex = LivingDexReport.Empty;
 
     private SaveAnalysisResult? _currentAnalysis;
     private string? _pendingOverwritePath;
@@ -185,7 +187,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         try
         {
-            var picked = await _filePicker.PickSaveFileAsync("Open Pokémon Save File (Gen I–V)");
+            var picked = await _filePicker.PickSaveFileAsync("Open Pokémon Save File (Gen I–VI)");
             if (picked is null)
                 return;
 
@@ -378,7 +380,7 @@ public sealed partial class MainViewModel : ObservableObject
         DualScreen.SelectedDexEntry = null;
         DualScreen.SelectedMilestoneCategory = null;
         ErrorMessage = null;
-        RefreshProfilePresentation();
+        RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
         NavigationRequested?.Invoke(this, MainNavTarget.Profile);
     }
 
@@ -436,7 +438,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             ErrorMessage = null;
             _profileService.RenameProfile(_profileService.ActiveProfile.Id, name);
-            RefreshProfilePresentation();
+            RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
             StatusMessage = $"Renamed profile to \"{_profileService.ActiveProfile.Name}\".";
         }
         catch (Exception ex)
@@ -559,6 +561,7 @@ public sealed partial class MainViewModel : ObservableObject
             ClearPendingOverwrite();
 
             var activeProfile = _profileService.ActiveProfile;
+            bool loadedFresh = false;
             if (!_profileAnalyses.TryGetValue(gameId, out var analysis))
             {
                 var entry = _profileService.FindSave(activeProfile.Id, gameId);
@@ -568,11 +571,12 @@ public sealed partial class MainViewModel : ObservableObject
                 string storedPath = _profileService.GetStoredSavePath(activeProfile.Id, entry);
                 analysis = _saveService.LoadSave(storedPath, preferredGameId: entry.GameId);
                 _profileAnalyses[gameId] = analysis;
+                loadedFresh = true;
             }
 
             ApplyAnalysis(analysis);
             UpdateActiveSaveRefreshState();
-            RefreshProfilePresentation();
+            RefreshProfilePresentation(rebuildLivingDex: loadedFresh, checkDiskUpdates: false);
         }
         catch (Exception ex)
         {
@@ -646,9 +650,14 @@ public sealed partial class MainViewModel : ObservableObject
             _profileAnalyses.Remove(gameId);
 
             if (HasSave && string.Equals(Trainer?.GameId, gameId, StringComparison.OrdinalIgnoreCase))
+            {
                 CloseSave();
+                RefreshProfilePresentation(rebuildLivingDex: true, checkDiskUpdates: false);
+            }
             else
-                RefreshProfilePresentation();
+            {
+                RefreshProfilePresentation(rebuildLivingDex: true, checkDiskUpdates: false);
+            }
 
             StatusMessage = $"Removed {removedTitle} from {activeProfile.Name}.";
         }
@@ -667,6 +676,7 @@ public sealed partial class MainViewModel : ObservableObject
         var absolute = analysis.Report.AbsoluteTier;
         EarnedStarCount = official.EarnedStarCount;
         MaxStarCount = Math.Max(1, official.TrainerCardStars.Count > 0 ? official.TrainerCardStars.Count : Trainer.MaxTrainerCardStars);
+        TrainerCardColorLabel = FormatTrainerCardColorLabel(EarnedStarCount, MaxStarCount);
         OfficialModeTooltip = $"Official 100% — {official.TierSubtitle}";
         AbsoluteModeTooltip = $"Absolute 100% — {absolute.TierSubtitle}";
 
@@ -687,10 +697,38 @@ public sealed partial class MainViewModel : ObservableObject
         SaveLoaded?.Invoke(this, EventArgs.Empty);
     }
 
+    public static string FormatTrainerCardColorLabel(int earnedStars, int maxStars) => maxStars switch
+    {
+        3 => earnedStars switch
+        {
+            <= 0 => "Normal Card",
+            1 => "Bronze Card",
+            2 => "Silver Card",
+            _ => "Gold Card",
+        },
+        4 => earnedStars switch
+        {
+            <= 0 => "Normal Card",
+            1 => "Bronze Card",
+            2 => "Copper Card",
+            3 => "Silver Card",
+            _ => "Gold Card",
+        },
+        _ => earnedStars switch
+        {
+            <= 0 => "Normal Card",
+            1 => "Blue Card",
+            2 => "Bronze Card",
+            3 => "Silver Card",
+            4 => "Gold Card",
+            _ => "Black Card",
+        },
+    };
+
     partial void OnIsAbsoluteModeChanged(bool value)
     {
         ApplyActiveTier();
-        RefreshProfilePresentation();
+        RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
     }
 
     private void ApplyActiveTier()
@@ -715,6 +753,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void ReloadActiveProfileAnalyses()
     {
         _profileAnalyses.Clear();
+        _diskUpdateCache.Clear();
         var activeProfile = _profileService.ActiveProfile;
 
         foreach (var entry in activeProfile.Saves)
@@ -739,10 +778,10 @@ public sealed partial class MainViewModel : ObservableObject
             }
         }
 
-        RefreshProfilePresentation();
+        RefreshProfilePresentation(rebuildLivingDex: true, checkDiskUpdates: true);
     }
 
-    private void RefreshProfilePresentation()
+    private void RefreshProfilePresentation(bool rebuildLivingDex = true, bool checkDiskUpdates = true)
     {
         var activeProfile = _profileService.ActiveProfile;
         ActiveProfileName = activeProfile.Name;
@@ -765,7 +804,16 @@ public sealed partial class MainViewModel : ObservableObject
             double activePct = IsAbsoluteMode ? absolutePct : officialPct;
 
             bool canRefresh = !string.IsNullOrWhiteSpace(entry.OriginalFilePath) && File.Exists(entry.OriginalFilePath);
-            bool hasDiskUpdate = canRefresh && _profileService.GetSaveState(activeProfile.Id, entry.GameId, entry.OriginalFilePath!) == ProfileSaveState.Differs;
+            bool hasDiskUpdate;
+            if (checkDiskUpdates)
+            {
+                hasDiskUpdate = canRefresh && _profileService.GetSaveState(activeProfile.Id, entry.GameId, entry.OriginalFilePath!) == ProfileSaveState.Differs;
+                _diskUpdateCache[entry.GameId] = hasDiskUpdate;
+            }
+            else
+            {
+                hasDiskUpdate = canRefresh && _diskUpdateCache.TryGetValue(entry.GameId, out bool cached) && cached;
+            }
 
             string badges = analysis is not null
                 ? $"{analysis.Snapshot.Trainer.TotalBadgeCount}/{analysis.Snapshot.Trainer.MaxBadgeCount}"
@@ -798,9 +846,17 @@ public sealed partial class MainViewModel : ObservableObject
             });
         }
 
-        var livingDex = _livingDexService.BuildReport(snapshots);
-        LivingDex.Load(livingDex, activeProfile.Name);
-        Profile.Update(_profileService.Profiles, activeProfile, cards, livingDex, IsAbsoluteMode, totalMinutes);
+        if (rebuildLivingDex)
+        {
+            _cachedLivingDex = _livingDexService.BuildReport(snapshots);
+            LivingDex.Load(_cachedLivingDex, activeProfile.Name);
+        }
+        else
+        {
+            LivingDex.UpdateProfileName(activeProfile.Name);
+        }
+
+        Profile.Update(_profileService.Profiles, activeProfile, cards, _cachedLivingDex, IsAbsoluteMode, totalMinutes);
         GlobalCompletionBadge = Profile.FormattedGlobalPercent;
     }
 

@@ -220,8 +220,8 @@ public sealed class PartyMember
     public int BallId { get; init; } = 4;
     public string BallName { get; init; } = "Poké Ball";
     public string BallSpriteUri => BallId == 1
-        ? "pack://application:,,,/Assets/Sprites/items/master-ball.png"
-        : "pack://application:,,,/Assets/Sprites/icons/pokeball.png";
+        ? "items/master-ball.png"
+        : "icons/pokeball.png";
     public bool IsShiny { get; init; }
     public bool IsEgg { get; init; }
     public bool IsPokerusActive { get; init; }
@@ -274,11 +274,11 @@ public sealed class PartyMember
 
         return itemName.Trim().ToLowerInvariant() switch
         {
-            "choice scarf" => "pack://application:,,,/Assets/Sprites/items/choice-scarf.png",
-            "gracidea" => "pack://application:,,,/Assets/Sprites/items/gracidea.png",
-            "master ball" => "pack://application:,,,/Assets/Sprites/items/master-ball.png",
-            "oran berry" => "pack://application:,,,/Assets/Sprites/items/oran-berry.png",
-            "rare candy" => "pack://application:,,,/Assets/Sprites/items/rare-candy.png",
+            "choice scarf" => "items/choice-scarf.png",
+            "gracidea" => "items/gracidea.png",
+            "master ball" => "items/master-ball.png",
+            "oran berry" => "items/oran-berry.png",
+            "rare candy" => "items/rare-candy.png",
             _ => null,
         };
     }

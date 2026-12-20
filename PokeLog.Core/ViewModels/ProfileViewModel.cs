@@ -20,6 +20,7 @@ public sealed class ProfileGameCardItem
         3 => "Gen III",
         4 => "Gen IV",
         5 => "Gen V",
+        6 => "Gen VI",
         _ => $"Gen {Generation}",
     };
 
