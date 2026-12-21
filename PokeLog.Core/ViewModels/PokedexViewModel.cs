@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PokeLog.Models;
@@ -49,8 +48,11 @@ public sealed partial class PokedexViewModel : ObservableObject
     private int _officialNationalTotal = 484;
     private int _maxSpeciesId = 493;
 
-    public ObservableCollection<DexSpriteRow> Rows { get; } = [];
-    public ObservableCollection<DexTileItem> FlatItems { get; } = [];
+    [ObservableProperty]
+    private IReadOnlyList<DexSpriteRow> _rows = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<DexTileItem> _flatItems = [];
 
     [ObservableProperty]
     private string _searchQuery = string.Empty;
@@ -122,8 +124,8 @@ public sealed partial class PokedexViewModel : ObservableObject
     public void Clear()
     {
         _allEntries.Clear();
-        Rows.Clear();
-        FlatItems.Clear();
+        Rows = [];
+        FlatItems = [];
         SearchQuery = string.Empty;
         ActiveFilter = PokedexFilterMode.All;
         UseBattleSprites = false;
@@ -185,9 +187,6 @@ public sealed partial class PokedexViewModel : ObservableObject
 
     private void RebuildRows()
     {
-        Rows.Clear();
-        FlatItems.Clear();
-
         double spriteWidth = UseBattleSprites ? 80.0 : 68.0;
         double spriteHeight = UseBattleSprites ? 80.0 : 56.0;
 
@@ -203,9 +202,7 @@ public sealed partial class PokedexViewModel : ObservableObject
                     (true, false) => entry.BattleSpriteUri,
                     (true, true) => entry.BattleShinySpriteUri,
                 };
-                var tile = new DexTileItem(entry, uri, spriteWidth, spriteHeight);
-                filtered.Add(tile);
-                FlatItems.Add(tile);
+                filtered.Add(new DexTileItem(entry, uri, spriteWidth, spriteHeight));
             }
         }
 
@@ -218,12 +215,15 @@ public sealed partial class PokedexViewModel : ObservableObject
         };
         CounterDisplay = $"{FilteredCount} / {scopeTotal}";
 
+        var rows = new List<DexSpriteRow>((filtered.Count + _columnsPerRow - 1) / _columnsPerRow);
         for (int i = 0; i < filtered.Count; i += _columnsPerRow)
         {
             int sliceLen = Math.Min(_columnsPerRow, filtered.Count - i);
-            var slice = filtered.GetRange(i, sliceLen);
-            Rows.Add(new DexSpriteRow(slice, _columnsPerRow));
+            rows.Add(new DexSpriteRow(filtered.GetRange(i, sliceLen), _columnsPerRow));
         }
+
+        FlatItems = filtered;
+        Rows = rows;
     }
 
     private bool MatchesFilter(DexEntry entry)

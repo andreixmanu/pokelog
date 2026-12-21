@@ -376,6 +376,98 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Equal("https://bulbapedia.bulbagarden.net/wiki/Farfetch%27d_(Pok%C3%A9mon)", openedUrl);
     }
 
+    [Fact]
+    public void ProfileService_ImportBackup_BlocksPathTraversal_OversizedEntries_AndReleasesCorruptFile()
+    {
+        var profileRoot = Path.Combine(_tempRoot, "backup-security");
+        var profiles = new ProfileService(profileRoot);
+        profiles.Load();
+
+        // 1. Corrupt non-zip file throws InvalidDataException and releases file handle immediately.
+        string corruptPath = Path.Combine(_tempRoot, "corrupt.pkl");
+        File.WriteAllText(corruptPath, "not a zip archive");
+        Assert.Throws<InvalidDataException>(() => profiles.ImportProfileBackup(corruptPath));
+        File.Delete(corruptPath);
+        Assert.False(File.Exists(corruptPath));
+
+        // 2. Crafted archive with ".." storedFileName is ignored and writes nothing outside the profile directory.
+        string traversalPath = Path.Combine(_tempRoot, "traversal.pkl");
+        using (var zip = System.IO.Compression.ZipFile.Open(traversalPath, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            var manifestEntry = zip.CreateEntry("profile.json");
+            using (var sw = new StreamWriter(manifestEntry.Open()))
+                sw.Write("""{"schemaVersion":1,"profile":{"id":"evil","name":"Sneaky","saves":[{"gameId":"x","storedFileName":".."}]}}""");
+
+            var saveEntry = zip.CreateEntry("saves/..");
+            using var zs = saveEntry.Open();
+            zs.Write([1, 2, 3, 4]);
+        }
+
+        var restored = profiles.ImportProfileBackup(traversalPath);
+        Assert.Empty(restored.Saves);
+
+        // 3. Oversized decompressed save entry (> 4 MB) is rejected cleanly.
+        string bombPath = Path.Combine(_tempRoot, "oversized.pkl");
+        using (var zip = System.IO.Compression.ZipFile.Open(bombPath, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            var manifestEntry = zip.CreateEntry("profile.json");
+            using (var sw = new StreamWriter(manifestEntry.Open()))
+                sw.Write("""{"schemaVersion":1,"profile":{"id":"big","name":"Huge","saves":[{"gameId":"x","storedFileName":"x.sav"}]}}""");
+
+            var saveEntry = zip.CreateEntry("saves/x.sav");
+            using var zs = saveEntry.Open();
+            byte[] chunk = new byte[64 * 1024];
+            for (int i = 0; i < 66; i++) // > 4 MB
+                zs.Write(chunk, 0, chunk.Length);
+        }
+
+        Assert.Throws<InvalidDataException>(() => profiles.ImportProfileBackup(bombPath));
+    }
+
+    [Fact]
+    public void PokemonSaveService_LoadSave_RejectsOversizedFiles()
+    {
+        string hugePath = Path.Combine(_tempRoot, "huge.sav");
+        using (var fs = File.Create(hugePath))
+            fs.SetLength(PokemonSaveService.MaxSaveFileBytes + 1024);
+
+        var service = new PokemonSaveService();
+        var ex = Assert.Throws<InvalidDataException>(() => service.LoadSave(hugePath));
+        Assert.Contains("too large", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ViewModels_ReportTrainerCardColorLabel_Gen6Label_AndKalosOfficialDexStat()
+    {
+        Assert.Equal("Normal Card", MainViewModel.FormatTrainerCardColorLabel(0, 3));
+        Assert.Equal("Bronze Card", MainViewModel.FormatTrainerCardColorLabel(1, 3));
+        Assert.Equal("Silver Card", MainViewModel.FormatTrainerCardColorLabel(2, 3));
+        Assert.Equal("Gold Card", MainViewModel.FormatTrainerCardColorLabel(3, 3));
+        Assert.Equal("Black Card", MainViewModel.FormatTrainerCardColorLabel(5, 5));
+
+        var gen6Card = new ProfileGameCardItem
+        {
+            GameId = "omegaruby",
+            GameVersionName = "Omega Ruby",
+            Generation = 6,
+            TrainerName = "Brendan",
+        };
+        Assert.Equal("Gen VI", gen6Card.GenerationLabel);
+
+        var saveService = new PokemonSaveService();
+        var x = new SAV6XY { OT = "Calem", Version = GameVersion.X, Badges = 0xFF };
+        x.EventWork.SetEventFlag(2640, true);
+        x.Zukan.SetCaughtFlag(650, GameVersion.X);
+        var analysis = saveService.AnalyzeSave(x, "main");
+
+        var vm = new MainViewModel(saveService, new ProfileService(Path.Combine(_tempRoot, "gen6-vm")), new LivingDexService());
+        vm.ApplyAnalysis(analysis);
+
+        Assert.Equal("Bronze Card", vm.TrainerCardColorLabel);
+        Assert.Equal("Kalos Dex", vm.Overview.PokedexQuickLabel);
+        Assert.Equal("1 / 454", vm.Overview.PokedexQuickDisplay);
+    }
+
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
         byte[] raw = new byte[SaveUtil.SIZE_G4RAW];

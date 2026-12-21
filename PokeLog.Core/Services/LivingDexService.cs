@@ -5,7 +5,7 @@ namespace PokeLog.Services;
 
 /// <summary>
 /// Aggregates Pokédex registration and owned Party/PC specimens across every save stored in a profile
-/// into a unified #001–#649 National Living Dex report.
+/// into a unified #001–#721 National Living Dex report.
 /// </summary>
 public sealed class LivingDexService
 {

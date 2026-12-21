@@ -35,7 +35,6 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
     private readonly object _showGate = new();
 
     private PagePresentation? _presentation;
-    private ContentPage? _hostedPage;
     private DisplayWaiter? _displayWaiter;
     private bool _resumeAfterActivityPause;
 
@@ -215,7 +214,6 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
                 var presentation = new PagePresentation(activity, secondDisplay, page, _services);
                 presentation.Show();
 
-                _hostedPage = page;
                 _presentation = presentation;
                 _resumeAfterActivityPause = true;
                 IsActive = true;
@@ -251,7 +249,6 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
             }
         }
 
-        _hostedPage = null;
         IsActive = false;
     }
 

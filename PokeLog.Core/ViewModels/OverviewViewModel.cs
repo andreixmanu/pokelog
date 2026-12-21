@@ -144,10 +144,10 @@ public sealed partial class OverviewViewModel : ObservableObject
 
         int dexCurrent;
         int dexTarget;
-        bool isHoennOfficial = tier.TierId == "official_100" && snapshot.Pokedex.RegionalDexName == "Hoenn";
-        if (isHoennOfficial)
+        bool isRegionalOfficial = tier.TierId == "official_100" && snapshot.Pokedex.RegionalDexName is "Hoenn" or "Kalos";
+        if (isRegionalOfficial)
         {
-            PokedexQuickLabel = "Hoenn Dex";
+            PokedexQuickLabel = $"{snapshot.Pokedex.RegionalDexName} Dex";
             dexCurrent = snapshot.Pokedex.RegionalCaught;
             dexTarget = Math.Max(1, snapshot.Pokedex.RegionalTotal);
         }

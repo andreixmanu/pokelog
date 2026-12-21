@@ -7,7 +7,7 @@ namespace PokeLog.Engine;
 
 /// <summary>
 /// Evaluates declarative completion manifests (Data/{gameId}.json) against any supported
-/// PKHeX.Core Generation III (RS, E, FRLG) or Generation IV (DP, Pt, HGSS) SaveFile.
+/// PKHeX.Core Generation I–VI SaveFile.
 /// PKHeX.Core access is strictly encapsulated inside Engine/ and Services/.
 /// </summary>
 public sealed class CompletionEvaluator

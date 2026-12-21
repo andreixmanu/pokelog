@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -44,8 +43,11 @@ public sealed partial class LivingDexViewModel : ObservableObject
     private readonly List<LivingDexEntry> _allEntries = [];
     private int _columnsPerRow = 7;
 
-    public ObservableCollection<LivingDexRow> Rows { get; } = [];
-    public ObservableCollection<LivingDexTileItem> FlatItems { get; } = [];
+    [ObservableProperty]
+    private IReadOnlyList<LivingDexRow> _rows = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<LivingDexTileItem> _flatItems = [];
 
     [ObservableProperty]
     private string _searchQuery = string.Empty;
@@ -139,9 +141,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
         OwnedCount = report.OwnedCount;
         SaveCount = report.SaveCount;
         CaughtPercentDisplay = $"{report.CaughtPercent:F1}%";
-        ProfileSummaryLabel = report.SaveCount == 0
-            ? $"{profileName} · Import saves to track your Living Dex"
-            : $"{profileName} · Aggregated across {report.SaveCount} {(report.SaveCount == 1 ? "save" : "saves")}";
+        UpdateProfileName(profileName);
 
         if (previousSelectedId is int id)
             SelectedEntry = _allEntries.FirstOrDefault(e => e.SpeciesId == id);
@@ -149,6 +149,13 @@ public sealed partial class LivingDexViewModel : ObservableObject
             SelectedEntry = null;
 
         RebuildRows();
+    }
+
+    public void UpdateProfileName(string profileName)
+    {
+        ProfileSummaryLabel = SaveCount == 0
+            ? $"{profileName} · Import saves to track your Living Dex"
+            : $"{profileName} · Aggregated across {SaveCount} {(SaveCount == 1 ? "save" : "saves")}";
     }
 
     public void SetColumns(int columns)
@@ -233,9 +240,6 @@ public sealed partial class LivingDexViewModel : ObservableObject
 
     private void RebuildRows()
     {
-        Rows.Clear();
-        FlatItems.Clear();
-
         double spriteWidth = UseBattleSprites ? 80.0 : 68.0;
         double spriteHeight = UseBattleSprites ? 80.0 : 56.0;
 
@@ -252,9 +256,7 @@ public sealed partial class LivingDexViewModel : ObservableObject
                 (true, false) => entry.BattleSpriteUri,
                 (true, true) => entry.BattleShinySpriteUri,
             };
-            var tile = new LivingDexTileItem(entry, uri, spriteWidth, spriteHeight);
-            filtered.Add(tile);
-            FlatItems.Add(tile);
+            filtered.Add(new LivingDexTileItem(entry, uri, spriteWidth, spriteHeight));
         }
 
         int scopeTotal = ActiveFilter switch
@@ -269,11 +271,15 @@ public sealed partial class LivingDexViewModel : ObservableObject
         };
         CounterDisplay = $"{filtered.Count} / {scopeTotal}";
 
+        var rows = new List<LivingDexRow>((filtered.Count + _columnsPerRow - 1) / _columnsPerRow);
         for (int i = 0; i < filtered.Count; i += _columnsPerRow)
         {
             int sliceLen = Math.Min(_columnsPerRow, filtered.Count - i);
-            Rows.Add(new LivingDexRow(filtered.GetRange(i, sliceLen), _columnsPerRow));
+            rows.Add(new LivingDexRow(filtered.GetRange(i, sliceLen), _columnsPerRow));
         }
+
+        FlatItems = filtered;
+        Rows = rows;
     }
 
     private bool MatchesFilter(LivingDexEntry entry)

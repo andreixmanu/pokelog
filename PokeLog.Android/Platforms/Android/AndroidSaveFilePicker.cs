@@ -66,9 +66,8 @@ public sealed class AndroidSaveFilePicker : ISaveFilePicker
                 return;
             }
 
-            using var ms = new MemoryStream();
-            stream.CopyTo(ms);
-            tcs.TrySetResult(new PickedSaveFile(displayName, ms.ToArray()));
+            byte[] bytes = PokemonSaveService.ReadBoundedBytes(stream, PokemonSaveService.MaxSaveFileBytes, "save file");
+            tcs.TrySetResult(new PickedSaveFile(displayName, bytes));
         }
         catch (Exception ex)
         {

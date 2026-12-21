@@ -1045,11 +1045,32 @@ public sealed class PokemonSaveService
         return true;
     }
 
+    public const int MaxSaveFileBytes = 4 * 1024 * 1024;
+
     internal static byte[] ReadAllBytesShared(string filePath)
     {
         using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        using var ms = new MemoryStream((int)Math.Min(fs.Length, int.MaxValue));
-        fs.CopyTo(ms);
+        if (fs.Length > MaxSaveFileBytes)
+            throw new InvalidDataException($"The selected file is too large ({fs.Length / (1024 * 1024):N0} MB) to be a Gen I–VI Pokémon save file.");
+
+        return ReadBoundedBytes(fs, MaxSaveFileBytes, "save file");
+    }
+
+    public static byte[] ReadBoundedBytes(Stream stream, int maxBytes, string label = "file")
+    {
+        using var ms = new MemoryStream();
+        byte[] buffer = new byte[16 * 1024];
+        int total = 0;
+        int read;
+        while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            total += read;
+            if (total > maxBytes)
+                throw new InvalidDataException($"The selected {label} exceeds the maximum allowed size ({maxBytes / (1024 * 1024)} MB).");
+
+            ms.Write(buffer, 0, read);
+        }
+
         return ms.ToArray();
     }
 }

@@ -365,7 +365,7 @@ public sealed class ProfileService
             Profile = exportProfile,
         };
 
-        string tempPath = fullDest + ".tmp";
+        string tempPath = $"{fullDest}.{Guid.NewGuid():N}.tmp";
         try
         {
             using (var fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -401,6 +401,9 @@ public sealed class ProfileService
         }
     }
 
+    private const int MaxBackupManifestBytes = 2 * 1024 * 1024;
+    private const int MaxBackupSaveEntries = 64;
+
     /// <summary>
     /// Restores a profile from a portable <c>.pkl</c> backup archive as a new active profile.
     /// </summary>
@@ -409,11 +412,11 @@ public sealed class ProfileService
         if (string.IsNullOrWhiteSpace(backupFilePath) || !File.Exists(backupFilePath))
             throw new FileNotFoundException("The selected profile backup file does not exist.", backupFilePath);
 
+        using var fs = new FileStream(backupFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         ZipArchive archive;
         try
         {
-            var fs = new FileStream(backupFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false);
+            archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: true);
         }
         catch (InvalidDataException)
         {
@@ -428,8 +431,9 @@ public sealed class ProfileService
             ProfileBackupManifest? manifest;
             try
             {
-                using var reader = new StreamReader(manifestEntry.Open());
-                manifest = JsonSerializer.Deserialize<ProfileBackupManifest>(reader.ReadToEnd(), JsonOptions);
+                using var manifestStream = manifestEntry.Open();
+                byte[] manifestBytes = PokemonSaveService.ReadBoundedBytes(manifestStream, MaxBackupManifestBytes, "profile manifest");
+                manifest = JsonSerializer.Deserialize<ProfileBackupManifest>(manifestBytes, JsonOptions);
             }
             catch (JsonException)
             {
@@ -439,8 +443,13 @@ public sealed class ProfileService
             if (manifest?.Profile is null)
                 throw new InvalidDataException("This profile backup does not contain valid profile data.");
 
+            var sourceSaves = manifest.Profile.Saves ?? [];
+            if (sourceSaves.Count > MaxBackupSaveEntries)
+                throw new InvalidDataException($"This profile backup contains too many save entries ({sourceSaves.Count}).");
+
             string newId = Guid.NewGuid().ToString("N")[..12];
             string newDir = GetProfileDirectory(newId);
+            string newDirFull = Path.GetFullPath(newDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
             string restoredName = MakeUniqueProfileName(NormalizeName(manifest.Profile.Name, $"Profile {_store.Profiles.Count + 1}"));
 
             var imported = new SaveProfile
@@ -455,7 +464,7 @@ public sealed class ProfileService
             {
                 var seenGames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-                foreach (var save in manifest.Profile.Saves ?? [])
+                foreach (var save in sourceSaves)
                 {
                     if (string.IsNullOrWhiteSpace(save.GameId) || string.IsNullOrWhiteSpace(save.StoredFileName))
                         continue;
@@ -465,7 +474,11 @@ public sealed class ProfileService
                         continue;
 
                     string safeFileName = Path.GetFileName(save.StoredFileName);
-                    if (string.IsNullOrWhiteSpace(safeFileName))
+                    if (!IsSafePathSegment(safeFileName))
+                        continue;
+
+                    string targetPath = Path.GetFullPath(Path.Combine(newDir, safeFileName));
+                    if (!targetPath.StartsWith(newDirFull, StringComparison.OrdinalIgnoreCase))
                         continue;
 
                     var zipSaveEntry = archive.GetEntry(BackupSavesPrefix + safeFileName)
@@ -474,13 +487,12 @@ public sealed class ProfileService
                     if (zipSaveEntry is null)
                         continue;
 
-                    using var ms = new MemoryStream();
+                    byte[] bytes;
                     using (var zs = zipSaveEntry.Open())
-                        zs.CopyTo(ms);
-                    byte[] bytes = ms.ToArray();
+                        bytes = PokemonSaveService.ReadBoundedBytes(zs, PokemonSaveService.MaxSaveFileBytes, $"backup save '{safeFileName}'");
 
                     Directory.CreateDirectory(newDir);
-                    WriteAtomically(Path.Combine(newDir, safeFileName), bytes);
+                    WriteAtomically(targetPath, bytes);
 
                     imported.Saves.Add(new ProfileSaveEntry
                     {
@@ -589,9 +601,22 @@ public sealed class ProfileService
 
     private static void WriteAtomically(string path, byte[] data)
     {
-        string temp = path + ".tmp";
-        File.WriteAllBytes(temp, data);
-        File.Move(temp, path, overwrite: true);
+        string temp = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllBytes(temp, data);
+            File.Move(temp, path, overwrite: true);
+        }
+        catch
+        {
+            if (File.Exists(temp))
+            {
+                try { File.Delete(temp); }
+                catch { }
+            }
+
+            throw;
+        }
     }
 
     private static bool IsSafePathSegment(string? segment) =>
