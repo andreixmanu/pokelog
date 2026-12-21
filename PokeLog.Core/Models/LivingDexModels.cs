@@ -22,6 +22,8 @@ public sealed class OwnedPokemon
 
     /// <summary>0 = party, otherwise 1-based PC box number.</summary>
     public int Box { get; init; }
+    /// <summary>0-based slot index within the party or PC box.</summary>
+    public int Slot { get; init; }
 
     public bool IsInParty => Box == 0;
     public string LocationDisplay => IsInParty ? "Party" : $"Box {Box}";
@@ -183,6 +185,7 @@ public sealed record BoxSearchItem(
     bool IsNicknamed,
     int Level,
     int Box,
+    int Slot,
     bool IsShiny,
     bool HasPokerus,
     string HeldItem,
@@ -197,4 +200,17 @@ public sealed record BoxSearchItem(
     public string StoredInDisplay => $"{SaveGameName} · {SaveTrainerName}";
     public bool HasHeldItem => !string.IsNullOrWhiteSpace(HeldItem);
     public string MovesDisplay => Moves.Count > 0 ? string.Join(", ", Moves) : "—";
+    public string TooltipText =>
+        $"{DexNumberDisplay} {DisplayName} · Lv.{Level}" +
+        (HasHeldItem ? $" · @ {HeldItem}" : "") +
+        (IsShiny ? " · Shiny" : "") +
+        (HasPokerus ? " · Pokérus" : "") +
+        (Moves.Count > 0 ? $"\nMoves: {MovesDisplay}" : "");
+}
+
+public sealed record BoxInfo(int Index, string Name, int WallpaperId, int SlotCount);
+
+public sealed record BoxSlotView(int SlotIndex, BoxSearchItem? Pokemon)
+{
+    public bool IsOccupied => Pokemon is not null;
 }
