@@ -6,11 +6,11 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    name: Build & Publish Release
+  build-windows:
+    name: Build Windows Release Assets
     runs-on: windows-latest
 
     steps:
@@ -56,26 +56,112 @@ jobs:
             -o "release/framework-dependent"
           Compress-Archive -Path "release/framework-dependent/*" -DestinationPath "release/PokeLog-$tag-win-x64.zip" -Force
 
-          # Generate SHA256 checksums
-          $files = @(
-            "release/PokeLog.exe",
-            "release/PokeLog-$tag-win-x64.zip"
-          )
-          $lines = foreach ($f in $files) {
-            $hash = (Get-FileHash -Path $f -Algorithm SHA256).Hash.ToLowerInvariant()
-            "$hash  $(Split-Path -Leaf $f)"
-          }
-          $lines | Set-Content -Path "release/SHA256SUMS.txt" -Encoding utf8NoBOM
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-release
+          path: |
+            release/PokeLog.exe
+            release/PokeLog-${{ github.ref_name }}-win-x64.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Setup Java 17 (Android build tools)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install .NET MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Build Android APK (Release)
+        run: >
+          dotnet build PokeLog.Android/PokeLog.Android.csproj
+          --configuration Release
+          -f net10.0-android
+          -p:AndroidSdkDirectory="$ANDROID_HOME"
+
+      - name: Stage release APK
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          signed=(PokeLog.Android/bin/Release/net10.0-android/*-Signed.apk)
+          all=(PokeLog.Android/bin/Release/net10.0-android/*.apk)
+          if [ ${#signed[@]} -gt 0 ]; then
+            apk="${signed[0]}"
+          elif [ ${#all[@]} -gt 0 ]; then
+            apk="${all[0]}"
+          else
+            echo "No APK found in PokeLog.Android/bin/Release/net10.0-android/" >&2
+            ls -la PokeLog.Android/bin/Release/net10.0-android/ >&2
+            exit 1
+          fi
+          mkdir -p release
+          cp "$apk" "release/PokeLog-${TAG}-android.apk"
+
+      - name: Upload Android release artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-release
+          path: release/PokeLog-${{ github.ref_name }}-android.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs: [build-windows, build-android]
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Windows release artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: windows-release
+          path: release
+
+      - name: Download Android release artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: android-release
+          path: release
+
+      - name: Generate SHA256 checksums
+        env:
+          TAG: ${{ github.ref_name }}
+        working-directory: release
+        run: |
+          sha256sum \
+            "PokeLog.exe" \
+            "PokeLog-${TAG}-win-x64.zip" \
+            "PokeLog-${TAG}-android.apk" > SHA256SUMS.txt
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
+          TAG: ${{ github.ref_name }}
         run: |
-          $tag = "${{ github.ref_name }}"
-          gh release create "$tag" `
-            "release/PokeLog.exe" `
-            "release/PokeLog-$tag-win-x64.zip" `
-            "release/SHA256SUMS.txt" `
-            --title "PokéLog $tag" `
+          gh release create "$TAG" \
+            -R "${{ github.repository }}" \
+            "release/PokeLog.exe" \
+            "release/PokeLog-${TAG}-win-x64.zip" \
+            "release/PokeLog-${TAG}-android.apk" \
+            "release/SHA256SUMS.txt" \
+            --title "PokéLog $TAG" \
             --generate-notes
