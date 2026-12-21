@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>PokeLog</RootNamespace>
     <AssemblyName>PokeLog.Core</AssemblyName>
-    <Version>0.8.0</Version>
+    <Version>0.8.1</Version>
     <Authors>Andrei Manu</Authors>
     <Description>Cross-platform Pokémon Gen I–VI save analysis engine, completion manifests, profiles, Living Dex, and ViewModels.</Description>
   </PropertyGroup>
