@@ -47,6 +47,14 @@ public sealed class ProfileSaveEntry
     // Cached completion values (refreshed whenever the profile is analyzed).
     public double OfficialPercent { get; set; }
     public double AbsolutePercent { get; set; }
+
+    public List<SaveHistoryEntry> History { get; set; } = [];
+}
+
+public sealed class SaveHistoryEntry
+{
+    public DateTimeOffset UploadedAt { get; set; } = DateTimeOffset.Now;
+    public List<string> Changes { get; set; } = [];
 }
 
 /// <summary>

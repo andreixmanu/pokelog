@@ -256,10 +256,11 @@ public sealed partial class MainViewModel : ObservableObject
 
             if (state == ProfileSaveState.NotInProfile || (state == ProfileSaveState.Differs && overwriteIfExists))
             {
+                _profileAnalyses.TryGetValue(gameId, out var previousAnalysis);
                 if (originalFilePath is not null)
-                    _profileService.ImportSave(activeProfile.Id, originalFilePath, analysis);
+                    _profileService.ImportSave(activeProfile.Id, originalFilePath, analysis, previousAnalysis);
                 else
-                    _profileService.ImportSaveBytes(activeProfile.Id, fileName, rawBytes!, analysis, originalFilePath: null);
+                    _profileService.ImportSaveBytes(activeProfile.Id, fileName, rawBytes!, analysis, originalFilePath: null, previousAnalysis: previousAnalysis);
 
                 _profileAnalyses[gameId] = analysis;
                 StatusMessage = state == ProfileSaveState.NotInProfile
@@ -301,10 +302,11 @@ public sealed partial class MainViewModel : ObservableObject
             var activeProfile = _profileService.ActiveProfile;
             string gameId = _pendingOverwriteAnalysis.Snapshot.Trainer.GameId;
 
+            _profileAnalyses.TryGetValue(gameId, out var previousAnalysis);
             if (_pendingOverwritePath is not null)
-                _profileService.ImportSave(activeProfile.Id, _pendingOverwritePath, _pendingOverwriteAnalysis);
+                _profileService.ImportSave(activeProfile.Id, _pendingOverwritePath, _pendingOverwriteAnalysis, previousAnalysis);
             else if (_pendingOverwriteBytes is not null && _pendingOverwriteFileName is not null)
-                _profileService.ImportSaveBytes(activeProfile.Id, _pendingOverwriteFileName, _pendingOverwriteBytes, _pendingOverwriteAnalysis);
+                _profileService.ImportSaveBytes(activeProfile.Id, _pendingOverwriteFileName, _pendingOverwriteBytes, _pendingOverwriteAnalysis, previousAnalysis: previousAnalysis);
             else
                 return;
 
@@ -598,7 +600,8 @@ public sealed partial class MainViewModel : ObservableObject
             }
 
             var analysis = _saveService.LoadSave(entry.OriginalFilePath, preferredGameId: entry.GameId);
-            _profileService.ImportSave(activeProfile.Id, entry.OriginalFilePath, analysis);
+            _profileAnalyses.TryGetValue(entry.GameId, out var previousAnalysis);
+            _profileService.ImportSave(activeProfile.Id, entry.OriginalFilePath, analysis, previousAnalysis);
             _profileAnalyses[entry.GameId] = analysis;
 
             if (HasSave && string.Equals(Trainer?.GameId, entry.GameId, StringComparison.OrdinalIgnoreCase))
@@ -856,7 +859,15 @@ public sealed partial class MainViewModel : ObservableObject
             LivingDex.UpdateProfileName(activeProfile.Name);
         }
 
-        Profile.Update(_profileService.Profiles, activeProfile, cards, _cachedLivingDex, IsAbsoluteMode, totalMinutes);
+        var history = activeProfile.Saves
+            .SelectMany(e => (e.History ?? []).Select(h => new ProfileSaveHistoryItem(
+                string.IsNullOrWhiteSpace(e.GameVersionName) ? e.GameId : e.GameVersionName,
+                h.UploadedAt,
+                h.Changes is { Count: > 0 } ? h.Changes : ["Save updated"])))
+            .OrderByDescending(h => h.UploadedAt)
+            .ToList();
+
+        Profile.Update(_profileService.Profiles, activeProfile, cards, _cachedLivingDex, IsAbsoluteMode, totalMinutes, history);
         GlobalCompletionBadge = Profile.FormattedGlobalPercent;
     }
 
