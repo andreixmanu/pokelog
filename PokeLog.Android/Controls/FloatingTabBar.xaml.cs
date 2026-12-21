@@ -16,11 +16,16 @@ public partial class FloatingTabBar : ContentView
 
     private static readonly (string Route, string Description, string PathData)[] Tabs =
     [
-        ("profile", "Profile", "M12,12 C14.21,12 16,10.21 16,8 C16,5.79 14.21,4 12,4 C9.79,4 8,5.79 8,8 C8,10.21 9.79,12 12,12 Z M12,14 C9.33,14 4,15.34 4,18 L4,20 L20,20 L20,18 C20,15.34 14.67,14 12,14 Z"),
-        ("livingdex", "Living Dex", "M12,2 C6.48,2 2,6.48 2,12 C2,17.52 6.48,22 12,22 C17.52,22 22,17.52 22,12 C22,6.48 17.52,2 12,2 Z M11,19.93 C7.05,19.44 4,16.08 4,12 C4,11.38 4.08,10.79 4.21,10.21 L9,15 L9,16 C9,17.1 9.9,18 11,18 L11,19.93 Z M17.9,17.39 C17.64,16.58 16.9,16 16,16 L15,16 L15,13 C15,12.45 14.55,12 14,12 L8,12 L8,10 L10,10 C10.55,10 11,9.55 11,9 L11,7 L13,7 C14.1,7 15,6.1 15,5 L15,4.59 C17.93,5.78 20,8.65 20,12 C20,14.08 19.2,15.97 17.9,17.39 Z"),
-        ("overview", "Overview", "M10,20 L10,14 L14,14 L14,20 L19,20 L19,12 L22,12 L12,3 L2,12 L5,12 L5,20 Z"),
-        ("pokedex", "Pokédex", "M21,5 C19.89,4.65 18.67,4.5 17.5,4.5 C15.55,4.5 13.45,4.9 12,6 C10.55,4.9 8.45,4.5 6.5,4.5 C4.55,4.5 2.45,4.9 1,6 L1,20.65 C1,20.9 1.25,21.15 1.5,21.15 C1.6,21.15 1.65,21.1 1.75,21.1 C3.1,20.45 5.05,20 6.5,20 C8.45,20 10.55,20.4 12,21.5 C13.35,20.65 15.8,20 17.5,20 C19.15,20 20.85,20.3 22.25,21.05 C22.35,21.1 22.4,21.1 22.5,21.1 C22.75,21.1 23,20.85 23,20.6 L23,6 C22.4,5.55 21.75,5.25 21,5 Z M21,18.5 C19.9,18.15 18.7,18 17.5,18 C15.8,18 13.35,18.65 12,19.5 L12,8 C13.35,7.15 15.8,6.5 17.5,6.5 C18.7,6.5 19.9,6.65 21,7 L21,18.5 Z"),
-        ("milestones", "Milestones", "M19,5 L17,5 L17,3 L7,3 L7,5 L5,5 C3.9,5 3,5.9 3,7 L3,8 C3,10.55 4.92,12.63 7.39,12.94 C8.02,14.44 9.37,15.57 11,15.9 L11,19 L7,19 L7,21 L17,21 L17,19 L13,19 L13,15.9 C14.63,15.57 15.98,14.44 16.61,12.94 C19.08,12.63 21,10.55 21,8 L21,7 C21,5.9 20.1,5 19,5 Z M5,8 L5,7 L7,7 L7,10.82 C5.84,10.4 5,9.3 5,8 Z M19,8 C19,9.3 18.16,10.4 17,10.82 L17,7 L19,7 Z"),
+        // Lucide: user
+        ("profile", "Profile", "M12,3 C14.21,3 16,4.79 16,7 C16,9.21 14.21,11 12,11 C9.79,11 8,9.21 8,7 C8,4.79 9.79,3 12,3 Z M19,21 L19,19 C19,16.79 17.21,15 15,15 L9,15 C6.79,15 5,16.79 5,19 L5,21"),
+        // Lucide: globe
+        ("livingdex", "Living Dex", "M12,2 C17.52,2 22,6.48 22,12 C22,17.52 17.52,22 12,22 C6.48,22 2,17.52 2,12 C2,6.48 6.48,2 12,2 Z M2,12 L22,12 M12,2 C14.5,4.74 16,8.29 16,12 C16,15.71 14.5,19.26 12,22 C9.5,19.26 8,15.71 8,12 C8,8.29 9.5,4.74 12,2 Z"),
+        // Lucide: house
+        ("overview", "Overview", "M15,21 L15,13 C15,12.45 14.55,12 14,12 L10,12 C9.45,12 9,12.45 9,13 L9,21 M3,10 C3,9.41 3.26,8.86 3.71,8.48 L10.71,2.48 C11.45,1.84 12.55,1.84 13.29,2.48 L20.29,8.48 C20.74,8.86 21,9.41 21,10 L21,19 C21,20.1 20.1,21 19,21 L5,21 C3.9,21 3,20.1 3,19 Z"),
+        // Lucide: book-open
+        ("pokedex", "Pokédex", "M12,7 L12,21 M3,18 C2.45,18 2,17.55 2,17 L2,4 C2,3.45 2.45,3 3,3 L8,3 C10.21,3 12,4.79 12,7 C12,4.79 13.79,3 16,3 L21,3 C21.55,3 22,3.45 22,4 L22,17 C22,17.55 21.55,18 21,18 L15,18 C13.34,18 12,19.34 12,21 C12,19.34 10.66,18 9,18 Z"),
+        // Lucide: trophy
+        ("milestones", "Milestones", "M6,9 L4.5,9 C3.12,9 2,7.88 2,6.5 C2,5.12 3.12,4 4.5,4 L6,4 M18,9 L19.5,9 C20.88,9 22,7.88 22,6.5 C22,5.12 20.88,4 19.5,4 L18,4 M6,2 L18,2 L18,9 C18,12.31 15.31,15 12,15 C8.69,15 6,12.31 6,9 Z M10,14.66 L10,17 C10,17.55 9.53,17.98 9.02,18.21 C7.85,18.74 7,20.24 7,22 M14,14.66 L14,17 C14,17.55 14.47,17.98 14.98,18.21 C16.15,18.74 17,20.24 17,22 M4,22 L20,22"),
     ];
 
     private readonly List<(string Route, Border Button, PathShape Icon)> _items = [];
@@ -75,9 +80,13 @@ public partial class FloatingTabBar : ContentView
         {
             var icon = new PathShape
             {
-                WidthRequest = 22,
-                HeightRequest = 22,
-                Aspect = Stretch.Uniform,
+                WidthRequest = 24,
+                HeightRequest = 24,
+                Aspect = Stretch.None,
+                Fill = Brush.Transparent,
+                StrokeThickness = 2,
+                StrokeLineCap = PenLineCap.Round,
+                StrokeLineJoin = PenLineJoin.Round,
                 HorizontalOptions = LayoutOptions.Center,
                 VerticalOptions = LayoutOptions.Center,
                 Data = (Geometry)converter.ConvertFromInvariantString(pathData)!,
@@ -97,10 +106,13 @@ public partial class FloatingTabBar : ContentView
             var tap = new TapGestureRecognizer();
             tap.Tapped += async (_, _) =>
             {
+                if (string.Equals(route, _activeRoute, StringComparison.OrdinalIgnoreCase))
+                    return;
+
                 try
                 {
                     if (Shell.Current is not null)
-                        await Shell.Current.GoToAsync($"//{route}");
+                        await Shell.Current.GoToAsync($"//{route}", animate: false);
                 }
                 catch
                 {
@@ -124,7 +136,7 @@ public partial class FloatingTabBar : ContentView
         {
             bool active = string.Equals(route, _activeRoute, StringComparison.OrdinalIgnoreCase);
             button.BackgroundColor = active ? activeBg : Colors.Transparent;
-            icon.Fill = new SolidColorBrush(active ? activeFg : inactiveFg);
+            icon.Stroke = new SolidColorBrush(active ? activeFg : inactiveFg);
         }
     }
 
