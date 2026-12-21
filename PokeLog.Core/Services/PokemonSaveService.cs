@@ -963,6 +963,21 @@ public sealed class PokemonSaveService
 
         // Gen I/II PKMs don't store met Version, so fall back to the save's own version.
         var origin = pk.Version != GameVersion.Invalid ? pk.Version : sav.Version;
+        string metLocation = string.Empty, originGame = string.Empty, ballName = string.Empty, nature = string.Empty;
+        IReadOnlyList<string> ribbons = [];
+        if (pk.IsShiny)
+        {
+            var s = GameInfo.GetStrings("en");
+            int gv = (int)origin;
+            originGame = gv > 0 && gv < s.gamelist.Length ? s.gamelist[gv] : string.Empty;
+            metLocation = GameInfo.GetLocationName(false, pk.MetLocation, pk.Generation, pk.Generation, origin);
+            ballName = pk.Ball < s.balllist.Length ? s.balllist[pk.Ball] : string.Empty;
+            int n = (int)pk.Nature;
+            nature = n >= 0 && n < s.natures.Length ? s.natures[n] : string.Empty;
+            var rs = new RibbonStrings(s.ribbons);
+            ribbons = RibbonInfo.GetRibbonInfo(pk).Where(r => r.HasRibbon).Select(r => rs.GetName(r.Name)).Where(name => !string.IsNullOrWhiteSpace(name)).ToList();
+        }
+
         owned.Add(new OwnedPokemon
         {
             SpeciesId = pk.Species,
@@ -971,6 +986,11 @@ public sealed class PokemonSaveService
             Level = pk.CurrentLevel,
             IsShiny = pk.IsShiny,
             IsHomeOrigin = IsHomeOrigin(pk.Species, origin),
+            MetLocation = metLocation,
+            OriginGame = originGame,
+            BallName = ballName,
+            Nature = nature,
+            Ribbons = ribbons,
             Box = box,
         });
     }

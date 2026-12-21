@@ -599,6 +599,41 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Contains(originVm.SelectedCatchGuide!.ProfileGames, g => g.StartsWith("Omega Ruby"));
     }
 
+    [Fact]
+    public void ShinyShowcase_AggregatesShiniesWithMetadataAcrossSaves()
+    {
+        var hg = CreateHeartGoldSave("Ethan", badges: 0x01, caughtSpecies: [152]);
+        var shiny = new PK4
+        {
+            Species = 152,
+            Version = GameVersion.HG,
+            Ball = 4, // Poké Ball
+            MetLocation = 3001,
+            CurrentLevel = 40,
+            RibbonChampionSinnoh = true,
+            TID16 = 12345,
+            SID16 = 54321,
+        };
+        shiny.SetShiny();
+        hg.SetPartySlotAtIndex(shiny, 0);
+
+        var em = new SAV3E { OT = "May", TID16 = 22222 };
+        em.SetBoxSlotAtIndex(new PK3 { Species = 25, CurrentLevel = 12, Nickname = "PIKACHU", PID = 0x12345678 }, 0, 0);
+
+        var vm = new ShinyShowcaseViewModel();
+        vm.Load([_saveService.AnalyzeSave(hg, "heartgold", "hg.sav").Snapshot, _saveService.AnalyzeSave(em, "emerald", "em.sav").Snapshot]);
+
+        Assert.True(vm.HasShinies);
+        Assert.Single(vm.Shinies);
+        var entry = vm.Shinies[0];
+        Assert.Equal(152, entry.SpeciesId);
+        Assert.Equal(40, entry.Level);
+        Assert.Equal("HeartGold", entry.OriginGame);
+        Assert.Equal("Poké Ball", entry.BallName);
+        Assert.False(string.IsNullOrWhiteSpace(entry.Nature));
+        Assert.Single(entry.Ribbons);
+    }
+
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
         byte[] raw = new byte[SaveUtil.SIZE_G4RAW];

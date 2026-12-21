@@ -11,6 +11,11 @@ public sealed class OwnedPokemon
     public int Level { get; init; }
     public bool IsShiny { get; init; }
     public bool IsHomeOrigin { get; init; }
+    public string MetLocation { get; init; } = string.Empty;
+    public string OriginGame { get; init; } = string.Empty;
+    public string BallName { get; init; } = string.Empty;
+    public string Nature { get; init; } = string.Empty;
+    public IReadOnlyList<string> Ribbons { get; init; } = [];
 
     /// <summary>0 = party, otherwise 1-based PC box number.</summary>
     public int Box { get; init; }
@@ -141,4 +146,29 @@ public sealed record CatchGuideInfo(
     public string ProfileGamesDisplay => ProfileGames.Count > 0
         ? string.Join("\n", ProfileGames)
         : "Not obtainable in your current profile saves.";
+}
+
+public sealed record ShinyShowcaseEntry(
+    int SpeciesId,
+    string SpeciesName,
+    string Nickname,
+    bool IsNicknamed,
+    int Level,
+    int Box,
+    string SaveGameName,
+    string SaveTrainerName,
+    string OriginGame,
+    string MetLocation,
+    string BallName,
+    string Nature,
+    IReadOnlyList<string> Ribbons)
+{
+    public string DisplayName => IsNicknamed && !string.IsNullOrWhiteSpace(Nickname) ? Nickname : SpeciesName;
+    public string DexNumberDisplay => $"#{SpeciesId:D3}";
+    public string ShinySpriteUri => $"battle/shiny/{SpeciesId:D3}.png";
+    public string LocationSummary => $"{(Box == 0 ? "Party" : $"Box {Box}")} · Lv.{Level}";
+    public string StoredInDisplay => $"{SaveGameName} · {SaveTrainerName}";
+    public string OriginDisplay => string.IsNullOrWhiteSpace(OriginGame) ? "Unknown" : OriginGame;
+    public string MetLocationDisplay => string.IsNullOrWhiteSpace(MetLocation) ? "Unknown" : MetLocation;
+    public string RibbonsDisplay => Ribbons.Count > 0 ? string.Join(", ", Ribbons) : "None";
 }

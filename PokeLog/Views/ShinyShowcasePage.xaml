@@ -1,0 +1,53 @@
+<Page
+    x:Class="PokeLog.Views.ShinyShowcasePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Background="{StaticResource AppBackgroundBrush}"
+    Foreground="{StaticResource TextPrimaryBrush}">
+    <ScrollViewer Padding="12,4,16,20" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Border Margin="0,0,0,12" Padding="14,12" Style="{StaticResource ElevatedCardStyle}">
+                <DockPanel>
+                    <Image Width="20" Height="20" Margin="0,0,10,0" DockPanel.Dock="Left" RenderOptions.BitmapScalingMode="NearestNeighbor" Source="pack://application:,,,/Assets/Sprites/icons/shiny-stars.png" />
+                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Foreground="{StaticResource HeartGoldAccentBrush}" Text="{Binding SummaryText}" />
+                    <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource DisplayFontFamily}" FontSize="16" FontWeight="SemiBold" Text="Shiny Showcase" />
+                </DockPanel>
+            </Border>
+
+            <Border Padding="28" HorizontalAlignment="Center" Style="{StaticResource ElevatedCardStyle}" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                <TextBlock FontSize="13" Foreground="{StaticResource TextMutedBrush}" Text="No shiny Pokémon found in Party or PC boxes across this profile." />
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Shinies}" Visibility="{Binding HasShinies, Converter={StaticResource BoolToVis}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Width="290" Margin="0,0,12,12" Padding="14,12" Background="{StaticResource SurfaceElevatedBrush}" BorderBrush="{StaticResource PriorityHighlightBorderBrush}" BorderThickness="1.2" CornerRadius="10">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Image Width="16" Height="16" DockPanel.Dock="Right" RenderOptions.BitmapScalingMode="NearestNeighbor" Source="pack://application:,,,/Assets/Sprites/icons/shiny-stars.png" />
+                                    <TextBlock FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Text="{Binding DexNumberDisplay}" />
+                                </DockPanel>
+                                <Image Width="84" Height="84" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor" Source="{Binding ShinySpriteUri, Converter={StaticResource SpriteToImage}}" Stretch="Uniform" />
+                                <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center" FontSize="14.5" FontWeight="SemiBold" Text="{Binding DisplayName}" />
+                                <TextBlock Margin="0,2,0,8" HorizontalAlignment="Center" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource HeartGoldAccentBrush}" Text="{Binding LocationSummary}" />
+                                <Border Padding="10,8" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8">
+                                    <StackPanel>
+                                        <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"><Run Foreground="{StaticResource TextMutedBrush}" Text="Origin: " /><Run Text="{Binding OriginDisplay, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Margin="0,2,0,0" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"><Run Foreground="{StaticResource TextMutedBrush}" Text="Met: " /><Run Text="{Binding MetLocationDisplay, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Margin="0,2,0,0" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"><Run Foreground="{StaticResource TextMutedBrush}" Text="Ball: " /><Run Text="{Binding BallName, Mode=OneWay}" /><Run Foreground="{StaticResource TextMutedBrush}" Text=" · Nature: " /><Run Text="{Binding Nature, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Margin="0,2,0,0" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"><Run Foreground="{StaticResource TextMutedBrush}" Text="Ribbons: " /><Run Text="{Binding RibbonsDisplay, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Margin="0,4,0,0" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Text="{Binding StoredInDisplay}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

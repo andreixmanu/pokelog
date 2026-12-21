@@ -522,6 +522,11 @@
                     Icon="{ui:SymbolIcon Location24}"
                     TargetPageTag="origindex"
                     TargetPageType="{x:Type views:OriginDexPage}" />
+                <ui:NavigationViewItem
+                    Content="Shinies"
+                    Icon="{ui:SymbolIcon Sparkle24}"
+                    TargetPageTag="shinies"
+                    TargetPageType="{x:Type views:ShinyShowcasePage}" />
                 <ui:NavigationViewItemSeparator
                     Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}" />
                 <ui:NavigationViewItem
