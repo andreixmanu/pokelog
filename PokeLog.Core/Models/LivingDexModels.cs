@@ -10,6 +10,7 @@ public sealed class OwnedPokemon
     public bool IsNicknamed { get; init; }
     public int Level { get; init; }
     public bool IsShiny { get; init; }
+    public bool IsHomeOrigin { get; init; }
 
     /// <summary>0 = party, otherwise 1-based PC box number.</summary>
     public int Box { get; init; }
@@ -21,7 +22,8 @@ public sealed class OwnedPokemon
     public string Summary =>
         $"{LocationDisplay} · {LevelDisplay}" +
         (IsNicknamed && !string.IsNullOrWhiteSpace(Nickname) ? $" · \"{Nickname}\"" : string.Empty) +
-        (IsShiny ? " · Shiny" : string.Empty);
+        (IsShiny ? " · Shiny" : string.Empty) +
+        (IsHomeOrigin ? " · Home" : string.Empty);
 }
 
 /// <summary>
@@ -79,6 +81,8 @@ public sealed class LivingDexEntry
     public int OwnedCount => Sources.Sum(s => s.Specimens.Count);
     public bool IsOwned => OwnedCount > 0;
     public bool HasShiny => Sources.Any(s => s.HasShinySpecimen);
+    public bool HasHomeOrigin => Sources.Any(s => s.Specimens.Any(p => p.IsHomeOrigin));
+    public bool IsCaughtNonOrigin => IsCaught && !HasHomeOrigin;
     public int CaughtInSaves => Sources.Count(s => s.IsCaught);
 
     public string StatusLabel => Status switch

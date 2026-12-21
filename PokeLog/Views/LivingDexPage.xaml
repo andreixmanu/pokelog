@@ -197,6 +197,26 @@
                         Style="{StaticResource FilterPillButtonStyle}"
                         ToolTip="Physically in Party or PC Box in at least one save" />
                     <Button
+                        Background="{Binding IsFilterHomeOrigin, Converter={StaticResource PillSelectedToBg}}"
+                        BorderBrush="{Binding IsFilterHomeOrigin, Converter={StaticResource PillSelectedToBorder}}"
+                        Command="{Binding SetFilterCommand}"
+                        CommandParameter="HomeOrigin"
+                        Content="Home Origin"
+                        Foreground="{Binding IsFilterHomeOrigin, Converter={StaticResource PillSelectedToFg}}"
+                        Style="{StaticResource FilterPillButtonStyle}"
+                        ToolTip="Caught in its native generation/game (e.g. Kanto in Gen I/FRLG, Johto in Gen II/HGSS)"
+                        Visibility="{Binding IsOriginDex, Converter={StaticResource BoolToVis}}" />
+                    <Button
+                        Background="{Binding IsFilterNonOrigin, Converter={StaticResource PillSelectedToBg}}"
+                        BorderBrush="{Binding IsFilterNonOrigin, Converter={StaticResource PillSelectedToBorder}}"
+                        Command="{Binding SetFilterCommand}"
+                        CommandParameter="NonOrigin"
+                        Content="Non-Origin"
+                        Foreground="{Binding IsFilterNonOrigin, Converter={StaticResource PillSelectedToFg}}"
+                        Style="{StaticResource FilterPillButtonStyle}"
+                        ToolTip="Caught, but not in its original region/game"
+                        Visibility="{Binding IsOriginDex, Converter={StaticResource BoolToVis}}" />
+                    <Button
                         Background="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBg}}"
                         BorderBrush="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBorder}}"
                         Command="{Binding SetFilterCommand}"
@@ -354,7 +374,13 @@
                                                         RenderOptions.BitmapScalingMode="NearestNeighbor"
                                                         Source="pack://application:,,,/Assets/Sprites/icons/pokeball.png"
                                                         ToolTip="Caught"
-                                                        Visibility="{Binding Entry.IsCaught, Converter={StaticResource BoolToVis}}" />
+                                                        Visibility="{Binding ShowCaughtIcon, Converter={StaticResource BoolToVis}}" />
+                                                    <ui:SymbolIcon
+                                                        FontSize="15"
+                                                        Foreground="{StaticResource WarningAccentBrush}"
+                                                        Symbol="Warning20"
+                                                        ToolTip="Caught not in original region"
+                                                        Visibility="{Binding ShowNonOriginWarning, Converter={StaticResource BoolToVis}}" />
                                                     <ui:SymbolIcon
                                                         FontSize="15"
                                                         Foreground="{StaticResource KantoAccentBrush}"

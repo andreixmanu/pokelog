@@ -16,6 +16,7 @@ public partial class MainWindow : FluentWindow
 
     private readonly ProfilePage _profilePage;
     private readonly LivingDexPage _livingDexPage;
+    private readonly OriginDexPage _originDexPage;
     private readonly OverviewPage _overviewPage;
     private readonly PokedexPage _pokedexPage;
     private readonly MilestonesPage _milestonesPage;
@@ -30,6 +31,7 @@ public partial class MainWindow : FluentWindow
 
         _profilePage = new ProfilePage(ViewModel.Profile);
         _livingDexPage = new LivingDexPage(ViewModel.LivingDex);
+        _originDexPage = new OriginDexPage(ViewModel.OriginDex);
         _overviewPage = new OverviewPage(ViewModel.Overview);
         _pokedexPage = new PokedexPage(ViewModel.Pokedex);
         _milestonesPage = new MilestonesPage(ViewModel.Milestones);
@@ -49,6 +51,7 @@ public partial class MainWindow : FluentWindow
         RootNavigation.SetPageProviderService(new PokeLogPageProvider(
             _profilePage,
             _livingDexPage,
+            _originDexPage,
             _overviewPage,
             _pokedexPage,
             _milestonesPage));
@@ -59,6 +62,7 @@ public partial class MainWindow : FluentWindow
         {
             MainNavTarget.Profile => typeof(ProfilePage),
             MainNavTarget.LivingDex => typeof(LivingDexPage),
+            MainNavTarget.OriginDex => typeof(OriginDexPage),
             MainNavTarget.Overview => typeof(OverviewPage),
             MainNavTarget.Pokedex => typeof(PokedexPage),
             MainNavTarget.Milestones => typeof(MilestonesPage),
@@ -267,6 +271,7 @@ public partial class MainWindow : FluentWindow
     private sealed class PokeLogPageProvider(
         ProfilePage profile,
         LivingDexPage livingDex,
+        OriginDexPage originDex,
         OverviewPage overview,
         PokedexPage pokedex,
         MilestonesPage milestones) : INavigationViewPageProvider
@@ -275,6 +280,7 @@ public partial class MainWindow : FluentWindow
         {
             if (pageType == typeof(ProfilePage)) return profile;
             if (pageType == typeof(LivingDexPage)) return livingDex;
+            if (pageType == typeof(OriginDexPage)) return originDex;
             if (pageType == typeof(OverviewPage)) return overview;
             if (pageType == typeof(PokedexPage)) return pokedex;
             if (pageType == typeof(MilestonesPage)) return milestones;

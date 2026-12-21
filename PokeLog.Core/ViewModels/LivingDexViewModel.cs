@@ -10,6 +10,8 @@ public enum LivingDexFilterMode
     All,
     Caught,
     Owned,
+    HomeOrigin,
+    NonOrigin,
     SeenOnly,
     Missing,
     Gen1,
@@ -20,12 +22,20 @@ public enum LivingDexFilterMode
     Gen6,
 }
 
-public sealed class LivingDexTileItem(LivingDexEntry entry, string spriteUri, double spriteWidth, double spriteHeight)
+public sealed class LivingDexTileItem(
+    LivingDexEntry entry,
+    string spriteUri,
+    double spriteWidth,
+    double spriteHeight,
+    bool showCaughtIcon = false,
+    bool showNonOriginWarning = false)
 {
     public LivingDexEntry Entry { get; } = entry;
     public string SpriteUri { get; } = spriteUri;
     public double SpriteWidth { get; } = spriteWidth;
     public double SpriteHeight { get; } = spriteHeight;
+    public bool ShowCaughtIcon { get; } = showCaughtIcon;
+    public bool ShowNonOriginWarning { get; } = showNonOriginWarning;
 }
 
 public sealed class LivingDexRow(IReadOnlyList<LivingDexTileItem> items, int columns)
@@ -38,10 +48,12 @@ public sealed class LivingDexRow(IReadOnlyList<LivingDexTileItem> items, int col
 /// ViewModel for LivingDexPage: cross-save #001–#721 National Living Dex grid
 /// with filter pills, search, sprite toggles, and a species Details drawer.
 /// </summary>
-public sealed partial class LivingDexViewModel : ObservableObject
+public sealed partial class LivingDexViewModel(bool isOriginDex = false) : ObservableObject
 {
     private readonly List<LivingDexEntry> _allEntries = [];
     private int _columnsPerRow = 7;
+
+    public bool IsOriginDex { get; } = isOriginDex;
 
     [ObservableProperty]
     private IReadOnlyList<LivingDexRow> _rows = [];
@@ -56,6 +68,8 @@ public sealed partial class LivingDexViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsFilterAll))]
     [NotifyPropertyChangedFor(nameof(IsFilterCaught))]
     [NotifyPropertyChangedFor(nameof(IsFilterOwned))]
+    [NotifyPropertyChangedFor(nameof(IsFilterHomeOrigin))]
+    [NotifyPropertyChangedFor(nameof(IsFilterNonOrigin))]
     [NotifyPropertyChangedFor(nameof(IsFilterSeenOnly))]
     [NotifyPropertyChangedFor(nameof(IsFilterMissing))]
     [NotifyPropertyChangedFor(nameof(IsFilterGen1))]
@@ -115,6 +129,8 @@ public sealed partial class LivingDexViewModel : ObservableObject
     public bool IsFilterAll => ActiveFilter == LivingDexFilterMode.All;
     public bool IsFilterCaught => ActiveFilter == LivingDexFilterMode.Caught;
     public bool IsFilterOwned => ActiveFilter == LivingDexFilterMode.Owned;
+    public bool IsFilterHomeOrigin => ActiveFilter == LivingDexFilterMode.HomeOrigin;
+    public bool IsFilterNonOrigin => ActiveFilter == LivingDexFilterMode.NonOrigin;
     public bool IsFilterSeenOnly => ActiveFilter == LivingDexFilterMode.SeenOnly;
     public bool IsFilterMissing => ActiveFilter == LivingDexFilterMode.Missing;
     public bool IsFilterGen1 => ActiveFilter == LivingDexFilterMode.Gen1;
@@ -153,9 +169,10 @@ public sealed partial class LivingDexViewModel : ObservableObject
 
     public void UpdateProfileName(string profileName)
     {
+        string prefix = IsOriginDex ? "Origin Dex" : "Aggregated";
         ProfileSummaryLabel = SaveCount == 0
-            ? $"{profileName} · Import saves to track your Living Dex"
-            : $"{profileName} · Aggregated across {SaveCount} {(SaveCount == 1 ? "save" : "saves")}";
+            ? $"{profileName} · Import saves to track your {(IsOriginDex ? "Origin Dex" : "Living Dex")}"
+            : $"{profileName} · {prefix} across {SaveCount} {(SaveCount == 1 ? "save" : "saves")}";
     }
 
     public void SetColumns(int columns)
@@ -256,7 +273,9 @@ public sealed partial class LivingDexViewModel : ObservableObject
                 (true, false) => entry.BattleSpriteUri,
                 (true, true) => entry.BattleShinySpriteUri,
             };
-            filtered.Add(new LivingDexTileItem(entry, uri, spriteWidth, spriteHeight));
+            bool showCaught = IsOriginDex ? entry.HasHomeOrigin : entry.IsCaught;
+            bool showNonOrigin = IsOriginDex && entry.IsCaughtNonOrigin;
+            filtered.Add(new LivingDexTileItem(entry, uri, spriteWidth, spriteHeight, showCaught, showNonOrigin));
         }
 
         int scopeTotal = ActiveFilter switch
@@ -288,6 +307,8 @@ public sealed partial class LivingDexViewModel : ObservableObject
         {
             LivingDexFilterMode.Caught => entry.IsCaught,
             LivingDexFilterMode.Owned => entry.IsOwned,
+            LivingDexFilterMode.HomeOrigin => entry.HasHomeOrigin,
+            LivingDexFilterMode.NonOrigin => entry.IsCaughtNonOrigin,
             LivingDexFilterMode.SeenOnly => entry.IsSeenOnly,
             LivingDexFilterMode.Missing => entry.IsMissing,
             LivingDexFilterMode.Gen1 => entry.Generation == 1,

@@ -517,6 +517,11 @@
                     Icon="{ui:SymbolIcon Globe24}"
                     TargetPageTag="livingdex"
                     TargetPageType="{x:Type views:LivingDexPage}" />
+                <ui:NavigationViewItem
+                    Content="Origin Dex"
+                    Icon="{ui:SymbolIcon Location24}"
+                    TargetPageTag="origindex"
+                    TargetPageType="{x:Type views:OriginDexPage}" />
                 <ui:NavigationViewItemSeparator
                     Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}" />
                 <ui:NavigationViewItem

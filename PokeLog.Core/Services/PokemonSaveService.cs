@@ -946,21 +946,23 @@ public sealed class PokemonSaveService
         var owned = new List<OwnedPokemon>();
 
         foreach (var pk in sav.PartyData)
-            AddOwned(owned, pk, box: 0, sav.MaxSpeciesID);
+            AddOwned(owned, pk, box: 0, sav);
 
         int slotsPerBox = Math.Max(1, sav.BoxSlotCount);
         var boxData = sav.BoxData;
         for (int i = 0; i < boxData.Count; i++)
-            AddOwned(owned, boxData[i], box: (i / slotsPerBox) + 1, sav.MaxSpeciesID);
+            AddOwned(owned, boxData[i], box: (i / slotsPerBox) + 1, sav);
 
         return owned;
     }
 
-    private static void AddOwned(List<OwnedPokemon> owned, PKM pk, int box, int maxSpecies)
+    private static void AddOwned(List<OwnedPokemon> owned, PKM pk, int box, SaveFile sav)
     {
-        if (pk.Species == 0 || pk.Species > maxSpecies || pk.IsEgg)
+        if (pk.Species == 0 || pk.Species > sav.MaxSpeciesID || pk.IsEgg)
             return;
 
+        // Gen I/II PKMs don't store met Version, so fall back to the save's own version.
+        var origin = pk.Version != GameVersion.Invalid ? pk.Version : sav.Version;
         owned.Add(new OwnedPokemon
         {
             SpeciesId = pk.Species,
@@ -968,9 +970,22 @@ public sealed class PokemonSaveService
             IsNicknamed = pk.IsNicknamed,
             Level = pk.CurrentLevel,
             IsShiny = pk.IsShiny,
+            IsHomeOrigin = IsHomeOrigin(pk.Species, origin),
             Box = box,
         });
     }
+
+    private static bool IsHomeOrigin(int speciesId, GameVersion origin) =>
+        LivingDexService.GenerationForSpecies(speciesId) switch
+        {
+            1 => origin is GameVersion.RD or GameVersion.BU or GameVersion.GN or GameVersion.YW or GameVersion.FR or GameVersion.LG,
+            2 => origin is GameVersion.GD or GameVersion.SI or GameVersion.C or GameVersion.HG or GameVersion.SS,
+            3 => origin is GameVersion.R or GameVersion.S or GameVersion.E or GameVersion.OR or GameVersion.AS,
+            4 => origin is GameVersion.D or GameVersion.P or GameVersion.Pt,
+            5 => origin is GameVersion.B or GameVersion.W or GameVersion.B2 or GameVersion.W2,
+            6 => origin is GameVersion.X or GameVersion.Y,
+            _ => false,
+        };
 
     private static string ReadManifestJson(string gameId)
     {

@@ -540,6 +540,33 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Equal(1, vm.LivingDex.CaughtCount);
     }
 
+    [Fact]
+    public void LivingDex_HomeOrigin_TracksNativeGenerationAndFiltersViewModel()
+    {
+        var hg = CreateHeartGoldSave("Gold", badges: 0x01, caughtSpecies: [1, 152]);
+        hg.SetPartySlotAtIndex(new PK4 { Species = 1, Version = GameVersion.FR, CurrentLevel = 5 }, 0);   // Kanto in FRLG -> Home
+        hg.SetPartySlotAtIndex(new PK4 { Species = 152, Version = GameVersion.HG, CurrentLevel = 5 }, 1); // Johto in HGSS -> Home
+        hg.SetPartySlotAtIndex(new PK4 { Species = 252, Version = GameVersion.HG, CurrentLevel = 5 }, 2); // Hoenn in HGSS -> NOT Home
+
+        var report = _livingDexService.BuildReport([_saveService.AnalyzeSave(hg, "heartgold", "hg.sav").Snapshot]);
+        Assert.True(report.Entries[0].HasHomeOrigin);
+        Assert.True(report.Entries[151].HasHomeOrigin);
+        Assert.False(report.Entries[251].HasHomeOrigin);
+        Assert.Contains("· Home", report.Entries[151].Sources[0].Specimens[0].Summary);
+
+        var vm = new LivingDexViewModel(isOriginDex: true);
+        vm.Load(report, "Test");
+        Assert.True(vm.FlatItems[0].ShowCaughtIcon);
+        Assert.False(vm.FlatItems[0].ShowNonOriginWarning);
+        Assert.False(vm.FlatItems[251].ShowCaughtIcon);
+        Assert.True(vm.FlatItems[251].ShowNonOriginWarning);
+        vm.SetFilterCommand.Execute("HomeOrigin");
+        Assert.Equal(2, vm.FlatItems.Count);
+        vm.SetFilterCommand.Execute("NonOrigin");
+        Assert.Single(vm.FlatItems);
+        Assert.Equal(252, vm.FlatItems[0].Entry.SpeciesId);
+    }
+
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
         byte[] raw = new byte[SaveUtil.SIZE_G4RAW];
