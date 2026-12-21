@@ -376,6 +376,47 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Equal("https://bulbapedia.bulbagarden.net/wiki/Farfetch%27d_(Pok%C3%A9mon)", openedUrl);
     }
 
+    [Fact]
+    public void ProfileService_And_MainViewModel_TrackSaveHistoryDiffsDuplicatesAndBackup()
+    {
+        var profiles = new ProfileService(Path.Combine(_tempRoot, "history-store"));
+        var vm = new MainViewModel(_saveService, profiles, _livingDexService);
+
+        var savV1 = CreateHeartGoldSave("Ethan", badges: 0x01, caughtSpecies: [152]);
+        savV1.Money = 1000; savV1.PlayedHours = 10; savV1.PlayedMinutes = 15;
+        string pathV1 = WriteSave("hg_hist_v1.sav", savV1);
+        vm.LoadSaveFile(pathV1);
+
+        Assert.True(vm.Profile.HasSaveHistory);
+        Assert.Single(vm.Profile.SaveHistory);
+        Assert.Contains("Initial import", vm.Profile.SaveHistory[0].Changes[0]);
+
+        // Re-importing identical bytes must not append a duplicate entry.
+        var analysisV1 = _saveService.LoadSave(pathV1);
+        Assert.Single(profiles.ImportSave(profiles.ActiveProfile.Id, pathV1, analysisV1, analysisV1).History);
+
+        var savV2 = CreateHeartGoldSave("Ethan", badges: 0x07, caughtSpecies: [152, 155, 158]);
+        savV2.Money = 5500; savV2.PlayedHours = 12; savV2.PlayedMinutes = 00;
+        vm.LoadSaveFile(WriteSave("hg_hist_v2.sav", savV2));
+        vm.OverwriteActiveSaveInProfileCommand.Execute(null);
+
+        Assert.Equal(2, vm.Profile.SaveHistory.Count);
+        var latest = vm.Profile.SaveHistory[0];
+        Assert.Contains(latest.Changes, c => c.Contains("Playtime +1h 45m"));
+        Assert.Contains(latest.Changes, c => c.Contains("Badges +2"));
+        Assert.Contains(latest.Changes, c => c.Contains("Pokédex +2 caught") && c.Contains("Cyndaquil") && c.Contains("Totodile"));
+        Assert.Contains(latest.Changes, c => c.Contains("Money +₽4,500"));
+        Assert.Contains(latest.Changes, c => c.Contains("Official 100%"));
+        Assert.Contains("Initial import", vm.Profile.SaveHistory[1].Changes[0]);
+
+        // Backup round-trip preserves history.
+        string backupPath = Path.Combine(_tempRoot, "history-backup.pkl");
+        profiles.ExportProfileBackup(profiles.ActiveProfile.Id, backupPath);
+        var target = new ProfileService(Path.Combine(_tempRoot, "history-restore"));
+        target.Load();
+        Assert.Equal(latest.Changes, target.ImportProfileBackup(backupPath).Saves[0].History[1].Changes);
+    }
+
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
         byte[] raw = new byte[SaveUtil.SIZE_G4RAW];

@@ -446,6 +446,60 @@
                 </ItemsControl>
             </StackPanel>
 
+            <!--  SAVE HISTORY  -->
+            <StackPanel Margin="0,8,0,0" Visibility="{Binding HasSaveHistory, Converter={StaticResource BoolToVis}}">
+                <TextBlock
+                    Margin="2,0,2,10"
+                    FontSize="11.5"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource TextSecondaryBrush}"
+                    Text="SAVE HISTORY" />
+                <Border Padding="14,12" Style="{StaticResource ElevatedCardStyle}">
+                    <ItemsControl ItemsSource="{Binding SaveHistory}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Margin="0,0,0,8"
+                                    Padding="12,10"
+                                    Background="{StaticResource SurfaceInsetBrush}"
+                                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock
+                                                DockPanel.Dock="Right"
+                                                FontFamily="{StaticResource MonoFontFamily}"
+                                                FontSize="11"
+                                                Foreground="{StaticResource TextMutedBrush}"
+                                                Text="{Binding UploadedAtDisplay}" />
+                                            <TextBlock
+                                                FontSize="12.5"
+                                                FontWeight="SemiBold"
+                                                Foreground="{StaticResource TextPrimaryBrush}"
+                                                Text="{Binding GameVersionName}" />
+                                        </DockPanel>
+                                        <ItemsControl ItemsSource="{Binding Changes}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock
+                                                        Margin="0,1,0,0"
+                                                        FontSize="11.5"
+                                                        Foreground="{StaticResource TextSecondaryBrush}"
+                                                        TextWrapping="Wrap">
+                                                        <Run Foreground="{StaticResource HeartGoldAccentBrush}" Text="• " /><Run Text="{Binding Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </StackPanel>
+
             <!--  EMPTY PROFILE DROP ZONE  -->
             <Border
                 Margin="0,8,0,0"
