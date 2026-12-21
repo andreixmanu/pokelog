@@ -21,7 +21,6 @@ public static class MauiProgram
 
         // Dual-screen handheld services (AYN Thor, Anbernic RG DDS, RG DS, or Phone single-screen)
         builder.Services.AddSingleton<SecondScreenMode>();
-        builder.Services.AddSingleton<TabBarVisibilityService>();
         builder.Services.AddSingleton<SecondScreenRoutes>();
         builder.Services.AddSingleton<AndroidSecondaryDisplayHost>();
         builder.Services.AddSingleton<ISecondaryDisplay>(sp => sp.GetRequiredService<AndroidSecondaryDisplayHost>());

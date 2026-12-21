@@ -324,6 +324,6 @@
             </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
-        <controls:FloatingTabBar />
+        <controls:FloatingTabBar x:Name="TabBar" ActiveRoute="overview" />
     </Grid>
 </ContentPage>

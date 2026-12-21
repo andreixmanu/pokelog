@@ -196,8 +196,8 @@
                 IsVisible="{Binding HasSelectedEntry}"
                 MaximumHeightRequest="300"
                 Style="{StaticResource ElevatedCardStyle}">
-            <ScrollView>
-                <VerticalStackLayout Spacing="8">
+            <ScrollView Scrolled="DetailsScrollView_Scrolled">
+                <VerticalStackLayout Padding="0,0,0,84" Spacing="8">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                         <Image
                             Aspect="AspectFit"
@@ -327,6 +327,6 @@
             </ScrollView>
         </Border>
         </Grid>
-        <controls:FloatingTabBar Grid.RowSpan="3" Margin="0,0,0,10" />
+        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="3" Margin="0,0,0,10" ActiveRoute="livingdex" />
     </Grid>
 </ContentPage>

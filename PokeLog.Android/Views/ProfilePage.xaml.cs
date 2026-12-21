@@ -1,5 +1,4 @@
 using PokeLog.Android.Controls;
-using PokeLog.Android.Services;
 using PokeLog.DualScreen;
 using PokeLog.ViewModels;
 
@@ -8,15 +7,12 @@ namespace PokeLog.Android.Views;
 public partial class ProfilePage : ContentPage
 {
     private readonly MainViewModel _mainViewModel;
-    private readonly TabBarVisibilityService _tabBarVisibility;
     private readonly CompletionRingDrawable _ringDrawable = new();
     private readonly SecondScreenClaim _screenClaim;
-    private double _lastScrollY;
 
-    public ProfilePage(MainViewModel mainViewModel, TabBarVisibilityService tabBarVisibility)
+    public ProfilePage(MainViewModel mainViewModel)
     {
         _mainViewModel = mainViewModel;
-        _tabBarVisibility = tabBarVisibility;
         _screenClaim = mainViewModel.DualScreen.Routes.CreateClaim(SecondScreenOwner.Profile);
         BindingContext = mainViewModel;
         InitializeComponent();
@@ -35,7 +31,7 @@ public partial class ProfilePage : ContentPage
     {
         base.OnAppearing();
         _screenClaim.Activate();
-        _tabBarVisibility.Show();
+        TabBar.Show();
     }
 
     protected override void OnDisappearing()
@@ -44,10 +40,8 @@ public partial class ProfilePage : ContentPage
         base.OnDisappearing();
     }
 
-    private void PageScrollView_Scrolled(object? sender, ScrolledEventArgs e)
-    {
-        _tabBarVisibility.ReportScrollOffset(e.ScrollY, ref _lastScrollY);
-    }
+    private void PageScrollView_Scrolled(object? sender, ScrolledEventArgs e) =>
+        TabBar.ReportScroll(e.ScrollY);
 
     private void UpdateRing()
     {

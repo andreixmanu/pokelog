@@ -1,4 +1,3 @@
-using PokeLog.Android.Services;
 using PokeLog.DualScreen;
 using PokeLog.ViewModels;
 
@@ -8,15 +7,12 @@ public partial class LivingDexPage : ContentPage
 {
     private readonly LivingDexViewModel _viewModel;
     private readonly DualScreenViewModel _dualScreen;
-    private readonly TabBarVisibilityService _tabBarVisibility;
     private readonly SecondScreenClaim _screenClaim;
-    private double _lastScrollY;
 
-    public LivingDexPage(MainViewModel mainViewModel, TabBarVisibilityService tabBarVisibility)
+    public LivingDexPage(MainViewModel mainViewModel)
     {
         _viewModel = mainViewModel.LivingDex;
         _dualScreen = mainViewModel.DualScreen;
-        _tabBarVisibility = tabBarVisibility;
         _screenClaim = _dualScreen.Routes.CreateClaim(SecondScreenOwner.LivingDex);
 
         BindingContext = _viewModel;
@@ -38,7 +34,7 @@ public partial class LivingDexPage : ContentPage
     {
         base.OnAppearing();
         _screenClaim.Activate();
-        _tabBarVisibility.Show();
+        TabBar.Show();
         SyncLayout();
     }
 
@@ -54,10 +50,11 @@ public partial class LivingDexPage : ContentPage
         UpdateGridSpan(width, height);
     }
 
-    private void DexCollection_Scrolled(object? sender, ItemsViewScrolledEventArgs e)
-    {
-        _tabBarVisibility.ReportScrollOffset(e.VerticalOffset, ref _lastScrollY);
-    }
+    private void DexCollection_Scrolled(object? sender, ItemsViewScrolledEventArgs e) =>
+        TabBar.ReportScroll(e.VerticalOffset);
+
+    private void DetailsScrollView_Scrolled(object? sender, ScrolledEventArgs e) =>
+        TabBar.ReportScroll(e.ScrollY);
 
     private void SyncLayout()
     {

@@ -121,6 +121,6 @@
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
         </ScrollView>
-        <controls:FloatingTabBar Grid.RowSpan="2" Margin="0,0,0,10" />
+        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="2" Margin="0,0,0,10" ActiveRoute="milestones" />
     </Grid>
 </ContentPage>

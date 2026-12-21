@@ -537,6 +537,6 @@
             </Border>
             </VerticalStackLayout>
         </ScrollView>
-        <controls:FloatingTabBar />
+        <controls:FloatingTabBar x:Name="TabBar" ActiveRoute="profile" />
     </Grid>
 </ContentPage>
