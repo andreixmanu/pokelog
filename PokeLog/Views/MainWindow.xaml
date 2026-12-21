@@ -527,6 +527,11 @@
                     Icon="{ui:SymbolIcon Sparkle24}"
                     TargetPageTag="shinies"
                     TargetPageType="{x:Type views:ShinyShowcasePage}" />
+                <ui:NavigationViewItem
+                    Content="PC Boxes"
+                    Icon="{ui:SymbolIcon Grid24}"
+                    TargetPageTag="boxes"
+                    TargetPageType="{x:Type views:BoxViewerPage}" />
                 <ui:NavigationViewItemSeparator
                     Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}" />
                 <ui:NavigationViewItem

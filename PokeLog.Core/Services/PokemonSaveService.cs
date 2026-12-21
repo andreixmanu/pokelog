@@ -963,11 +963,14 @@ public sealed class PokemonSaveService
 
         // Gen I/II PKMs don't store met Version, so fall back to the save's own version.
         var origin = pk.Version != GameVersion.Invalid ? pk.Version : sav.Version;
+        var s = GameInfo.GetStrings("en");
+        string heldItem = pk.HeldItem > 0 && pk.HeldItem < s.itemlist.Length ? s.itemlist[pk.HeldItem] : string.Empty;
+        var moves = pk.Moves.Where(m => m > 0 && m < s.movelist.Length).Select(m => s.movelist[m]).Where(m => !string.IsNullOrWhiteSpace(m)).ToList();
+
         string metLocation = string.Empty, originGame = string.Empty, ballName = string.Empty, nature = string.Empty;
         IReadOnlyList<string> ribbons = [];
         if (pk.IsShiny)
         {
-            var s = GameInfo.GetStrings("en");
             int gv = (int)origin;
             originGame = gv > 0 && gv < s.gamelist.Length ? s.gamelist[gv] : string.Empty;
             metLocation = GameInfo.GetLocationName(false, pk.MetLocation, pk.Generation, pk.Generation, origin);
@@ -991,6 +994,9 @@ public sealed class PokemonSaveService
             BallName = ballName,
             Nature = nature,
             Ribbons = ribbons,
+            HeldItem = heldItem,
+            HasPokerus = pk.IsPokerusInfected,
+            Moves = moves,
             Box = box,
         });
     }

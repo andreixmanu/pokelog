@@ -21,6 +21,7 @@ public enum MainNavTarget
     LivingDex,
     OriginDex,
     ShinyShowcase,
+    BoxViewer,
     Overview,
     Pokedex,
     Milestones,
@@ -54,6 +55,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public LivingDexViewModel LivingDex { get; } = new();
     public LivingDexViewModel OriginDex { get; } = new(isOriginDex: true);
     public ShinyShowcaseViewModel ShinyShowcase { get; } = new();
+    public BoxViewerViewModel BoxViewer { get; } = new();
     public OverviewViewModel Overview { get; } = new();
     public PokedexViewModel Pokedex { get; } = new();
     public MilestonesViewModel Milestones { get; } = new();
@@ -876,6 +878,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             LivingDex.Load(_cachedLivingDex, activeProfile.Name);
             OriginDex.Load(_cachedLivingDex, activeProfile.Name);
             ShinyShowcase.Load(snapshots);
+            BoxViewer.Load(snapshots);
         }
         else
         {

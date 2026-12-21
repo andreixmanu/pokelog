@@ -634,6 +634,38 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Single(entry.Ribbons);
     }
 
+    [Fact]
+    public void BoxViewer_SearchesByMoveItemPokerusAndFiltersBySaveAndBox()
+    {
+        var hg = CreateHeartGoldSave("Ethan", badges: 0x01, caughtSpecies: [25]);
+        hg.SetPartySlotAtIndex(new PK4 { Species = 25, CurrentLevel = 20, Nickname = "PIKACHU", PID = 0x12345678 }, 0);
+
+        var xy = new SAV6XY { OT = "Calem", Version = GameVersion.X };
+        var smeargle = new PK6 { Species = 235, CurrentLevel = 50, HeldItem = 280, PokerusState = 0x11, Move1 = 206 }; // Destiny Knot + Pokérus + False Swipe
+        xy.SetBoxSlotAtIndex(smeargle, 1, 0); // Box 2
+
+        var vm = new BoxViewerViewModel();
+        vm.Load([_saveService.AnalyzeSave(hg, "heartgold", "hg.sav").Snapshot, _saveService.AnalyzeSave(xy, "x", "main").Snapshot]);
+        Assert.Equal(2, vm.Results.Count);
+
+        vm.SearchQuery = "False Swipe";
+        Assert.Single(vm.Results);
+        Assert.Equal(235, vm.Results[0].SpeciesId);
+
+        vm.SearchQuery = "Destiny Knot";
+        Assert.Single(vm.Results);
+
+        vm.SearchQuery = "pokerus";
+        Assert.Single(vm.Results);
+        Assert.True(vm.Results[0].HasPokerus);
+
+        vm.SearchQuery = string.Empty;
+        vm.SelectedSave = "X";
+        vm.SelectedBox = "Box 2";
+        Assert.Single(vm.Results);
+        Assert.Equal(235, vm.Results[0].SpeciesId);
+    }
+
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
         byte[] raw = new byte[SaveUtil.SIZE_G4RAW];

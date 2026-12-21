@@ -16,6 +16,9 @@ public sealed class OwnedPokemon
     public string BallName { get; init; } = string.Empty;
     public string Nature { get; init; } = string.Empty;
     public IReadOnlyList<string> Ribbons { get; init; } = [];
+    public string HeldItem { get; init; } = string.Empty;
+    public bool HasPokerus { get; init; }
+    public IReadOnlyList<string> Moves { get; init; } = [];
 
     /// <summary>0 = party, otherwise 1-based PC box number.</summary>
     public int Box { get; init; }
@@ -171,4 +174,27 @@ public sealed record ShinyShowcaseEntry(
     public string OriginDisplay => string.IsNullOrWhiteSpace(OriginGame) ? "Unknown" : OriginGame;
     public string MetLocationDisplay => string.IsNullOrWhiteSpace(MetLocation) ? "Unknown" : MetLocation;
     public string RibbonsDisplay => Ribbons.Count > 0 ? string.Join(", ", Ribbons) : "None";
+}
+
+public sealed record BoxSearchItem(
+    int SpeciesId,
+    string SpeciesName,
+    string Nickname,
+    bool IsNicknamed,
+    int Level,
+    int Box,
+    bool IsShiny,
+    bool HasPokerus,
+    string HeldItem,
+    IReadOnlyList<string> Moves,
+    string SaveGameName,
+    string SaveTrainerName)
+{
+    public string DisplayName => IsNicknamed && !string.IsNullOrWhiteSpace(Nickname) ? Nickname : SpeciesName;
+    public string DexNumberDisplay => $"#{SpeciesId:D3}";
+    public string SpriteUri => $"{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png";
+    public string LocationSummary => $"{(Box == 0 ? "Party" : $"Box {Box}")} · Lv.{Level}";
+    public string StoredInDisplay => $"{SaveGameName} · {SaveTrainerName}";
+    public bool HasHeldItem => !string.IsNullOrWhiteSpace(HeldItem);
+    public string MovesDisplay => Moves.Count > 0 ? string.Join(", ", Moves) : "—";
 }
