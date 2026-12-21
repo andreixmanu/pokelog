@@ -55,9 +55,19 @@ public sealed class ProfileGameCardItem
         : $"Reload from {OriginalFilePath}";
 }
 
+public sealed record ProfileSaveHistoryItem(
+    string GameVersionName,
+    DateTimeOffset UploadedAt,
+    IReadOnlyList<string> Changes)
+{
+    public string UploadedAtDisplay => UploadedAt.Date == DateTimeOffset.Now.Date
+        ? $"Today, {UploadedAt:HH:mm}"
+        : $"{UploadedAt:MMM d, yyyy · HH:mm}";
+}
+
 /// <summary>
 /// ViewModel for ProfilePage: profile switcher/CRUD, global profile completion percentage,
-/// Living Dex summary, and per-game save cards.
+/// Living Dex summary, per-game save cards, and save upload history.
 /// </summary>
 public sealed partial class ProfileViewModel : ObservableObject
 {
@@ -65,6 +75,7 @@ public sealed partial class ProfileViewModel : ObservableObject
 
     public ObservableCollection<SaveProfile> Profiles { get; } = [];
     public ObservableCollection<ProfileGameCardItem> GameCards { get; } = [];
+    public ObservableCollection<ProfileSaveHistoryItem> SaveHistory { get; } = [];
 
     [ObservableProperty]
     private SaveProfile? _selectedProfile;
@@ -117,6 +128,9 @@ public sealed partial class ProfileViewModel : ObservableObject
     [ObservableProperty]
     private bool _canDeleteProfile;
 
+    [ObservableProperty]
+    private bool _hasSaveHistory;
+
     public Action<string>? SwitchProfileAction { get; set; }
     public Action<string>? CreateProfileAction { get; set; }
     public Action<string>? RenameActiveProfileAction { get; set; }
@@ -136,7 +150,8 @@ public sealed partial class ProfileViewModel : ObservableObject
         IReadOnlyList<ProfileGameCardItem> cards,
         LivingDexReport livingDex,
         bool isAbsoluteMode,
-        int totalMinutes)
+        int totalMinutes,
+        IReadOnlyList<ProfileSaveHistoryItem>? history = null)
     {
         _suppressSelectionChange = true;
         try
@@ -157,6 +172,15 @@ public sealed partial class ProfileViewModel : ObservableObject
         GameCards.Clear();
         foreach (var card in cards)
             GameCards.Add(card);
+
+        SaveHistory.Clear();
+        if (history is not null)
+        {
+            foreach (var item in history)
+                SaveHistory.Add(item);
+        }
+
+        HasSaveHistory = SaveHistory.Count > 0;
 
         SavedGamesCount = cards.Count;
         HasSavedGames = cards.Count > 0;

@@ -86,6 +86,13 @@ public sealed class ProfileService
                 || string.IsNullOrWhiteSpace(s.GameId)
                 || !IsSafePathSegment(s.StoredFileName)
                 || !File.Exists(GetStoredSavePath(profile.Id, s)));
+
+            foreach (var save in profile.Saves)
+            {
+                save.History ??= [];
+                foreach (var h in save.History)
+                    h.Changes ??= [];
+            }
         }
 
         if (_store.Profiles.Count == 0)
@@ -201,10 +208,20 @@ public sealed class ProfileService
     /// Copies <paramref name="sourcePath"/> into the profile as the save for its game, replacing
     /// (updating) any save previously stored for that game.
     /// </summary>
-    public ProfileSaveEntry ImportSave(string profileId, string sourcePath, SaveAnalysisResult analysis)
+    public ProfileSaveEntry ImportSave(
+        string profileId,
+        string sourcePath,
+        SaveAnalysisResult analysis,
+        SaveAnalysisResult? previousAnalysis = null)
     {
         byte[] data = PokemonSaveService.ReadAllBytesShared(sourcePath);
-        return ImportSaveBytes(profileId, Path.GetFileName(sourcePath), data, analysis, originalFilePath: sourcePath);
+        return ImportSaveBytes(
+            profileId,
+            Path.GetFileName(sourcePath),
+            data,
+            analysis,
+            originalFilePath: sourcePath,
+            previousAnalysis: previousAnalysis);
     }
 
     /// <summary>
@@ -215,7 +232,8 @@ public sealed class ProfileService
         string fileName,
         byte[] data,
         SaveAnalysisResult analysis,
-        string? originalFilePath = null)
+        string? originalFilePath = null,
+        SaveAnalysisResult? previousAnalysis = null)
     {
         var profile = GetProfile(profileId);
         var trainer = analysis.Snapshot.Trainer;
@@ -246,12 +264,19 @@ public sealed class ProfileService
             && string.Equals(Path.GetFullPath(originalFilePath), Path.GetFullPath(GetStoredSavePath(profileId, existing)), StringComparison.OrdinalIgnoreCase);
 
         var now = DateTimeOffset.Now;
+        string newHash = ComputeHash(data);
+        bool hashChanged = existing is null || !string.Equals(existing.Sha256, newHash, StringComparison.OrdinalIgnoreCase);
+
         var entry = existing ?? new ProfileSaveEntry
         {
             GameId = gameId,
             StoredFileName = storedFileName,
             ImportedAt = now,
         };
+
+        entry.History ??= [];
+        if (hashChanged)
+            entry.History.Add(BuildHistoryEntry(analysis, previousAnalysis, existing, now));
 
         entry.StoredFileName = storedFileName;
         entry.GameVersionName = trainer.GameVersionName;
@@ -262,7 +287,7 @@ public sealed class ProfileService
         entry.OriginalFilePath = isStoredCopy
             ? existing!.OriginalFilePath
             : !string.IsNullOrWhiteSpace(originalFilePath) ? Path.GetFullPath(originalFilePath) : null;
-        entry.Sha256 = ComputeHash(data);
+        entry.Sha256 = newHash;
         entry.UpdatedAt = now;
         entry.OfficialPercent = analysis.Report.OfficialTier.CompletionPercent;
         entry.AbsolutePercent = analysis.Report.AbsoluteTier.CompletionPercent;
@@ -352,6 +377,7 @@ public sealed class ProfileService
                 UpdatedAt = save.UpdatedAt,
                 OfficialPercent = save.OfficialPercent,
                 AbsolutePercent = save.AbsolutePercent,
+                History = CloneHistory(save.History),
             });
 
             filesToPack.Add((BackupSavesPrefix + safeFileName, storedPath));
@@ -509,6 +535,7 @@ public sealed class ProfileService
                         UpdatedAt = save.UpdatedAt == default ? DateTimeOffset.Now : save.UpdatedAt,
                         OfficialPercent = save.OfficialPercent,
                         AbsolutePercent = save.AbsolutePercent,
+                        History = CloneHistory(save.History),
                     });
                 }
 
@@ -618,6 +645,78 @@ public sealed class ProfileService
             throw;
         }
     }
+
+    private static List<SaveHistoryEntry> CloneHistory(List<SaveHistoryEntry>? history) =>
+        history?.Select(h => new SaveHistoryEntry { UploadedAt = h.UploadedAt, Changes = [.. (h.Changes ?? [])] }).ToList() ?? [];
+
+    private static SaveHistoryEntry BuildHistoryEntry(
+        SaveAnalysisResult current,
+        SaveAnalysisResult? previous,
+        ProfileSaveEntry? previousMeta,
+        DateTimeOffset uploadedAt)
+    {
+        var changes = new List<string>();
+        var ct = current.Snapshot.Trainer;
+        var cd = current.Snapshot.Pokedex;
+        double cOff = current.Report.OfficialTier.CompletionPercent;
+        double cAbs = current.Report.AbsoluteTier.CompletionPercent;
+
+        if (previous is not null)
+        {
+            var pt = previous.Snapshot.Trainer;
+            var pd = previous.Snapshot.Pokedex;
+            int dMin = (ct.PlayedHours * 60 + ct.PlayedMinutes) - (pt.PlayedHours * 60 + pt.PlayedMinutes);
+            if (dMin != 0)
+                changes.Add($"Playtime {(dMin >= 0 ? "+" : "-")}{Math.Abs(dMin) / 60}h {Math.Abs(dMin) % 60:D2}m ({pt.PlaytimeDisplay} → {ct.PlaytimeDisplay})");
+
+            double pOff = previous.Report.OfficialTier.CompletionPercent;
+            double pAbs = previous.Report.AbsoluteTier.CompletionPercent;
+            if (Math.Abs(cOff - pOff) >= 0.05) changes.Add($"Official 100% {(cOff >= pOff ? "+" : "")}{cOff - pOff:F1}% ({pOff:F1}% → {cOff:F1}%)");
+            if (Math.Abs(cAbs - pAbs) >= 0.05) changes.Add($"Absolute 100% {(cAbs >= pAbs ? "+" : "")}{cAbs - pAbs:F1}% ({pAbs:F1}% → {cAbs:F1}%)");
+
+            var pBadges = pt.Badges.Where(b => b.IsEarned).Select(b => b.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var gained = ct.Badges.Where(b => b.IsEarned && !pBadges.Contains(b.Name)).Select(b => b.Name).ToList();
+            if (gained.Count > 0) changes.Add($"Badges +{gained.Count} ({pBadges.Count} → {ct.TotalBadgeCount}): {string.Join(", ", gained)}");
+
+            var pCaught = pd.Entries.Where(e => e.IsCaught).Select(e => e.SpeciesId).ToHashSet();
+            var newSpecies = cd.Entries.Where(e => e.IsCaught && !pCaught.Contains(e.SpeciesId)).Select(e => e.Name).ToList();
+            int dCaught = cd.NationalCaught - pd.NationalCaught;
+            if (dCaught != 0) changes.Add($"Pokédex {(dCaught > 0 ? "+" : "")}{dCaught} caught ({pd.NationalCaught} → {cd.NationalCaught})" + (newSpecies.Count > 0 ? $": {JoinMax(newSpecies, 6)}" : ""));
+            if (cd.NationalSeen != pd.NationalSeen) changes.Add($"Pokédex {(cd.NationalSeen > pd.NationalSeen ? "+" : "")}{cd.NationalSeen - pd.NationalSeen} seen ({pd.NationalSeen} → {cd.NationalSeen})");
+
+            long dMoney = (long)ct.Money - pt.Money;
+            if (dMoney != 0) changes.Add($"Money {(dMoney > 0 ? "+" : "-")}₽{Math.Abs(dMoney):N0}");
+
+            var pDone = DoneMilestones(previous.Report).Select(m => m.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var newDone = DoneMilestones(current.Report).Where(m => !pDone.Contains(m.Id)).Select(m => m.Title).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (newDone.Count > 0) changes.Add($"Milestones ({newDone.Count}): {JoinMax(newDone, 5)}");
+        }
+        else if (previousMeta is not null)
+        {
+            if (previousMeta.PlaytimeDisplay != ct.PlaytimeDisplay) changes.Add($"Playtime {previousMeta.PlaytimeDisplay} → {ct.PlaytimeDisplay}");
+            if (Math.Abs(cOff - previousMeta.OfficialPercent) >= 0.05) changes.Add($"Official 100% {previousMeta.OfficialPercent:F1}% → {cOff:F1}%");
+            if (Math.Abs(cAbs - previousMeta.AbsolutePercent) >= 0.05) changes.Add($"Absolute 100% {previousMeta.AbsolutePercent:F1}% → {cAbs:F1}%");
+        }
+        else
+        {
+            changes.Add($"Initial import — {ct.TotalBadgeCount}/{ct.MaxBadgeCount} badges, {cd.NationalCaught}/{cd.MaxSpeciesId} caught, {cOff:F1}% Official / {cAbs:F1}% Absolute");
+        }
+
+        if (changes.Count == 0)
+            changes.Add("Save updated (no tracked stat changes)");
+
+        return new SaveHistoryEntry { UploadedAt = uploadedAt, Changes = changes };
+    }
+
+    private static IEnumerable<(string Id, string Title)> DoneMilestones(CompletionReport report) =>
+        new[] { report.OfficialTier, report.AbsoluteTier }
+            .SelectMany(t => t.Categories)
+            .SelectMany(c => c.Items)
+            .Where(i => i.IsDone)
+            .Select(i => (i.ItemId, i.Title));
+
+    private static string JoinMax(List<string> items, int max) =>
+        items.Count <= max ? string.Join(", ", items) : $"{string.Join(", ", items.Take(max))} +{items.Count - max} more";
 
     private static bool IsSafePathSegment(string? segment) =>
         !string.IsNullOrWhiteSpace(segment)
