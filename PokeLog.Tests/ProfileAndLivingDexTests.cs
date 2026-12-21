@@ -567,6 +567,38 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Equal(252, vm.FlatItems[0].Entry.SpeciesId);
     }
 
+    [Fact]
+    public void CatchGuide_ReportsProfileGames_VersionExclusives_TradeEvolutions_AndOriginFiltering()
+    {
+        var machamp = _livingDexService.GetCatchGuide(68, ["heartgold"], originOnly: false);
+        Assert.True(machamp.IsTradeEvolution);
+
+        var ekans = _livingDexService.GetCatchGuide(23, ["red", "blue"], originOnly: false);
+        Assert.True(ekans.IsVersionExclusive);
+        Assert.Contains(ekans.ProfileGames, g => g.StartsWith("Red:") && g.Contains("Route 4"));
+        Assert.DoesNotContain(ekans.ProfileGames, g => g.StartsWith("Blue"));
+
+        var treeckoOrigin = _livingDexService.GetCatchGuide(252, ["heartgold", "omegaruby"], originOnly: true);
+        Assert.Contains(treeckoOrigin.ProfileGames, g => g.StartsWith("Omega Ruby"));
+        Assert.DoesNotContain(treeckoOrigin.ProfileGames, g => g.StartsWith("HeartGold"));
+
+        // Non-origin caught entry triggers guide in Origin Dex, not in Living Dex.
+        var hg = CreateHeartGoldSave("Gold", badges: 0x01, caughtSpecies: [252]);
+        hg.SetPartySlotAtIndex(new PK4 { Species = 252, Version = GameVersion.HG, CurrentLevel = 5 }, 0);
+        var report = _livingDexService.BuildReport([_saveService.AnalyzeSave(hg, "heartgold", "hg.sav").Snapshot]);
+
+        var livingVm = new LivingDexViewModel { CatchGuideResolver = (id, o) => _livingDexService.GetCatchGuide(id, ["heartgold", "omegaruby"], o) };
+        livingVm.Load(report, "Test");
+        livingVm.SelectEntryCommand.Execute(report.Entries[251]);
+        Assert.False(livingVm.ShowCatchGuide);
+
+        var originVm = new LivingDexViewModel(isOriginDex: true) { CatchGuideResolver = livingVm.CatchGuideResolver };
+        originVm.Load(report, "Test");
+        originVm.SelectEntryCommand.Execute(report.Entries[251]);
+        Assert.True(originVm.ShowCatchGuide);
+        Assert.Contains(originVm.SelectedCatchGuide!.ProfileGames, g => g.StartsWith("Omega Ruby"));
+    }
+
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
         byte[] raw = new byte[SaveUtil.SIZE_G4RAW];

@@ -137,4 +137,88 @@ public sealed class LivingDexService
     }
 
     private sealed record SpeciesCatalogItem(int SpeciesId, string Name, string Type1, string? Type2, int Generation);
+
+    private static readonly (string Id, string Name, GameVersion Version)[] SupportedVersions =
+    [
+        ("red", "Red", GameVersion.RD), ("blue", "Blue", GameVersion.BU), ("yellow", "Yellow", GameVersion.YW),
+        ("gold", "Gold", GameVersion.GD), ("silver", "Silver", GameVersion.SI), ("crystal", "Crystal", GameVersion.C),
+        ("ruby", "Ruby", GameVersion.R), ("sapphire", "Sapphire", GameVersion.S), ("emerald", "Emerald", GameVersion.E),
+        ("firered", "FireRed", GameVersion.FR), ("leafgreen", "LeafGreen", GameVersion.LG),
+        ("diamond", "Diamond", GameVersion.D), ("pearl", "Pearl", GameVersion.P), ("platinum", "Platinum", GameVersion.Pt),
+        ("heartgold", "HeartGold", GameVersion.HG), ("soulsilver", "SoulSilver", GameVersion.SS),
+        ("black", "Black", GameVersion.B), ("white", "White", GameVersion.W),
+        ("black2", "Black 2", GameVersion.B2), ("white2", "White 2", GameVersion.W2),
+        ("x", "X", GameVersion.X), ("y", "Y", GameVersion.Y),
+        ("omegaruby", "Omega Ruby", GameVersion.OR), ("alphasapphire", "Alpha Sapphire", GameVersion.AS),
+    ];
+
+    private static readonly (GameVersion A, GameVersion B)[] VersionPairs =
+    [
+        (GameVersion.RD, GameVersion.BU), (GameVersion.GD, GameVersion.SI),
+        (GameVersion.R, GameVersion.S), (GameVersion.FR, GameVersion.LG),
+        (GameVersion.D, GameVersion.P), (GameVersion.HG, GameVersion.SS),
+        (GameVersion.B, GameVersion.W), (GameVersion.B2, GameVersion.W2),
+        (GameVersion.X, GameVersion.Y), (GameVersion.OR, GameVersion.AS),
+    ];
+
+    private static readonly GameVersion[] AllVersions = SupportedVersions.Select(v => v.Version).ToArray();
+    private readonly Dictionary<int, (Dictionary<GameVersion, List<string>> Games, bool IsTradeEvo)> _encounterCache = [];
+
+    public CatchGuideInfo GetCatchGuide(int speciesId, IReadOnlyList<string> profileGameIds, bool originOnly = false)
+    {
+        if (!_encounterCache.TryGetValue(speciesId, out var cached))
+        {
+            var tree = EvolutionTree.GetEvolutionTree(EntityContext.Gen6);
+            var games = new Dictionary<GameVersion, List<string>>();
+            bool isTrade = false;
+            ushort cur = (ushort)speciesId;
+            for (int depth = 0; depth < 3 && cur != 0; depth++)
+            {
+                var encounters = EncounterMovesetGenerator.GenerateEncounters(new PK6 { Species = cur }, ReadOnlyMemory<ushort>.Empty, AllVersions);
+                foreach (var enc in encounters)
+                {
+                    if (enc is MysteryGift) continue;
+                    foreach (var v in AllVersions)
+                    {
+                        if (!enc.Version.Contains(v)) continue;
+                        if (!games.TryGetValue(v, out var locs)) games[v] = locs = [];
+                        string loc = GameInfo.GetLocationName(false, enc.Location, enc.Generation, enc.Generation, v);
+                        if (!string.IsNullOrWhiteSpace(loc) && !loc.StartsWith('-') && !locs.Contains(loc))
+                            locs.Add(loc);
+                    }
+                }
+
+                var prev = tree.Reverse.GetReverse(cur, 0).First;
+                if (prev.Species == 0 || prev.Species == cur) break;
+                if (depth == 0)
+                {
+                    foreach (var ev in tree.Forward.GetForward(prev.Species, prev.Form).Span)
+                        if (ev.Species == cur && ev.Method is EvolutionType.Trade or EvolutionType.TradeHeldItem or EvolutionType.TradeShelmetKarrablast)
+                            isTrade = true;
+                }
+                cur = prev.Species;
+            }
+            cached = (games, isTrade);
+            _encounterCache[speciesId] = cached;
+        }
+
+        var eligible = originOnly
+            ? cached.Games.Where(kv => PokemonSaveService.IsHomeOrigin(speciesId, kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value)
+            : cached.Games;
+
+        var profileSet = profileGameIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var profileGames = SupportedVersions
+            .Where(v => profileSet.Contains(v.Id) && eligible.ContainsKey(v.Version))
+            .Select(v =>
+            {
+                var locs = eligible[v.Version];
+                if (locs.Count == 0) return v.Name;
+                string shown = locs.Count <= 4 ? string.Join(", ", locs) : $"{string.Join(", ", locs.Take(4))} +{locs.Count - 4} more";
+                return $"{v.Name}: {shown}";
+            })
+            .ToList();
+
+        bool isExclusive = VersionPairs.Any(p => eligible.ContainsKey(p.A) ^ eligible.ContainsKey(p.B));
+        return new CatchGuideInfo(profileGames, isExclusive, cached.IsTradeEvo);
+    }
 }

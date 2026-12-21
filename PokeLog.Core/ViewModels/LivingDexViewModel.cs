@@ -116,11 +116,17 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
     [NotifyPropertyChangedFor(nameof(SelectedSpriteUri))]
     [NotifyPropertyChangedFor(nameof(SelectedHasSources))]
     [NotifyPropertyChangedFor(nameof(SelectedHasNoSources))]
+    [NotifyPropertyChangedFor(nameof(ShowCatchGuide))]
     private LivingDexEntry? _selectedEntry;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCatchGuide))]
+    private CatchGuideInfo? _selectedCatchGuide;
 
     public bool HasSelectedEntry => SelectedEntry is not null;
     public bool SelectedHasSources => SelectedEntry is { Sources.Count: > 0 };
     public bool SelectedHasNoSources => SelectedEntry is { Sources.Count: 0 };
+    public bool ShowCatchGuide => SelectedEntry is not null && SelectedCatchGuide is not null && (IsOriginDex ? !SelectedEntry.HasHomeOrigin : SelectedEntry.IsMissing);
 
     public string? SelectedSpriteUri => SelectedEntry is null
         ? null
@@ -143,6 +149,7 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
 
     public Action<string>? OpenSourceGameAction { get; set; }
     public Action<string>? OpenUrlAction { get; set; }
+    public Func<int, bool, CatchGuideInfo>? CatchGuideResolver { get; set; }
 
     public void Load(LivingDexReport report, string profileName)
     {
@@ -246,6 +253,11 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
             // Ignore shell-launch failures (e.g. no default browser configured).
         }
     }
+
+    partial void OnSelectedEntryChanged(LivingDexEntry? value) =>
+        SelectedCatchGuide = value is not null && (IsOriginDex ? !value.HasHomeOrigin : value.IsMissing)
+            ? CatchGuideResolver?.Invoke(value.SpeciesId, IsOriginDex)
+            : null;
 
     partial void OnSearchQueryChanged(string value) => RebuildRows();
 

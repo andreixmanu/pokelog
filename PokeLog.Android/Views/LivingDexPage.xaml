@@ -232,6 +232,21 @@
                             VerticalOptions="Start" />
                     </Grid>
 
+                    <Border IsVisible="{Binding ShowCatchGuide}" Padding="10,8" Style="{StaticResource InsetTileStyle}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label FontAttributes="Bold" FontSize="10.5" Text="WHERE TO CATCH" TextColor="{StaticResource HeartGoldAccentColor}" />
+                            <Label FontSize="12" Text="{Binding SelectedCatchGuide.ProfileGamesDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
+                            <HorizontalStackLayout Spacing="6">
+                                <Border IsVisible="{Binding SelectedCatchGuide.IsVersionExclusive}" Padding="6,2" BackgroundColor="{StaticResource WarningMutedColor}" StrokeThickness="0" StrokeShape="RoundRectangle 4">
+                                    <Label FontAttributes="Bold" FontSize="10" Text="Version Exclusive" TextColor="{StaticResource WarningAccentColor}" />
+                                </Border>
+                                <Border IsVisible="{Binding SelectedCatchGuide.IsTradeEvolution}" Padding="6,2" BackgroundColor="{StaticResource SurfaceElevatedColor}" StrokeThickness="0" StrokeShape="RoundRectangle 4">
+                                    <Label FontAttributes="Bold" FontSize="10" Text="Trade Evolution" TextColor="{StaticResource TextSecondaryColor}" />
+                                </Border>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
                     <Label
                         FontSize="12"
                         IsVisible="{Binding SelectedHasNoSources}"

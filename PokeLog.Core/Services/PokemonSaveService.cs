@@ -975,7 +975,7 @@ public sealed class PokemonSaveService
         });
     }
 
-    private static bool IsHomeOrigin(int speciesId, GameVersion origin) =>
+    internal static bool IsHomeOrigin(int speciesId, GameVersion origin) =>
         LivingDexService.GenerationForSpecies(speciesId) switch
         {
             1 => origin is GameVersion.RD or GameVersion.BU or GameVersion.GN or GameVersion.YW or GameVersion.FR or GameVersion.LG,

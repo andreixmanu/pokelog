@@ -534,6 +534,21 @@
                         HorizontalScrollBarVisibility="Disabled"
                         VerticalScrollBarVisibility="Auto">
                         <StackPanel>
+                            <Border Margin="0,0,0,12" Padding="10,9" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Visibility="{Binding ShowCatchGuide, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock Margin="0,0,0,4" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource HeartGoldAccentBrush}" Text="WHERE TO CATCH" />
+                                    <TextBlock FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" Text="{Binding SelectedCatchGuide.ProfileGamesDisplay}" TextWrapping="Wrap" />
+                                    <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
+                                        <Border Margin="0,0,6,0" Padding="6,2" Background="{StaticResource WarningMutedBrush}" CornerRadius="4" Visibility="{Binding SelectedCatchGuide.IsVersionExclusive, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource WarningAccentBrush}" Text="Version Exclusive" />
+                                        </Border>
+                                        <Border Padding="6,2" Background="{StaticResource SlatePillBgBrush}" CornerRadius="4" Visibility="{Binding SelectedCatchGuide.IsTradeEvolution, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource SlateMutedBrush}" Text="Trade Evolution" />
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
                             <TextBlock
                                 Margin="0,0,0,8"
                                 FontSize="11"

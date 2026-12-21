@@ -132,3 +132,13 @@ public sealed class LivingDexReport
 
     public static LivingDexReport Empty { get; } = new() { Entries = [], SaveCount = 0 };
 }
+
+public sealed record CatchGuideInfo(
+    IReadOnlyList<string> ProfileGames,
+    bool IsVersionExclusive,
+    bool IsTradeEvolution)
+{
+    public string ProfileGamesDisplay => ProfileGames.Count > 0
+        ? string.Join("\n", ProfileGames)
+        : "Not obtainable in your current profile saves.";
+}

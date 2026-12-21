@@ -172,6 +172,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         LivingDex.OpenSourceGameAction = OpenProfileSave;
         OriginDex.OpenSourceGameAction = OpenProfileSave;
+        CatchGuideInfo Resolve(int speciesId, bool originOnly) =>
+            _livingDexService.GetCatchGuide(speciesId, _profileService.ActiveProfile.Saves.Select(s => s.GameId).ToList(), originOnly);
+        LivingDex.CatchGuideResolver = Resolve;
+        OriginDex.CatchGuideResolver = Resolve;
     }
 
     private void InitializeProfiles()
