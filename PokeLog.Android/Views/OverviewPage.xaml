@@ -3,10 +3,12 @@
     x:Class="PokeLog.Android.Views.OverviewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:PokeLog.Android.Controls"
     Title="Overview">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="14,12,14,24" Spacing="12">
+    <Grid>
+        <ScrollView Scrolled="PageScrollView_Scrolled">
+            <VerticalStackLayout Padding="14,12,14,92" Spacing="12">
             <!--  No Save Loaded Prompt  -->
             <Border IsVisible="{Binding ShowLandingState}" Padding="20" Style="{StaticResource ElevatedCardStyle}">
                 <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
@@ -320,6 +322,8 @@
                     </Border>
                 </VerticalStackLayout>
             </VerticalStackLayout>
-        </VerticalStackLayout>
-    </ScrollView>
+            </VerticalStackLayout>
+        </ScrollView>
+        <controls:FloatingTabBar />
+    </Grid>
 </ContentPage>

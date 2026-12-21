@@ -3,6 +3,7 @@
     x:Class="PokeLog.Android.Views.PokedexPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:PokeLog.Android.Controls"
     Title="Pokédex">
 
     <Grid Padding="12,10,12,8" RowDefinitions="Auto,*" RowSpacing="8">
@@ -67,10 +68,14 @@
         <CollectionView
             Grid.Row="1"
             ItemSizingStrategy="MeasureFirstItem"
-            ItemsSource="{Binding FlatItems}">
+            ItemsSource="{Binding FlatItems}"
+            Scrolled="DexCollection_Scrolled">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout x:Name="PokedexGridLayout" HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
             </CollectionView.ItemsLayout>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="84" Color="Transparent" />
+            </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Border
@@ -107,5 +112,6 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+        <controls:FloatingTabBar Grid.RowSpan="2" Margin="0,0,0,10" />
     </Grid>
 </ContentPage>

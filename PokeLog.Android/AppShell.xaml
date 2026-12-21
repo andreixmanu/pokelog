@@ -8,12 +8,9 @@
     BackgroundColor="{StaticResource AppBackgroundColor}"
     FlyoutBehavior="Disabled"
     Shell.NavBarIsVisible="False"
-    Shell.TabBarBackgroundColor="{StaticResource SurfaceElevatedColor}"
-    Shell.TabBarForegroundColor="{StaticResource HeartGoldAccentColor}"
-    Shell.TabBarTitleColor="{StaticResource HeartGoldAccentColor}"
-    Shell.TabBarUnselectedColor="{StaticResource TextMutedColor}">
+    Shell.TabBarIsVisible="False">
 
-    <TabBar x:Name="RootTabBar">
+    <TabBar x:Name="RootTabBar" Shell.TabBarIsVisible="False">
         <Tab Title="Profile" Route="profile">
             <ShellContent ContentTemplate="{DataTemplate views:ProfilePage}" Route="profile_home" />
         </Tab>

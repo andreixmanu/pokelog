@@ -1,12 +1,18 @@
+using PokeLog.Android.Services;
 using PokeLog.ViewModels;
 
 namespace PokeLog.Android;
 
 public partial class AppShell : Shell
 {
-    public AppShell(MainViewModel viewModel)
+    private readonly TabBarVisibilityService _tabBarVisibility;
+
+    public AppShell(MainViewModel viewModel, TabBarVisibilityService tabBarVisibility)
     {
+        _tabBarVisibility = tabBarVisibility;
         InitializeComponent();
+
+        Navigated += OnShellNavigated;
 
         viewModel.SaveLoaded += (_, _) => NavigateToRoute("//overview");
         viewModel.NavigationRequested += (_, target) =>
@@ -24,8 +30,14 @@ public partial class AppShell : Shell
         };
     }
 
+    private void OnShellNavigated(object? sender, ShellNavigatedEventArgs e)
+    {
+        _tabBarVisibility.SetActiveRoute(e.Current?.Location?.OriginalString);
+    }
+
     private void NavigateToRoute(string route)
     {
+        _tabBarVisibility.SetActiveRoute(route);
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             try

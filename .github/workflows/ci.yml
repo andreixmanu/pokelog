@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, feat/android-port, feat/gen6-xy]
+    branches: [main, android, feat/android-port, feat/gen6-xy]
   pull_request:
     branches: [main]
   workflow_dispatch:
