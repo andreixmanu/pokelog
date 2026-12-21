@@ -143,6 +143,7 @@ public sealed partial class ProfileViewModel : ObservableObject
     public Action<string>? ReplaceGameFromFileAction { get; set; }
     public Action<string>? RemoveGameAction { get; set; }
     public Action? OpenLivingDexAction { get; set; }
+    public Action? ScanForUpdatesAction { get; set; }
 
     public void Update(
         IReadOnlyList<SaveProfile> profiles,
@@ -275,6 +276,9 @@ public sealed partial class ProfileViewModel : ObservableObject
     {
         ImportSaveAction?.Invoke();
     }
+
+    [RelayCommand]
+    private void ScanForUpdates() => ScanForUpdatesAction?.Invoke();
 
     [RelayCommand]
     private void OpenGame(ProfileGameCardItem? card)

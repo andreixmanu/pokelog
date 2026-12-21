@@ -28,7 +28,7 @@ public enum MainNavTarget
 /// Root ViewModel managing multi-save profiles, Global Living Dex, active save loading,
 /// Official vs. Absolute 100% mode toggle, persistent Trainer Card header state, and child ViewModels.
 /// </summary>
-public sealed partial class MainViewModel : ObservableObject
+public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     private readonly PokemonSaveService _saveService;
     private readonly ProfileService _profileService;
@@ -36,6 +36,10 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly ISaveFilePicker? _filePicker;
     private readonly Dictionary<string, SaveAnalysisResult> _profileAnalyses = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, bool> _diskUpdateCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<FileSystemWatcher> _saveWatchers = [];
+    private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
+    private HashSet<string> _watchedFilePaths = new(StringComparer.OrdinalIgnoreCase);
+    private CancellationTokenSource? _scanDebounceCts;
     private LivingDexReport _cachedLivingDex = LivingDexReport.Empty;
 
     private SaveAnalysisResult? _currentAnalysis;
@@ -162,6 +166,7 @@ public sealed partial class MainViewModel : ObservableObject
         Profile.ReplaceGameFromFileAction = gameId => _ = ReplaceGameFromFileAsync(gameId);
         Profile.RemoveGameAction = RemoveProfileSave;
         Profile.OpenLivingDexAction = () => NavigationRequested?.Invoke(this, MainNavTarget.LivingDex);
+        Profile.ScanForUpdatesAction = () => ScanForUpdates(silentIfNone: false);
 
         LivingDex.OpenSourceGameAction = OpenProfileSave;
     }
@@ -266,18 +271,12 @@ public sealed partial class MainViewModel : ObservableObject
                 StatusMessage = state == ProfileSaveState.NotInProfile
                     ? $"Added {analysis.Snapshot.Trainer.GameVersionName} to {activeProfile.Name}."
                     : $"Updated {analysis.Snapshot.Trainer.GameVersionName} in {activeProfile.Name}.";
+                RefreshSaveWatchers();
             }
             else if (state == ProfileSaveState.Differs)
             {
                 var existing = _profileService.FindSave(activeProfile.Id, gameId);
-                string when = existing is not null ? existing.UpdatedAt.ToString("MMM d, HH:mm") : "earlier";
-                _pendingOverwritePath = originalFilePath;
-                _pendingOverwriteFileName = fileName;
-                _pendingOverwriteBytes = rawBytes;
-                _pendingOverwriteAnalysis = analysis;
-                PendingOverwriteMessage =
-                    $"{analysis.Snapshot.Trainer.GameVersionName} is already saved in {activeProfile.Name} (updated {when}). Overwrite it with this save?";
-                HasPendingOverwrite = true;
+                PromptOverwrite(existing, analysis, originalFilePath, fileName, rawBytes, activeProfile.Name);
             }
 
             ApplyAnalysis(analysis);
@@ -313,9 +312,13 @@ public sealed partial class MainViewModel : ObservableObject
             _profileAnalyses[gameId] = _pendingOverwriteAnalysis;
 
             string gameName = _pendingOverwriteAnalysis.Snapshot.Trainer.GameVersionName;
+            var overwritten = _pendingOverwriteAnalysis;
             ClearPendingOverwrite();
+            if (HasSave && string.Equals(Trainer?.GameId, gameId, StringComparison.OrdinalIgnoreCase))
+                ApplyAnalysis(overwritten);
             UpdateActiveSaveRefreshState();
-            RefreshProfilePresentation();
+            RefreshSaveWatchers();
+            RefreshProfilePresentation(checkDiskUpdates: true, rebuildLivingDex: true);
             StatusMessage = $"Updated {gameName} in {activeProfile.Name}.";
         }
         catch (Exception ex)
@@ -600,6 +603,12 @@ public sealed partial class MainViewModel : ObservableObject
             }
 
             var analysis = _saveService.LoadSave(entry.OriginalFilePath, preferredGameId: entry.GameId);
+            if (!TrainerMatches(entry, analysis.Snapshot.Trainer))
+            {
+                PromptOverwrite(entry, analysis, entry.OriginalFilePath, Path.GetFileName(entry.OriginalFilePath), null, activeProfile.Name);
+                return;
+            }
+
             _profileAnalyses.TryGetValue(entry.GameId, out var previousAnalysis);
             _profileService.ImportSave(activeProfile.Id, entry.OriginalFilePath, analysis, previousAnalysis);
             _profileAnalyses[entry.GameId] = analysis;
@@ -610,7 +619,7 @@ public sealed partial class MainViewModel : ObservableObject
                 UpdateActiveSaveRefreshState();
             }
 
-            RefreshProfilePresentation();
+            RefreshProfilePresentation(checkDiskUpdates: true, rebuildLivingDex: true);
             StatusMessage = $"Refreshed {analysis.Snapshot.Trainer.GameVersionName} from disk.";
         }
         catch (Exception ex)
@@ -651,6 +660,8 @@ public sealed partial class MainViewModel : ObservableObject
 
             _profileService.RemoveSave(activeProfile.Id, gameId);
             _profileAnalyses.Remove(gameId);
+            _diskUpdateCache.Remove(gameId);
+            RefreshSaveWatchers();
 
             if (HasSave && string.Equals(Trainer?.GameId, gameId, StringComparison.OrdinalIgnoreCase))
             {
@@ -781,6 +792,7 @@ public sealed partial class MainViewModel : ObservableObject
             }
         }
 
+        RefreshSaveWatchers();
         RefreshProfilePresentation(rebuildLivingDex: true, checkDiskUpdates: true);
     }
 
@@ -887,6 +899,68 @@ public sealed partial class MainViewModel : ObservableObject
             : "Original save path unavailable";
     }
 
+    public void ScanForUpdates(bool silentIfNone = false)
+    {
+        RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: true);
+        var updated = Profile.GameCards.Where(c => c.HasDiskUpdateAvailable).Select(c => c.GameVersionName).ToList();
+        if (updated.Count > 0) StatusMessage = $"Updates available: {string.Join(", ", updated)}. Click Refresh to review.";
+        else if (!silentIfNone) StatusMessage = "All saved games are up to date.";
+    }
+
+    private void PromptOverwrite(ProfileSaveEntry? existing, SaveAnalysisResult analysis, string? path, string fileName, byte[]? rawBytes, string profileName)
+    {
+        var t = analysis.Snapshot.Trainer;
+        _pendingOverwritePath = path; _pendingOverwriteFileName = fileName; _pendingOverwriteBytes = rawBytes; _pendingOverwriteAnalysis = analysis;
+        PendingOverwriteMessage = existing is not null && !TrainerMatches(existing, t)
+            ? $"Trainer mismatch for {t.GameVersionName}: stored {existing.TrainerName} #{existing.TrainerId:D5}, new {t.Name} #{t.TrainerId:D5}. Overwrite {profileName} with this save?"
+            : $"{t.GameVersionName} is already saved in {profileName} (updated {existing?.UpdatedAt.ToString("MMM d, HH:mm") ?? "earlier"}). Overwrite it with this save?";
+        HasPendingOverwrite = true;
+    }
+
+    private static bool TrainerMatches(ProfileSaveEntry e, TrainerProfile t) =>
+        e.TrainerId == t.TrainerId && string.Equals(e.TrainerName, t.Name, StringComparison.Ordinal);
+
+    private void RefreshSaveWatchers()
+    {
+        StopSaveWatchers();
+        _watchedFilePaths = _profileService.ActiveProfile.Saves
+            .Select(s => s.OriginalFilePath).Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(p => Path.GetFullPath(p!)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (string dir in _watchedFilePaths.Select(Path.GetDirectoryName).Where(d => !string.IsNullOrWhiteSpace(d) && Directory.Exists(d)).Distinct(StringComparer.OrdinalIgnoreCase)!)
+        {
+            try
+            {
+                var w = new FileSystemWatcher(dir) { NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size, EnableRaisingEvents = true };
+                w.Changed += (_, e) => OnWatchedPathChanged(e.FullPath);
+                w.Created += (_, e) => OnWatchedPathChanged(e.FullPath);
+                w.Renamed += (_, e) => OnWatchedPathChanged(e.FullPath);
+                _saveWatchers.Add(w);
+            }
+            catch { /* Ignore inaccessible folders; manual Scan still works. */ }
+        }
+    }
+
+    private void OnWatchedPathChanged(string fullPath)
+    {
+        if (!_watchedFilePaths.Contains(fullPath)) return;
+        _scanDebounceCts?.Cancel(); _scanDebounceCts?.Dispose();
+        var cts = _scanDebounceCts = new CancellationTokenSource();
+        _ = Task.Delay(750, cts.Token).ContinueWith(t =>
+        {
+            if (t.IsCanceled) return;
+            if (_uiContext is not null) _uiContext.Post(_ => ScanForUpdates(silentIfNone: true), null);
+            else ScanForUpdates(silentIfNone: true);
+        }, TaskScheduler.Default);
+    }
+
+    private void StopSaveWatchers()
+    {
+        _scanDebounceCts?.Cancel(); _scanDebounceCts?.Dispose(); _scanDebounceCts = null;
+        foreach (var w in _saveWatchers) { w.EnableRaisingEvents = false; w.Dispose(); }
+        _saveWatchers.Clear();
+    }
+
     private void ClearPendingOverwrite()
     {
         HasPendingOverwrite = false;
@@ -896,4 +970,6 @@ public sealed partial class MainViewModel : ObservableObject
         _pendingOverwriteBytes = null;
         _pendingOverwriteAnalysis = null;
     }
+
+    public void Dispose() => StopSaveWatchers();
 }

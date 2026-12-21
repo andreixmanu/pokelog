@@ -26,6 +26,14 @@
                                 Margin="0,0,6,0"
                                 Padding="11,7"
                                 Appearance="Secondary"
+                                Command="{Binding ScanForUpdatesCommand}"
+                                Content="Scan"
+                                Icon="{ui:SymbolIcon ArrowSync20}"
+                                ToolTip="Check tracked save files on disk for available updates" />
+                            <ui:Button
+                                Margin="0,0,6,0"
+                                Padding="11,7"
+                                Appearance="Secondary"
                                 Command="{Binding ExportProfileBackupCommand}"
                                 Content="Backup"
                                 Icon="{ui:SymbolIcon ArrowExportUp20}"

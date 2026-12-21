@@ -509,6 +509,37 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Equal(latest.Changes, target.ImportProfileBackup(backupPath).Saves[0].History[1].Changes);
     }
 
+    [Fact]
+    public void MainViewModel_ScanForUpdates_And_TrainerMismatchGuard()
+    {
+        using var vm = new MainViewModel(_saveService, new ProfileService(Path.Combine(_tempRoot, "scan-store")), _livingDexService);
+        string savPath = WriteSave("hg_watched.sav", CreateHeartGoldSave("Ethan", badges: 0x01, caughtSpecies: [152]));
+        vm.LoadSaveFile(savPath);
+        vm.ScanForUpdates();
+        Assert.False(vm.Profile.GameCards[0].HasDiskUpdateAvailable);
+
+        File.WriteAllBytes(savPath, CreateHeartGoldSave("Ethan", badges: 0x03, caughtSpecies: [152, 155]).Write().ToArray());
+        vm.ScanForUpdates();
+        Assert.True(vm.Profile.GameCards[0].HasDiskUpdateAvailable);
+        Assert.Equal(1, vm.LivingDex.CaughtCount);
+
+        vm.RefreshGameFromDisk("heartgold");
+        Assert.False(vm.HasPendingOverwrite);
+        Assert.Equal(2, vm.LivingDex.CaughtCount);
+
+        var other = CreateHeartGoldSave("Lyra", badges: 0x01, caughtSpecies: [158]);
+        other.TID16 = 54321;
+        File.WriteAllBytes(savPath, other.Write().ToArray());
+        vm.RefreshGameFromDisk("heartgold");
+        Assert.True(vm.HasPendingOverwrite);
+        Assert.Contains("Ethan #12345", vm.PendingOverwriteMessage);
+        Assert.Contains("Lyra #54321", vm.PendingOverwriteMessage);
+
+        vm.OverwriteActiveSaveInProfileCommand.Execute(null);
+        Assert.Equal("Lyra", vm.Profile.GameCards[0].TrainerName);
+        Assert.Equal(1, vm.LivingDex.CaughtCount);
+    }
+
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
         byte[] raw = new byte[SaveUtil.SIZE_G4RAW];
