@@ -982,7 +982,11 @@ public sealed class PokemonSaveService
         string heldItem = pk.HeldItem > 0 && pk.HeldItem < s.itemlist.Length ? s.itemlist[pk.HeldItem] : string.Empty;
         var moves = pk.Moves.Where(m => m > 0 && m < s.movelist.Length).Select(m => s.movelist[m]).Where(m => !string.IsNullOrWhiteSpace(m)).ToList();
 
-        string metLocation = string.Empty, originGame = string.Empty, ballName = string.Empty, nature = string.Empty;
+        int n = (int)pk.Nature;
+        string nature = n >= 0 && n < s.natures.Length ? s.natures[n] : string.Empty;
+        string ability = pk.Ability > 0 && pk.Ability < s.abilitylist.Length ? s.abilitylist[pk.Ability] : string.Empty;
+
+        string metLocation = string.Empty, originGame = string.Empty, ballName = string.Empty;
         IReadOnlyList<string> ribbons = [];
         if (pk.IsShiny)
         {
@@ -990,8 +994,6 @@ public sealed class PokemonSaveService
             originGame = gv > 0 && gv < s.gamelist.Length ? s.gamelist[gv] : string.Empty;
             metLocation = GameInfo.GetLocationName(false, pk.MetLocation, pk.Generation, pk.Generation, origin);
             ballName = pk.Ball < s.balllist.Length ? s.balllist[pk.Ball] : string.Empty;
-            int n = (int)pk.Nature;
-            nature = n >= 0 && n < s.natures.Length ? s.natures[n] : string.Empty;
             var rs = new RibbonStrings(s.ribbons);
             ribbons = RibbonInfo.GetRibbonInfo(pk).Where(r => r.HasRibbon).Select(r => rs.GetName(r.Name)).Where(name => !string.IsNullOrWhiteSpace(name)).ToList();
         }
@@ -1008,10 +1010,23 @@ public sealed class PokemonSaveService
             OriginGame = originGame,
             BallName = ballName,
             Nature = nature,
+            Ability = ability,
             Ribbons = ribbons,
             HeldItem = heldItem,
             HasPokerus = pk.IsPokerusInfected,
             Moves = moves,
+            IvHp = pk.IV_HP,
+            IvAtk = pk.IV_ATK,
+            IvDef = pk.IV_DEF,
+            IvSpA = pk.IV_SPA,
+            IvSpD = pk.IV_SPD,
+            IvSpe = pk.IV_SPE,
+            EvHp = pk.EV_HP,
+            EvAtk = pk.EV_ATK,
+            EvDef = pk.EV_DEF,
+            EvSpA = pk.EV_SPA,
+            EvSpD = pk.EV_SPD,
+            EvSpe = pk.EV_SPE,
             Box = box,
             Slot = slot,
         });

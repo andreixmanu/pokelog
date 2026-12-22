@@ -43,6 +43,20 @@ public partial class OverviewPage : ContentPage
     private void PageScrollView_Scrolled(object? sender, ScrolledEventArgs e) =>
         TabBar.ReportScroll(e.ScrollY);
 
+    private async void PartyCard_Tapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is BindableObject { BindingContext: PokeLog.Models.PartyMember member } && !member.IsEgg && member.SpeciesId > 0)
+        {
+            await PokemonDetailModalPage.ShowAsync(
+                this,
+                _mainViewModel,
+                member.SpeciesId,
+                _mainViewModel.Overview.Trainer?.GameVersionName,
+                preferredBox: 0,
+                preferredSlot: member.Slot - 1);
+        }
+    }
+
     private void UpdateRing()
     {
         _ringDrawable.Percent = _mainViewModel.Overview.CompletionPercent;

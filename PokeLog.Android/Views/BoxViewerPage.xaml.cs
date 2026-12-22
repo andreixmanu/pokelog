@@ -6,12 +6,14 @@ namespace PokeLog.Android.Views;
 
 public partial class BoxViewerPage : ContentPage
 {
+    private readonly MainViewModel _mainViewModel;
     private readonly BoxViewerViewModel _viewModel;
     private readonly DualScreenViewModel _dualScreen;
     private readonly SecondScreenClaim _screenClaim;
 
     public BoxViewerPage(MainViewModel mainViewModel)
     {
+        _mainViewModel = mainViewModel;
         _viewModel = mainViewModel.BoxViewer;
         _dualScreen = mainViewModel.DualScreen;
         _screenClaim = _dualScreen.Routes.CreateClaim(SecondScreenOwner.BoxViewer);
@@ -84,15 +86,21 @@ public partial class BoxViewerPage : ContentPage
             ResultsGridLayout.Span = resultsSpan;
     }
 
-    private void BoxSlot_Tapped(object? sender, TappedEventArgs e)
+    private async void BoxSlot_Tapped(object? sender, TappedEventArgs e)
     {
         if (sender is BindableObject { BindingContext: BoxSlotView { Pokemon: { } pk } })
+        {
             _dualScreen.SelectBoxItemCommand.Execute(pk);
+            await PokemonDetailModalPage.ShowAsync(this, _mainViewModel, pk.SpeciesId, pk.SaveGameName, pk.Box, pk.Slot);
+        }
     }
 
-    private void SearchResult_Tapped(object? sender, TappedEventArgs e)
+    private async void SearchResult_Tapped(object? sender, TappedEventArgs e)
     {
         if (sender is BindableObject { BindingContext: BoxSearchItem item })
+        {
             _dualScreen.SelectBoxItemCommand.Execute(item);
+            await PokemonDetailModalPage.ShowAsync(this, _mainViewModel, item.SpeciesId, item.SaveGameName, item.Box, item.Slot);
+        }
     }
 }

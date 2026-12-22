@@ -15,10 +15,25 @@ public sealed class OwnedPokemon
     public string OriginGame { get; init; } = string.Empty;
     public string BallName { get; init; } = string.Empty;
     public string Nature { get; init; } = string.Empty;
+    public string Ability { get; init; } = string.Empty;
     public IReadOnlyList<string> Ribbons { get; init; } = [];
     public string HeldItem { get; init; } = string.Empty;
     public bool HasPokerus { get; init; }
     public IReadOnlyList<string> Moves { get; init; } = [];
+
+    public int IvHp { get; init; }
+    public int IvAtk { get; init; }
+    public int IvDef { get; init; }
+    public int IvSpA { get; init; }
+    public int IvSpD { get; init; }
+    public int IvSpe { get; init; }
+
+    public int EvHp { get; init; }
+    public int EvAtk { get; init; }
+    public int EvDef { get; init; }
+    public int EvSpA { get; init; }
+    public int EvSpD { get; init; }
+    public int EvSpe { get; init; }
 
     /// <summary>0 = party, otherwise 1-based PC box number.</summary>
     public int Box { get; init; }
@@ -28,6 +43,12 @@ public sealed class OwnedPokemon
     public bool IsInParty => Box == 0;
     public string LocationDisplay => IsInParty ? "Party" : $"Box {Box}";
     public string LevelDisplay => $"Lv.{Level}";
+    public int IvTotal => IvHp + IvAtk + IvDef + IvSpA + IvSpD + IvSpe;
+    public int EvTotal => EvHp + EvAtk + EvDef + EvSpA + EvSpD + EvSpe;
+    public string MovesDisplay => Moves.Count > 0 ? string.Join(" · ", Moves) : "—";
+    public bool HasAbility => !string.IsNullOrWhiteSpace(Ability);
+    public bool HasNature => !string.IsNullOrWhiteSpace(Nature);
+    public bool HasHeldItem => !string.IsNullOrWhiteSpace(HeldItem);
 
     public string Summary =>
         $"{LocationDisplay} · {LevelDisplay}" +

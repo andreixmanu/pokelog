@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="PokeLog.Android.Views.PokemonDetailModalPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="#CC0E1116"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <Grid Padding="14,24,14,18">
+        <Border
+            Padding="14"
+            BackgroundColor="{StaticResource SurfaceElevatedColor}"
+            Stroke="{StaticResource BorderStrongColor}"
+            StrokeShape="RoundRectangle 16"
+            StrokeThickness="1.2">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <!--  Modal Header  -->
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border
+                        Padding="4"
+                        BackgroundColor="{StaticResource SurfaceInsetColor}"
+                        HeightRequest="76"
+                        Stroke="{StaticResource BorderSubtleColor}"
+                        StrokeShape="RoundRectangle 12"
+                        StrokeThickness="1"
+                        WidthRequest="76">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="Sprite_Tapped" />
+                        </Border.GestureRecognizers>
+                        <Image
+                            Aspect="AspectFit"
+                            Source="{Binding HeaderSpriteUri, Converter={StaticResource SpriteToImage}}" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                            <Label
+                                FontSize="11.5"
+                                Text="{Binding DexNumberDisplay}"
+                                TextColor="{StaticResource TextMutedColor}" />
+                            <Border
+                                Padding="6,1"
+                                BackgroundColor="{StaticResource HeartGoldMutedColor}"
+                                Stroke="{StaticResource HeartGoldAccentColor}"
+                                StrokeShape="RoundRectangle 6"
+                                StrokeThickness="1">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="10"
+                                    Text="{Binding StatusLabel}"
+                                    TextColor="{StaticResource HeartGoldAccentColor}" />
+                            </Border>
+                        </HorizontalStackLayout>
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="20"
+                            LineBreakMode="TailTruncation"
+                            Text="{Binding SpeciesName}"
+                            TextColor="{StaticResource TextPrimaryColor}" />
+                        <Label
+                            FontSize="12"
+                            Text="{Binding TypeDisplay}"
+                            TextColor="{StaticResource TextSecondaryColor}" />
+                        <Label
+                            FontSize="10"
+                            Text="Tap sprite to toggle shiny"
+                            TextColor="{StaticResource TextMutedColor}" />
+                    </VerticalStackLayout>
+
+                    <Button
+                        Grid.Column="2"
+                        Padding="0"
+                        BackgroundColor="{StaticResource SurfaceInsetColor}"
+                        BorderColor="{StaticResource BorderSubtleColor}"
+                        BorderWidth="1"
+                        Clicked="Close_Clicked"
+                        CornerRadius="18"
+                        FontSize="15"
+                        HeightRequest="36"
+                        Text="✕"
+                        TextColor="{StaticResource TextPrimaryColor}"
+                        VerticalOptions="Start"
+                        WidthRequest="36" />
+                </Grid>
+
+                <!--  Scrollable Body  -->
+                <ScrollView Grid.Row="1">
+                    <VerticalStackLayout Padding="0,0,0,12" Spacing="10">
+                        <!--  Active Copy Details (Ability, Nature, Item, Moves, IVs/EVs)  -->
+                        <VerticalStackLayout IsVisible="{Binding HasSelectedCopy}" Spacing="10">
+                            <Border Padding="10,8" Style="{StaticResource InsetTileStyle}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="13.5"
+                                            LineBreakMode="TailTruncation"
+                                            Text="{Binding SelectedCopyHeader}"
+                                            TextColor="{StaticResource TextPrimaryColor}" />
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                            <Border
+                                                IsVisible="{Binding SelectedCopy.Pokemon.IsShiny}"
+                                                Padding="5,1"
+                                                BackgroundColor="{StaticResource HeartGoldMutedColor}"
+                                                StrokeShape="RoundRectangle 4"
+                                                StrokeThickness="0">
+                                                <Label FontAttributes="Bold" FontSize="9.5" Text="★ Shiny" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                            </Border>
+                                            <Border
+                                                IsVisible="{Binding SelectedCopy.Pokemon.HasPokerus}"
+                                                Padding="5,1"
+                                                BackgroundColor="{StaticResource WarningMutedColor}"
+                                                StrokeShape="RoundRectangle 4"
+                                                StrokeThickness="0">
+                                                <Label FontAttributes="Bold" FontSize="9.5" Text="PKRS" TextColor="{StaticResource WarningAccentColor}" />
+                                            </Border>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                    <Label
+                                        FontSize="11.5"
+                                        Text="{Binding SelectedCopyMeta}"
+                                        TextColor="{StaticResource HeartGoldAccentColor}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!--  Ability / Nature / Held Item  -->
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                                <Border Padding="8,7" Style="{StaticResource InsetTileStyle}">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label FontAttributes="Bold" FontSize="9.5" Text="ABILITY" TextColor="{StaticResource TextMutedColor}" />
+                                        <Label FontAttributes="Bold" FontSize="12" LineBreakMode="TailTruncation" Text="{Binding SelectedAbilityDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="1" Padding="8,7" Style="{StaticResource InsetTileStyle}">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label FontAttributes="Bold" FontSize="9.5" Text="NATURE" TextColor="{StaticResource TextMutedColor}" />
+                                        <Label FontAttributes="Bold" FontSize="12" LineBreakMode="TailTruncation" Text="{Binding SelectedNatureDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="2" Padding="8,7" Style="{StaticResource InsetTileStyle}">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label FontAttributes="Bold" FontSize="9.5" Text="HELD ITEM" TextColor="{StaticResource TextMutedColor}" />
+                                        <Label FontAttributes="Bold" FontSize="12" LineBreakMode="TailTruncation" Text="{Binding SelectedItemDisplay}" TextColor="{StaticResource SuccessAccentColor}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </Grid>
+
+                            <!--  Moves  -->
+                            <Border Padding="10,8" Style="{StaticResource InsetTileStyle}">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label FontAttributes="Bold" FontSize="10" Text="MOVES" TextColor="{StaticResource TextMutedColor}" />
+                                    <Label
+                                        FontSize="12"
+                                        IsVisible="{Binding HasNoMoves}"
+                                        Text="No moves recorded."
+                                        TextColor="{StaticResource TextSecondaryColor}" />
+                                    <FlexLayout
+                                        BindableLayout.ItemsSource="{Binding SelectedCopy.Pokemon.Moves}"
+                                        Wrap="Wrap">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border
+                                                    Margin="0,0,6,6"
+                                                    Padding="10,5"
+                                                    BackgroundColor="{StaticResource SurfaceElevatedColor}"
+                                                    Stroke="{StaticResource BorderSubtleColor}"
+                                                    StrokeShape="RoundRectangle 8"
+                                                    StrokeThickness="1">
+                                                    <Label
+                                                        FontAttributes="Bold"
+                                                        FontSize="12"
+                                                        Text="{Binding .}"
+                                                        TextColor="{StaticResource TextPrimaryColor}" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </FlexLayout>
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!--  IVs & EVs  -->
+                            <Border Padding="10,8" Style="{StaticResource InsetTileStyle}">
+                                <VerticalStackLayout Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+                                        <Label FontAttributes="Bold" FontSize="10" Text="STAT" TextColor="{StaticResource TextMutedColor}" />
+                                        <Label Grid.Column="1" FontAttributes="Bold" FontSize="10" HorizontalTextAlignment="End" Text="IV (0–31)" TextColor="{StaticResource HeartGoldAccentColor}" WidthRequest="58" />
+                                        <Label Grid.Column="2" FontAttributes="Bold" FontSize="10" HorizontalTextAlignment="End" Text="EV (0–252)" TextColor="{StaticResource KantoAccentColor}" WidthRequest="62" />
+                                    </Grid>
+
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding StatRows}" Spacing="4">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+                                                    <Label FontSize="12" Text="{Binding Name}" TextColor="{StaticResource TextSecondaryColor}" />
+                                                    <Label Grid.Column="1" FontAttributes="Bold" FontSize="12.5" HorizontalTextAlignment="End" Text="{Binding Iv}" TextColor="{StaticResource TextPrimaryColor}" WidthRequest="58" />
+                                                    <Label Grid.Column="2" FontAttributes="Bold" FontSize="12.5" HorizontalTextAlignment="End" Text="{Binding Ev}" TextColor="{StaticResource TextPrimaryColor}" WidthRequest="62" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
+
+                                    <BoxView Color="{StaticResource BorderSubtleColor}" HeightRequest="1" Margin="0,2" />
+
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+                                        <Label FontAttributes="Bold" FontSize="12" Text="Total" TextColor="{StaticResource TextPrimaryColor}" />
+                                        <Label Grid.Column="1" FontAttributes="Bold" FontSize="12.5" HorizontalTextAlignment="End" Text="{Binding SelectedCopy.Pokemon.IvTotal}" TextColor="{StaticResource HeartGoldAccentColor}" WidthRequest="58" />
+                                        <Label Grid.Column="2" FontAttributes="Bold" FontSize="12.5" HorizontalTextAlignment="End" Text="{Binding SelectedCopy.Pokemon.EvTotal}" TextColor="{StaticResource KantoAccentColor}" WidthRequest="62" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!--  Copies in Your Saves  -->
+                        <Border Padding="10,8" Style="{StaticResource InsetTileStyle}">
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label FontAttributes="Bold" FontSize="10" Text="COPIES IN YOUR SAVES" TextColor="{StaticResource TextMutedColor}" />
+                                    <Label Grid.Column="1" FontAttributes="Bold" FontSize="10.5" Text="{Binding CopiesCountLabel}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                </Grid>
+
+                                <Label
+                                    FontSize="12"
+                                    IsVisible="{Binding HasNoCopies}"
+                                    Text="No stored copies found in your loaded saves."
+                                    TextColor="{StaticResource TextSecondaryColor}" />
+
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Copies}" Spacing="5">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border
+                                                Padding="8,6"
+                                                BackgroundColor="{Binding IsSelected, Converter={StaticResource PillSelectedToBg}}"
+                                                Stroke="{Binding IsSelected, Converter={StaticResource PillSelectedToBorder}}"
+                                                StrokeShape="RoundRectangle 8"
+                                                StrokeThickness="1">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="Copy_Tapped" />
+                                                </Border.GestureRecognizers>
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                    <Image
+                                                        Aspect="AspectFit"
+                                                        HeightRequest="24"
+                                                        Source="{Binding GameLogoUri, Converter={StaticResource SpriteToImage}}"
+                                                        WidthRequest="24" />
+                                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                                        <Label FontAttributes="Bold" FontSize="12" LineBreakMode="TailTruncation" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
+                                                        <Label FontSize="10.5" LineBreakMode="TailTruncation" Text="{Binding Subtitle}" TextColor="{StaticResource TextSecondaryColor}" />
+                                                    </VerticalStackLayout>
+                                                    <Label
+                                                        Grid.Column="2"
+                                                        FontAttributes="Bold"
+                                                        FontSize="11"
+                                                        IsVisible="{Binding Pokemon.IsShiny}"
+                                                        Text="★"
+                                                        TextColor="{StaticResource HeartGoldAccentColor}"
+                                                        VerticalOptions="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!--  Where to Catch  -->
+                        <Border Padding="10,8" Style="{StaticResource InsetTileStyle}">
+                            <VerticalStackLayout Spacing="5">
+                                <Label FontAttributes="Bold" FontSize="10" Text="WHERE TO CATCH" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                <HorizontalStackLayout Spacing="6" IsVisible="{Binding HasCatchFlags}">
+                                    <Border
+                                        IsVisible="{Binding CatchGuide.IsVersionExclusive}"
+                                        Padding="6,2"
+                                        BackgroundColor="{StaticResource WarningMutedColor}"
+                                        StrokeShape="RoundRectangle 4"
+                                        StrokeThickness="0">
+                                        <Label FontAttributes="Bold" FontSize="10" Text="Version Exclusive" TextColor="{StaticResource WarningAccentColor}" />
+                                    </Border>
+                                    <Border
+                                        IsVisible="{Binding CatchGuide.IsTradeEvolution}"
+                                        Padding="6,2"
+                                        BackgroundColor="{StaticResource SurfaceElevatedColor}"
+                                        StrokeShape="RoundRectangle 4"
+                                        StrokeThickness="0">
+                                        <Label FontAttributes="Bold" FontSize="10" Text="Trade Evolution" TextColor="{StaticResource TextSecondaryColor}" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                                <Label
+                                    FontSize="12"
+                                    Text="{Binding CatchLocationsText}"
+                                    TextColor="{StaticResource TextPrimaryColor}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

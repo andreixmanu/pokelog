@@ -265,6 +265,9 @@
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate>
                                         <Border Style="{StaticResource InsetTileStyle}" WidthRequest="108">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="PartyCard_Tapped" />
+                                            </Border.GestureRecognizers>
                                             <VerticalStackLayout HorizontalOptions="Center" Spacing="3">
                                                 <Image
                                                     Aspect="AspectFit"

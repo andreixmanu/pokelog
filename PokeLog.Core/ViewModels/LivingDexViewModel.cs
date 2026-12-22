@@ -151,6 +151,9 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
     public Action<string>? OpenUrlAction { get; set; }
     public Func<int, bool, CatchGuideInfo>? CatchGuideResolver { get; set; }
 
+    public LivingDexEntry? FindEntry(int speciesId) =>
+        _allEntries.FirstOrDefault(e => e.SpeciesId == speciesId);
+
     public void Load(LivingDexReport report, string profileName)
     {
         int? previousSelectedId = SelectedEntry?.SpeciesId;

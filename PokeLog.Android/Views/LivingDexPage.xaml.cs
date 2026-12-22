@@ -5,12 +5,14 @@ namespace PokeLog.Android.Views;
 
 public partial class LivingDexPage : ContentPage
 {
+    private readonly MainViewModel _mainViewModel;
     private readonly LivingDexViewModel _viewModel;
     private readonly DualScreenViewModel _dualScreen;
     private readonly SecondScreenClaim _screenClaim;
 
     public LivingDexPage(MainViewModel mainViewModel)
     {
+        _mainViewModel = mainViewModel;
         _viewModel = mainViewModel.LivingDex;
         _dualScreen = mainViewModel.DualScreen;
         _screenClaim = _dualScreen.Routes.CreateClaim(SecondScreenOwner.LivingDex);
@@ -75,5 +77,14 @@ public partial class LivingDexPage : ContentPage
     private void ToggleSpriteMode_Clicked(object? sender, EventArgs e)
     {
         _viewModel.UseBattleSprites = !_viewModel.UseBattleSprites;
+    }
+
+    private async void DexTile_Tapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is BindableObject { BindingContext: LivingDexTileItem tile })
+        {
+            _viewModel.SelectEntryCommand.Execute(tile.Entry);
+            await PokemonDetailModalPage.ShowAsync(this, _mainViewModel, tile.Entry.SpeciesId);
+        }
     }
 }
