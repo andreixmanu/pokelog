@@ -39,6 +39,7 @@
             <conv:PillSelectedToBorderConverter x:Key="PillSelectedToBorder" />
             <conv:PillSelectedToFgConverter x:Key="PillSelectedToFg" />
             <conv:StarEarnedToColorConverter x:Key="StarEarnedToColor" />
+            <conv:HexToColorConverter x:Key="HexToColor" />
 
             <!--  Base Styles  -->
             <Style TargetType="ContentPage" ApplyToDerivedTypes="True">

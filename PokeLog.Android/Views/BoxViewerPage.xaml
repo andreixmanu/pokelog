@@ -114,7 +114,7 @@
         <Border
             Grid.Row="1"
             Padding="8"
-            BackgroundColor="{Binding BoxBackgroundHex}"
+            BackgroundColor="{Binding BoxBackgroundHex, Converter={StaticResource HexToColor}}"
             IsVisible="{Binding IsShowingBox}"
             Stroke="{StaticResource BorderStrongColor}"
             StrokeShape="RoundRectangle 12"

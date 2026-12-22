@@ -189,3 +189,27 @@ public sealed class StarEarnedToColorConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
 }
+
+public sealed class HexToColorConverter : IValueConverter
+{
+    private static readonly Color Fallback = Color.FromArgb("#11161D");
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is string hex && !string.IsNullOrWhiteSpace(hex))
+        {
+            try
+            {
+                return Color.FromArgb(hex);
+            }
+            catch
+            {
+                return Fallback;
+            }
+        }
+        return Fallback;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
