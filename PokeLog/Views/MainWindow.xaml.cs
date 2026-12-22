@@ -26,8 +26,12 @@ public partial class MainWindow : FluentWindow
 
     public MainWindow()
     {
-        ViewModel = new MainViewModel(new WpfSaveFilePicker());
+        ViewModel = new MainViewModel(
+            new WpfSaveFilePicker(),
+            new WpfSaveFolderStore(),
+            new WpfGoogleAuthBroker());
         DataContext = ViewModel;
+        Closed += (_, _) => ViewModel.Dispose();
 
         _profilePage = new ProfilePage(ViewModel.Profile);
         _livingDexPage = new LivingDexPage(ViewModel.LivingDex);

@@ -22,9 +22,15 @@ namespace PokeLog.Android;
         | ConfigChanges.Keyboard
         | ConfigChanges.KeyboardHidden
         | ConfigChanges.Navigation)]
+[IntentFilter(
+    new[] { Intent.ActionView },
+    Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable },
+    DataScheme = "pokelog",
+    DataHost = "oauth-done")]
 public sealed class MainActivity : MauiAppCompatActivity
 {
     internal const int PickSaveRequestCode = 4091;
+    internal const int PickFolderRequestCode = 4092;
     private const string MovedToMainExtra = "pokelog.moved-to-main-screen";
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -73,6 +79,8 @@ public sealed class MainActivity : MauiAppCompatActivity
 
         if (requestCode == PickSaveRequestCode)
             AndroidSaveFilePicker.HandleActivityResult(this, resultCode, data);
+        else if (requestCode == PickFolderRequestCode)
+            AndroidSaveFolderStore.HandleActivityResult(this, resultCode, data);
     }
 
     private static AndroidSecondaryDisplayHost? GetSecondaryHost() =>

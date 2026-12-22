@@ -50,9 +50,45 @@ public sealed class ProfileGameCardItem
     public bool HasDiskUpdateAvailable { get; init; }
     public bool IsCurrentlyOpen { get; init; }
 
+    public CloudSaveStatus CloudStatus { get; init; }
+    public bool CanUploadToCloud { get; init; }
+    public bool HasCloudUpdateAvailable => CloudStatus is CloudSaveStatus.CloudUpdateAvailable or CloudSaveStatus.Conflict;
+    public bool IsCloudLocalAhead => CloudStatus == CloudSaveStatus.LocalAhead;
+    public bool IsCloudInSync => CloudStatus == CloudSaveStatus.InSync;
+    public bool HasCloudStatus => CloudStatus != CloudSaveStatus.None;
+    public string? CloudRemoteSummary { get; init; }
+    public bool HasCloudRemoteSummary => !string.IsNullOrWhiteSpace(CloudRemoteSummary);
+
+    public string CloudStatusBadge => CloudStatus switch
+    {
+        CloudSaveStatus.CloudUpdateAvailable => "Drive update",
+        CloudSaveStatus.Conflict => "Sync conflict",
+        CloudSaveStatus.LocalAhead => "Not uploaded",
+        CloudSaveStatus.InSync => "Synced",
+        _ => string.Empty,
+    };
+
     public string RefreshTooltip => HasDiskUpdateAvailable
         ? $"Newer save detected at {OriginalFilePath} — click to update"
         : $"Reload from {OriginalFilePath}";
+}
+
+/// <summary>
+/// A game save present in the profile's Google Drive folder that has not been downloaded to this device yet.
+/// </summary>
+public sealed class CloudRemoteSaveItem
+{
+    public required string GameId { get; init; }
+    public required string GameVersionName { get; init; }
+    public string GameLogoUri => $"logos/{GameId.ToLowerInvariant()}.png";
+    public string TrainerName { get; init; } = string.Empty;
+    public ushort TrainerId { get; init; }
+    public string FormattedTrainerId => $"#{TrainerId:D5}";
+    public string PlaytimeDisplay { get; init; } = string.Empty;
+    public DateTimeOffset UploadedAt { get; init; }
+    public string UploadedFrom { get; init; } = string.Empty;
+    public string Subtitle =>
+        $"{TrainerName} {FormattedTrainerId} · {PlaytimeDisplay} · {(string.IsNullOrWhiteSpace(UploadedFrom) ? "Google Drive" : UploadedFrom)} ({(UploadedAt.ToLocalTime().Date == DateTimeOffset.Now.Date ? $"today {UploadedAt.ToLocalTime():HH:mm}" : UploadedAt.ToLocalTime().ToString("MMM d, HH:mm"))})";
 }
 
 public sealed record ProfileSaveHistoryItem(
@@ -67,7 +103,7 @@ public sealed record ProfileSaveHistoryItem(
 
 /// <summary>
 /// ViewModel for ProfilePage: profile switcher/CRUD, global profile completion percentage,
-/// Living Dex summary, per-game save cards, and save upload history.
+/// Living Dex summary, per-game save cards, Google Drive sync, and save upload history.
 /// </summary>
 public sealed partial class ProfileViewModel : ObservableObject
 {
@@ -75,6 +111,7 @@ public sealed partial class ProfileViewModel : ObservableObject
 
     public ObservableCollection<SaveProfile> Profiles { get; } = [];
     public ObservableCollection<ProfileGameCardItem> GameCards { get; } = [];
+    public ObservableCollection<CloudRemoteSaveItem> CloudOnlySaves { get; } = [];
     public ObservableCollection<ProfileSaveHistoryItem> SaveHistory { get; } = [];
 
     [ObservableProperty]
@@ -111,7 +148,7 @@ public sealed partial class ProfileViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsEmptyProfile))]
     private bool _hasSavedGames;
 
-    public bool IsEmptyProfile => !HasSavedGames;
+    public bool IsEmptyProfile => !HasSavedGames && !HasCloudOnlySaves;
 
     [ObservableProperty]
     private bool _isEditingProfileName;
@@ -131,6 +168,63 @@ public sealed partial class ProfileViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasSaveHistory;
 
+    // --- Per-Profile Local Save Folder ---
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLocalSaveFolder))]
+    [NotifyPropertyChangedFor(nameof(LocalSaveFolderSummary))]
+    private string? _localSaveFolderDisplay;
+
+    public bool HasLocalSaveFolder => !string.IsNullOrWhiteSpace(LocalSaveFolderDisplay);
+
+    public string LocalSaveFolderSummary => HasLocalSaveFolder
+        ? LocalSaveFolderDisplay!
+        : "No folder linked (downloads update profile only)";
+
+    // --- Google Drive Cloud Sync ---
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCloudSignedOut))]
+    private bool _isCloudSignedIn;
+
+    public bool IsCloudSignedOut => !IsCloudSignedIn;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCloudIdle))]
+    private bool _isCloudBusy;
+
+    public bool IsCloudIdle => !IsCloudBusy;
+
+    [ObservableProperty]
+    private string _cloudAccountDisplay = "Not connected";
+
+    [ObservableProperty]
+    private string _cloudSyncStatusText = "Sign in to sync saves between Windows and Android";
+
+    [ObservableProperty]
+    private bool _isEditingCloudSettings;
+
+    [ObservableProperty]
+    private string _cloudClientIdDraft = string.Empty;
+
+    [ObservableProperty]
+    private string _cloudClientSecretDraft = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCloudUpdates))]
+    [NotifyPropertyChangedFor(nameof(CloudUpdatesBannerText))]
+    private int _cloudUpdatesCount;
+
+    public bool HasCloudUpdates => CloudUpdatesCount > 0;
+
+    public string CloudUpdatesBannerText => CloudUpdatesCount == 1
+        ? "1 game save update available on Google Drive."
+        : $"{CloudUpdatesCount} game save updates available on Google Drive.";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmptyProfile))]
+    private bool _hasCloudOnlySaves;
+
     public Action<string>? SwitchProfileAction { get; set; }
     public Action<string>? CreateProfileAction { get; set; }
     public Action<string>? RenameActiveProfileAction { get; set; }
@@ -145,6 +239,16 @@ public sealed partial class ProfileViewModel : ObservableObject
     public Action? OpenLivingDexAction { get; set; }
     public Action? ScanForUpdatesAction { get; set; }
 
+    public Action? PickLocalSaveFolderAction { get; set; }
+    public Action? ClearLocalSaveFolderAction { get; set; }
+    public Action? SignInCloudAction { get; set; }
+    public Action? SignOutCloudAction { get; set; }
+    public Action<string, string>? SaveCloudSettingsAction { get; set; }
+    public Action? CheckCloudUpdatesAction { get; set; }
+    public Action? DownloadAllCloudUpdatesAction { get; set; }
+    public Action<string>? UploadGameToCloudAction { get; set; }
+    public Action<string>? DownloadGameFromCloudAction { get; set; }
+
     public void Update(
         IReadOnlyList<SaveProfile> profiles,
         SaveProfile activeProfile,
@@ -152,7 +256,8 @@ public sealed partial class ProfileViewModel : ObservableObject
         LivingDexReport livingDex,
         bool isAbsoluteMode,
         int totalMinutes,
-        IReadOnlyList<ProfileSaveHistoryItem>? history = null)
+        IReadOnlyList<ProfileSaveHistoryItem>? history = null,
+        IReadOnlyList<CloudRemoteSaveItem>? cloudOnlySaves = null)
     {
         _suppressSelectionChange = true;
         try
@@ -169,10 +274,21 @@ public sealed partial class ProfileViewModel : ObservableObject
 
         ActiveProfileName = activeProfile.Name;
         CanDeleteProfile = profiles.Count > 1 || activeProfile.Saves.Count > 0;
+        LocalSaveFolderDisplay = activeProfile.LocalSaveFolderDisplay ?? activeProfile.LocalSaveFolder;
 
         GameCards.Clear();
         foreach (var card in cards)
             GameCards.Add(card);
+
+        CloudOnlySaves.Clear();
+        if (cloudOnlySaves is not null)
+        {
+            foreach (var remote in cloudOnlySaves)
+                CloudOnlySaves.Add(remote);
+        }
+
+        HasCloudOnlySaves = CloudOnlySaves.Count > 0;
+        CloudUpdatesCount = cards.Count(c => c.HasCloudUpdateAvailable) + CloudOnlySaves.Count;
 
         SaveHistory.Clear();
         if (history is not null)
@@ -201,6 +317,18 @@ public sealed partial class ProfileViewModel : ObservableObject
         int hours = totalMinutes / 60;
         int mins = totalMinutes % 60;
         TotalPlaytimeDisplay = $"{hours}h {mins:D2}m";
+    }
+
+    public void UpdateCloudAccountState(bool isSignedIn, string? accountEmail, string clientId, string clientSecret, string statusText)
+    {
+        IsCloudSignedIn = isSignedIn;
+        CloudAccountDisplay = isSignedIn ? (string.IsNullOrWhiteSpace(accountEmail) ? "Connected to Google Drive" : accountEmail) : "Not connected";
+        if (!IsEditingCloudSettings)
+        {
+            CloudClientIdDraft = clientId;
+            CloudClientSecretDraft = clientSecret;
+        }
+        CloudSyncStatusText = statusText;
     }
 
     partial void OnSelectedProfileChanged(SaveProfile? value)
@@ -279,6 +407,64 @@ public sealed partial class ProfileViewModel : ObservableObject
 
     [RelayCommand]
     private void ScanForUpdates() => ScanForUpdatesAction?.Invoke();
+
+    [RelayCommand]
+    private void PickLocalSaveFolder() => PickLocalSaveFolderAction?.Invoke();
+
+    [RelayCommand]
+    private void ClearLocalSaveFolder() => ClearLocalSaveFolderAction?.Invoke();
+
+    [RelayCommand]
+    private void ToggleCloudSettings()
+    {
+        IsEditingCloudSettings = !IsEditingCloudSettings;
+    }
+
+    [RelayCommand]
+    private void SaveCloudSettings()
+    {
+        SaveCloudSettingsAction?.Invoke(CloudClientIdDraft.Trim(), CloudClientSecretDraft.Trim());
+        IsEditingCloudSettings = false;
+    }
+
+    [RelayCommand]
+    private void CancelCloudSettings()
+    {
+        IsEditingCloudSettings = false;
+    }
+
+    [RelayCommand]
+    private void SignInCloud() => SignInCloudAction?.Invoke();
+
+    [RelayCommand]
+    private void SignOutCloud() => SignOutCloudAction?.Invoke();
+
+    [RelayCommand]
+    private void CheckCloudUpdates() => CheckCloudUpdatesAction?.Invoke();
+
+    [RelayCommand]
+    private void DownloadAllCloudUpdates() => DownloadAllCloudUpdatesAction?.Invoke();
+
+    [RelayCommand]
+    private void UploadGameToCloud(ProfileGameCardItem? card)
+    {
+        if (card is not null)
+            UploadGameToCloudAction?.Invoke(card.GameId);
+    }
+
+    [RelayCommand]
+    private void DownloadGameFromCloud(ProfileGameCardItem? card)
+    {
+        if (card is not null)
+            DownloadGameFromCloudAction?.Invoke(card.GameId);
+    }
+
+    [RelayCommand]
+    private void DownloadRemoteOnlySave(CloudRemoteSaveItem? item)
+    {
+        if (item is not null)
+            DownloadGameFromCloudAction?.Invoke(item.GameId);
+    }
 
     [RelayCommand]
     private void OpenGame(ProfileGameCardItem? card)

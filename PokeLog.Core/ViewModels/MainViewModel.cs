@@ -35,19 +35,26 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly ProfileService _profileService;
     private readonly LivingDexService _livingDexService;
     private readonly ISaveFilePicker? _filePicker;
+    private readonly GoogleDriveSyncService _cloudSyncService;
+    private readonly bool _ownsCloudSyncService;
+    private readonly ILocalSaveFolderStore _localFolderStore;
+    private readonly IGoogleAuthBroker? _googleAuthBroker;
     private readonly Dictionary<string, SaveAnalysisResult> _profileAnalyses = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, bool> _diskUpdateCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, LocalFolderSaveFile> _discoveredFolderFiles = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<FileSystemWatcher> _saveWatchers = [];
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
     private HashSet<string> _watchedFilePaths = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource? _scanDebounceCts;
     private LivingDexReport _cachedLivingDex = LivingDexReport.Empty;
+    private CloudProfileCheckResult? _lastCloudCheck;
 
     private SaveAnalysisResult? _currentAnalysis;
     private string? _pendingOverwritePath;
     private string? _pendingOverwriteFileName;
     private byte[]? _pendingOverwriteBytes;
     private SaveAnalysisResult? _pendingOverwriteAnalysis;
+    private string? _pendingCloudUploadGameId;
 
     public ProfileViewModel Profile { get; } = new();
     public LivingDexViewModel LivingDex { get; } = new();
@@ -85,6 +92,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private string _pendingOverwriteMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasPendingCloudUpload;
+
+    [ObservableProperty]
+    private string _pendingCloudUploadMessage = string.Empty;
 
     [ObservableProperty]
     private bool _canRefreshActiveSave;
@@ -132,8 +145,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public event EventHandler? SaveLoaded;
     public event EventHandler<MainNavTarget>? NavigationRequested;
 
-    public MainViewModel(ISaveFilePicker? filePicker = null)
-        : this(new PokemonSaveService(), new ProfileService(), new LivingDexService(), filePicker, dualScreen: null)
+    public MainViewModel(
+        ISaveFilePicker? filePicker = null,
+        ILocalSaveFolderStore? localFolderStore = null,
+        IGoogleAuthBroker? googleAuthBroker = null,
+        GoogleDriveSyncService? cloudSyncService = null)
+        : this(new PokemonSaveService(), new ProfileService(), new LivingDexService(), filePicker, dualScreen: null, cloudSyncService, localFolderStore, googleAuthBroker)
     {
     }
 
@@ -142,13 +159,32 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ProfileService? profileService = null,
         LivingDexService? livingDexService = null,
         ISaveFilePicker? filePicker = null,
-        DualScreenViewModel? dualScreen = null)
+        DualScreenViewModel? dualScreen = null,
+        GoogleDriveSyncService? cloudSyncService = null,
+        ILocalSaveFolderStore? localFolderStore = null,
+        IGoogleAuthBroker? googleAuthBroker = null)
     {
         _saveService = saveService;
         _profileService = profileService ?? new ProfileService();
         _livingDexService = livingDexService ?? new LivingDexService();
         _filePicker = filePicker;
         DualScreen = dualScreen ?? new DualScreenViewModel();
+        _localFolderStore = localFolderStore ?? new FileSystemSaveFolderStore();
+        _googleAuthBroker = googleAuthBroker;
+
+        if (cloudSyncService is not null)
+        {
+            _cloudSyncService = cloudSyncService;
+            _ownsCloudSyncService = false;
+        }
+        else
+        {
+            string? configDir = profileService is not null
+                ? Path.GetDirectoryName(_profileService.RootDirectory)
+                : null;
+            _cloudSyncService = new GoogleDriveSyncService(configDir);
+            _ownsCloudSyncService = true;
+        }
 
         WireChildCommands();
         InitializeProfiles();
@@ -164,11 +200,21 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Profile.ImportProfileBackupAction = () => _ = BrowseProfileBackupAsync();
         Profile.ImportSaveAction = () => _ = BrowseSaveFileAsync();
         Profile.OpenGameAction = OpenProfileSave;
-        Profile.RefreshGameFromDiskAction = RefreshGameFromDisk;
+        Profile.RefreshGameFromDiskAction = gameId => _ = RefreshGameFromDiskAsync(gameId);
         Profile.ReplaceGameFromFileAction = gameId => _ = ReplaceGameFromFileAsync(gameId);
         Profile.RemoveGameAction = RemoveProfileSave;
         Profile.OpenLivingDexAction = () => NavigationRequested?.Invoke(this, MainNavTarget.LivingDex);
-        Profile.ScanForUpdatesAction = () => ScanForUpdates(silentIfNone: false);
+        Profile.ScanForUpdatesAction = () => _ = ScanForUpdatesAsync(silentIfNone: false);
+
+        Profile.PickLocalSaveFolderAction = () => _ = PickLocalSaveFolderAsync();
+        Profile.ClearLocalSaveFolderAction = ClearLocalSaveFolder;
+        Profile.SignInCloudAction = () => _ = SignInCloudAsync();
+        Profile.SignOutCloudAction = SignOutCloud;
+        Profile.SaveCloudSettingsAction = SaveCloudSettings;
+        Profile.CheckCloudUpdatesAction = () => _ = CheckCloudUpdatesAsync(silentIfNone: false);
+        Profile.DownloadAllCloudUpdatesAction = () => _ = DownloadAllCloudUpdatesAsync();
+        Profile.UploadGameToCloudAction = gameId => _ = UploadGameToCloudAsync(gameId);
+        Profile.DownloadGameFromCloudAction = gameId => _ = DownloadGameFromCloudAsync(gameId);
 
         LivingDex.OpenSourceGameAction = OpenProfileSave;
         OriginDex.OpenSourceGameAction = OpenProfileSave;
@@ -180,6 +226,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             _profileService.Load();
             ReloadActiveProfileAnalyses();
+            RefreshCloudAccountPresentation();
+            TriggerAutomaticChecks();
         }
         catch (Exception ex)
         {
@@ -275,6 +323,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                     ? $"Added {analysis.Snapshot.Trainer.GameVersionName} to {activeProfile.Name}."
                     : $"Updated {analysis.Snapshot.Trainer.GameVersionName} in {activeProfile.Name}.";
                 RefreshSaveWatchers();
+                PromptPendingCloudUpload(gameId, analysis.Snapshot.Trainer.GameVersionName, activeProfile.Name);
             }
             else if (state == ProfileSaveState.Differs)
             {
@@ -305,10 +354,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             string gameId = _pendingOverwriteAnalysis.Snapshot.Trainer.GameId;
 
             _profileAnalyses.TryGetValue(gameId, out var previousAnalysis);
-            if (_pendingOverwritePath is not null)
+            if (_pendingOverwritePath is not null && !IsContentUri(_pendingOverwritePath))
                 _profileService.ImportSave(activeProfile.Id, _pendingOverwritePath, _pendingOverwriteAnalysis, previousAnalysis);
             else if (_pendingOverwriteBytes is not null && _pendingOverwriteFileName is not null)
-                _profileService.ImportSaveBytes(activeProfile.Id, _pendingOverwriteFileName, _pendingOverwriteBytes, _pendingOverwriteAnalysis, previousAnalysis: previousAnalysis);
+                _profileService.ImportSaveBytes(activeProfile.Id, _pendingOverwriteFileName, _pendingOverwriteBytes, _pendingOverwriteAnalysis, originalFilePath: _pendingOverwritePath, previousAnalysis: previousAnalysis);
             else
                 return;
 
@@ -323,6 +372,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             RefreshSaveWatchers();
             RefreshProfilePresentation(checkDiskUpdates: true, rebuildLivingDex: true);
             StatusMessage = $"Updated {gameName} in {activeProfile.Name}.";
+            PromptPendingCloudUpload(gameId, gameName, activeProfile.Name);
         }
         catch (Exception ex)
         {
@@ -337,12 +387,27 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private async Task ConfirmPendingCloudUploadAsync()
+    {
+        string? gameId = _pendingCloudUploadGameId;
+        ClearPendingCloudUpload();
+        if (!string.IsNullOrWhiteSpace(gameId))
+            await UploadGameToCloudAsync(gameId);
+    }
+
+    [RelayCommand]
+    private void DismissPendingCloudUpload()
+    {
+        ClearPendingCloudUpload();
+    }
+
+    [RelayCommand]
     private void RefreshActiveSaveFromDisk()
     {
         if (Trainer is null)
             return;
 
-        RefreshGameFromDisk(Trainer.GameId);
+        _ = RefreshGameFromDiskAsync(Trainer.GameId);
     }
 
     [RelayCommand]
@@ -399,9 +464,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             ErrorMessage = null;
             StatusMessage = null;
             ClearPendingOverwrite();
+            ClearPendingCloudUpload();
+            _lastCloudCheck = null;
 
             _profileService.SetActiveProfile(profileId);
             ReloadActiveProfileAnalyses();
+            RefreshCloudAccountPresentation();
+            TriggerAutomaticChecks();
 
             if (HasSave && Trainer is not null && _profileAnalyses.TryGetValue(Trainer.GameId, out var matching))
             {
@@ -425,9 +494,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             ErrorMessage = null;
             ClearPendingOverwrite();
+            ClearPendingCloudUpload();
+            _lastCloudCheck = null;
 
             var created = _profileService.CreateProfile(name);
             ReloadActiveProfileAnalyses();
+            RefreshCloudAccountPresentation();
+            TriggerAutomaticChecks();
 
             if (HasSave)
                 CloseSave();
@@ -446,6 +519,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             ErrorMessage = null;
             _profileService.RenameProfile(_profileService.ActiveProfile.Id, name);
+            _lastCloudCheck = null;
+            RefreshCloudAccountPresentation();
             RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
             StatusMessage = $"Renamed profile to \"{_profileService.ActiveProfile.Name}\".";
         }
@@ -461,10 +536,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             ErrorMessage = null;
             ClearPendingOverwrite();
+            ClearPendingCloudUpload();
+            _lastCloudCheck = null;
             string removedName = _profileService.ActiveProfile.Name;
 
             _profileService.DeleteProfile(_profileService.ActiveProfile.Id);
             ReloadActiveProfileAnalyses();
+            RefreshCloudAccountPresentation();
+            TriggerAutomaticChecks();
 
             if (HasSave)
                 CloseSave();
@@ -594,27 +673,68 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public void RefreshGameFromDisk(string gameId)
     {
+        RefreshGameFromDiskAsync(gameId).GetAwaiter().GetResult();
+    }
+
+    public async Task RefreshGameFromDiskAsync(string gameId)
+    {
         try
         {
             ErrorMessage = null;
             var activeProfile = _profileService.ActiveProfile;
             var entry = _profileService.FindSave(activeProfile.Id, gameId);
-            if (entry is null || string.IsNullOrWhiteSpace(entry.OriginalFilePath) || !File.Exists(entry.OriginalFilePath))
+            if (entry is null)
+                return;
+
+            string? sourceRef = null;
+            string? sourceName = null;
+            byte[]? loadedBytes = null;
+
+            if (_discoveredFolderFiles.TryGetValue(gameId, out var discovered))
+            {
+                sourceRef = discovered.FileRef;
+                sourceName = discovered.FileName;
+                loadedBytes = await _localFolderStore.ReadFileAsync(discovered.FileRef);
+            }
+            else if (!string.IsNullOrWhiteSpace(entry.OriginalFilePath))
+            {
+                if (IsContentUri(entry.OriginalFilePath))
+                {
+                    sourceRef = entry.OriginalFilePath;
+                    sourceName = entry.LocalFileName ?? entry.StoredFileName;
+                    loadedBytes = await _localFolderStore.ReadFileAsync(entry.OriginalFilePath);
+                }
+                else if (File.Exists(entry.OriginalFilePath))
+                {
+                    sourceRef = entry.OriginalFilePath;
+                    sourceName = Path.GetFileName(entry.OriginalFilePath);
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(sourceRef) || (IsContentUri(sourceRef) && loadedBytes is null))
             {
                 ErrorMessage = "The original save file is no longer available at its previous path. Use Replace to pick a new file.";
                 return;
             }
 
-            var analysis = _saveService.LoadSave(entry.OriginalFilePath, preferredGameId: entry.GameId);
+            SaveAnalysisResult analysis = loadedBytes is not null
+                ? _saveService.LoadSaveBytes(loadedBytes, sourceName ?? entry.StoredFileName, preferredGameId: entry.GameId)
+                : _saveService.LoadSave(sourceRef, preferredGameId: entry.GameId);
+
             if (!TrainerMatches(entry, analysis.Snapshot.Trainer))
             {
-                PromptOverwrite(entry, analysis, entry.OriginalFilePath, Path.GetFileName(entry.OriginalFilePath), null, activeProfile.Name);
+                PromptOverwrite(entry, analysis, sourceRef, sourceName ?? entry.StoredFileName, loadedBytes, activeProfile.Name);
                 return;
             }
 
             _profileAnalyses.TryGetValue(entry.GameId, out var previousAnalysis);
-            _profileService.ImportSave(activeProfile.Id, entry.OriginalFilePath, analysis, previousAnalysis);
+            if (loadedBytes is not null)
+                _profileService.ImportSaveBytes(activeProfile.Id, sourceName ?? entry.StoredFileName, loadedBytes, analysis, originalFilePath: sourceRef, previousAnalysis: previousAnalysis);
+            else
+                _profileService.ImportSave(activeProfile.Id, sourceRef, analysis, previousAnalysis);
+
             _profileAnalyses[entry.GameId] = analysis;
+            _diskUpdateCache[entry.GameId] = false;
 
             if (HasSave && string.Equals(Trainer?.GameId, entry.GameId, StringComparison.OrdinalIgnoreCase))
             {
@@ -622,8 +742,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 UpdateActiveSaveRefreshState();
             }
 
-            RefreshProfilePresentation(checkDiskUpdates: true, rebuildLivingDex: true);
+            RefreshProfilePresentation(checkDiskUpdates: !IsContentUri(sourceRef), rebuildLivingDex: true);
             StatusMessage = $"Refreshed {analysis.Snapshot.Trainer.GameVersionName} from disk.";
+            PromptPendingCloudUpload(entry.GameId, analysis.Snapshot.Trainer.GameVersionName, activeProfile.Name);
         }
         catch (Exception ex)
         {
@@ -771,6 +892,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         _profileAnalyses.Clear();
         _diskUpdateCache.Clear();
+        _discoveredFolderFiles.Clear();
         var activeProfile = _profileService.ActiveProfile;
 
         foreach (var entry in activeProfile.Saves)
@@ -821,16 +943,48 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             double absolutePct = analysis?.Report.AbsoluteTier.CompletionPercent ?? entry.AbsolutePercent;
             double activePct = IsAbsoluteMode ? absolutePct : officialPct;
 
-            bool canRefresh = !string.IsNullOrWhiteSpace(entry.OriginalFilePath) && File.Exists(entry.OriginalFilePath);
+            bool hasDirectFsFile = !string.IsNullOrWhiteSpace(entry.OriginalFilePath)
+                && !IsContentUri(entry.OriginalFilePath)
+                && File.Exists(entry.OriginalFilePath);
+            bool hasDiscoveredFile = _discoveredFolderFiles.ContainsKey(entry.GameId);
+            bool hasContentUri = IsContentUri(entry.OriginalFilePath);
+            bool canRefresh = hasDirectFsFile || hasDiscoveredFile || hasContentUri;
+
             bool hasDiskUpdate;
-            if (checkDiskUpdates)
+            if (checkDiskUpdates && hasDirectFsFile)
             {
-                hasDiskUpdate = canRefresh && _profileService.GetSaveState(activeProfile.Id, entry.GameId, entry.OriginalFilePath!) == ProfileSaveState.Differs;
+                hasDiskUpdate = _profileService.GetSaveState(activeProfile.Id, entry.GameId, entry.OriginalFilePath!) == ProfileSaveState.Differs;
                 _diskUpdateCache[entry.GameId] = hasDiskUpdate;
             }
             else
             {
                 hasDiskUpdate = canRefresh && _diskUpdateCache.TryGetValue(entry.GameId, out bool cached) && cached;
+            }
+
+            CloudSaveMetadata? remoteMeta = null;
+            CloudSaveStatus cloudStatus = CloudSaveStatus.None;
+            if (_cloudSyncService.IsSignedIn)
+            {
+                if (_lastCloudCheck is not null)
+                {
+                    _lastCloudCheck.RemoteByGameId.TryGetValue(entry.GameId, out remoteMeta);
+                    cloudStatus = GoogleDriveSyncService.ClassifySaveStatus(entry, remoteMeta);
+                }
+                else
+                {
+                    cloudStatus = string.Equals(entry.Sha256, entry.LastSyncedSha256, StringComparison.OrdinalIgnoreCase)
+                        ? CloudSaveStatus.InSync
+                        : CloudSaveStatus.LocalAhead;
+                }
+            }
+
+            string? cloudSummary = null;
+            if (remoteMeta is not null && cloudStatus is CloudSaveStatus.CloudUpdateAvailable or CloudSaveStatus.Conflict)
+            {
+                var localTime = remoteMeta.UploadedAt.ToLocalTime();
+                string when = localTime.Date == DateTimeOffset.Now.Date ? $"today {localTime:HH:mm}" : localTime.ToString("MMM d, HH:mm");
+                string from = string.IsNullOrWhiteSpace(remoteMeta.UploadedFrom) ? "Google Drive" : remoteMeta.UploadedFrom;
+                cloudSummary = $"Drive ({from}, {when}): {remoteMeta.TrainerName} #{remoteMeta.TrainerId:D5} · {remoteMeta.PlaytimeDisplay}";
             }
 
             string badges = analysis is not null
@@ -861,7 +1015,32 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 CanRefreshFromDisk = canRefresh,
                 HasDiskUpdateAvailable = hasDiskUpdate,
                 IsCurrentlyOpen = HasSave && string.Equals(Trainer?.GameId, entry.GameId, StringComparison.OrdinalIgnoreCase),
+                CloudStatus = cloudStatus,
+                CanUploadToCloud = _cloudSyncService.IsSignedIn,
+                CloudRemoteSummary = cloudSummary,
             });
+        }
+
+        var cloudOnlySaves = new List<CloudRemoteSaveItem>();
+        if (_cloudSyncService.IsSignedIn && _lastCloudCheck is not null)
+        {
+            var localGameIds = activeProfile.Saves.Select(s => s.GameId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var remote in _lastCloudCheck.RemoteByGameId.Values.OrderBy(r => r.GameVersionName, StringComparer.OrdinalIgnoreCase))
+            {
+                if (localGameIds.Contains(remote.GameId))
+                    continue;
+
+                cloudOnlySaves.Add(new CloudRemoteSaveItem
+                {
+                    GameId = remote.GameId,
+                    GameVersionName = string.IsNullOrWhiteSpace(remote.GameVersionName) ? remote.GameId : remote.GameVersionName,
+                    TrainerName = remote.TrainerName,
+                    TrainerId = remote.TrainerId,
+                    PlaytimeDisplay = remote.PlaytimeDisplay,
+                    UploadedAt = remote.UploadedAt,
+                    UploadedFrom = remote.UploadedFrom,
+                });
+            }
         }
 
         if (rebuildLivingDex)
@@ -884,7 +1063,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             .OrderByDescending(h => h.UploadedAt)
             .ToList();
 
-        Profile.Update(_profileService.Profiles, activeProfile, cards, _cachedLivingDex, IsAbsoluteMode, totalMinutes, history);
+        Profile.Update(_profileService.Profiles, activeProfile, cards, _cachedLivingDex, IsAbsoluteMode, totalMinutes, history, cloudOnlySaves);
         GlobalCompletionBadge = Profile.FormattedGlobalPercent;
     }
 
@@ -897,10 +1076,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         var entry = _profileService.FindSave(_profileService.ActiveProfile.Id, Trainer.GameId);
-        bool exists = entry is not null && !string.IsNullOrWhiteSpace(entry.OriginalFilePath) && File.Exists(entry.OriginalFilePath);
+        bool exists = entry is not null
+            && ((!string.IsNullOrWhiteSpace(entry.OriginalFilePath) && (IsContentUri(entry.OriginalFilePath) || File.Exists(entry.OriginalFilePath)))
+                || _discoveredFolderFiles.ContainsKey(Trainer.GameId));
         CanRefreshActiveSave = exists;
         RefreshActiveSaveTooltip = exists
-            ? $"Reload latest save from {entry!.OriginalFilePath}"
+            ? $"Reload latest save from {entry!.LocalFileName ?? entry.OriginalFilePath}"
             : "Original save path unavailable";
     }
 
@@ -910,6 +1091,300 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var updated = Profile.GameCards.Where(c => c.HasDiskUpdateAvailable).Select(c => c.GameVersionName).ToList();
         if (updated.Count > 0) StatusMessage = $"Updates available: {string.Join(", ", updated)}. Click Refresh to review.";
         else if (!silentIfNone) StatusMessage = "All saved games are up to date.";
+    }
+
+    public async Task ScanForUpdatesAsync(bool silentIfNone = false)
+    {
+        try
+        {
+            await ScanLocalFolderEntriesAsync();
+            RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: true);
+
+            var updated = Profile.GameCards.Where(c => c.HasDiskUpdateAvailable).Select(c => c.GameVersionName).ToList();
+            if (updated.Count > 0) StatusMessage = $"Updates available: {string.Join(", ", updated)}. Click Refresh to review.";
+            else if (!silentIfNone) StatusMessage = "All saved games are up to date.";
+        }
+        catch (Exception ex)
+        {
+            if (!silentIfNone)
+                ErrorMessage = $"Failed to scan local save folder: {ex.Message}";
+        }
+    }
+
+    public async Task PickLocalSaveFolderAsync()
+    {
+        try
+        {
+            ErrorMessage = null;
+            var activeProfile = _profileService.ActiveProfile;
+            var picked = await _localFolderStore.PickFolderAsync($"Select Save Folder for \"{activeProfile.Name}\"");
+            if (picked is null)
+                return;
+
+            _profileService.SetProfileLocalFolder(activeProfile.Id, picked.FolderRef, picked.DisplayName);
+            RefreshSaveWatchers();
+            await ScanForUpdatesAsync(silentIfNone: true);
+            StatusMessage = $"Linked save folder \"{picked.DisplayName}\" to {activeProfile.Name}.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to select save folder: {ex.Message}";
+        }
+    }
+
+    public void ClearLocalSaveFolder()
+    {
+        try
+        {
+            ErrorMessage = null;
+            var activeProfile = _profileService.ActiveProfile;
+            _profileService.SetProfileLocalFolder(activeProfile.Id, null, null);
+            _discoveredFolderFiles.Clear();
+            RefreshSaveWatchers();
+            RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: true);
+            StatusMessage = $"Unlinked local save folder from {activeProfile.Name}.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    public void SaveCloudSettings(string clientId, string clientSecret)
+    {
+        _cloudSyncService.UpdateCredentials(clientId, clientSecret);
+        RefreshCloudAccountPresentation();
+        StatusMessage = "Saved Google Drive sync settings.";
+    }
+
+    public async Task SignInCloudAsync()
+    {
+        if (_googleAuthBroker is null) { ErrorMessage = "Google sign-in is not available on this platform."; return; }
+        try
+        {
+            ErrorMessage = null;
+            if (Profile.IsEditingCloudSettings || !string.IsNullOrWhiteSpace(Profile.CloudClientIdDraft))
+            {
+                _cloudSyncService.UpdateCredentials(Profile.CloudClientIdDraft, Profile.CloudClientSecretDraft);
+                Profile.IsEditingCloudSettings = false;
+            }
+            if (!_cloudSyncService.HasClientId)
+            {
+                Profile.IsEditingCloudSettings = true;
+                ErrorMessage = "Enter your Google OAuth Client ID first, then click Sign In.";
+                return;
+            }
+
+            Profile.IsCloudBusy = true;
+            Profile.CloudSyncStatusText = "Waiting for Google sign-in in browser...";
+            string email = await _cloudSyncService.SignInAsync(_googleAuthBroker);
+            RefreshCloudAccountPresentation($"Signed in as {email}");
+            StatusMessage = $"Connected to Google Drive as {email}.";
+            await CheckCloudUpdatesAsync(silentIfNone: false);
+        }
+        catch (OperationCanceledException) { RefreshCloudAccountPresentation("Sign-in cancelled"); }
+        catch (Exception ex) { RefreshCloudAccountPresentation(); ErrorMessage = ex.Message; }
+        finally { Profile.IsCloudBusy = false; }
+    }
+
+    public void SignOutCloud()
+    {
+        _cloudSyncService.SignOut();
+        _lastCloudCheck = null;
+        ClearPendingCloudUpload();
+        RefreshCloudAccountPresentation();
+        RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
+        StatusMessage = "Signed out of Google Drive.";
+    }
+
+    public async Task CheckCloudUpdatesAsync(bool silentIfNone = false)
+    {
+        if (!_cloudSyncService.IsSignedIn)
+        {
+            if (!silentIfNone) ErrorMessage = "Sign in to Google Drive first to check for cloud updates.";
+            return;
+        }
+        try
+        {
+            ErrorMessage = null;
+            Profile.IsCloudBusy = true;
+            var activeProfile = _profileService.ActiveProfile;
+            var result = await _cloudSyncService.CheckProfileUpdatesAsync(activeProfile);
+            if (!string.Equals(_profileService.ActiveProfile.Id, activeProfile.Id, StringComparison.Ordinal)) return;
+
+            _lastCloudCheck = result;
+            RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
+            RefreshCloudAccountPresentation($"Checked {result.CheckedAt.ToLocalTime():HH:mm} · PokeLog/{result.CloudFolderName}");
+            if (Profile.CloudUpdatesCount > 0) StatusMessage = Profile.CloudUpdatesBannerText;
+            else if (!silentIfNone) StatusMessage = $"Google Drive is up to date for {activeProfile.Name}.";
+        }
+        catch (Exception ex)
+        {
+            RefreshCloudAccountPresentation("Sync check failed");
+            if (!silentIfNone) ErrorMessage = $"Google Drive sync check failed: {ex.Message}";
+        }
+        finally { Profile.IsCloudBusy = false; }
+    }
+
+    public async Task UploadGameToCloudAsync(string gameId)
+    {
+        if (!_cloudSyncService.IsSignedIn) { ErrorMessage = "Sign in to Google Drive before uploading saves."; return; }
+        try
+        {
+            ErrorMessage = null;
+            var activeProfile = _profileService.ActiveProfile;
+            var entry = _profileService.FindSave(activeProfile.Id, gameId);
+            if (entry is null) return;
+            string storedPath = _profileService.GetStoredSavePath(activeProfile.Id, entry);
+            if (!File.Exists(storedPath)) { ErrorMessage = $"Stored save for {entry.GameVersionName} is missing."; return; }
+
+            Profile.IsCloudBusy = true;
+            var uploaded = await _cloudSyncService.UploadSaveAsync(activeProfile, entry, PokemonSaveService.ReadAllBytesShared(storedPath));
+            _profileService.MarkSaveSynced(activeProfile.Id, entry.GameId, uploaded.Sha256, uploaded.UploadedAt);
+            UpdateCachedRemoteEntry(activeProfile.Name, uploaded);
+            if (string.Equals(_pendingCloudUploadGameId, gameId, StringComparison.OrdinalIgnoreCase)) ClearPendingCloudUpload();
+
+            RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
+            RefreshCloudAccountPresentation($"Uploaded {entry.GameVersionName} · {uploaded.UploadedAt.ToLocalTime():HH:mm}");
+            StatusMessage = $"Uploaded {entry.GameVersionName} to Google Drive (PokeLog/{activeProfile.Name}).";
+        }
+        catch (Exception ex) { ErrorMessage = $"Google Drive upload failed: {ex.Message}"; }
+        finally { Profile.IsCloudBusy = false; }
+    }
+
+    public async Task DownloadGameFromCloudAsync(string gameId)
+    {
+        if (!_cloudSyncService.IsSignedIn) { ErrorMessage = "Sign in to Google Drive first."; return; }
+        try
+        {
+            ErrorMessage = null;
+            Profile.IsCloudBusy = true;
+            var activeProfile = _profileService.ActiveProfile;
+            if (_lastCloudCheck is null || !_lastCloudCheck.RemoteByGameId.TryGetValue(gameId, out var remote))
+            {
+                _lastCloudCheck = await _cloudSyncService.CheckProfileUpdatesAsync(activeProfile);
+                if (!_lastCloudCheck.RemoteByGameId.TryGetValue(gameId, out remote))
+                {
+                    ErrorMessage = $"No Google Drive save found for {gameId} in PokeLog/{activeProfile.Name}.";
+                    return;
+                }
+            }
+
+            byte[] saveBytes = await _cloudSyncService.DownloadSaveAsync(remote);
+            var existing = _profileService.FindSave(activeProfile.Id, remote.GameId);
+            string preferredFileName = existing?.LocalFileName ?? remote.OriginalFileName ?? remote.FileName;
+            // Parse and validate before overwriting any local file on disk.
+            var analysis = _saveService.LoadSaveBytes(saveBytes, preferredFileName, preferredGameId: remote.GameId);
+
+            LocalSaveWriteResult? writeResult = null;
+            bool hasTarget = !string.IsNullOrWhiteSpace(activeProfile.LocalSaveFolder)
+                || (existing is not null && !string.IsNullOrWhiteSpace(existing.OriginalFilePath) && (IsContentUri(existing.OriginalFilePath) || File.Exists(existing.OriginalFilePath)));
+            if (hasTarget)
+                writeResult = await _localFolderStore.WriteWithBackupAsync(activeProfile.LocalSaveFolder, existing?.OriginalFilePath, preferredFileName, saveBytes);
+
+            _profileAnalyses.TryGetValue(remote.GameId, out var previousAnalysis);
+            string importedFileName = writeResult?.WrittenFileName ?? preferredFileName;
+            string? importedFileRef = writeResult?.WrittenFileRef ?? existing?.OriginalFilePath;
+            var updated = _profileService.ImportSaveBytes(activeProfile.Id, importedFileName, saveBytes, analysis, importedFileRef, previousAnalysis);
+            _profileService.MarkSaveSynced(activeProfile.Id, updated.GameId, updated.Sha256, DateTimeOffset.UtcNow, importedFileRef, importedFileName);
+
+            _profileAnalyses[updated.GameId] = analysis;
+            _diskUpdateCache[updated.GameId] = false;
+            _discoveredFolderFiles.Remove(updated.GameId);
+            if (HasSave && string.Equals(Trainer?.GameId, updated.GameId, StringComparison.OrdinalIgnoreCase))
+            {
+                ApplyAnalysis(analysis);
+                UpdateActiveSaveRefreshState();
+            }
+
+            RefreshSaveWatchers();
+            RefreshProfilePresentation(checkDiskUpdates: false, rebuildLivingDex: true);
+            string gameName = analysis.Snapshot.Trainer.GameVersionName;
+            RefreshCloudAccountPresentation($"Downloaded {gameName} · {DateTimeOffset.Now:HH:mm}");
+            StatusMessage = writeResult?.BackupFileName is not null
+                ? $"Downloaded {gameName}. Previous file backed up to {ILocalSaveFolderStore.BackupSubfolderName}/{writeResult.BackupFileName}."
+                : writeResult is not null
+                    ? $"Downloaded {gameName} to {writeResult.WrittenFileName}."
+                    : $"Downloaded {gameName} to {activeProfile.Name}. Set a local save folder to also write saves to your emulator folder.";
+        }
+        catch (Exception ex) { ErrorMessage = $"Google Drive download failed: {ex.Message}"; }
+        finally { Profile.IsCloudBusy = false; }
+    }
+
+    public async Task DownloadAllCloudUpdatesAsync()
+    {
+        if (!_cloudSyncService.IsSignedIn) return;
+        if (_lastCloudCheck is null) await CheckCloudUpdatesAsync(silentIfNone: true);
+        foreach (string gameId in Profile.GameCards.Where(c => c.HasCloudUpdateAvailable).Select(c => c.GameId)
+            .Concat(Profile.CloudOnlySaves.Select(r => r.GameId)).Distinct(StringComparer.OrdinalIgnoreCase).ToList())
+        {
+            await DownloadGameFromCloudAsync(gameId);
+            if (HasError) break;
+        }
+    }
+
+    private void TriggerAutomaticChecks()
+    {
+        if (_cloudSyncService.IsSignedIn) _ = CheckCloudUpdatesAsync(silentIfNone: true);
+        if (!string.IsNullOrWhiteSpace(_profileService.ActiveProfile.LocalSaveFolder)) _ = ScanForUpdatesAsync(silentIfNone: true);
+    }
+
+    private async Task ScanLocalFolderEntriesAsync()
+    {
+        var activeProfile = _profileService.ActiveProfile;
+        _discoveredFolderFiles.Clear();
+        foreach (var entry in activeProfile.Saves.Where(e => IsContentUri(e.OriginalFilePath)))
+        {
+            byte[]? bytes = await _localFolderStore.ReadFileAsync(entry.OriginalFilePath!);
+            if (bytes is not null) _diskUpdateCache[entry.GameId] = _profileService.GetSaveState(activeProfile.Id, entry.GameId, bytes) == ProfileSaveState.Differs;
+        }
+        if (string.IsNullOrWhiteSpace(activeProfile.LocalSaveFolder)) return;
+
+        var files = await _localFolderStore.ListSaveFilesAsync(activeProfile.LocalSaveFolder);
+        foreach (var entry in activeProfile.Saves)
+        {
+            var match = files.FirstOrDefault(f => string.Equals(f.FileRef, entry.OriginalFilePath, StringComparison.OrdinalIgnoreCase))
+                ?? files.FirstOrDefault(f => !string.IsNullOrWhiteSpace(entry.LocalFileName) && string.Equals(f.FileName, entry.LocalFileName, StringComparison.OrdinalIgnoreCase))
+                ?? files.FirstOrDefault(f => string.Equals(f.FileName, entry.StoredFileName, StringComparison.OrdinalIgnoreCase));
+            if (match is null) continue;
+            _discoveredFolderFiles[entry.GameId] = match;
+            byte[]? bytes = await _localFolderStore.ReadFileAsync(match.FileRef);
+            if (bytes is not null) _diskUpdateCache[entry.GameId] = _profileService.GetSaveState(activeProfile.Id, entry.GameId, bytes) == ProfileSaveState.Differs;
+        }
+    }
+
+    private void RefreshCloudAccountPresentation(string? statusOverride = null)
+    {
+        string status = statusOverride ?? (_cloudSyncService.IsSignedIn
+            ? $"Connected · PokeLog/{_profileService.ActiveProfile.Name}"
+            : _cloudSyncService.HasClientId ? "Sign in with Google to sync saves across devices" : "Configure your Google OAuth Client ID to enable Drive sync");
+        Profile.UpdateCloudAccountState(_cloudSyncService.IsSignedIn, _cloudSyncService.AccountEmail, _cloudSyncService.Config.ClientId, _cloudSyncService.Config.ClientSecret, status);
+    }
+
+    private void UpdateCachedRemoteEntry(string cloudFolderName, CloudSaveMetadata uploaded)
+    {
+        var remote = _lastCloudCheck is not null ? new Dictionary<string, CloudSaveMetadata>(_lastCloudCheck.RemoteByGameId, StringComparer.OrdinalIgnoreCase) : new(StringComparer.OrdinalIgnoreCase);
+        var status = _lastCloudCheck is not null ? new Dictionary<string, CloudSaveStatus>(_lastCloudCheck.StatusByGameId, StringComparer.OrdinalIgnoreCase) : new(StringComparer.OrdinalIgnoreCase);
+        remote[uploaded.GameId] = uploaded;
+        status[uploaded.GameId] = CloudSaveStatus.InSync;
+        _lastCloudCheck = new CloudProfileCheckResult(cloudFolderName, DateTimeOffset.UtcNow, status, remote);
+    }
+
+    private void PromptPendingCloudUpload(string gameId, string gameVersionName, string profileName)
+    {
+        if (!_cloudSyncService.IsSignedIn)
+            return;
+
+        _pendingCloudUploadGameId = gameId;
+        PendingCloudUploadMessage = $"Updated {gameVersionName} in {profileName}. Also upload to Google Drive?";
+        HasPendingCloudUpload = true;
+    }
+
+    private void ClearPendingCloudUpload()
+    {
+        HasPendingCloudUpload = false;
+        PendingCloudUploadMessage = string.Empty;
+        _pendingCloudUploadGameId = null;
     }
 
     private void PromptOverwrite(ProfileSaveEntry? existing, SaveAnalysisResult analysis, string? path, string fileName, byte[]? rawBytes, string profileName)
@@ -925,14 +1400,33 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private static bool TrainerMatches(ProfileSaveEntry e, TrainerProfile t) =>
         e.TrainerId == t.TrainerId && string.Equals(e.TrainerName, t.Name, StringComparison.Ordinal);
 
+    private static bool IsContentUri(string? path) =>
+        !string.IsNullOrWhiteSpace(path) && path.StartsWith("content://", StringComparison.OrdinalIgnoreCase);
+
     private void RefreshSaveWatchers()
     {
         StopSaveWatchers();
-        _watchedFilePaths = _profileService.ActiveProfile.Saves
-            .Select(s => s.OriginalFilePath).Where(p => !string.IsNullOrWhiteSpace(p))
-            .Select(p => Path.GetFullPath(p!)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var activeProfile = _profileService.ActiveProfile;
+        _watchedFilePaths = activeProfile.Saves
+            .Select(s => s.OriginalFilePath)
+            .Where(p => !string.IsNullOrWhiteSpace(p) && !IsContentUri(p))
+            .Select(p => Path.GetFullPath(p!))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        foreach (string dir in _watchedFilePaths.Select(Path.GetDirectoryName).Where(d => !string.IsNullOrWhiteSpace(d) && Directory.Exists(d)).Distinct(StringComparer.OrdinalIgnoreCase)!)
+        var dirs = _watchedFilePaths
+            .Select(Path.GetDirectoryName)
+            .Where(d => !string.IsNullOrWhiteSpace(d) && Directory.Exists(d))
+            .Select(d => d!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        if (!string.IsNullOrWhiteSpace(activeProfile.LocalSaveFolder)
+            && !IsContentUri(activeProfile.LocalSaveFolder)
+            && Directory.Exists(activeProfile.LocalSaveFolder))
+        {
+            dirs.Add(Path.GetFullPath(activeProfile.LocalSaveFolder));
+        }
+
+        foreach (string dir in dirs)
         {
             try
             {
@@ -948,14 +1442,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void OnWatchedPathChanged(string fullPath)
     {
-        if (!_watchedFilePaths.Contains(fullPath)) return;
+        bool isTrackedFile = _watchedFilePaths.Contains(fullPath);
+        if (!isTrackedFile)
+        {
+            string? folder = _profileService.ActiveProfile.LocalSaveFolder;
+            bool inProfileFolder = !string.IsNullOrWhiteSpace(folder)
+                && !IsContentUri(folder)
+                && string.Equals(Path.GetDirectoryName(fullPath), Path.GetFullPath(folder), StringComparison.OrdinalIgnoreCase)
+                && FileSystemSaveFolderStore.IsSupportedSaveFile(fullPath);
+            if (!inProfileFolder)
+                return;
+        }
+
         _scanDebounceCts?.Cancel(); _scanDebounceCts?.Dispose();
         var cts = _scanDebounceCts = new CancellationTokenSource();
         _ = Task.Delay(750, cts.Token).ContinueWith(t =>
         {
             if (t.IsCanceled) return;
-            if (_uiContext is not null) _uiContext.Post(_ => ScanForUpdates(silentIfNone: true), null);
-            else ScanForUpdates(silentIfNone: true);
+            if (_uiContext is not null) _uiContext.Post(_ => _ = ScanForUpdatesAsync(silentIfNone: true), null);
+            else _ = ScanForUpdatesAsync(silentIfNone: true);
         }, TaskScheduler.Default);
     }
 
@@ -976,5 +1481,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _pendingOverwriteAnalysis = null;
     }
 
-    public void Dispose() => StopSaveWatchers();
+    public void Dispose()
+    {
+        StopSaveWatchers();
+        if (_ownsCloudSyncService)
+            _cloudSyncService.Dispose();
+    }
 }

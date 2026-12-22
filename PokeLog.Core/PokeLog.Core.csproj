@@ -30,4 +30,11 @@
     <InternalsVisibleTo Include="PokeLog.Tests" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(GoogleDriveClientId)' != ''">
+    <AssemblyMetadata Include="GoogleDriveClientId" Value="$(GoogleDriveClientId)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(GoogleDriveClientSecret)' != ''">
+    <AssemblyMetadata Include="GoogleDriveClientSecret" Value="$(GoogleDriveClientSecret)" />
+  </ItemGroup>
+
 </Project>

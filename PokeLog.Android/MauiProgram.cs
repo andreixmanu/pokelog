@@ -15,9 +15,12 @@ public static class MauiProgram
         builder.UseMauiApp<App>();
 
         builder.Services.AddSingleton<ISaveFilePicker, AndroidSaveFilePicker>();
+        builder.Services.AddSingleton<ILocalSaveFolderStore, AndroidSaveFolderStore>();
+        builder.Services.AddSingleton<IGoogleAuthBroker, AndroidGoogleAuthBroker>();
         builder.Services.AddSingleton<PokemonSaveService>();
         builder.Services.AddSingleton<LivingDexService>();
         builder.Services.AddSingleton(_ => new ProfileService(Path.Combine(FileSystem.AppDataDirectory, "profiles")));
+        builder.Services.AddSingleton(_ => new GoogleDriveSyncService(FileSystem.AppDataDirectory));
 
         // Dual-screen handheld services (AYN Thor, Anbernic RG DDS, RG DS, or Phone single-screen)
         builder.Services.AddSingleton<SecondScreenMode>();

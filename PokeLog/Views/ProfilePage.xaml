@@ -139,6 +139,197 @@
                 </StackPanel>
             </Border>
 
+            <!--  GOOGLE DRIVE SYNC & LOCAL SAVE FOLDER  -->
+            <Border
+                Margin="0,0,0,12"
+                Padding="14,10"
+                Style="{StaticResource ElevatedCardStyle}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Right"
+                            Orientation="Horizontal">
+                            <ui:Button
+                                Margin="0,0,6,0"
+                                Padding="10,6"
+                                Appearance="Secondary"
+                                Command="{Binding PickLocalSaveFolderCommand}"
+                                Content="Save Folder"
+                                Icon="{ui:SymbolIcon Folder20}"
+                                ToolTip="Choose the emulator save folder for this profile (downloads back up existing saves to pokelog-backups/ before overwriting)" />
+                            <ui:Button
+                                Margin="0,0,6,0"
+                                Padding="7,6"
+                                Appearance="Transparent"
+                                Command="{Binding ClearLocalSaveFolderCommand}"
+                                Icon="{ui:SymbolIcon Dismiss16}"
+                                ToolTip="Unlink local save folder from this profile"
+                                Visibility="{Binding HasLocalSaveFolder, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button
+                                Margin="0,0,6,0"
+                                Padding="10,6"
+                                Appearance="Secondary"
+                                Command="{Binding CheckCloudUpdatesCommand}"
+                                Content="Sync Now"
+                                Icon="{ui:SymbolIcon CloudSync20}"
+                                IsEnabled="{Binding IsCloudIdle}"
+                                ToolTip="Check Google Drive for save updates"
+                                Visibility="{Binding IsCloudSignedIn, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button
+                                Margin="0,0,6,0"
+                                Padding="12,6"
+                                Appearance="Primary"
+                                Background="{StaticResource KantoAccentBrush}"
+                                BorderBrush="{StaticResource KantoAccentBrush}"
+                                Command="{Binding SignInCloudCommand}"
+                                Content="Sign in to Drive"
+                                FontWeight="SemiBold"
+                                Foreground="#0E1116"
+                                Icon="{ui:SymbolIcon Cloud20}"
+                                IsEnabled="{Binding IsCloudIdle}"
+                                Visibility="{Binding IsCloudSignedOut, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button
+                                Margin="0,0,4,0"
+                                Padding="8,6"
+                                Appearance="Secondary"
+                                Command="{Binding ToggleCloudSettingsCommand}"
+                                Icon="{ui:SymbolIcon Settings20}"
+                                ToolTip="Configure Google Drive OAuth Client ID and folder name" />
+                            <ui:Button
+                                Padding="8,6"
+                                Appearance="Transparent"
+                                Command="{Binding SignOutCloudCommand}"
+                                Icon="{ui:SymbolIcon SignOut20}"
+                                ToolTip="Sign out of Google Drive"
+                                Visibility="{Binding IsCloudSignedIn, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="GOOGLE DRIVE" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="12.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource TextPrimaryBrush}"
+                                    Text="{Binding CloudAccountDisplay}" />
+                                <TextBlock
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource MonoFontFamily}"
+                                    FontSize="11"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="{Binding CloudSyncStatusText}" />
+                            </StackPanel>
+                            <TextBlock
+                                Margin="0,4,0,0"
+                                FontFamily="{StaticResource MonoFontFamily}"
+                                FontSize="11"
+                                Foreground="{StaticResource TextSecondaryBrush}"
+                                TextTrimming="CharacterEllipsis">
+                                <Run Foreground="{StaticResource TextMutedBrush}" Text="Local folder: " /><Run Text="{Binding LocalSaveFolderSummary, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!--  Google Drive Updates Available Banner  -->
+                    <Border
+                        Margin="0,10,0,0"
+                        Padding="10,8"
+                        Background="{StaticResource KantoMutedBrush}"
+                        BorderBrush="{StaticResource KantoAccentBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Visibility="{Binding HasCloudUpdates, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <ui:Button
+                                Padding="12,5"
+                                Appearance="Primary"
+                                Background="{StaticResource KantoAccentBrush}"
+                                BorderBrush="{StaticResource KantoAccentBrush}"
+                                Command="{Binding DownloadAllCloudUpdatesCommand}"
+                                Content="Download All"
+                                DockPanel.Dock="Right"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="#0E1116"
+                                Icon="{ui:SymbolIcon CloudArrowDown20}"
+                                IsEnabled="{Binding IsCloudIdle}" />
+                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{StaticResource KantoAccentBrush}"
+                                    Symbol="CloudArrowDown20" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="12.5"
+                                    Foreground="{StaticResource TextPrimaryBrush}"
+                                    Text="{Binding CloudUpdatesBannerText}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!--  Collapsible Google Drive Settings  -->
+                    <Border
+                        Margin="0,10,0,0"
+                        Padding="12,10"
+                        Background="{StaticResource SurfaceInsetBrush}"
+                        BorderBrush="{StaticResource BorderStrongBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Visibility="{Binding IsEditingCloudSettings, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock
+                                Margin="0,0,0,8"
+                                FontSize="11.5"
+                                Foreground="{StaticResource TextSecondaryBrush}"
+                                Text="Paste your Google Cloud Desktop OAuth Client ID (and Client Secret) to sync saves into My Drive/PokeLog/&lt;Profile&gt;/. Both Windows and Android can use the same Desktop OAuth client."
+                                TextWrapping="Wrap" />
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ui:TextBox
+                                    Grid.Column="0"
+                                    PlaceholderText="Google OAuth Client ID (xxx.apps.googleusercontent.com)"
+                                    Text="{Binding CloudClientIdDraft, UpdateSourceTrigger=PropertyChanged}" />
+                                <ui:TextBox
+                                    Grid.Column="2"
+                                    PlaceholderText="Google OAuth Client Secret"
+                                    Text="{Binding CloudClientSecretDraft, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                <ui:Button
+                                    Padding="12,6"
+                                    Appearance="Primary"
+                                    Background="{StaticResource HeartGoldAccentBrush}"
+                                    BorderBrush="{StaticResource HeartGoldAccentBrush}"
+                                    Command="{Binding SaveCloudSettingsCommand}"
+                                    Content="Save"
+                                    FontWeight="SemiBold"
+                                    Foreground="#0E1116" />
+                                <ui:Button
+                                    Margin="6,0,0,0"
+                                    Padding="10,6"
+                                    Appearance="Secondary"
+                                    Command="{Binding CancelCloudSettingsCommand}"
+                                    Content="Cancel" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
             <!--  GLOBAL PROFILE COMPLETION HERO  -->
             <Border
                 Margin="0,0,0,14"
@@ -399,7 +590,40 @@
                                         </StackPanel>
                                     </DockPanel>
 
-                                    <!--  Footer: Updated timestamp + actions  -->
+                                    <!--  Cloud Update Notice on Card  -->
+                                    <Border
+                                        Margin="0,0,0,8"
+                                        Padding="8,5"
+                                        Background="{StaticResource KantoMutedBrush}"
+                                        BorderBrush="{StaticResource KantoAccentBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Visibility="{Binding HasCloudRemoteSummary, Converter={StaticResource BoolToVis}}">
+                                        <DockPanel>
+                                            <ui:Button
+                                                Padding="8,3"
+                                                Appearance="Primary"
+                                                Background="{StaticResource KantoAccentBrush}"
+                                                BorderBrush="{StaticResource KantoAccentBrush}"
+                                                Command="{Binding DataContext.DownloadGameFromCloudCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Content="Download"
+                                                DockPanel.Dock="Right"
+                                                FontSize="11"
+                                                FontWeight="SemiBold"
+                                                Foreground="#0E1116"
+                                                ToolTip="Download from Google Drive (backs up local save first)" />
+                                            <TextBlock
+                                                Margin="0,0,8,0"
+                                                VerticalAlignment="Center"
+                                                FontSize="10.5"
+                                                Foreground="{StaticResource TextPrimaryBrush}"
+                                                Text="{Binding CloudRemoteSummary}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+
+                                    <!--  Footer: Updated timestamp + cloud badge + actions  -->
                                     <DockPanel>
                                         <StackPanel
                                             VerticalAlignment="Center"
@@ -426,6 +650,16 @@
                                                 Margin="4,0,0,0"
                                                 Padding="7,5"
                                                 Appearance="Secondary"
+                                                BorderBrush="{Binding IsCloudLocalAhead, Converter={StaticResource PillSelectedToBorder}}"
+                                                Command="{Binding DataContext.UploadGameToCloudCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Icon="{ui:SymbolIcon CloudArrowUp20}"
+                                                ToolTip="Upload save to Google Drive"
+                                                Visibility="{Binding CanUploadToCloud, Converter={StaticResource BoolToVis}}" />
+                                            <ui:Button
+                                                Margin="4,0,0,0"
+                                                Padding="7,5"
+                                                Appearance="Secondary"
                                                 Command="{Binding DataContext.ReplaceGameFromFileCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                                 CommandParameter="{Binding}"
                                                 Icon="{ui:SymbolIcon ArrowUpload20}"
@@ -440,14 +674,90 @@
                                                 ToolTip="Remove save from profile" />
                                         </StackPanel>
 
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            FontSize="10.5"
-                                            Foreground="{StaticResource TextMutedBrush}"
-                                            Text="{Binding UpdatedAtDisplay}"
-                                            TextTrimming="CharacterEllipsis" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock
+                                                FontSize="10.5"
+                                                Foreground="{StaticResource TextMutedBrush}"
+                                                Text="{Binding UpdatedAtDisplay}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                FontFamily="{StaticResource MonoFontFamily}"
+                                                FontSize="10"
+                                                Foreground="{StaticResource KantoAccentBrush}"
+                                                Text="{Binding CloudStatusBadge}"
+                                                Visibility="{Binding HasCloudStatus, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
                                     </DockPanel>
                                 </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!--  CLOUD-ONLY SAVES AVAILABLE ON GOOGLE DRIVE  -->
+            <StackPanel Margin="0,4,0,8" Visibility="{Binding HasCloudOnlySaves, Converter={StaticResource BoolToVis}}">
+                <TextBlock
+                    Margin="2,0,2,10"
+                    FontSize="11.5"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource KantoAccentBrush}"
+                    Text="AVAILABLE ON GOOGLE DRIVE" />
+                <ItemsControl ItemsSource="{Binding CloudOnlySaves}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                                Width="356"
+                                Margin="0,0,12,12"
+                                Padding="14,12"
+                                Background="{StaticResource SurfaceElevatedBrush}"
+                                BorderBrush="{StaticResource KantoAccentBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10">
+                                <DockPanel>
+                                    <ui:Button
+                                        Padding="11,6"
+                                        VerticalAlignment="Center"
+                                        Appearance="Primary"
+                                        Background="{StaticResource KantoAccentBrush}"
+                                        BorderBrush="{StaticResource KantoAccentBrush}"
+                                        Command="{Binding DataContext.DownloadRemoteOnlySaveCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                        CommandParameter="{Binding}"
+                                        Content="Download"
+                                        DockPanel.Dock="Right"
+                                        FontSize="11.5"
+                                        FontWeight="SemiBold"
+                                        Foreground="#0E1116"
+                                        Icon="{ui:SymbolIcon CloudArrowDown20}" />
+                                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                        <Image
+                                            Height="28"
+                                            MaxWidth="72"
+                                            Margin="0,0,10,0"
+                                            VerticalAlignment="Center"
+                                            RenderOptions.BitmapScalingMode="HighQuality"
+                                            Source="{Binding GameLogoUri, Converter={StaticResource SpriteToImage}}"
+                                            Stretch="Uniform" />
+                                        <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <TextBlock
+                                                FontSize="13.5"
+                                                FontWeight="SemiBold"
+                                                Foreground="{StaticResource TextPrimaryBrush}"
+                                                Text="{Binding GameVersionName}" />
+                                            <TextBlock
+                                                FontFamily="{StaticResource MonoFontFamily}"
+                                                FontSize="10.5"
+                                                Foreground="{StaticResource TextMutedBrush}"
+                                                Text="{Binding Subtitle}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DockPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

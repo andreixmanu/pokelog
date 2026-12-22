@@ -259,8 +259,10 @@ public sealed class ProfileService
             File.Delete(oldPathToDelete);
 
         // Importing the stored copy itself (e.g. re-saving an opened profile save) must keep the original source.
+        bool isContentUri = IsContentUri(originalFilePath);
         bool isStoredCopy = existing is not null
             && !string.IsNullOrWhiteSpace(originalFilePath)
+            && !isContentUri
             && string.Equals(Path.GetFullPath(originalFilePath), Path.GetFullPath(GetStoredSavePath(profileId, existing)), StringComparison.OrdinalIgnoreCase);
 
         var now = DateTimeOffset.Now;
@@ -286,7 +288,11 @@ public sealed class ProfileService
         entry.PlaytimeDisplay = trainer.PlaytimeDisplay;
         entry.OriginalFilePath = isStoredCopy
             ? existing!.OriginalFilePath
-            : !string.IsNullOrWhiteSpace(originalFilePath) ? Path.GetFullPath(originalFilePath) : null;
+            : !string.IsNullOrWhiteSpace(originalFilePath)
+                ? (isContentUri ? originalFilePath : Path.GetFullPath(originalFilePath))
+                : existing?.OriginalFilePath;
+        if (!string.IsNullOrWhiteSpace(fileName))
+            entry.LocalFileName = Path.GetFileName(fileName);
         entry.Sha256 = newHash;
         entry.UpdatedAt = now;
         entry.OfficialPercent = analysis.Report.OfficialTier.CompletionPercent;
@@ -299,6 +305,39 @@ public sealed class ProfileService
         Persist();
         return entry;
     }
+
+    public void SetProfileLocalFolder(string profileId, string? folderRef, string? displayName)
+    {
+        var profile = GetProfile(profileId);
+        profile.LocalSaveFolder = string.IsNullOrWhiteSpace(folderRef) ? null : folderRef.Trim();
+        profile.LocalSaveFolderDisplay = string.IsNullOrWhiteSpace(displayName) ? profile.LocalSaveFolder : displayName.Trim();
+        Persist();
+    }
+
+    public void MarkSaveSynced(
+        string profileId,
+        string gameId,
+        string sha256,
+        DateTimeOffset syncedAt,
+        string? updatedOriginalFilePath = null,
+        string? updatedLocalFileName = null)
+    {
+        var entry = FindSave(profileId, gameId);
+        if (entry is null)
+            return;
+
+        entry.LastSyncedSha256 = sha256;
+        entry.LastSyncedAt = syncedAt;
+        if (!string.IsNullOrWhiteSpace(updatedOriginalFilePath))
+            entry.OriginalFilePath = IsContentUri(updatedOriginalFilePath) ? updatedOriginalFilePath : Path.GetFullPath(updatedOriginalFilePath);
+        if (!string.IsNullOrWhiteSpace(updatedLocalFileName))
+            entry.LocalFileName = Path.GetFileName(updatedLocalFileName);
+        Persist();
+    }
+
+    private static bool IsContentUri(string? path) =>
+        !string.IsNullOrWhiteSpace(path)
+        && path.StartsWith("content://", StringComparison.OrdinalIgnoreCase);
 
     public void RemoveSave(string profileId, string gameId)
     {

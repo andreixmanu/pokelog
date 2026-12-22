@@ -20,6 +20,10 @@ public sealed class SaveProfile
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;
     public List<ProfileSaveEntry> Saves { get; set; } = [];
 
+    /// <summary>Device-local emulator save folder (Windows path or Android SAF tree URI).</summary>
+    public string? LocalSaveFolder { get; set; }
+    public string? LocalSaveFolderDisplay { get; set; }
+
     public override string ToString() => Name;
 }
 
@@ -39,10 +43,14 @@ public sealed class ProfileSaveEntry
 
     public required string StoredFileName { get; set; }
     public string? OriginalFilePath { get; set; }
+    public string? LocalFileName { get; set; }
     public string Sha256 { get; set; } = string.Empty;
 
     public DateTimeOffset ImportedAt { get; set; } = DateTimeOffset.Now;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.Now;
+
+    public string? LastSyncedSha256 { get; set; }
+    public DateTimeOffset? LastSyncedAt { get; set; }
 
     // Cached completion values (refreshed whenever the profile is analyzed).
     public double OfficialPercent { get; set; }
