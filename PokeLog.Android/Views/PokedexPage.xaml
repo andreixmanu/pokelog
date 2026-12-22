@@ -74,7 +74,7 @@
                 <GridItemsLayout x:Name="PokedexGridLayout" HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
             </CollectionView.ItemsLayout>
             <CollectionView.Footer>
-                <BoxView HeightRequest="84" Color="Transparent" />
+                <BoxView HeightRequest="64" Color="Transparent" />
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
@@ -112,6 +112,6 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="2" Margin="0,0,0,10" ActiveRoute="pokedex" />
+        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="2" Margin="-12,0,-12,-8" ActiveRoute="pokedex" />
     </Grid>
 </ContentPage>

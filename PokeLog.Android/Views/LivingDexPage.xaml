@@ -136,7 +136,7 @@
                 <GridItemsLayout x:Name="LivingDexGridLayout" HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
             </CollectionView.ItemsLayout>
             <CollectionView.Footer>
-                <BoxView HeightRequest="84" Color="Transparent" />
+                <BoxView HeightRequest="64" Color="Transparent" />
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
@@ -325,6 +325,6 @@
             </ScrollView>
         </Border>
         </Grid>
-        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="3" Margin="0,0,0,10" ActiveRoute="livingdex" />
+        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="3" Margin="-12,0,-12,-8" ActiveRoute="livingdex" />
     </Grid>
 </ContentPage>

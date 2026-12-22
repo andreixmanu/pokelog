@@ -52,7 +52,7 @@
 
         <!--  Expandable Category Cards  -->
         <ScrollView Grid.Row="1" Scrolled="PageScrollView_Scrolled">
-            <VerticalStackLayout Padding="0,0,0,84" BindableLayout.ItemsSource="{Binding Categories}" Spacing="10">
+            <VerticalStackLayout Padding="0,0,0,64" BindableLayout.ItemsSource="{Binding Categories}" Spacing="10">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource ElevatedCardStyle}" Padding="12">
@@ -121,6 +121,6 @@
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
         </ScrollView>
-        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="2" Margin="0,0,0,10" ActiveRoute="milestones" />
+        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="2" Margin="-12,0,-12,-8" ActiveRoute="milestones" />
     </Grid>
 </ContentPage>

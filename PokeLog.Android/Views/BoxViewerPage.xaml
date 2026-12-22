@@ -128,7 +128,7 @@
                     <GridItemsLayout x:Name="BoxGridLayout" HorizontalItemSpacing="5" Orientation="Vertical" Span="5" VerticalItemSpacing="5" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.Footer>
-                    <BoxView HeightRequest="84" Color="Transparent" />
+                    <BoxView HeightRequest="64" Color="Transparent" />
                 </CollectionView.Footer>
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
@@ -193,7 +193,7 @@
                 <GridItemsLayout x:Name="ResultsGridLayout" HorizontalItemSpacing="8" Orientation="Vertical" Span="1" VerticalItemSpacing="8" />
             </CollectionView.ItemsLayout>
             <CollectionView.Footer>
-                <BoxView HeightRequest="84" Color="Transparent" />
+                <BoxView HeightRequest="64" Color="Transparent" />
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
@@ -285,6 +285,6 @@
             </Border>
         </Grid>
 
-        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="3" Margin="0,0,0,10" ActiveRoute="boxes" />
+        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="3" Margin="-12,0,-12,-8" ActiveRoute="boxes" />
     </Grid>
 </ContentPage>

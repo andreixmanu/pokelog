@@ -1,30 +1,45 @@
 namespace PokeLog.Android.Controls;
 
 /// <summary>
-/// Lightweight GraphicsView drawable rendering PokéLog's HeartGold completion ring.
+/// Renders PokéLog's completion ring with a subtle ambient radial glow.
 /// </summary>
 public sealed class CompletionRingDrawable : IDrawable
 {
-    private static readonly Color TrackColor = Color.FromArgb("#262E3B");
+    private static readonly Color TrackColor = Color.FromArgb("#1AFFFFFF");
     private static readonly Color AccentColor = Color.FromArgb("#F5B041");
+    private static readonly Color GlowColor = Color.FromArgb("#1AF5B041");
 
     public double Percent { get; set; }
 
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
-        float stroke = 9f;
+        float stroke = 7f;
         float size = Math.Min(dirtyRect.Width, dirtyRect.Height) - stroke;
         if (size <= 0)
             return;
 
-        float x = dirtyRect.Center.X - size / 2f;
-        float y = dirtyRect.Center.Y - size / 2f;
+        float cx = dirtyRect.Center.X;
+        float cy = dirtyRect.Center.Y;
+        float x = cx - size / 2f;
+        float y = cy - size / 2f;
 
         canvas.Antialias = true;
+
+        // Soft ambient radial glow behind ring
+        var glowPaint = new RadialGradientPaint
+        {
+            StartColor = GlowColor,
+            EndColor = Colors.Transparent,
+            Center = new Point(0.5, 0.5),
+            Radius = 0.5,
+        };
+        canvas.SetFillPaint(glowPaint, dirtyRect);
+        canvas.FillEllipse(dirtyRect);
+
         canvas.StrokeSize = stroke;
         canvas.StrokeLineCap = LineCap.Round;
 
-        // Background track
+        // Hairline background track
         canvas.StrokeColor = TrackColor;
         canvas.DrawEllipse(x, y, size, size);
 

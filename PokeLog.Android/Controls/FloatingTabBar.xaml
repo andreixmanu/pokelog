@@ -3,25 +3,18 @@
     x:Class="PokeLog.Android.Controls.FloatingTabBar"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    HorizontalOptions="Center"
+    HorizontalOptions="Fill"
     VerticalOptions="End"
-    Margin="0,0,0,18">
+    Margin="0">
 
-    <Border
+    <Grid
         HeightRequest="56"
-        Padding="8,6"
-        BackgroundColor="#E6161B22"
-        Stroke="{StaticResource BorderStrongColor}"
-        StrokeThickness="1"
-        StrokeShape="RoundRectangle 28">
-        <Border.Shadow>
-            <Shadow
-                Brush="#000000"
-                Offset="0,6"
-                Radius="16"
-                Opacity="0.45" />
-        </Border.Shadow>
-
-        <HorizontalStackLayout x:Name="TabsHost" Spacing="4" VerticalOptions="Center" />
-    </Border>
+        BackgroundColor="{StaticResource SurfaceRailColor}"
+        RowDefinitions="1,*">
+        <BoxView Grid.Row="0" Color="{StaticResource BorderSubtleColor}" />
+        <Grid
+            x:Name="TabsHost"
+            Grid.Row="1"
+            ColumnDefinitions="*,*,*,*,*,*" />
+    </Grid>
 </ContentView>

@@ -84,9 +84,9 @@ public sealed class DexStatusToSpriteOpacityConverter : IValueConverter
 
 public sealed class DexStatusToCardBgConverter : IValueConverter
 {
-    private static readonly Color CaughtBg = Color.FromArgb("#211E16");
-    private static readonly Color SeenBg = Color.FromArgb("#131C2B");
-    private static readonly Color MissingBg = Color.FromArgb("#11161D");
+    private static readonly Color CaughtBg = Color.FromArgb("#17F5B041");
+    private static readonly Color SeenBg = Color.FromArgb("#1438BDF8");
+    private static readonly Color MissingBg = Color.FromArgb("#06FFFFFF");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is DexEntryStatus status
@@ -104,9 +104,9 @@ public sealed class DexStatusToCardBgConverter : IValueConverter
 
 public sealed class DexStatusToCardBorderConverter : IValueConverter
 {
-    private static readonly Color CaughtBorder = Color.FromArgb("#B8842B");
-    private static readonly Color SeenBorder = Color.FromArgb("#3B6EA8");
-    private static readonly Color MissingBorder = Color.FromArgb("#262E3B");
+    private static readonly Color CaughtBorder = Color.FromArgb("#52F5B041");
+    private static readonly Color SeenBorder = Color.FromArgb("#4738BDF8");
+    private static readonly Color MissingBorder = Color.FromArgb("#12FFFFFF");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is DexEntryStatus status
@@ -124,9 +124,9 @@ public sealed class DexStatusToCardBorderConverter : IValueConverter
 
 public sealed class DexStatusToNameColorConverter : IValueConverter
 {
-    private static readonly Color CaughtFg = Color.FromArgb("#F0F4F8");
-    private static readonly Color SeenFg = Color.FromArgb("#8CC2FF");
-    private static readonly Color MissingFg = Color.FromArgb("#667387");
+    private static readonly Color CaughtFg = Color.FromArgb("#F3F5F9");
+    private static readonly Color SeenFg = Color.FromArgb("#7DD3FC");
+    private static readonly Color MissingFg = Color.FromArgb("#646E7E");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is DexEntryStatus status
@@ -144,8 +144,8 @@ public sealed class DexStatusToNameColorConverter : IValueConverter
 
 public sealed class PillSelectedToBgConverter : IValueConverter
 {
-    private static readonly Color SelectedBg = Color.FromArgb("#29F5B041");
-    private static readonly Color DefaultBg = Color.FromArgb("#161B22");
+    private static readonly Color SelectedBg = Color.FromArgb("#1FF5B041");
+    private static readonly Color DefaultBg = Color.FromArgb("#06FFFFFF");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is true ? SelectedBg : DefaultBg;
@@ -157,7 +157,7 @@ public sealed class PillSelectedToBgConverter : IValueConverter
 public sealed class PillSelectedToBorderConverter : IValueConverter
 {
     private static readonly Color SelectedBorder = Color.FromArgb("#F5B041");
-    private static readonly Color DefaultBorder = Color.FromArgb("#262E3B");
+    private static readonly Color DefaultBorder = Color.FromArgb("#12FFFFFF");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is true ? SelectedBorder : DefaultBorder;
@@ -169,7 +169,7 @@ public sealed class PillSelectedToBorderConverter : IValueConverter
 public sealed class PillSelectedToFgConverter : IValueConverter
 {
     private static readonly Color SelectedFg = Color.FromArgb("#F5B041");
-    private static readonly Color DefaultFg = Color.FromArgb("#9BA7B8");
+    private static readonly Color DefaultFg = Color.FromArgb("#9AA4B2");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is true ? SelectedFg : DefaultFg;
@@ -181,7 +181,7 @@ public sealed class PillSelectedToFgConverter : IValueConverter
 public sealed class StarEarnedToColorConverter : IValueConverter
 {
     private static readonly Color Earned = Color.FromArgb("#F5B041");
-    private static readonly Color Unearned = Color.FromArgb("#394457");
+    private static readonly Color Unearned = Color.FromArgb("#2E3646");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is true ? Earned : Unearned;
@@ -192,7 +192,7 @@ public sealed class StarEarnedToColorConverter : IValueConverter
 
 public sealed class HexToColorConverter : IValueConverter
 {
-    private static readonly Color Fallback = Color.FromArgb("#11161D");
+    private static readonly Color Fallback = Color.FromArgb("#0B0D13");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

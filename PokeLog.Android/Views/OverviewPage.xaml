@@ -8,51 +8,54 @@
 
     <Grid>
         <ScrollView Scrolled="PageScrollView_Scrolled">
-            <VerticalStackLayout Padding="14,12,14,92" Spacing="12">
-            <!--  No Save Loaded Prompt  -->
-            <Border IsVisible="{Binding ShowLandingState}" Padding="20" Style="{StaticResource ElevatedCardStyle}">
-                <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+            <VerticalStackLayout Padding="14,10,14,72" Spacing="14">
+                <!--  No Save Loaded Prompt  -->
+                <VerticalStackLayout
+                    HorizontalOptions="Center"
+                    IsVisible="{Binding ShowLandingState}"
+                    Padding="12,48"
+                    Spacing="12">
                     <Image HeightRequest="64" Source="app_logo.png" WidthRequest="64" />
                     <Label
                         FontAttributes="Bold"
-                        FontSize="18"
+                        FontSize="20"
                         HorizontalTextAlignment="Center"
                         Text="No Save Loaded"
                         TextColor="{StaticResource TextPrimaryColor}" />
                     <Label
                         FontSize="13"
                         HorizontalTextAlignment="Center"
-                        Text="Open a Pokémon save from your device or pick a saved game from the Profile tab."
+                        Text="Open a Pokémon save from your device or pick a saved game from the Saves tab."
                         TextColor="{StaticResource TextSecondaryColor}" />
                     <Button
                         BackgroundColor="{StaticResource HeartGoldAccentColor}"
                         Command="{Binding BrowseSaveFileCommand}"
                         CornerRadius="10"
                         FontAttributes="Bold"
-                        HeightRequest="42"
+                        HeightRequest="44"
+                        Margin="0,6,0,0"
                         Text="Open Save (.sav / .dsv)"
-                        TextColor="#0E1116" />
+                        TextColor="#0B0D13" />
                 </VerticalStackLayout>
-            </Border>
 
-            <!--  Active Save Content  -->
-            <VerticalStackLayout IsVisible="{Binding HasSave}" Spacing="12">
-                <!--  Compact Trainer Header  -->
-                <Border Style="{StaticResource ElevatedCardStyle}" Padding="12">
+                <!--  Active Save Content (Continuous Obsidian Canvas)  -->
+                <VerticalStackLayout IsVisible="{Binding HasSave}" Spacing="14">
+                    <!--  Compact Top Header (52dp feel, 1px bottom hairline)  -->
                     <VerticalStackLayout Spacing="8">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                             <Image
                                 Aspect="AspectFit"
-                                HeightRequest="34"
+                                HeightRequest="30"
                                 Source="{Binding Trainer.GameLogoUri, Converter={StaticResource SpriteToImage}}"
-                                WidthRequest="76" />
+                                WidthRequest="68" />
                             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                                 <Label
                                     FontAttributes="Bold"
-                                    FontSize="17"
+                                    FontSize="16"
+                                    LineBreakMode="TailTruncation"
                                     Text="{Binding Trainer.Name}"
                                     TextColor="{StaticResource TextPrimaryColor}" />
-                                <Label FontSize="11.5" TextColor="{StaticResource TextSecondaryColor}">
+                                <Label FontSize="11" TextColor="{StaticResource TextSecondaryColor}">
                                     <Label.FormattedText>
                                         <FormattedString>
                                             <Span Text="#" />
@@ -68,207 +71,200 @@
 
                             <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
                                 <Button
-                                    Padding="8,4"
+                                    Padding="8,2"
                                     BackgroundColor="{Binding DualScreen.IsDualScreenActive, Converter={StaticResource PillSelectedToBg}}"
                                     BorderColor="{Binding DualScreen.IsDualScreenActive, Converter={StaticResource PillSelectedToBorder}}"
                                     BorderWidth="1"
                                     Command="{Binding DualScreen.ToggleSingleDualCommand}"
-                                    CornerRadius="8"
+                                    CornerRadius="6"
                                     FontAttributes="Bold"
-                                    FontSize="11"
-                                    HeightRequest="34"
+                                    FontSize="10.5"
+                                    HeightRequest="30"
                                     Text="{Binding DualScreen.ModeShortLabel}"
                                     TextColor="{Binding DualScreen.IsDualScreenActive, Converter={StaticResource PillSelectedToFg}}" />
                                 <Button
-                                    Padding="10,4"
+                                    Padding="8,2"
                                     BackgroundColor="{StaticResource SurfaceInsetColor}"
                                     BorderColor="{StaticResource BorderSubtleColor}"
                                     BorderWidth="1"
                                     Command="{Binding BrowseSaveFileCommand}"
-                                    CornerRadius="8"
-                                    FontSize="12"
-                                    HeightRequest="34"
+                                    CornerRadius="6"
+                                    FontSize="11"
+                                    HeightRequest="30"
                                     Text="Open"
                                     TextColor="{StaticResource TextPrimaryColor}" />
                             </HorizontalStackLayout>
                         </Grid>
 
-                        <!--  Official / Absolute Toggle  -->
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                            <Button
-                                BackgroundColor="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBg}}"
-                                BorderColor="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBorder}}"
-                                BorderWidth="1"
-                                Command="{Binding SelectOfficialModeCommand}"
-                                CornerRadius="8"
-                                FontAttributes="Bold"
-                                FontSize="12"
-                                HeightRequest="34"
-                                Text="Official 100%"
-                                TextColor="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToFg}}" />
-                            <Button
-                                Grid.Column="1"
-                                BackgroundColor="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBg}}"
-                                BorderColor="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBorder}}"
-                                BorderWidth="1"
-                                Command="{Binding SelectAbsoluteModeCommand}"
-                                CornerRadius="8"
-                                FontAttributes="Bold"
-                                FontSize="12"
-                                HeightRequest="34"
-                                Text="Absolute 100%"
-                                TextColor="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToFg}}" />
+                        <!--  Official | Absolute Underline Toggle  -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    HorizontalTextAlignment="Center"
+                                    Padding="0,4"
+                                    Text="Official 100%"
+                                    TextColor="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToFg}}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectOfficialModeCommand}" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                                <BoxView
+                                    Color="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBorder}}"
+                                    HeightRequest="2" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    HorizontalTextAlignment="Center"
+                                    Padding="0,4"
+                                    Text="Absolute 100%"
+                                    TextColor="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToFg}}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectAbsoluteModeCommand}" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                                <BoxView
+                                    Color="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBorder}}"
+                                    HeightRequest="2" />
+                            </VerticalStackLayout>
                         </Grid>
+                    </VerticalStackLayout>
 
-                        <!--  Primary Badge Strip  -->
+                    <!--  Overwrite Prompt (when a newer save was opened)  -->
+                    <Border
+                        Padding="12,10"
+                        BackgroundColor="{StaticResource HeartGoldMutedColor}"
+                        IsVisible="{Binding HasPendingOverwrite}"
+                        Stroke="{StaticResource HeartGoldAccentColor}"
+                        StrokeShape="RoundRectangle 8"
+                        StrokeThickness="1">
+                        <VerticalStackLayout Spacing="8">
+                            <Label FontSize="12.5" Text="{Binding PendingOverwriteMessage}" TextColor="{StaticResource TextPrimaryColor}" />
+                            <HorizontalStackLayout Spacing="8">
+                                <Button
+                                    Padding="12,5"
+                                    BackgroundColor="{StaticResource HeartGoldAccentColor}"
+                                    Command="{Binding OverwriteActiveSaveInProfileCommand}"
+                                    CornerRadius="6"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    HeightRequest="32"
+                                    Text="Overwrite"
+                                    TextColor="#0B0D13" />
+                                <Button
+                                    Padding="10,5"
+                                    BackgroundColor="{StaticResource SurfaceElevatedColor}"
+                                    Command="{Binding DismissOverwritePromptCommand}"
+                                    CornerRadius="6"
+                                    FontSize="12"
+                                    HeightRequest="32"
+                                    Text="Keep Previous"
+                                    TextColor="{StaticResource TextPrimaryColor}" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!--  Compact Hero Completion Ring Block  -->
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="2,4">
+                        <Grid HeightRequest="84" WidthRequest="84">
+                            <GraphicsView x:Name="OverviewRingView" HeightRequest="84" WidthRequest="84" />
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="16"
+                                HorizontalOptions="Center"
+                                Text="{Binding Overview.FormattedPercent}"
+                                TextColor="{StaticResource HeartGoldAccentColor}"
+                                VerticalOptions="Center" />
+                        </Grid>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="19"
+                                Text="{Binding Overview.TierName}"
+                                TextColor="{StaticResource TextPrimaryColor}" />
+                            <Label
+                                FontSize="12.5"
+                                Text="{Binding Overview.CompletedRatioDisplay}"
+                                TextColor="{StaticResource TextSecondaryColor}" />
+                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Overview.TrainerCardStars}" Spacing="4" Margin="0,2,0,0">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate>
+                                        <Label FontSize="14" Text="★" TextColor="{Binding IsDone, Converter={StaticResource StarEarnedToColor}}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+                            <Label
+                                FontSize="11"
+                                IsVisible="{Binding Overview.HasUnverifiedItems}"
+                                Text="{Binding Overview.UnverifiedBadgeText}"
+                                TextColor="{StaticResource WarningAccentColor}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!--  2x2 Cross-Hairline KPI Matrix  -->
+                    <Grid
+                        ColumnDefinitions="*,1,*"
+                        RowDefinitions="Auto,1,Auto">
+                        <!--  Horizontal & Vertical Hairline Crosshair  -->
+                        <BoxView Grid.Row="1" Grid.ColumnSpan="3" Color="{StaticResource BorderSubtleColor}" HeightRequest="1" />
+                        <BoxView Grid.Column="1" Grid.RowSpan="3" Color="{StaticResource BorderSubtleColor}" WidthRequest="1" />
+
+                        <VerticalStackLayout Padding="4,10,12,10" Spacing="2">
+                            <Label FontSize="10.5" Text="{Binding Overview.PokedexQuickLabel}" TextColor="{StaticResource CatPokedexColor}" FontAttributes="Bold" />
+                            <Label FontAttributes="Bold" FontSize="18" Text="{Binding Overview.PokedexQuickDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Padding="12,10,4,10" Spacing="2">
+                            <Label FontSize="10.5" Text="BADGES" TextColor="{StaticResource HeartGoldAccentColor}" FontAttributes="Bold" />
+                            <Label FontAttributes="Bold" FontSize="18" Text="{Binding Overview.BadgesQuickDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Row="2" Padding="4,10,12,10" Spacing="2">
+                            <Label FontSize="10.5" Text="{Binding Overview.HighlightStat1Label}" TextColor="{StaticResource CatBattleColor}" FontAttributes="Bold" />
+                            <Label FontAttributes="Bold" FontSize="18" Text="{Binding Overview.HighlightStat1Value}" TextColor="{StaticResource TextPrimaryColor}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Row="2" Grid.Column="2" Padding="12,10,4,10" Spacing="2">
+                            <Label FontSize="10.5" Text="{Binding Overview.HighlightStat2Label}" TextColor="{StaticResource CatSideColor}" FontAttributes="Bold" />
+                            <Label FontAttributes="Bold" FontSize="18" Text="{Binding Overview.HighlightStat2Value}" TextColor="{StaticResource TextPrimaryColor}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <BoxView Style="{StaticResource HairlineStyle}" />
+
+                    <!--  Scrollable Badge Ribbon  -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Style="{StaticResource SectionLabelStyle}" Text="BADGES" />
                         <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
-                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Trainer.Badges}" Spacing="4">
+                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Trainer.Badges}" Spacing="6">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate>
                                         <Image
                                             Aspect="AspectFit"
-                                            HeightRequest="24"
+                                            HeightRequest="26"
                                             Opacity="{Binding BadgeOpacity}"
                                             Source="{Binding BadgeSpriteUri, Converter={StaticResource SpriteToImage}}"
-                                            WidthRequest="24" />
+                                            WidthRequest="26" />
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </HorizontalStackLayout>
                         </ScrollView>
                     </VerticalStackLayout>
-                </Border>
 
-                <!--  Overwrite Prompt (when a newer save was opened)  -->
-                <Border
-                    Padding="12,10"
-                    BackgroundColor="{StaticResource HeartGoldMutedColor}"
-                    IsVisible="{Binding HasPendingOverwrite}"
-                    Stroke="{StaticResource HeartGoldAccentColor}"
-                    StrokeShape="RoundRectangle 10"
-                    StrokeThickness="1">
-                    <VerticalStackLayout Spacing="8">
-                        <Label FontSize="12.5" Text="{Binding PendingOverwriteMessage}" TextColor="{StaticResource TextPrimaryColor}" />
-                        <HorizontalStackLayout Spacing="8">
-                            <Button
-                                Padding="12,5"
-                                BackgroundColor="{StaticResource HeartGoldAccentColor}"
-                                Command="{Binding OverwriteActiveSaveInProfileCommand}"
-                                CornerRadius="8"
-                                FontAttributes="Bold"
-                                FontSize="12"
-                                HeightRequest="32"
-                                Text="Overwrite in Profile"
-                                TextColor="#0E1116" />
-                            <Button
-                                Padding="10,5"
-                                BackgroundColor="{StaticResource SurfaceElevatedColor}"
-                                Command="{Binding DismissOverwritePromptCommand}"
-                                CornerRadius="8"
-                                FontSize="12"
-                                HeightRequest="32"
-                                Text="Keep Previous"
-                                TextColor="{StaticResource TextPrimaryColor}" />
-                        </HorizontalStackLayout>
-                    </VerticalStackLayout>
-                </Border>
+                    <BoxView Style="{StaticResource HairlineStyle}" />
 
-                <!--  Completion Ring + 2x2 Stat Tiles  -->
-                <Border Style="{StaticResource ElevatedCardStyle}">
-                    <VerticalStackLayout Spacing="12">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-                            <Grid HeightRequest="96" WidthRequest="96">
-                                <GraphicsView x:Name="OverviewRingView" HeightRequest="96" WidthRequest="96" />
-                                <Label
-                                    FontAttributes="Bold"
-                                    FontSize="17"
-                                    HorizontalOptions="Center"
-                                    Text="{Binding Overview.FormattedPercent}"
-                                    TextColor="{StaticResource HeartGoldAccentColor}"
-                                    VerticalOptions="Center" />
-                            </Grid>
-                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
-                                <Label
-                                    FontAttributes="Bold"
-                                    FontSize="18"
-                                    Text="{Binding Overview.TierName}"
-                                    TextColor="{StaticResource TextPrimaryColor}" />
-                                <Label
-                                    FontSize="13"
-                                    Text="{Binding Overview.CompletedRatioDisplay}"
-                                    TextColor="{StaticResource TextSecondaryColor}" />
-                                <Label
-                                    FontSize="11.5"
-                                    IsVisible="{Binding Overview.HasUnverifiedItems}"
-                                    Text="{Binding Overview.UnverifiedBadgeText}"
-                                    TextColor="{StaticResource WarningAccentColor}" />
-                            </VerticalStackLayout>
-                        </Grid>
-
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="8">
-                            <Border Style="{StaticResource InsetTileStyle}">
-                                <VerticalStackLayout Spacing="2">
-                                    <Label FontAttributes="Bold" FontSize="16" Text="{Binding Overview.PokedexQuickDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
-                                    <Label FontSize="11" Text="{Binding Overview.PokedexQuickLabel}" TextColor="{StaticResource TextMutedColor}" />
-                                </VerticalStackLayout>
-                            </Border>
-                            <Border Grid.Column="1" Style="{StaticResource InsetTileStyle}">
-                                <VerticalStackLayout Spacing="2">
-                                    <Label FontAttributes="Bold" FontSize="16" Text="{Binding Overview.BadgesQuickDisplay}" TextColor="{StaticResource HeartGoldAccentColor}" />
-                                    <Label FontSize="11" Text="Badges" TextColor="{StaticResource TextMutedColor}" />
-                                </VerticalStackLayout>
-                            </Border>
-                            <Border Grid.Row="1" Style="{StaticResource InsetTileStyle}">
-                                <VerticalStackLayout Spacing="2">
-                                    <Label FontAttributes="Bold" FontSize="16" Text="{Binding Overview.HighlightStat1Value}" TextColor="{StaticResource TextPrimaryColor}" />
-                                    <Label FontSize="11" Text="{Binding Overview.HighlightStat1Label}" TextColor="{StaticResource TextMutedColor}" />
-                                </VerticalStackLayout>
-                            </Border>
-                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource InsetTileStyle}">
-                                <VerticalStackLayout Spacing="2">
-                                    <Label FontAttributes="Bold" FontSize="16" Text="{Binding Overview.HighlightStat2Value}" TextColor="{StaticResource TextPrimaryColor}" />
-                                    <Label FontSize="11" Text="{Binding Overview.HighlightStat2Label}" TextColor="{StaticResource TextMutedColor}" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                    </VerticalStackLayout>
-                </Border>
-
-                <!--  Trainer Card Stars  -->
-                <Border Style="{StaticResource ElevatedCardStyle}">
-                    <VerticalStackLayout Spacing="8">
-                        <Label FontAttributes="Bold" FontSize="12" Text="TRAINER CARD STARS" TextColor="{StaticResource TextSecondaryColor}" />
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Overview.TrainerCardStars}" Spacing="8">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource InsetTileStyle}">
-                                        <VerticalStackLayout Spacing="4">
-                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                                <Label FontSize="15" Text="★" TextColor="{Binding IsDone, Converter={StaticResource StarEarnedToColor}}" />
-                                                <Label Grid.Column="1" FontAttributes="Bold" FontSize="13" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
-                                                <Label Grid.Column="2" FontSize="11.5" Text="{Binding DisplayProgress}" TextColor="{StaticResource HeartGoldAccentColor}" />
-                                            </Grid>
-                                            <ProgressBar Progress="{Binding ProgressPercent, Converter={StaticResource PercentToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" />
-                                        </VerticalStackLayout>
-                                    </Border>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
-                    </VerticalStackLayout>
-                </Border>
-
-                <!--  Active Party  -->
-                <Border IsVisible="{Binding Overview.HasParty}" Style="{StaticResource ElevatedCardStyle}">
-                    <VerticalStackLayout Spacing="8">
-                        <Label FontAttributes="Bold" FontSize="12" Text="ACTIVE PARTY" TextColor="{StaticResource TextSecondaryColor}" />
+                    <!--  Active Party (3x2 / horizontal cards with subtle wash — tap opens detail modal)  -->
+                    <VerticalStackLayout IsVisible="{Binding Overview.HasParty}" Spacing="8">
+                        <Label Style="{StaticResource SectionLabelStyle}" Text="ACTIVE PARTY" />
                         <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
                             <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Overview.PartyMembers}" Spacing="8">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource InsetTileStyle}" WidthRequest="108">
+                                        <Border Style="{StaticResource InsetTileStyle}" WidthRequest="104" Padding="8">
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="PartyCard_Tapped" />
                                             </Border.GestureRecognizers>
-                                            <VerticalStackLayout HorizontalOptions="Center" Spacing="3">
+                                            <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
                                                 <Image
                                                     Aspect="AspectFit"
                                                     HeightRequest="56"
@@ -282,7 +278,7 @@
                                                     Text="{Binding DisplayName}"
                                                     TextColor="{StaticResource TextPrimaryColor}" />
                                                 <Label
-                                                    FontSize="11"
+                                                    FontSize="10.5"
                                                     HorizontalTextAlignment="Center"
                                                     Text="{Binding LevelDisplay}"
                                                     TextColor="{StaticResource HeartGoldAccentColor}" />
@@ -293,38 +289,59 @@
                             </HorizontalStackLayout>
                         </ScrollView>
                     </VerticalStackLayout>
-                </Border>
 
-                <!--  Next Closest Milestones (shown inline in 1-screen mode; moves to lower screen in 2-screen mode)  -->
-                <VerticalStackLayout IsVisible="{Binding DualScreen.ShowInlineCompanionSections}">
-                    <Border IsVisible="{Binding Overview.HasNextMilestones}" Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout Spacing="8">
-                            <Label FontAttributes="Bold" FontSize="12" Text="NEXT UP" TextColor="{StaticResource TextSecondaryColor}" />
-                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Overview.NextClosestMilestones}" Spacing="6">
+                    <BoxView Style="{StaticResource HairlineStyle}" />
+
+                    <!--  Trainer Card Stars (open rows with 2px track)  -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Style="{StaticResource SectionLabelStyle}" Text="TRAINER CARD STARS" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Overview.TrainerCardStars}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <VerticalStackLayout Spacing="4">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                            <Label FontSize="14" Text="★" TextColor="{Binding IsDone, Converter={StaticResource StarEarnedToColor}}" />
+                                            <Label Grid.Column="1" FontAttributes="Bold" FontSize="13" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
+                                            <Label Grid.Column="2" FontSize="11.5" Text="{Binding DisplayProgress}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                        </Grid>
+                                        <ProgressBar Progress="{Binding ProgressPercent, Converter={StaticResource PercentToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!--  Next Up (single-column hairline-divided rows, 48dp touch height)  -->
+                    <VerticalStackLayout IsVisible="{Binding DualScreen.ShowInlineCompanionSections}" Spacing="8">
+                        <BoxView Style="{StaticResource HairlineStyle}" />
+                        <VerticalStackLayout IsVisible="{Binding Overview.HasNextMilestones}" Spacing="4">
+                            <Label Style="{StaticResource SectionLabelStyle}" Text="NEXT UP" Margin="0,0,0,4" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Overview.NextClosestMilestones}" Spacing="0">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource InsetTileStyle}">
-                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout>
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinimumHeightRequest="48" Padding="2,6">
                                                 <Image
                                                     Aspect="AspectFit"
-                                                    HeightRequest="28"
+                                                    HeightRequest="26"
                                                     IsVisible="{Binding HasSprite}"
                                                     Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
-                                                    WidthRequest="28" />
+                                                    VerticalOptions="Center"
+                                                    WidthRequest="26" />
                                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                                                     <Label FontAttributes="Bold" FontSize="13" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
                                                     <Label FontSize="11" Text="{Binding CategoryName}" TextColor="{StaticResource TextMutedColor}" />
                                                 </VerticalStackLayout>
-                                                <Label Grid.Column="2" FontSize="12" Text="{Binding DisplayProgress}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
+                                                <Label Grid.Column="2" FontAttributes="Bold" FontSize="11.5" Text="{Binding DisplayProgress}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
                                             </Grid>
-                                        </Border>
+                                            <BoxView Style="{StaticResource HairlineStyle}" />
+                                        </VerticalStackLayout>
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
                         </VerticalStackLayout>
-                    </Border>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
-            </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
         <controls:FloatingTabBar x:Name="TabBar" ActiveRoute="overview" />
