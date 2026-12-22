@@ -20,6 +20,8 @@ public partial class FloatingTabBar : ContentView
         ("profile", "Profile", "M12,3 C14.21,3 16,4.79 16,7 C16,9.21 14.21,11 12,11 C9.79,11 8,9.21 8,7 C8,4.79 9.79,3 12,3 Z M19,21 L19,19 C19,16.79 17.21,15 15,15 L9,15 C6.79,15 5,16.79 5,19 L5,21"),
         // Lucide: globe
         ("livingdex", "Living Dex", "M12,2 C17.52,2 22,6.48 22,12 C22,17.52 17.52,22 12,22 C6.48,22 2,17.52 2,12 C2,6.48 6.48,2 12,2 Z M2,12 L22,12 M12,2 C14.5,4.74 16,8.29 16,12 C16,15.71 14.5,19.26 12,22 C9.5,19.26 8,15.71 8,12 C8,8.29 9.5,4.74 12,2 Z"),
+        // Lucide: box
+        ("boxes", "PC Boxes", "M21,8 C21,7.3 20.62,6.65 20,6.3 L13,2.3 C12.38,1.94 11.62,1.94 11,2.3 L4,6.3 C3.38,6.65 3,7.3 3,8 L3,16 C3,16.7 3.38,17.35 4,17.7 L11,21.7 C11.62,22.06 12.38,22.06 13,21.7 L20,17.7 C20.62,17.35 21,16.7 21,16 Z M3.3,7 L12,12 L20.7,7 M12,22 L12,12"),
         // Lucide: house
         ("overview", "Overview", "M15,21 L15,13 C15,12.45 14.55,12 14,12 L10,12 C9.45,12 9,12.45 9,13 L9,21 M3,10 C3,9.41 3.26,8.86 3.71,8.48 L10.71,2.48 C11.45,1.84 12.55,1.84 13.29,2.48 L20.29,8.48 C20.74,8.86 21,9.41 21,10 L21,19 C21,20.1 20.1,21 19,21 L5,21 C3.9,21 3,20.1 3,19 Z"),
         // Lucide: book-open
@@ -94,7 +96,7 @@ public partial class FloatingTabBar : ContentView
 
             var tab = new Border
             {
-                WidthRequest = 46,
+                WidthRequest = 44,
                 HeightRequest = 44,
                 BackgroundColor = Colors.Transparent,
                 StrokeThickness = 0,

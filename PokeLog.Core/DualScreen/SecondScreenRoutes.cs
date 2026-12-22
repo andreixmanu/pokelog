@@ -11,6 +11,7 @@ public enum SecondScreenOwner
     Overview = 3,
     Pokedex = 4,
     Milestones = 5,
+    BoxViewer = 6,
 }
 
 /// <summary>

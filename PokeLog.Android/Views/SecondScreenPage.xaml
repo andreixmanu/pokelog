@@ -444,6 +444,95 @@
                         </VerticalStackLayout>
                     </Border>
                 </VerticalStackLayout>
+
+                <!--  6. PC BOXES COMPANION VIEW (Pokémon Inspector)  -->
+                <VerticalStackLayout IsVisible="{Binding DualScreen.IsBoxViewerOwner}" Spacing="8">
+                    <Border Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}" Style="{StaticResource ElevatedCardStyle}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout VerticalOptions="Center">
+                                <Label FontAttributes="Bold" FontSize="14.5" Text="PC Box Inspector" TextColor="{StaticResource TextPrimaryColor}" />
+                                <Label FontSize="11.5" Text="{Binding Main.BoxViewer.SelectedSave}" TextColor="{StaticResource TextSecondaryColor}" />
+                            </VerticalStackLayout>
+                            <Border
+                                Grid.Column="1"
+                                Padding="8,4"
+                                BackgroundColor="{StaticResource HeartGoldMutedColor}"
+                                Stroke="{StaticResource HeartGoldAccentColor}"
+                                StrokeShape="RoundRectangle 8"
+                                StrokeThickness="1"
+                                VerticalOptions="Center">
+                                <Label FontAttributes="Bold" FontSize="11.5" Text="{Binding Main.BoxViewer.SummaryText}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <Border
+                        IsVisible="{Binding DualScreen.HasSelectedBoxItem, Converter={StaticResource InverseBool}}"
+                        Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}"
+                        Style="{StaticResource ElevatedCardStyle}">
+                        <Label
+                            FontSize="12"
+                            HorizontalTextAlignment="Center"
+                            Text="Tap any Pokémon in a PC box or search result to inspect its details here."
+                            TextColor="{StaticResource TextSecondaryColor}" />
+                    </Border>
+
+                    <Border
+                        IsVisible="{Binding DualScreen.HasSelectedBoxItem}"
+                        Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}"
+                        Style="{StaticResource ElevatedCardStyle}">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Image
+                                    Aspect="AspectFit"
+                                    HeightRequest="{Binding DualScreen.CompanionSpriteSize}"
+                                    Source="{Binding DualScreen.SelectedBoxItem.SpriteUri, Converter={StaticResource SpriteToImage}}"
+                                    WidthRequest="{Binding DualScreen.CompanionSpriteSize}" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label FontSize="11" Text="{Binding DualScreen.SelectedBoxItem.DexNumberDisplay}" TextColor="{StaticResource TextMutedColor}" />
+                                    <Label FontAttributes="Bold" FontSize="18" Text="{Binding DualScreen.SelectedBoxItem.DisplayName}" TextColor="{StaticResource TextPrimaryColor}" />
+                                    <Label FontSize="12" Text="{Binding DualScreen.SelectedBoxItem.LocationSummary}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                    <Label FontSize="11.5" Text="{Binding DualScreen.SelectedBoxItem.StoredInDisplay}" TextColor="{StaticResource TextSecondaryColor}" />
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Border
+                                            IsVisible="{Binding DualScreen.SelectedBoxItem.IsShiny}"
+                                            Padding="6,2"
+                                            BackgroundColor="{StaticResource HeartGoldMutedColor}"
+                                            StrokeShape="RoundRectangle 4"
+                                            StrokeThickness="0">
+                                            <Label FontAttributes="Bold" FontSize="10" Text="★ Shiny" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                        </Border>
+                                        <Border
+                                            IsVisible="{Binding DualScreen.SelectedBoxItem.HasPokerus}"
+                                            Padding="6,2"
+                                            BackgroundColor="{StaticResource WarningMutedColor}"
+                                            StrokeShape="RoundRectangle 4"
+                                            StrokeThickness="0">
+                                            <Label FontAttributes="Bold" FontSize="10" Text="Pokérus" TextColor="{StaticResource WarningAccentColor}" />
+                                        </Border>
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Border
+                                IsVisible="{Binding DualScreen.SelectedBoxItem.HasHeldItem}"
+                                Padding="10,7"
+                                Style="{StaticResource InsetTileStyle}">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label FontAttributes="Bold" FontSize="10" Text="HELD ITEM" TextColor="{StaticResource TextMutedColor}" />
+                                    <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding DualScreen.SelectedBoxItem.HeldItem}" TextColor="{StaticResource SuccessAccentColor}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border Padding="10,7" Style="{StaticResource InsetTileStyle}">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label FontAttributes="Bold" FontSize="10" Text="MOVES" TextColor="{StaticResource TextMutedColor}" />
+                                    <Label FontSize="12.5" Text="{Binding DualScreen.SelectedBoxItem.MovesDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

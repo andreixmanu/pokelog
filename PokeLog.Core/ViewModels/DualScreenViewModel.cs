@@ -53,6 +53,7 @@ public sealed partial class DualScreenViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsOverviewOwner))]
     [NotifyPropertyChangedFor(nameof(IsPokedexOwner))]
     [NotifyPropertyChangedFor(nameof(IsMilestonesOwner))]
+    [NotifyPropertyChangedFor(nameof(IsBoxViewerOwner))]
     private SecondScreenOwner _currentOwner = SecondScreenOwner.Idle;
 
     [ObservableProperty]
@@ -67,6 +68,10 @@ public sealed partial class DualScreenViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedMilestoneCategory))]
     private MilestoneCategoryGroupViewModel? _selectedMilestoneCategory;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedBoxItem))]
+    private BoxSearchItem? _selectedBoxItem;
 
     public bool IsAutoMode => Preference == DisplayModePreference.Auto;
     public bool IsSingleScreenMode => Preference == DisplayModePreference.SingleScreen;
@@ -102,9 +107,11 @@ public sealed partial class DualScreenViewModel : ObservableObject
     public bool IsOverviewOwner => CurrentOwner == SecondScreenOwner.Overview;
     public bool IsPokedexOwner => CurrentOwner == SecondScreenOwner.Pokedex;
     public bool IsMilestonesOwner => CurrentOwner == SecondScreenOwner.Milestones;
+    public bool IsBoxViewerOwner => CurrentOwner == SecondScreenOwner.BoxViewer;
 
     public bool HasSelectedDexEntry => SelectedDexEntry is not null;
     public bool HasSelectedMilestoneCategory => SelectedMilestoneCategory is not null;
+    public bool HasSelectedBoxItem => SelectedBoxItem is not null;
 
     public string? SelectedDexSpriteUri => SelectedDexEntry is null
         ? null
@@ -176,6 +183,12 @@ public sealed partial class DualScreenViewModel : ObservableObject
     private void SelectMilestoneCategory(MilestoneCategoryGroupViewModel? category)
     {
         SelectedMilestoneCategory = category;
+    }
+
+    [RelayCommand]
+    private void SelectBoxItem(BoxSearchItem? item)
+    {
+        SelectedBoxItem = item;
     }
 
     public void SyncFromHost()

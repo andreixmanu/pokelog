@@ -15,6 +15,7 @@ public partial class AppShell : Shell
             {
                 MainNavTarget.Profile => "//profile",
                 MainNavTarget.LivingDex => "//livingdex",
+                MainNavTarget.BoxViewer => "//boxes",
                 MainNavTarget.Overview => "//overview",
                 MainNavTarget.Pokedex => "//pokedex",
                 MainNavTarget.Milestones => "//milestones",

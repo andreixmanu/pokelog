@@ -17,6 +17,9 @@
         <Tab Title="Living Dex" Route="livingdex">
             <ShellContent ContentTemplate="{DataTemplate views:LivingDexPage}" Route="livingdex_home" />
         </Tab>
+        <Tab Title="Boxes" Route="boxes">
+            <ShellContent ContentTemplate="{DataTemplate views:BoxViewerPage}" Route="boxes_home" />
+        </Tab>
         <Tab Title="Overview" Route="overview">
             <ShellContent ContentTemplate="{DataTemplate views:OverviewPage}" Route="overview_home" />
         </Tab>

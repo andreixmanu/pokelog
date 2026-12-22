@@ -38,6 +38,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<ProfilePage>();
         builder.Services.AddSingleton<LivingDexPage>();
+        builder.Services.AddSingleton<BoxViewerPage>();
         builder.Services.AddSingleton<OverviewPage>();
         builder.Services.AddSingleton<PokedexPage>();
         builder.Services.AddSingleton<MilestonesPage>();
