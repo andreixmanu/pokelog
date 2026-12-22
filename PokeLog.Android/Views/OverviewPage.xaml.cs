@@ -51,7 +51,7 @@ public partial class OverviewPage : ContentPage
                 this,
                 _mainViewModel,
                 member.SpeciesId,
-                _mainViewModel.Overview.Trainer?.GameVersionName,
+                _mainViewModel.Trainer?.GameVersionName,
                 preferredBox: 0,
                 preferredSlot: member.Slot - 1);
         }
