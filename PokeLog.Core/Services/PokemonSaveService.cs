@@ -270,6 +270,7 @@ public sealed class PokemonSaveService
             Party = party,
             PcPokemonCount = pcCount,
             OwnedPokemon = owned,
+            Boxes = BuildBoxInfos(sav),
             BattleTowerSinglesMaxStreak = singlesMax,
             BattleTowerDoublesMaxStreak = doublesMax,
             PokeathlonGlobalScore = pokeathlonScore,
@@ -941,33 +942,50 @@ public sealed class PokemonSaveService
         return members;
     }
 
+    private static List<BoxInfo> BuildBoxInfos(SaveFile sav)
+    {
+        var list = new List<BoxInfo>(sav.BoxCount);
+        int slots = Math.Max(1, sav.BoxSlotCount);
+        for (int b = 0; b < sav.BoxCount; b++)
+        {
+            string name = sav is IBoxDetailNameRead nr ? nr.GetBoxName(b) : string.Empty;
+            if (string.IsNullOrWhiteSpace(name)) name = $"Box {b + 1}";
+            int wall = sav is IBoxDetailWallpaper wp ? wp.GetBoxWallpaper(b) : b % 16;
+            list.Add(new BoxInfo(b + 1, name.Trim(), wall, slots));
+        }
+        return list;
+    }
+
     private static List<OwnedPokemon> BuildOwnedPokemon(SaveFile sav)
     {
         var owned = new List<OwnedPokemon>();
-
-        foreach (var pk in sav.PartyData)
-            AddOwned(owned, pk, box: 0, sav);
+        var party = sav.PartyData;
+        for (int i = 0; i < party.Count; i++)
+            AddOwned(owned, party[i], box: 0, slot: i, sav);
 
         int slotsPerBox = Math.Max(1, sav.BoxSlotCount);
         var boxData = sav.BoxData;
         for (int i = 0; i < boxData.Count; i++)
-            AddOwned(owned, boxData[i], box: (i / slotsPerBox) + 1, sav);
+            AddOwned(owned, boxData[i], box: (i / slotsPerBox) + 1, slot: i % slotsPerBox, sav);
 
         return owned;
     }
 
-    private static void AddOwned(List<OwnedPokemon> owned, PKM pk, int box, SaveFile sav)
+    private static void AddOwned(List<OwnedPokemon> owned, PKM pk, int box, int slot, SaveFile sav)
     {
         if (pk.Species == 0 || pk.Species > sav.MaxSpeciesID || pk.IsEgg)
             return;
 
         // Gen I/II PKMs don't store met Version, so fall back to the save's own version.
         var origin = pk.Version != GameVersion.Invalid ? pk.Version : sav.Version;
+        var s = GameInfo.GetStrings("en");
+        string heldItem = pk.HeldItem > 0 && pk.HeldItem < s.itemlist.Length ? s.itemlist[pk.HeldItem] : string.Empty;
+        var moves = pk.Moves.Where(m => m > 0 && m < s.movelist.Length).Select(m => s.movelist[m]).Where(m => !string.IsNullOrWhiteSpace(m)).ToList();
+
         string metLocation = string.Empty, originGame = string.Empty, ballName = string.Empty, nature = string.Empty;
         IReadOnlyList<string> ribbons = [];
         if (pk.IsShiny)
         {
-            var s = GameInfo.GetStrings("en");
             int gv = (int)origin;
             originGame = gv > 0 && gv < s.gamelist.Length ? s.gamelist[gv] : string.Empty;
             metLocation = GameInfo.GetLocationName(false, pk.MetLocation, pk.Generation, pk.Generation, origin);
@@ -991,7 +1009,11 @@ public sealed class PokemonSaveService
             BallName = ballName,
             Nature = nature,
             Ribbons = ribbons,
+            HeldItem = heldItem,
+            HasPokerus = pk.IsPokerusInfected,
+            Moves = moves,
             Box = box,
+            Slot = slot,
         });
     }
 

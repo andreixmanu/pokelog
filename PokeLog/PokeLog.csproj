@@ -10,7 +10,7 @@
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <AssemblyName>PokeLog</AssemblyName>
     <RootNamespace>PokeLog</RootNamespace>
-    <Version>0.7.2</Version>
+    <Version>0.8.1</Version>
     <Product>PokéLog</Product>
     <Authors>Andrei Manu</Authors>
     <Description>Pokémon Gen I–VI save file checker and 100% completion tracker for Windows 11.</Description>

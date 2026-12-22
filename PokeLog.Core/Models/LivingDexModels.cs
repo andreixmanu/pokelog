@@ -16,9 +16,14 @@ public sealed class OwnedPokemon
     public string BallName { get; init; } = string.Empty;
     public string Nature { get; init; } = string.Empty;
     public IReadOnlyList<string> Ribbons { get; init; } = [];
+    public string HeldItem { get; init; } = string.Empty;
+    public bool HasPokerus { get; init; }
+    public IReadOnlyList<string> Moves { get; init; } = [];
 
     /// <summary>0 = party, otherwise 1-based PC box number.</summary>
     public int Box { get; init; }
+    /// <summary>0-based slot index within the party or PC box.</summary>
+    public int Slot { get; init; }
 
     public bool IsInParty => Box == 0;
     public string LocationDisplay => IsInParty ? "Party" : $"Box {Box}";
@@ -171,4 +176,41 @@ public sealed record ShinyShowcaseEntry(
     public string OriginDisplay => string.IsNullOrWhiteSpace(OriginGame) ? "Unknown" : OriginGame;
     public string MetLocationDisplay => string.IsNullOrWhiteSpace(MetLocation) ? "Unknown" : MetLocation;
     public string RibbonsDisplay => Ribbons.Count > 0 ? string.Join(", ", Ribbons) : "None";
+}
+
+public sealed record BoxSearchItem(
+    int SpeciesId,
+    string SpeciesName,
+    string Nickname,
+    bool IsNicknamed,
+    int Level,
+    int Box,
+    int Slot,
+    bool IsShiny,
+    bool HasPokerus,
+    string HeldItem,
+    IReadOnlyList<string> Moves,
+    string SaveGameName,
+    string SaveTrainerName)
+{
+    public string DisplayName => IsNicknamed && !string.IsNullOrWhiteSpace(Nickname) ? Nickname : SpeciesName;
+    public string DexNumberDisplay => $"#{SpeciesId:D3}";
+    public string SpriteUri => $"{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png";
+    public string LocationSummary => $"{(Box == 0 ? "Party" : $"Box {Box}")} · Lv.{Level}";
+    public string StoredInDisplay => $"{SaveGameName} · {SaveTrainerName}";
+    public bool HasHeldItem => !string.IsNullOrWhiteSpace(HeldItem);
+    public string MovesDisplay => Moves.Count > 0 ? string.Join(", ", Moves) : "—";
+    public string TooltipText =>
+        $"{DexNumberDisplay} {DisplayName} · Lv.{Level}" +
+        (HasHeldItem ? $" · @ {HeldItem}" : "") +
+        (IsShiny ? " · Shiny" : "") +
+        (HasPokerus ? " · Pokérus" : "") +
+        (Moves.Count > 0 ? $"\nMoves: {MovesDisplay}" : "");
+}
+
+public sealed record BoxInfo(int Index, string Name, int WallpaperId, int SlotCount);
+
+public sealed record BoxSlotView(int SlotIndex, BoxSearchItem? Pokemon)
+{
+    public bool IsOccupied => Pokemon is not null;
 }

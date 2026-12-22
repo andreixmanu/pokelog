@@ -18,6 +18,7 @@ public partial class MainWindow : FluentWindow
     private readonly LivingDexPage _livingDexPage;
     private readonly OriginDexPage _originDexPage;
     private readonly ShinyShowcasePage _shinyShowcasePage;
+    private readonly BoxViewerPage _boxViewerPage;
     private readonly OverviewPage _overviewPage;
     private readonly PokedexPage _pokedexPage;
     private readonly MilestonesPage _milestonesPage;
@@ -34,6 +35,7 @@ public partial class MainWindow : FluentWindow
         _livingDexPage = new LivingDexPage(ViewModel.LivingDex);
         _originDexPage = new OriginDexPage(ViewModel.OriginDex);
         _shinyShowcasePage = new ShinyShowcasePage(ViewModel.ShinyShowcase);
+        _boxViewerPage = new BoxViewerPage(ViewModel.BoxViewer);
         _overviewPage = new OverviewPage(ViewModel.Overview);
         _pokedexPage = new PokedexPage(ViewModel.Pokedex);
         _milestonesPage = new MilestonesPage(ViewModel.Milestones);
@@ -55,6 +57,7 @@ public partial class MainWindow : FluentWindow
             _livingDexPage,
             _originDexPage,
             _shinyShowcasePage,
+            _boxViewerPage,
             _overviewPage,
             _pokedexPage,
             _milestonesPage));
@@ -67,6 +70,7 @@ public partial class MainWindow : FluentWindow
             MainNavTarget.LivingDex => typeof(LivingDexPage),
             MainNavTarget.OriginDex => typeof(OriginDexPage),
             MainNavTarget.ShinyShowcase => typeof(ShinyShowcasePage),
+            MainNavTarget.BoxViewer => typeof(BoxViewerPage),
             MainNavTarget.Overview => typeof(OverviewPage),
             MainNavTarget.Pokedex => typeof(PokedexPage),
             MainNavTarget.Milestones => typeof(MilestonesPage),
@@ -277,6 +281,7 @@ public partial class MainWindow : FluentWindow
         LivingDexPage livingDex,
         OriginDexPage originDex,
         ShinyShowcasePage shinyShowcase,
+        BoxViewerPage boxViewer,
         OverviewPage overview,
         PokedexPage pokedex,
         MilestonesPage milestones) : INavigationViewPageProvider
@@ -287,6 +292,7 @@ public partial class MainWindow : FluentWindow
             if (pageType == typeof(LivingDexPage)) return livingDex;
             if (pageType == typeof(OriginDexPage)) return originDex;
             if (pageType == typeof(ShinyShowcasePage)) return shinyShowcase;
+            if (pageType == typeof(BoxViewerPage)) return boxViewer;
             if (pageType == typeof(OverviewPage)) return overview;
             if (pageType == typeof(PokedexPage)) return pokedex;
             if (pageType == typeof(MilestonesPage)) return milestones;

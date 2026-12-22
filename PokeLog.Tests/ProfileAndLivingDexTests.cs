@@ -634,6 +634,47 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         Assert.Single(entry.Ribbons);
     }
 
+    [Fact]
+    public void BoxViewer_SearchesByMoveItemPokerusAndShowsExactPerGameBoxSlots()
+    {
+        var hg = CreateHeartGoldSave("Ethan", badges: 0x01, caughtSpecies: [25]);
+        hg.SetPartySlotAtIndex(new PK4 { Species = 25, CurrentLevel = 20, Nickname = "PIKACHU", PID = 0x12345678 }, 0);
+
+        var xy = new SAV6XY { OT = "Calem", Version = GameVersion.X };
+        var smeargle = new PK6 { Species = 235, CurrentLevel = 50, HeldItem = 280, PokerusState = 0x11, Move1 = 206 }; // Destiny Knot + Pokérus + False Swipe
+        xy.SetBoxSlotAtIndex(smeargle, 1, 7); // Box 2, slot 7
+
+        var vm = new BoxViewerViewModel();
+        vm.Load([_saveService.AnalyzeSave(hg, "heartgold", "hg.sav").Snapshot, _saveService.AnalyzeSave(xy, "x", "main").Snapshot]);
+        Assert.True(vm.IsShowingBox);
+        Assert.False(vm.IsSearching);
+
+        vm.SelectedSave = "X";
+        Assert.Equal(30, vm.BoxSlots.Count);
+        Assert.Equal(6, vm.BoxColumns);
+        Assert.False(vm.BoxSlots[7].IsOccupied);
+
+        vm.NextBoxCommand.Execute(null); // Box 2
+        Assert.Equal(1, vm.SelectedBoxIndex);
+        Assert.True(vm.BoxSlots[7].IsOccupied);
+        Assert.Equal(235, vm.BoxSlots[7].Pokemon!.SpeciesId);
+
+        vm.PrevBoxCommand.Execute(null);
+        Assert.Equal(0, vm.SelectedBoxIndex);
+
+        vm.SearchQuery = "False Swipe";
+        Assert.True(vm.IsSearching);
+        Assert.Single(vm.Results);
+        Assert.Equal(235, vm.Results[0].SpeciesId);
+
+        vm.SearchQuery = "Destiny Knot";
+        Assert.Single(vm.Results);
+
+        vm.SearchQuery = "pokerus";
+        Assert.Single(vm.Results);
+        Assert.True(vm.Results[0].HasPokerus);
+    }
+
     private static SAV4HGSS CreateHeartGoldSave(string ot, byte badges, int[] caughtSpecies, int[]? seenSpecies = null)
     {
         byte[] raw = new byte[SaveUtil.SIZE_G4RAW];
