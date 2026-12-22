@@ -66,7 +66,7 @@ public partial class BoxViewerPage : ContentPage
 
     private void SyncLayout()
     {
-        InlineDetailsContainer.IsVisible = _dualScreen.ShowInlineCompanionSections;
+        InlineDetailsContainer.IsVisible = false;
         UpdateGridSpans(Width, Height);
     }
 
@@ -90,7 +90,8 @@ public partial class BoxViewerPage : ContentPage
     {
         if (sender is BindableObject { BindingContext: BoxSlotView { Pokemon: { } pk } })
         {
-            _dualScreen.SelectBoxItemCommand.Execute(pk);
+            if (_dualScreen.IsDualScreenActive)
+                _dualScreen.SelectBoxItemCommand.Execute(pk);
             await PokemonDetailModalPage.ShowAsync(this, _mainViewModel, pk.SpeciesId, pk.SaveGameName, pk.Box, pk.Slot);
         }
     }
@@ -99,7 +100,8 @@ public partial class BoxViewerPage : ContentPage
     {
         if (sender is BindableObject { BindingContext: BoxSearchItem item })
         {
-            _dualScreen.SelectBoxItemCommand.Execute(item);
+            if (_dualScreen.IsDualScreenActive)
+                _dualScreen.SelectBoxItemCommand.Execute(item);
             await PokemonDetailModalPage.ShowAsync(this, _mainViewModel, item.SpeciesId, item.SaveGameName, item.Box, item.Slot);
         }
     }

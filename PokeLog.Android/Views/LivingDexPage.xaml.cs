@@ -60,7 +60,7 @@ public partial class LivingDexPage : ContentPage
 
     private void SyncLayout()
     {
-        InlineDetailsContainer.IsVisible = _dualScreen.ShowInlineCompanionSections;
+        InlineDetailsContainer.IsVisible = false;
         UpdateGridSpan(Width, Height);
     }
 
@@ -83,7 +83,8 @@ public partial class LivingDexPage : ContentPage
     {
         if (sender is BindableObject { BindingContext: LivingDexTileItem tile })
         {
-            _viewModel.SelectEntryCommand.Execute(tile.Entry);
+            if (_dualScreen.IsDualScreenActive)
+                _viewModel.SelectEntryCommand.Execute(tile.Entry);
             await PokemonDetailModalPage.ShowAsync(this, _mainViewModel, tile.Entry.SpeciesId);
         }
     }
