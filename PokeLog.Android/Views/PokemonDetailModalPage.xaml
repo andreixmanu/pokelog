@@ -291,6 +291,19 @@
                                     TextColor="{StaticResource TextPrimaryColor}" />
                             </VerticalStackLayout>
                         </Border>
+
+                        <!--  External Wiki Link  -->
+                        <Button
+                            BackgroundColor="{StaticResource SurfaceInsetColor}"
+                            BorderColor="{StaticResource BorderStrongColor}"
+                            BorderWidth="1"
+                            Clicked="OpenBulbapedia_Clicked"
+                            CornerRadius="10"
+                            FontAttributes="Bold"
+                            FontSize="12.5"
+                            HeightRequest="40"
+                            Text="Open in Bulbapedia ↗"
+                            TextColor="{StaticResource HeartGoldAccentColor}" />
                     </VerticalStackLayout>
                 </ScrollView>
             </Grid>

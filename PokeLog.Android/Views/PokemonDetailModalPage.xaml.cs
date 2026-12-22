@@ -197,6 +197,18 @@ public partial class PokemonDetailModalPage : ContentPage
         Raise(nameof(HeaderSpriteUri));
     }
 
+    private async void OpenBulbapedia_Clicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            await Launcher.Default.OpenAsync(LivingDexEntry.BuildBulbapediaUrl(SpeciesName));
+        }
+        catch
+        {
+            // Ignore if no browser is available to handle the URL
+        }
+    }
+
     private async void Close_Clicked(object? sender, EventArgs e)
     {
         await Navigation.PopModalAsync(animated: true);
