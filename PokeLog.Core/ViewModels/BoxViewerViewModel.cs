@@ -24,7 +24,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
 
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private string _selectedSave = string.Empty;
-    [ObservableProperty] private int _selectedBoxIndex;
+    [ObservableProperty] private int _selectedBoxIndex = -1;
     [ObservableProperty] private int _boxColumns = 6;
     [ObservableProperty] private string _boxBackgroundHex = WallpaperHex[0];
     [ObservableProperty] private string _summaryText = "No saves loaded";
@@ -91,7 +91,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         {
             foreach (var b in boxes) BoxOptions.Add(b.Name);
         }
-        SelectedBoxIndex = 0;
+        SelectedBoxIndex = BoxOptions.Count > 0 ? 0 : -1;
     }
 
     private void UpdateView()
