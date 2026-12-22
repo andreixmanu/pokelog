@@ -70,9 +70,12 @@ public partial class BoxViewerPage : ContentPage
 
     private void UpdateGridSpans(double width, double height)
     {
-        int boxSpan = _dualScreen.IsDualScreenActive || width > height
+        if (width <= 0 || height <= 0)
+            return;
+
+        int boxSpan = Math.Max(1, _dualScreen.IsDualScreenActive || width > height
             ? _viewModel.BoxColumns
-            : (width >= 360 ? Math.Min(_viewModel.BoxColumns, 5) : 3);
+            : (width >= 360 ? Math.Min(_viewModel.BoxColumns, 5) : 3));
         if (BoxGridLayout.Span != boxSpan)
             BoxGridLayout.Span = boxSpan;
 

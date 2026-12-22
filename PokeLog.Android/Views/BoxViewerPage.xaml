@@ -45,12 +45,14 @@
                         TextColor="{StaticResource TextPrimaryColor}"
                         TitleColor="{StaticResource TextMutedColor}" />
 
-                    <HorizontalStackLayout
+                    <Grid
                         Grid.Column="1"
+                        ColumnDefinitions="Auto,*,Auto"
+                        ColumnSpacing="4"
                         IsVisible="{Binding IsShowingBox}"
-                        Spacing="4"
                         VerticalOptions="Center">
                         <Button
+                            Grid.Column="0"
                             Padding="10,4"
                             BackgroundColor="{StaticResource SurfaceInsetColor}"
                             BorderColor="{StaticResource BorderSubtleColor}"
@@ -62,17 +64,19 @@
                             Text="‹"
                             TextColor="{StaticResource TextPrimaryColor}" />
                         <Picker
+                            Grid.Column="1"
                             Title="Box"
                             BackgroundColor="{StaticResource SurfaceInsetColor}"
                             FontAttributes="Bold"
                             FontSize="12"
                             HorizontalTextAlignment="Center"
                             ItemsSource="{Binding BoxOptions}"
-                            MinimumWidthRequest="88"
                             SelectedIndex="{Binding SelectedBoxIndex, Mode=TwoWay}"
                             TextColor="{StaticResource TextPrimaryColor}"
-                            TitleColor="{StaticResource TextMutedColor}" />
+                            TitleColor="{StaticResource TextMutedColor}"
+                            WidthRequest="100" />
                         <Button
+                            Grid.Column="2"
                             Padding="10,4"
                             BackgroundColor="{StaticResource SurfaceInsetColor}"
                             BorderColor="{StaticResource BorderSubtleColor}"
@@ -83,7 +87,7 @@
                             HeightRequest="36"
                             Text="›"
                             TextColor="{StaticResource TextPrimaryColor}" />
-                    </HorizontalStackLayout>
+                    </Grid>
                 </Grid>
             </VerticalStackLayout>
         </Border>
@@ -111,14 +115,11 @@
         </Border>
 
         <!--  PKHeX-Style Box Grid  -->
-        <Border
+        <Grid
             Grid.Row="1"
-            Padding="8"
+            Padding="6"
             BackgroundColor="{Binding BoxBackgroundHex, Converter={StaticResource HexToColor}}"
-            IsVisible="{Binding IsShowingBox}"
-            Stroke="{StaticResource BorderStrongColor}"
-            StrokeShape="RoundRectangle 12"
-            StrokeThickness="1.2">
+            IsVisible="{Binding IsShowingBox}">
             <CollectionView
                 ItemSizingStrategy="MeasureFirstItem"
                 ItemsSource="{Binding BoxSlots}"
@@ -179,7 +180,7 @@
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
-        </Border>
+        </Grid>
 
         <!--  Cross-Save Search Results  -->
         <CollectionView
