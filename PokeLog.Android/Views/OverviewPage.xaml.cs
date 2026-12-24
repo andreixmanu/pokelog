@@ -27,21 +27,27 @@ public partial class OverviewPage : ContentPage
         };
     }
 
-    protected override void OnAppearing()
+    internal void ActivateTab()
     {
-        base.OnAppearing();
         _screenClaim.Activate();
-        TabBar.Show();
+        UpdateRing();
     }
 
-    protected override void OnDisappearing()
+    internal void DeactivateTab() => _screenClaim.Release();
+
+    private async void PartyCard_Tapped(object? sender, TappedEventArgs e)
     {
-        _screenClaim.Release();
-        base.OnDisappearing();
+        if (sender is BindableObject { BindingContext: PokeLog.Models.PartyMember member } && !member.IsEgg && member.SpeciesId > 0)
+        {
+            await PokemonDetailModalPage.ShowAsync(
+                this,
+                _mainViewModel,
+                member.SpeciesId,
+                _mainViewModel.Trainer?.GameVersionName,
+                preferredBox: 0,
+                preferredSlot: member.Slot - 1);
+        }
     }
-
-    private void PageScrollView_Scrolled(object? sender, ScrolledEventArgs e) =>
-        TabBar.ReportScroll(e.ScrollY);
 
     private void UpdateRing()
     {

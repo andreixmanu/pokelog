@@ -1,0 +1,100 @@
+using PokeLog.ViewModels;
+
+namespace PokeLog.Android.Views;
+
+/// <summary>
+/// Single persistent host page keeping all tab views mounted and one docked tab bar fixed in place.
+/// Switching tabs only toggles visibility — zero Shell navigation transitions or Fragment shake.
+/// </summary>
+public partial class MainHostPage : ContentPage
+{
+    private readonly List<ContentPage> _pages = [];
+    private readonly Dictionary<string, (View Root, Action Activate, Action Deactivate)> _tabs =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private string _activeRoute = string.Empty;
+
+    public MainHostPage(
+        MainViewModel mainViewModel,
+        ProfilePage profilePage,
+        LivingDexPage livingDexPage,
+        BoxViewerPage boxViewerPage,
+        OverviewPage overviewPage,
+        PokedexPage pokedexPage,
+        MilestonesPage milestonesPage)
+    {
+        BindingContext = mainViewModel;
+        InitializeComponent();
+
+        Mount("profile", profilePage, profilePage.ActivateTab, profilePage.DeactivateTab);
+        Mount("livingdex", livingDexPage, livingDexPage.ActivateTab, livingDexPage.DeactivateTab);
+        Mount("boxes", boxViewerPage, boxViewerPage.ActivateTab, boxViewerPage.DeactivateTab);
+        Mount("overview", overviewPage, overviewPage.ActivateTab, overviewPage.DeactivateTab);
+        Mount("pokedex", pokedexPage, pokedexPage.ActivateTab, pokedexPage.DeactivateTab);
+        Mount("milestones", milestonesPage, milestonesPage.ActivateTab, milestonesPage.DeactivateTab);
+
+        TabBar.RouteSelected += (_, route) => SelectRoute(route);
+
+        mainViewModel.SaveLoaded += (_, _) => MainThread.BeginInvokeOnMainThread(() => SelectRoute("overview"));
+        mainViewModel.NavigationRequested += (_, target) =>
+        {
+            string route = target switch
+            {
+                MainNavTarget.Profile => "profile",
+                MainNavTarget.LivingDex => "livingdex",
+                MainNavTarget.BoxViewer => "boxes",
+                MainNavTarget.Overview => "overview",
+                MainNavTarget.Pokedex => "pokedex",
+                MainNavTarget.Milestones => "milestones",
+                _ => "profile",
+            };
+            MainThread.BeginInvokeOnMainThread(() => SelectRoute(route));
+        };
+
+        SelectRoute("profile");
+    }
+
+    public void SelectRoute(string route)
+    {
+        string key = route.Trim().Trim('/').ToLowerInvariant();
+        if (!_tabs.TryGetValue(key, out var next))
+            return;
+
+        if (!string.IsNullOrEmpty(_activeRoute) && _tabs.TryGetValue(_activeRoute, out var prev) && _activeRoute != key)
+        {
+            prev.Root.IsVisible = false;
+            prev.Deactivate();
+        }
+
+        _activeRoute = key;
+        next.Root.IsVisible = true;
+        TabBar.ActiveRoute = key;
+        next.Activate();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_tabs.TryGetValue(_activeRoute, out var active))
+            active.Activate();
+    }
+
+    protected override void OnDisappearing()
+    {
+        if (_tabs.TryGetValue(_activeRoute, out var active))
+            active.Deactivate();
+        base.OnDisappearing();
+    }
+
+    private void Mount(string route, ContentPage page, Action activate, Action deactivate)
+    {
+        _pages.Add(page);
+        var view = page.Content;
+        view.BindingContext = page.BindingContext;
+        view.IsVisible = false;
+        page.Content = null;
+
+        PageHost.Children.Add(view);
+        _tabs[route] = (view, activate, deactivate);
+    }
+}

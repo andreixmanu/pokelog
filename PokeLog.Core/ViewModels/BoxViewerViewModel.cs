@@ -58,7 +58,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         }
 
         HasSaves = SaveOptions.Count > 0;
-        if (!SaveOptions.Contains(SelectedSave))
+        if (string.IsNullOrEmpty(SelectedSave) || !SaveOptions.Contains(SelectedSave))
             SelectedSave = SaveOptions.FirstOrDefault() ?? string.Empty;
         else
             RebuildBoxOptions();
@@ -87,7 +87,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
     private void RebuildBoxOptions()
     {
         BoxOptions.Clear();
-        if (_boxesBySave.TryGetValue(SelectedSave, out var boxes))
+        if (!string.IsNullOrEmpty(SelectedSave) && _boxesBySave.TryGetValue(SelectedSave, out var boxes))
         {
             foreach (var b in boxes) BoxOptions.Add(b.Name);
         }
@@ -96,7 +96,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
 
     private void UpdateView()
     {
-        string q = SearchQuery.Trim();
+        string q = (SearchQuery ?? string.Empty).Trim();
         IsSearching = q.Length > 0;
         IsShowingBox = !IsSearching && HasSaves;
 
@@ -123,7 +123,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         }
 
         BoxSlots.Clear();
-        if (!_boxesBySave.TryGetValue(SelectedSave, out var boxes) || boxes.Count == 0)
+        if (string.IsNullOrEmpty(SelectedSave) || !_boxesBySave.TryGetValue(SelectedSave, out var boxes) || boxes.Count == 0)
         {
             SummaryText = "No saves loaded";
             return;

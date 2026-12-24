@@ -3,10 +3,9 @@
     x:Class="PokeLog.Android.Views.BoxViewerPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:controls="clr-namespace:PokeLog.Android.Controls"
     Title="PC Boxes">
 
-    <Grid Padding="12,10,12,8" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+    <Grid Padding="12,10,12,0" RowDefinitions="Auto,*" RowSpacing="8">
         <!--  Search, Save Selector & Box Switcher  -->
         <Border Grid.Row="0" Padding="10" Style="{StaticResource ElevatedCardStyle}">
             <VerticalStackLayout Spacing="8">
@@ -47,7 +46,7 @@
 
                     <Grid
                         Grid.Column="1"
-                        ColumnDefinitions="Auto,*,Auto"
+                        ColumnDefinitions="Auto,100,Auto"
                         ColumnSpacing="4"
                         IsVisible="{Binding IsShowingBox}"
                         VerticalOptions="Center">
@@ -73,8 +72,7 @@
                             ItemsSource="{Binding BoxOptions}"
                             SelectedIndex="{Binding SelectedBoxIndex, Mode=TwoWay}"
                             TextColor="{StaticResource TextPrimaryColor}"
-                            TitleColor="{StaticResource TextMutedColor}"
-                            WidthRequest="100" />
+                            TitleColor="{StaticResource TextMutedColor}" />
                         <Button
                             Grid.Column="2"
                             Padding="10,4"
@@ -122,13 +120,12 @@
             IsVisible="{Binding IsShowingBox}">
             <CollectionView
                 ItemSizingStrategy="MeasureFirstItem"
-                ItemsSource="{Binding BoxSlots}"
-                Scrolled="BoxCollection_Scrolled">
+                ItemsSource="{Binding BoxSlots}">
                 <CollectionView.ItemsLayout>
                     <GridItemsLayout x:Name="BoxGridLayout" HorizontalItemSpacing="5" Orientation="Vertical" Span="5" VerticalItemSpacing="5" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.Footer>
-                    <BoxView HeightRequest="84" Color="Transparent" />
+                    <BoxView HeightRequest="12" Color="Transparent" />
                 </CollectionView.Footer>
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
@@ -187,13 +184,12 @@
             Grid.Row="1"
             IsVisible="{Binding IsSearching}"
             ItemSizingStrategy="MeasureFirstItem"
-            ItemsSource="{Binding Results}"
-            Scrolled="BoxCollection_Scrolled">
+            ItemsSource="{Binding Results}">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout x:Name="ResultsGridLayout" HorizontalItemSpacing="8" Orientation="Vertical" Span="1" VerticalItemSpacing="8" />
             </CollectionView.ItemsLayout>
             <CollectionView.Footer>
-                <BoxView HeightRequest="84" Color="Transparent" />
+                <BoxView HeightRequest="12" Color="Transparent" />
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
@@ -237,54 +233,5 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-
-        <!--  Selected Pokémon Details Sheet (inline in 1-screen mode; moves to lower screen in 2-screen mode)  -->
-        <Grid x:Name="InlineDetailsContainer" Grid.Row="2">
-            <Border
-                IsVisible="{Binding HasSelectedBoxItem}"
-                MaximumHeightRequest="240"
-                Style="{StaticResource ElevatedCardStyle}">
-                <ScrollView Scrolled="DetailsScrollView_Scrolled">
-                    <VerticalStackLayout Padding="0,0,0,84" Spacing="6">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                            <Image
-                                Aspect="AspectFit"
-                                HeightRequest="56"
-                                Source="{Binding SelectedBoxItem.SpriteUri, Converter={StaticResource SpriteToImage}}"
-                                WidthRequest="56" />
-                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                                <Label FontSize="11" Text="{Binding SelectedBoxItem.DexNumberDisplay}" TextColor="{StaticResource TextMutedColor}" />
-                                <Label FontAttributes="Bold" FontSize="16" Text="{Binding SelectedBoxItem.DisplayName}" TextColor="{StaticResource TextPrimaryColor}" />
-                                <Label FontSize="11.5" Text="{Binding SelectedBoxItem.LocationSummary}" TextColor="{StaticResource HeartGoldAccentColor}" />
-                            </VerticalStackLayout>
-                            <Button
-                                Grid.Column="2"
-                                Padding="8,4"
-                                BackgroundColor="Transparent"
-                                Command="{Binding SelectBoxItemCommand}"
-                                HeightRequest="32"
-                                Text="✕"
-                                TextColor="{StaticResource TextSecondaryColor}"
-                                VerticalOptions="Start" />
-                        </Grid>
-
-                        <Label FontSize="11.5" Text="{Binding SelectedBoxItem.StoredInDisplay}" TextColor="{StaticResource TextSecondaryColor}" />
-                        <Label
-                            FontSize="11.5"
-                            IsVisible="{Binding SelectedBoxItem.HasHeldItem}"
-                            Text="{Binding SelectedBoxItem.HeldItem, StringFormat='Held Item: {0}'}"
-                            TextColor="{StaticResource SuccessAccentColor}" />
-                        <Border Padding="8,6" Style="{StaticResource InsetTileStyle}">
-                            <VerticalStackLayout Spacing="2">
-                                <Label FontAttributes="Bold" FontSize="10" Text="MOVES" TextColor="{StaticResource TextMutedColor}" />
-                                <Label FontSize="12" Text="{Binding SelectedBoxItem.MovesDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
-                            </VerticalStackLayout>
-                        </Border>
-                    </VerticalStackLayout>
-                </ScrollView>
-            </Border>
-        </Grid>
-
-        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="3" Margin="0,0,0,10" ActiveRoute="boxes" />
     </Grid>
 </ContentPage>

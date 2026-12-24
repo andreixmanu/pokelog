@@ -6,67 +6,46 @@ namespace PokeLog.Android.Views;
 
 public partial class BoxViewerPage : ContentPage
 {
+    private readonly MainViewModel _mainViewModel;
     private readonly BoxViewerViewModel _viewModel;
     private readonly DualScreenViewModel _dualScreen;
     private readonly SecondScreenClaim _screenClaim;
+    private readonly View _rootView;
 
     public BoxViewerPage(MainViewModel mainViewModel)
     {
+        _mainViewModel = mainViewModel;
         _viewModel = mainViewModel.BoxViewer;
         _dualScreen = mainViewModel.DualScreen;
         _screenClaim = _dualScreen.Routes.CreateClaim(SecondScreenOwner.BoxViewer);
 
         BindingContext = _viewModel;
         InitializeComponent();
-        InlineDetailsContainer.BindingContext = _dualScreen;
 
-        SyncLayout();
+        _rootView = Content;
+        _rootView.SizeChanged += (_, _) => UpdateGridSpans(_rootView.Width, _rootView.Height);
         _viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(BoxViewerViewModel.BoxColumns))
-                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(Width, Height));
+                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(_rootView.Width, _rootView.Height));
         };
         _dualScreen.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(DualScreenViewModel.IsDualScreenActive)
                 or nameof(DualScreenViewModel.Metrics))
             {
-                MainThread.BeginInvokeOnMainThread(SyncLayout);
+                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(_rootView.Width, _rootView.Height));
             }
         };
     }
 
-    protected override void OnAppearing()
+    internal void ActivateTab()
     {
-        base.OnAppearing();
         _screenClaim.Activate();
-        TabBar.Show();
-        SyncLayout();
+        UpdateGridSpans(_rootView.Width, _rootView.Height);
     }
 
-    protected override void OnDisappearing()
-    {
-        _screenClaim.Release();
-        base.OnDisappearing();
-    }
-
-    protected override void OnSizeAllocated(double width, double height)
-    {
-        base.OnSizeAllocated(width, height);
-        UpdateGridSpans(width, height);
-    }
-
-    private void BoxCollection_Scrolled(object? sender, ItemsViewScrolledEventArgs e) =>
-        TabBar.ReportScroll(e.VerticalOffset);
-
-    private void DetailsScrollView_Scrolled(object? sender, ScrolledEventArgs e) =>
-        TabBar.ReportScroll(e.ScrollY);
-
-    private void SyncLayout()
-    {
-        InlineDetailsContainer.IsVisible = _dualScreen.ShowInlineCompanionSections;
-        UpdateGridSpans(Width, Height);
-    }
+    internal void DeactivateTab() => _screenClaim.Release();
 
     private void UpdateGridSpans(double width, double height)
     {
@@ -84,15 +63,23 @@ public partial class BoxViewerPage : ContentPage
             ResultsGridLayout.Span = resultsSpan;
     }
 
-    private void BoxSlot_Tapped(object? sender, TappedEventArgs e)
+    private async void BoxSlot_Tapped(object? sender, TappedEventArgs e)
     {
         if (sender is BindableObject { BindingContext: BoxSlotView { Pokemon: { } pk } })
-            _dualScreen.SelectBoxItemCommand.Execute(pk);
+        {
+            if (_dualScreen.IsDualScreenActive)
+                _dualScreen.SelectBoxItemCommand.Execute(pk);
+            await PokemonDetailModalPage.ShowAsync(this, _mainViewModel, pk.SpeciesId, pk.SaveGameName, pk.Box, pk.Slot);
+        }
     }
 
-    private void SearchResult_Tapped(object? sender, TappedEventArgs e)
+    private async void SearchResult_Tapped(object? sender, TappedEventArgs e)
     {
         if (sender is BindableObject { BindingContext: BoxSearchItem item })
-            _dualScreen.SelectBoxItemCommand.Execute(item);
+        {
+            if (_dualScreen.IsDualScreenActive)
+                _dualScreen.SelectBoxItemCommand.Execute(item);
+            await PokemonDetailModalPage.ShowAsync(this, _mainViewModel, item.SpeciesId, item.SaveGameName, item.Box, item.Slot);
+        }
     }
 }

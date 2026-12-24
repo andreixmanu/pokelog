@@ -1,0 +1,126 @@
+using PokeLog.Models;
+using PokeLog.ViewModels;
+using Xunit;
+
+namespace PokeLog.Tests;
+
+public sealed class BoxViewerSafetyTests
+{
+    [Fact]
+    public void EmptyState_DefaultsAndCommands_DoNotThrow()
+    {
+        var vm = new BoxViewerViewModel();
+
+        Assert.False(vm.HasSaves);
+        Assert.False(vm.IsShowingBox);
+        Assert.False(vm.IsSearching);
+        Assert.Equal(-1, vm.SelectedBoxIndex);
+        Assert.Empty(vm.BoxOptions);
+        Assert.Empty(vm.BoxSlots);
+
+        vm.PrevBoxCommand.Execute(null);
+        vm.NextBoxCommand.Execute(null);
+        Assert.Equal(-1, vm.SelectedBoxIndex);
+    }
+
+    [Fact]
+    public void NullSearchQuery_DoesNotThrow()
+    {
+        var vm = new BoxViewerViewModel();
+        vm.Load([CreateSnapshot("HeartGold")]);
+
+        var ex = Record.Exception(() => vm.SearchQuery = null!);
+
+        Assert.Null(ex);
+        Assert.False(vm.IsSearching);
+        Assert.True(vm.IsShowingBox);
+    }
+
+    [Fact]
+    public void NullSelectedSave_DoesNotThrow()
+    {
+        var vm = new BoxViewerViewModel();
+        vm.Load([CreateSnapshot("HeartGold")]);
+
+        var ex = Record.Exception(() => vm.SelectedSave = null!);
+
+        Assert.Null(ex);
+        Assert.Empty(vm.BoxOptions);
+        Assert.Empty(vm.BoxSlots);
+        Assert.Equal(-1, vm.SelectedBoxIndex);
+    }
+
+    [Fact]
+    public void OutOfRangeSelectedBoxIndex_DoesNotThrow()
+    {
+        var vm = new BoxViewerViewModel();
+        vm.SelectedBoxIndex = 99;
+        vm.SelectedBoxIndex = -5;
+
+        vm.Load([CreateSnapshot("HeartGold")]);
+        vm.SelectedBoxIndex = 99;
+        Assert.NotEmpty(vm.BoxSlots);
+
+        vm.SelectedBoxIndex = -5;
+        Assert.NotEmpty(vm.BoxSlots);
+    }
+
+    [Fact]
+    public void ReloadEmptyAndSearchCycle_DoesNotThrow()
+    {
+        var vm = new BoxViewerViewModel();
+        vm.Load([CreateSnapshot("HeartGold")]);
+        vm.SearchQuery = "pkrs";
+        Assert.True(vm.IsSearching);
+
+        vm.Load([]);
+        Assert.False(vm.HasSaves);
+        Assert.False(vm.IsShowingBox);
+        Assert.Equal(-1, vm.SelectedBoxIndex);
+
+        var ex = Record.Exception(() =>
+        {
+            vm.SearchQuery = null!;
+            vm.SelectedSave = null!;
+            vm.PrevBoxCommand.Execute(null);
+            vm.NextBoxCommand.Execute(null);
+        });
+        Assert.Null(ex);
+    }
+
+    private static SaveSnapshot CreateSnapshot(string gameName) =>
+        new()
+        {
+            Trainer = new TrainerProfile
+            {
+                Name = "Andrei",
+                GameVersionName = gameName,
+                FilePath = "test.sav",
+                FileName = "test.sav",
+                Badges = [],
+            },
+            Pokedex = new PokedexProgress
+            {
+                Entries =
+                [
+                    new DexEntry { SpeciesId = 25, Name = "Pikachu", Type1 = "Electric", Status = DexEntryStatus.Caught, IsCaught = true },
+                ],
+            },
+            Party = [],
+            Boxes = [new BoxInfo(1, "Box 1", 0, 30)],
+            OwnedPokemon =
+            [
+                new OwnedPokemon
+                {
+                    SpeciesId = 25,
+                    Nickname = "Sparky",
+                    IsNicknamed = true,
+                    Level = 50,
+                    Box = 1,
+                    Slot = 0,
+                    HasPokerus = true,
+                    Moves = ["Thunderbolt"],
+                },
+            ],
+        };
+}

@@ -3,10 +3,9 @@
     x:Class="PokeLog.Android.Views.LivingDexPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:controls="clr-namespace:PokeLog.Android.Controls"
     Title="Living Dex">
 
-    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" Padding="12,10,12,8">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" Padding="12,10,12,0">
         <!--  Top Summary + Search + Filters  -->
         <Border Grid.Row="0" Style="{StaticResource ElevatedCardStyle}" Padding="10">
             <VerticalStackLayout Spacing="8">
@@ -130,13 +129,12 @@
         <CollectionView
             Grid.Row="1"
             ItemSizingStrategy="MeasureFirstItem"
-            ItemsSource="{Binding FlatItems}"
-            Scrolled="DexCollection_Scrolled">
+            ItemsSource="{Binding FlatItems}">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout x:Name="LivingDexGridLayout" HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
             </CollectionView.ItemsLayout>
             <CollectionView.Footer>
-                <BoxView HeightRequest="84" Color="Transparent" />
+                <BoxView HeightRequest="12" Color="Transparent" />
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
@@ -147,9 +145,7 @@
                         StrokeShape="RoundRectangle 10"
                         StrokeThickness="1.2">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectEntryCommand}"
-                                CommandParameter="{Binding Entry}" />
+                            <TapGestureRecognizer Tapped="DexTile_Tapped" />
                         </Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="2">
                             <Grid ColumnDefinitions="*,Auto">
@@ -196,7 +192,7 @@
                 IsVisible="{Binding HasSelectedEntry}"
                 MaximumHeightRequest="300"
                 Style="{StaticResource ElevatedCardStyle}">
-            <ScrollView Scrolled="DetailsScrollView_Scrolled">
+            <ScrollView>
                 <VerticalStackLayout Padding="0,0,0,84" Spacing="8">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                         <Image
@@ -327,6 +323,5 @@
             </ScrollView>
         </Border>
         </Grid>
-        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="3" Margin="0,0,0,10" ActiveRoute="livingdex" />
     </Grid>
 </ContentPage>
