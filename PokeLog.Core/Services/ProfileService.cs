@@ -239,9 +239,13 @@ public sealed class ProfileService
         var trainer = analysis.Snapshot.Trainer;
         string gameId = trainer.GameId.ToLowerInvariant();
 
-        string extension = Path.GetExtension(fileName);
-        if (string.IsNullOrWhiteSpace(extension))
+        string extension = Path.GetExtension((fileName ?? string.Empty).Trim());
+        if (string.IsNullOrWhiteSpace(extension)
+            || extension.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+            || !IsSafePathSegment(gameId + extension))
+        {
             extension = ".sav";
+        }
 
         string storedFileName = $"{gameId}{extension.ToLowerInvariant()}";
         string dir = GetProfileDirectory(profileId);

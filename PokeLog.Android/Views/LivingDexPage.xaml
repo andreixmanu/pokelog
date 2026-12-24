@@ -286,7 +286,7 @@
                                                 BackgroundColor="{StaticResource SurfaceElevatedColor}"
                                                 BorderColor="{StaticResource BorderSubtleColor}"
                                                 BorderWidth="1"
-                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenSourceGameCommand}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.LivingDex.OpenSourceGameCommand}"
                                                 CommandParameter="{Binding .}"
                                                 CornerRadius="7"
                                                 FontSize="11.5"

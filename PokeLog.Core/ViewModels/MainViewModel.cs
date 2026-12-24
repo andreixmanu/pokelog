@@ -41,6 +41,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly Dictionary<string, bool> _diskUpdateCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<FileSystemWatcher> _saveWatchers = [];
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
+    private readonly object _watcherLock = new();
     private HashSet<string> _watchedFilePaths = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource? _scanDebounceCts;
     private LivingDexReport _cachedLivingDex = LivingDexReport.Empty;
@@ -938,11 +939,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void RefreshSaveWatchers()
     {
         StopSaveWatchers();
-        _watchedFilePaths = _profileService.ActiveProfile.Saves
+        var watched = _profileService.ActiveProfile.Saves
             .Select(s => s.OriginalFilePath).Where(p => !string.IsNullOrWhiteSpace(p))
             .Select(p => Path.GetFullPath(p!)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        foreach (string dir in _watchedFilePaths.Select(Path.GetDirectoryName).Where(d => !string.IsNullOrWhiteSpace(d) && Directory.Exists(d)).Distinct(StringComparer.OrdinalIgnoreCase)!)
+        lock (_watcherLock)
+            _watchedFilePaths = watched;
+
+        foreach (string dir in watched.Select(Path.GetDirectoryName).Where(d => !string.IsNullOrWhiteSpace(d) && Directory.Exists(d)).Distinct(StringComparer.OrdinalIgnoreCase)!)
         {
             try
             {
@@ -958,10 +962,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void OnWatchedPathChanged(string fullPath)
     {
-        if (!_watchedFilePaths.Contains(fullPath)) return;
-        _scanDebounceCts?.Cancel(); _scanDebounceCts?.Dispose();
-        var cts = _scanDebounceCts = new CancellationTokenSource();
-        _ = Task.Delay(750, cts.Token).ContinueWith(t =>
+        CancellationToken token;
+        lock (_watcherLock)
+        {
+            if (!_watchedFilePaths.Contains(fullPath)) return;
+            _scanDebounceCts?.Cancel();
+            _scanDebounceCts?.Dispose();
+            _scanDebounceCts = new CancellationTokenSource();
+            token = _scanDebounceCts.Token;
+        }
+
+        _ = Task.Delay(750, token).ContinueWith(t =>
         {
             if (t.IsCanceled) return;
             if (_uiContext is not null) _uiContext.Post(_ => ScanForUpdates(silentIfNone: true), null);
@@ -971,7 +982,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void StopSaveWatchers()
     {
-        _scanDebounceCts?.Cancel(); _scanDebounceCts?.Dispose(); _scanDebounceCts = null;
+        lock (_watcherLock)
+        {
+            _scanDebounceCts?.Cancel();
+            _scanDebounceCts?.Dispose();
+            _scanDebounceCts = null;
+        }
         foreach (var w in _saveWatchers) { w.EnableRaisingEvents = false; w.Dispose(); }
         _saveWatchers.Clear();
     }

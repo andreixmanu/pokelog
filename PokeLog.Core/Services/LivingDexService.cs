@@ -162,16 +162,16 @@ public sealed class LivingDexService
     ];
 
     private static readonly GameVersion[] AllVersions = SupportedVersions.Select(v => v.Version).ToArray();
-    private readonly Dictionary<int, (Dictionary<GameVersion, List<string>> Games, bool IsTradeEvo)> _encounterCache = [];
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<int, (Dictionary<GameVersion, List<string>> Games, bool IsTradeEvo)> _encounterCache = new();
 
     public CatchGuideInfo GetCatchGuide(int speciesId, IReadOnlyList<string> profileGameIds, bool originOnly = false)
     {
-        if (!_encounterCache.TryGetValue(speciesId, out var cached))
+        var cached = _encounterCache.GetOrAdd(speciesId, static id =>
         {
             var tree = EvolutionTree.GetEvolutionTree(EntityContext.Gen6);
             var games = new Dictionary<GameVersion, List<string>>();
             bool isTrade = false;
-            ushort cur = (ushort)speciesId;
+            ushort cur = (ushort)id;
             for (int depth = 0; depth < 3 && cur != 0; depth++)
             {
                 var encounters = EncounterMovesetGenerator.GenerateEncounters(new PK6 { Species = cur }, ReadOnlyMemory<ushort>.Empty, AllVersions);
@@ -198,9 +198,8 @@ public sealed class LivingDexService
                 }
                 cur = prev.Species;
             }
-            cached = (games, isTrade);
-            _encounterCache[speciesId] = cached;
-        }
+            return (games, isTrade);
+        });
 
         var eligible = originOnly
             ? cached.Games.Where(kv => PokemonSaveService.IsHomeOrigin(speciesId, kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value)

@@ -16,11 +16,13 @@ public sealed partial class BoxViewerViewModel : ObservableObject
 
     private readonly List<BoxSearchItem> _all = [];
     private readonly Dictionary<string, IReadOnlyList<BoxInfo>> _boxesBySave = new(StringComparer.OrdinalIgnoreCase);
+    private bool _isLoading;
 
     public ObservableCollection<string> SaveOptions { get; } = [];
     public ObservableCollection<string> BoxOptions { get; } = [];
-    public ObservableCollection<BoxSlotView> BoxSlots { get; } = [];
-    public ObservableCollection<BoxSearchItem> Results { get; } = [];
+
+    [ObservableProperty] private IReadOnlyList<BoxSlotView> _boxSlots = [];
+    [ObservableProperty] private IReadOnlyList<BoxSearchItem> _results = [];
 
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private string _selectedSave = string.Empty;
@@ -34,34 +36,41 @@ public sealed partial class BoxViewerViewModel : ObservableObject
 
     public void Load(IReadOnlyList<SaveSnapshot> snapshots)
     {
-        _all.Clear();
-        _boxesBySave.Clear();
-        SaveOptions.Clear();
-
-        foreach (var snap in snapshots)
+        _isLoading = true;
+        try
         {
-            string saveName = snap.Trainer.GameVersionName;
-            SaveOptions.Add(saveName);
-            _boxesBySave[saveName] = snap.Boxes.Count > 0
-                ? snap.Boxes
-                : Enumerable.Range(1, Math.Max(1, snap.OwnedPokemon.Select(p => p.Box).DefaultIfEmpty(1).Max()))
-                    .Select(b => new BoxInfo(b, $"Box {b}", (b - 1) % WallpaperHex.Length, 30)).ToList();
+            _all.Clear();
+            _boxesBySave.Clear();
+            SaveOptions.Clear();
 
-            var names = snap.Pokedex.Entries.ToDictionary(e => e.SpeciesId, e => e.Name);
-            foreach (var pk in snap.OwnedPokemon)
+            foreach (var snap in snapshots)
             {
-                string speciesName = names.TryGetValue(pk.SpeciesId, out var n) ? n : $"#{pk.SpeciesId:D3}";
-                _all.Add(new BoxSearchItem(
-                    pk.SpeciesId, speciesName, pk.Nickname, pk.IsNicknamed, pk.Level, pk.Box, pk.Slot,
-                    pk.IsShiny, pk.HasPokerus, pk.HeldItem, pk.Moves, saveName, snap.Trainer.Name));
-            }
-        }
+                string saveName = snap.Trainer.GameVersionName;
+                SaveOptions.Add(saveName);
+                _boxesBySave[saveName] = snap.Boxes.Count > 0
+                    ? snap.Boxes
+                    : Enumerable.Range(1, Math.Max(1, snap.OwnedPokemon.Select(p => p.Box).DefaultIfEmpty(1).Max()))
+                        .Select(b => new BoxInfo(b, $"Box {b}", (b - 1) % WallpaperHex.Length, 30)).ToList();
 
-        HasSaves = SaveOptions.Count > 0;
-        if (string.IsNullOrEmpty(SelectedSave) || !SaveOptions.Contains(SelectedSave))
-            SelectedSave = SaveOptions.FirstOrDefault() ?? string.Empty;
-        else
+                var names = snap.Pokedex.Entries.ToDictionary(e => e.SpeciesId, e => e.Name);
+                foreach (var pk in snap.OwnedPokemon)
+                {
+                    string speciesName = names.TryGetValue(pk.SpeciesId, out var n) ? n : $"#{pk.SpeciesId:D3}";
+                    _all.Add(new BoxSearchItem(
+                        pk.SpeciesId, speciesName, pk.Nickname, pk.IsNicknamed, pk.Level, pk.Box, pk.Slot,
+                        pk.IsShiny, pk.HasPokerus, pk.HeldItem, pk.Moves, saveName, snap.Trainer.Name));
+                }
+            }
+
+            HasSaves = SaveOptions.Count > 0;
+            if (string.IsNullOrEmpty(SelectedSave) || !SaveOptions.Contains(SelectedSave))
+                SelectedSave = SaveOptions.FirstOrDefault() ?? string.Empty;
             RebuildBoxOptions();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
 
         UpdateView();
     }
@@ -80,9 +89,9 @@ public sealed partial class BoxViewerViewModel : ObservableObject
             SelectedBoxIndex = (SelectedBoxIndex + 1) % BoxOptions.Count;
     }
 
-    partial void OnSearchQueryChanged(string value) => UpdateView();
-    partial void OnSelectedSaveChanged(string value) { RebuildBoxOptions(); UpdateView(); }
-    partial void OnSelectedBoxIndexChanged(int value) => UpdateView();
+    partial void OnSearchQueryChanged(string value) { if (!_isLoading) UpdateView(); }
+    partial void OnSelectedSaveChanged(string value) { if (_isLoading) return; RebuildBoxOptions(); UpdateView(); }
+    partial void OnSelectedBoxIndexChanged(int value) { if (!_isLoading) UpdateView(); }
 
     private void RebuildBoxOptions()
     {
@@ -106,25 +115,26 @@ public sealed partial class BoxViewerViewModel : ObservableObject
                 || q.Equals("pokérus", StringComparison.OrdinalIgnoreCase)
                 || q.Equals("pkrs", StringComparison.OrdinalIgnoreCase);
 
-            Results.Clear();
+            var matches = new List<BoxSearchItem>();
             foreach (var item in _all)
             {
-                bool matches = (matchPokerus && item.HasPokerus)
+                bool hit = (matchPokerus && item.HasPokerus)
                     || item.SpeciesName.Contains(q, StringComparison.OrdinalIgnoreCase)
                     || item.Nickname.Contains(q, StringComparison.OrdinalIgnoreCase)
                     || item.DexNumberDisplay.Contains(q, StringComparison.OrdinalIgnoreCase)
                     || item.HeldItem.Contains(q, StringComparison.OrdinalIgnoreCase)
                     || item.SaveGameName.Contains(q, StringComparison.OrdinalIgnoreCase)
                     || item.Moves.Any(m => m.Contains(q, StringComparison.OrdinalIgnoreCase));
-                if (matches) Results.Add(item);
+                if (hit) matches.Add(item);
             }
-            SummaryText = $"{Results.Count} match{(Results.Count == 1 ? "" : "es")}";
+            Results = matches;
+            SummaryText = $"{matches.Count} match{(matches.Count == 1 ? "" : "es")}";
             return;
         }
 
-        BoxSlots.Clear();
         if (string.IsNullOrEmpty(SelectedSave) || !_boxesBySave.TryGetValue(SelectedSave, out var boxes) || boxes.Count == 0)
         {
+            BoxSlots = [];
             SummaryText = "No saves loaded";
             return;
         }
@@ -132,21 +142,23 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         int idx = Math.Clamp(SelectedBoxIndex, 0, boxes.Count - 1);
         var box = boxes[idx];
         BoxColumns = box.SlotCount <= 20 ? 5 : 6;
-        BoxBackgroundHex = WallpaperHex[Math.Abs(box.WallpaperId) % WallpaperHex.Length];
+        BoxBackgroundHex = WallpaperHex[(uint)box.WallpaperId % (uint)WallpaperHex.Length];
 
         var bySlot = _all
             .Where(p => p.SaveGameName == SelectedSave && p.Box == box.Index)
             .GroupBy(p => p.Slot)
             .ToDictionary(g => g.Key, g => g.First());
 
+        var slots = new List<BoxSlotView>(box.SlotCount);
         int occupied = 0;
         for (int s = 0; s < box.SlotCount; s++)
         {
             bySlot.TryGetValue(s, out var pk);
             if (pk is not null) occupied++;
-            BoxSlots.Add(new BoxSlotView(s, pk));
+            slots.Add(new BoxSlotView(s, pk));
         }
 
+        BoxSlots = slots;
         SummaryText = $"{occupied} / {box.SlotCount}";
     }
 }

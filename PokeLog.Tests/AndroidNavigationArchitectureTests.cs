@@ -115,5 +115,9 @@ public sealed class AndroidNavigationArchitectureTests
 
         string hostSource = File.ReadAllText(Path.Combine(viewsDir, "MainHostPage.xaml.cs"));
         Assert.Contains("BindingContext = mainViewModel", hostSource);
+
+        string livingDexXaml = File.ReadAllText(Path.Combine(viewsDir, "LivingDexPage.xaml"));
+        Assert.DoesNotContain("Path=BindingContext.OpenSourceGameCommand", livingDexXaml);
+        Assert.Contains("Path=BindingContext.LivingDex.OpenSourceGameCommand", livingDexXaml);
     }
 }
