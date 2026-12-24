@@ -27,21 +27,13 @@ public partial class OverviewPage : ContentPage
         };
     }
 
-    protected override void OnAppearing()
+    internal void ActivateTab()
     {
-        base.OnAppearing();
         _screenClaim.Activate();
-        TabBar.Show();
+        UpdateRing();
     }
 
-    protected override void OnDisappearing()
-    {
-        _screenClaim.Release();
-        base.OnDisappearing();
-    }
-
-    private void PageScrollView_Scrolled(object? sender, ScrolledEventArgs e) =>
-        TabBar.ReportScroll(e.ScrollY);
+    internal void DeactivateTab() => _screenClaim.Release();
 
     private async void PartyCard_Tapped(object? sender, TappedEventArgs e)
     {

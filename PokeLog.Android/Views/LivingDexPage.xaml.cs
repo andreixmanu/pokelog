@@ -20,6 +20,7 @@ public partial class LivingDexPage : ContentPage
         BindingContext = _viewModel;
         InitializeComponent();
 
+        Content.SizeChanged += (_, _) => UpdateGridSpan(Content.Width, Content.Height);
         SyncLayout();
         _dualScreen.PropertyChanged += (_, e) =>
         {
@@ -32,40 +33,25 @@ public partial class LivingDexPage : ContentPage
         };
     }
 
-    protected override void OnAppearing()
+    internal void ActivateTab()
     {
-        base.OnAppearing();
         _screenClaim.Activate();
-        TabBar.Show();
         SyncLayout();
     }
 
-    protected override void OnDisappearing()
-    {
-        _screenClaim.Release();
-        base.OnDisappearing();
-    }
-
-    protected override void OnSizeAllocated(double width, double height)
-    {
-        base.OnSizeAllocated(width, height);
-        UpdateGridSpan(width, height);
-    }
-
-    private void DexCollection_Scrolled(object? sender, ItemsViewScrolledEventArgs e) =>
-        TabBar.ReportScroll(e.VerticalOffset);
-
-    private void DetailsScrollView_Scrolled(object? sender, ScrolledEventArgs e) =>
-        TabBar.ReportScroll(e.ScrollY);
+    internal void DeactivateTab() => _screenClaim.Release();
 
     private void SyncLayout()
     {
         InlineDetailsContainer.IsVisible = false;
-        UpdateGridSpan(Width, Height);
+        UpdateGridSpan(Content.Width, Content.Height);
     }
 
     private void UpdateGridSpan(double width, double height)
     {
+        if (width <= 0 || height <= 0)
+            return;
+
         int span = _dualScreen.IsDualScreenActive
             ? _dualScreen.PrimaryDexColumns
             : (width > height && width > 500 ? Math.Clamp((int)(width / 120), 4, 6) : 3);

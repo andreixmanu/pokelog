@@ -20,45 +20,34 @@ public partial class PokedexPage : ContentPage
         BindingContext = _viewModel;
         InitializeComponent();
 
+        Content.SizeChanged += (_, _) => UpdateGridSpan(Content.Width, Content.Height);
         _dualScreen.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(DualScreenViewModel.IsDualScreenActive)
                 or nameof(DualScreenViewModel.Metrics)
                 or nameof(DualScreenViewModel.PrimaryDexColumns))
             {
-                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpan(Width, Height));
+                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpan(Content.Width, Content.Height));
             }
         };
     }
 
-    protected override void OnAppearing()
+    internal void ActivateTab()
     {
-        base.OnAppearing();
         _screenClaim.Activate();
-        TabBar.Show();
-        UpdateGridSpan(Width, Height);
+        UpdateGridSpan(Content.Width, Content.Height);
 
         if (_dualScreen.SelectedDexEntry is null && _viewModel.FlatItems.Count > 0)
             _dualScreen.SelectDexEntryCommand.Execute(_viewModel.FlatItems[0].Entry);
     }
 
-    protected override void OnDisappearing()
-    {
-        _screenClaim.Release();
-        base.OnDisappearing();
-    }
-
-    protected override void OnSizeAllocated(double width, double height)
-    {
-        base.OnSizeAllocated(width, height);
-        UpdateGridSpan(width, height);
-    }
-
-    private void DexCollection_Scrolled(object? sender, ItemsViewScrolledEventArgs e) =>
-        TabBar.ReportScroll(e.VerticalOffset);
+    internal void DeactivateTab() => _screenClaim.Release();
 
     private void UpdateGridSpan(double width, double height)
     {
+        if (width <= 0 || height <= 0)
+            return;
+
         int span = _dualScreen.IsDualScreenActive
             ? _dualScreen.PrimaryDexColumns
             : (width > height && width > 500 ? Math.Clamp((int)(width / 120), 4, 6) : 3);

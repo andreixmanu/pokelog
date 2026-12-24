@@ -3,11 +3,9 @@
     x:Class="PokeLog.Android.Views.MilestonesPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:controls="clr-namespace:PokeLog.Android.Controls"
     Title="Milestones">
 
-    <Grid RowDefinitions="*,Auto">
-        <Grid Grid.Row="0" Padding="12,10,12,0" RowDefinitions="Auto,*" RowSpacing="8">
+    <Grid Padding="12,10,12,0" RowDefinitions="Auto,*" RowSpacing="8">
         <!--  Header + Filter Bar  -->
         <Border Grid.Row="0" Padding="10" Style="{StaticResource ElevatedCardStyle}">
             <VerticalStackLayout Spacing="8">
@@ -52,7 +50,7 @@
         </Border>
 
         <!--  Expandable Category Cards  -->
-        <ScrollView Grid.Row="1" Scrolled="PageScrollView_Scrolled">
+        <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="0,0,0,12" BindableLayout.ItemsSource="{Binding Categories}" Spacing="10">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>
@@ -122,7 +120,5 @@
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
         </ScrollView>
-        </Grid>
-        <controls:FloatingTabBar x:Name="TabBar" Grid.Row="1" ActiveRoute="milestones" />
     </Grid>
 </ContentPage>

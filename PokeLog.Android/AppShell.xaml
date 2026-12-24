@@ -10,24 +10,5 @@
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False">
 
-    <TabBar x:Name="RootTabBar" Shell.TabBarIsVisible="False">
-        <Tab Title="Profile" Route="profile">
-            <ShellContent ContentTemplate="{DataTemplate views:ProfilePage}" Route="profile_home" />
-        </Tab>
-        <Tab Title="Living Dex" Route="livingdex">
-            <ShellContent ContentTemplate="{DataTemplate views:LivingDexPage}" Route="livingdex_home" />
-        </Tab>
-        <Tab Title="Boxes" Route="boxes">
-            <ShellContent ContentTemplate="{DataTemplate views:BoxViewerPage}" Route="boxes_home" />
-        </Tab>
-        <Tab Title="Overview" Route="overview">
-            <ShellContent ContentTemplate="{DataTemplate views:OverviewPage}" Route="overview_home" />
-        </Tab>
-        <Tab Title="Pokédex" Route="pokedex">
-            <ShellContent ContentTemplate="{DataTemplate views:PokedexPage}" Route="pokedex_home" />
-        </Tab>
-        <Tab Title="Milestones" Route="milestones">
-            <ShellContent ContentTemplate="{DataTemplate views:MilestonesPage}" Route="milestones_home" />
-        </Tab>
-    </TabBar>
+    <ShellContent ContentTemplate="{DataTemplate views:MainHostPage}" Route="home" />
 </Shell>

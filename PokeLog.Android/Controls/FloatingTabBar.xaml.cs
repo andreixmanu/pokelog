@@ -31,16 +31,14 @@ public partial class FloatingTabBar : ContentView
         }
     }
 
+    public event EventHandler<string>? RouteSelected;
+
     public FloatingTabBar()
     {
         InitializeComponent();
         BuildTabs();
         UpdateSelection();
     }
-
-    public void Show() { }
-
-    public void ReportScroll(double currentOffset) { }
 
     private void BuildTabs()
     {
@@ -95,31 +93,13 @@ public partial class FloatingTabBar : ContentView
             SemanticProperties.SetDescription(host, description);
 
             var tap = new TapGestureRecognizer();
-            tap.Tapped += async (_, _) =>
+            tap.Tapped += (_, _) =>
             {
                 if (string.Equals(route, _activeRoute, StringComparison.OrdinalIgnoreCase))
                     return;
 
-                try
-                {
-                    if (Shell.Current?.CurrentItem is ShellItem tabBar)
-                    {
-                        var target = tabBar.Items.FirstOrDefault(s =>
-                            string.Equals(s.Route, route, StringComparison.OrdinalIgnoreCase));
-                        if (target is not null && !ReferenceEquals(tabBar.CurrentItem, target))
-                        {
-                            tabBar.CurrentItem = target;
-                            return;
-                        }
-                    }
-
-                    if (Shell.Current is not null)
-                        await Shell.Current.GoToAsync($"//{route}", animate: false);
-                }
-                catch
-                {
-                    // Ignore navigation race during startup
-                }
+                ActiveRoute = route;
+                RouteSelected?.Invoke(this, route);
             };
             host.GestureRecognizers.Add(tap);
 

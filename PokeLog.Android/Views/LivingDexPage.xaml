@@ -3,11 +3,9 @@
     x:Class="PokeLog.Android.Views.LivingDexPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:controls="clr-namespace:PokeLog.Android.Controls"
     Title="Living Dex">
 
-    <Grid RowDefinitions="*,Auto">
-        <Grid Grid.Row="0" RowDefinitions="Auto,*,Auto" RowSpacing="8" Padding="12,10,12,0">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" Padding="12,10,12,0">
         <!--  Top Summary + Search + Filters  -->
         <Border Grid.Row="0" Style="{StaticResource ElevatedCardStyle}" Padding="10">
             <VerticalStackLayout Spacing="8">
@@ -131,8 +129,7 @@
         <CollectionView
             Grid.Row="1"
             ItemSizingStrategy="MeasureFirstItem"
-            ItemsSource="{Binding FlatItems}"
-            Scrolled="DexCollection_Scrolled">
+            ItemsSource="{Binding FlatItems}">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout x:Name="LivingDexGridLayout" HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
             </CollectionView.ItemsLayout>
@@ -195,7 +192,7 @@
                 IsVisible="{Binding HasSelectedEntry}"
                 MaximumHeightRequest="300"
                 Style="{StaticResource ElevatedCardStyle}">
-            <ScrollView Scrolled="DetailsScrollView_Scrolled">
+            <ScrollView>
                 <VerticalStackLayout Padding="0,0,0,84" Spacing="8">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                         <Image
@@ -326,7 +323,5 @@
             </ScrollView>
         </Border>
         </Grid>
-        </Grid>
-        <controls:FloatingTabBar x:Name="TabBar" Grid.Row="1" ActiveRoute="livingdex" />
     </Grid>
 </ContentPage>

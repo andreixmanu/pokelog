@@ -20,55 +20,30 @@ public partial class BoxViewerPage : ContentPage
 
         BindingContext = _viewModel;
         InitializeComponent();
-        InlineDetailsContainer.BindingContext = _dualScreen;
 
-        SyncLayout();
+        Content.SizeChanged += (_, _) => UpdateGridSpans(Content.Width, Content.Height);
         _viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(BoxViewerViewModel.BoxColumns))
-                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(Width, Height));
+                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(Content.Width, Content.Height));
         };
         _dualScreen.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(DualScreenViewModel.IsDualScreenActive)
                 or nameof(DualScreenViewModel.Metrics))
             {
-                MainThread.BeginInvokeOnMainThread(SyncLayout);
+                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(Content.Width, Content.Height));
             }
         };
     }
 
-    protected override void OnAppearing()
+    internal void ActivateTab()
     {
-        base.OnAppearing();
         _screenClaim.Activate();
-        TabBar.Show();
-        SyncLayout();
+        UpdateGridSpans(Content.Width, Content.Height);
     }
 
-    protected override void OnDisappearing()
-    {
-        _screenClaim.Release();
-        base.OnDisappearing();
-    }
-
-    protected override void OnSizeAllocated(double width, double height)
-    {
-        base.OnSizeAllocated(width, height);
-        UpdateGridSpans(width, height);
-    }
-
-    private void BoxCollection_Scrolled(object? sender, ItemsViewScrolledEventArgs e) =>
-        TabBar.ReportScroll(e.VerticalOffset);
-
-    private void DetailsScrollView_Scrolled(object? sender, ScrolledEventArgs e) =>
-        TabBar.ReportScroll(e.ScrollY);
-
-    private void SyncLayout()
-    {
-        InlineDetailsContainer.IsVisible = false;
-        UpdateGridSpans(Width, Height);
-    }
+    internal void DeactivateTab() => _screenClaim.Release();
 
     private void UpdateGridSpans(double width, double height)
     {

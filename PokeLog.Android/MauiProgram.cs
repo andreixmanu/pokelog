@@ -42,6 +42,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<OverviewPage>();
         builder.Services.AddSingleton<PokedexPage>();
         builder.Services.AddSingleton<MilestonesPage>();
+        builder.Services.AddSingleton<MainHostPage>();
 
         // Transient: Android Presentation must build a fresh ContentPage after every dismiss/rebuild.
         builder.Services.AddTransient<SecondScreenPage>();

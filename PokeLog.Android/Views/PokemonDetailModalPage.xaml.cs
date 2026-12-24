@@ -154,11 +154,12 @@ public partial class PokemonDetailModalPage : ContentPage
         int? preferredBox = null,
         int? preferredSlot = null)
     {
-        if (host.Navigation.ModalStack.Count > 0 && host.Navigation.ModalStack[^1] is PokemonDetailModalPage)
+        Page navHost = Shell.Current?.CurrentPage ?? host;
+        if (navHost.Navigation.ModalStack.Count > 0 && navHost.Navigation.ModalStack[^1] is PokemonDetailModalPage)
             return Task.CompletedTask;
 
         var modal = new PokemonDetailModalPage(main, speciesId, preferredSaveName, preferredBox, preferredSlot);
-        return host.Navigation.PushModalAsync(modal, animated: true);
+        return navHost.Navigation.PushModalAsync(modal, animated: true);
     }
 
     private void SelectCopy(PokemonCopyRow copy)
