@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokéLog — Offline 100% Pokémon Save Tracker</title>
+  <meta
+    name="description"
+    content="Offline, read-only .sav and main completion tracker for mainline Pokémon games (Gen I–IX), powered by PKHeX.Core."
+  />
+  <meta name="theme-color" content="#0B0D13" />
+  <link rel="icon" href="assets/logo.png" type="image/png" />
+
+  <!-- Typography: Inter (500, 600, 700) & JetBrains Mono (500, 600) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- A. Minimal Top Bar (56px, 1px bottom hairline) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="PokéLog home">
+        <span class="brand-logo" aria-hidden="true">
+          <img
+            src="assets/logo.png"
+            alt=""
+            width="28"
+            height="28"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+          />
+          <svg
+            class="brand-logo-fallback"
+            viewBox="0 0 32 32"
+            width="28"
+            height="28"
+            fill="none"
+            style="display: none"
+          >
+            <path d="M5 4a2 2 0 0 1 2-2h16l4 4v22a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4Z" fill="#1E232D" stroke="#363E4D" stroke-width="1.2" />
+            <circle cx="16" cy="15.5" r="8.2" fill="#F3F5F9" />
+            <path d="M7.8 15.5a8.2 8.2 0 0 1 16.4 0H7.8Z" fill="#E0433E" />
+            <rect x="7.4" y="14.3" width="17.2" height="2.4" fill="#181C24" />
+            <path d="M9.5 15.6l4.6 1.8 10.6-7.6" stroke="#F5B041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="16" cy="15.5" r="2.8" fill="#F5B041" stroke="#181C24" stroke-width="1.2" />
+            <circle cx="16" cy="15.5" r="1" fill="#181C24" />
+            <g fill="#F5B041">
+              <circle cx="8.5" cy="26.2" r="0.9" />
+              <circle cx="11.2" cy="26.2" r="0.9" />
+              <circle cx="13.9" cy="26.2" r="0.9" />
+              <circle cx="16.6" cy="26.2" r="0.9" />
+              <circle cx="19.3" cy="26.2" r="0.9" />
+            </g>
+          </svg>
+        </span>
+        <span class="brand-name">PokéLog</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a
+          class="icon-link"
+          href="https://github.com/andreixmanu/pokelog"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="PokéLog on GitHub"
+          title="GitHub Repository"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+        </a>
+        <span class="version-label mono">v1.0</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- B. Hero & Universal 2-File Download Bar -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <h1 id="hero-title" class="hero-title">
+          Track 100% completion across every Pokémon save.
+        </h1>
+        <p class="hero-sub">
+          Offline, read-only <span class="mono">.sav</span> and <span class="mono">main</span> tracker for Gen I–IX.
+        </p>
+
+        <div class="download-bar" role="group" aria-label="Download PokéLog">
+          <a
+            class="download-btn"
+            href="https://github.com/andreixmanu/pokelog/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-download-platform="Windows"
+            data-download-file="PokeLog-Win-x64.exe"
+          >
+            <svg class="download-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm8.5-1.25L21 2.9v8.6h-9.5V4.25ZM3 12.5h7.5v7.1L3 18.5v-6Zm8.5 0H21v8.6l-9.5-1.35V12.5Z" />
+            </svg>
+            <span class="download-copy">
+              <span class="download-title">Download for Windows</span>
+              <span class="download-meta">
+                <span class="mono">PokeLog-Win-x64.exe</span>
+                <span class="meta-dot" aria-hidden="true">·</span>
+                <span>Windows 10 / 11</span>
+              </span>
+            </span>
+            <svg class="download-arrow" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3.5v9.5m0 0-3.5-3.5M10 13l3.5-3.5M4 16h12" />
+            </svg>
+          </a>
+
+          <a
+            class="download-btn"
+            href="https://github.com/andreixmanu/pokelog/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-download-platform="Android"
+            data-download-file="PokeLog-Android.apk"
+          >
+            <svg class="download-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M17.52 9.43 19.3 6.35a.45.45 0 1 0-.78-.45l-1.8 3.12A10.7 10.7 0 0 0 12 8c-1.7 0-3.28.36-4.72 1.02L5.48 5.9a.45.45 0 1 0-.78.45l1.78 3.08A8.3 8.3 0 0 0 2.5 16h19a8.3 8.3 0 0 0-3.98-6.57ZM8.5 13.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" />
+            </svg>
+            <span class="download-copy">
+              <span class="download-title">Download for Android</span>
+              <span class="download-meta">
+                <span class="mono">PokeLog-Android.apk</span>
+                <span class="meta-dot" aria-hidden="true">·</span>
+                <span>Phones &amp; Handhelds</span>
+              </span>
+            </span>
+            <svg class="download-arrow" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3.5v9.5m0 0-3.5-3.5M10 13l3.5-3.5M4 16h12" />
+            </svg>
+          </a>
+        </div>
+
+        <p class="compat-line">
+          Compatible with Windows 10/11 · Android · AYN Thor · Anbernic RG DDS
+        </p>
+      </div>
+    </section>
+
+    <!-- C. Interactive Live Browser Demo (max-width: 1080px) -->
+    <section class="demo" aria-label="Interactive save file preview">
+      <!-- 1. Large Save File Selector Strip -->
+      <div class="selector-strip" role="tablist" aria-label="Demo save files" id="save-selector"></div>
+
+      <!-- 2. Live Preview Canvas (no modal box, separated by 1px hairlines) -->
+      <div class="preview-canvas" id="preview-canvas" role="tabpanel">
+        <!-- Trainer Header -->
+        <div class="trainer-header">
+          <div class="trainer-identity">
+            <div class="trainer-title-row">
+              <span class="trainer-cart" id="trainer-cart" aria-hidden="true"></span>
+              <h2 class="trainer-game" id="trainer-game">HeartGold</h2>
+              <span class="trainer-file mono" id="trainer-file">HEARTGOLD.sav</span>
+            </div>
+            <div class="trainer-meta mono">
+              <span id="trainer-name">ETHAN</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="trainer-id">#55252</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="trainer-time">18:48</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="trainer-money">₽82,943</span>
+            </div>
+          </div>
+
+          <div class="trainer-status">
+            <div class="rank-group">
+              <div class="stars-row" id="stars-row" aria-label="Trainer Card stars"></div>
+              <span class="stars-sub mono" id="stars-sub">1 / 5 Stars</span>
+            </div>
+            <div class="badges-strip" id="badges-strip" aria-label="Regional badges"></div>
+          </div>
+
+          <div class="tier-toggle" role="group" aria-label="Completion tier">
+            <button
+              type="button"
+              class="tier-btn is-active"
+              data-tier="official"
+              aria-pressed="true"
+            >
+              Official
+            </button>
+            <button
+              type="button"
+              class="tier-btn"
+              data-tier="absolute"
+              aria-pressed="false"
+            >
+              Absolute
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Completion Strip -->
+        <div class="completion-strip">
+          <div class="ring-wrap">
+            <div class="ring-glow" aria-hidden="true"></div>
+            <svg class="progress-ring" viewBox="0 0 92 92" width="92" height="92" aria-hidden="true">
+              <circle
+                class="ring-track"
+                cx="46"
+                cy="46"
+                r="40"
+                fill="none"
+                stroke-width="7"
+              />
+              <circle
+                class="ring-fill"
+                id="ring-fill"
+                cx="46"
+                cy="46"
+                r="40"
+                fill="none"
+                stroke-width="7"
+                stroke-linecap="round"
+                transform="rotate(-90 46 46)"
+              />
+            </svg>
+            <div class="ring-label">
+              <span class="ring-pct mono" id="ring-pct">0%</span>
+              <span class="ring-sub" id="ring-sub">Official</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpi-grid"></div>
+        </div>
+
+        <!-- Lower Split Grid (58% Party / 42% Next Up) -->
+        <div class="split-grid">
+          <div class="party-panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Active Party</h3>
+              <span class="panel-meta mono" id="party-meta">6 / 6</span>
+            </div>
+            <div class="party-grid" id="party-grid"></div>
+          </div>
+
+          <div class="nextup-panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Next Up</h3>
+              <span class="panel-meta mono" id="nextup-meta">Top 4 priorities</span>
+            </div>
+            <ol class="nextup-list" id="nextup-list"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- D. Minimal Footer (1px top hairline) -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>PokéLog</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>Offline <span class="mono">.sav</span> &amp; <span class="mono">main</span> reader</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>Powered by <span class="mono">PKHeX.Core</span></span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a href="https://github.com/andreixmanu/pokelog" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <!-- Floating bottom-right download toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span class="toast-text" id="toast-text"></span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
