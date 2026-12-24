@@ -102,6 +102,17 @@ public partial class FloatingTabBar : ContentView
 
                 try
                 {
+                    if (Shell.Current?.CurrentItem is ShellItem tabBar)
+                    {
+                        var target = tabBar.Items.FirstOrDefault(s =>
+                            string.Equals(s.Route, route, StringComparison.OrdinalIgnoreCase));
+                        if (target is not null && !ReferenceEquals(tabBar.CurrentItem, target))
+                        {
+                            tabBar.CurrentItem = target;
+                            return;
+                        }
+                    }
+
                     if (Shell.Current is not null)
                         await Shell.Current.GoToAsync($"//{route}", animate: false);
                 }

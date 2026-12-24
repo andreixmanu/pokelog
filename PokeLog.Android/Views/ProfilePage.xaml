@@ -6,9 +6,9 @@
     xmlns:controls="clr-namespace:PokeLog.Android.Controls"
     Title="Profile">
 
-    <Grid>
-        <ScrollView Scrolled="PageScrollView_Scrolled">
-            <VerticalStackLayout Padding="14,12,14,72" Spacing="12">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0" Scrolled="PageScrollView_Scrolled">
+            <VerticalStackLayout Padding="14,12,14,16" Spacing="12">
             <!--  App Header + Official/Absolute Mode Toggle  -->
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                 <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
@@ -537,6 +537,6 @@
             </Border>
             </VerticalStackLayout>
         </ScrollView>
-        <controls:FloatingTabBar x:Name="TabBar" ActiveRoute="profile" />
+        <controls:FloatingTabBar x:Name="TabBar" Grid.Row="1" ActiveRoute="profile" />
     </Grid>
 </ContentPage>

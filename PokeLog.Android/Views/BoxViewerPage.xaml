@@ -6,7 +6,8 @@
     xmlns:controls="clr-namespace:PokeLog.Android.Controls"
     Title="PC Boxes">
 
-    <Grid Padding="12,10,12,8" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" Padding="12,10,12,0" RowDefinitions="Auto,*,Auto" RowSpacing="8">
         <!--  Search, Save Selector & Box Switcher  -->
         <Border Grid.Row="0" Padding="10" Style="{StaticResource ElevatedCardStyle}">
             <VerticalStackLayout Spacing="8">
@@ -128,7 +129,7 @@
                     <GridItemsLayout x:Name="BoxGridLayout" HorizontalItemSpacing="5" Orientation="Vertical" Span="5" VerticalItemSpacing="5" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.Footer>
-                    <BoxView HeightRequest="64" Color="Transparent" />
+                    <BoxView HeightRequest="12" Color="Transparent" />
                 </CollectionView.Footer>
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
@@ -193,7 +194,7 @@
                 <GridItemsLayout x:Name="ResultsGridLayout" HorizontalItemSpacing="8" Orientation="Vertical" Span="1" VerticalItemSpacing="8" />
             </CollectionView.ItemsLayout>
             <CollectionView.Footer>
-                <BoxView HeightRequest="64" Color="Transparent" />
+                <BoxView HeightRequest="12" Color="Transparent" />
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
@@ -285,6 +286,7 @@
             </Border>
         </Grid>
 
-        <controls:FloatingTabBar x:Name="TabBar" Grid.RowSpan="3" Margin="-12,0,-12,-8" ActiveRoute="boxes" />
+        </Grid>
+        <controls:FloatingTabBar x:Name="TabBar" Grid.Row="1" ActiveRoute="boxes" />
     </Grid>
 </ContentPage>

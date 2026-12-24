@@ -6,9 +6,9 @@
     xmlns:controls="clr-namespace:PokeLog.Android.Controls"
     Title="Overview">
 
-    <Grid>
-        <ScrollView Scrolled="PageScrollView_Scrolled">
-            <VerticalStackLayout Padding="14,10,14,72" Spacing="14">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0" Scrolled="PageScrollView_Scrolled">
+            <VerticalStackLayout Padding="14,10,14,16" Spacing="14">
                 <!--  No Save Loaded Prompt  -->
                 <VerticalStackLayout
                     HorizontalOptions="Center"
@@ -344,6 +344,6 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
-        <controls:FloatingTabBar x:Name="TabBar" ActiveRoute="overview" />
+        <controls:FloatingTabBar x:Name="TabBar" Grid.Row="1" ActiveRoute="overview" />
     </Grid>
 </ContentPage>
