@@ -900,6 +900,26 @@
     });
   });
 
+  /* ------------------------------------------------------------
+     Latest GitHub Release Version
+     ------------------------------------------------------------ */
+  const versionLabelEl = document.getElementById("version-label");
+  if (versionLabelEl) {
+    fetch("https://api.github.com/repos/andreixmanu/pokelog/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.tag_name === "string" && data.tag_name.trim()) {
+          versionLabelEl.textContent = data.tag_name.trim();
+          versionLabelEl.hidden = false;
+        }
+      })
+      .catch(() => {
+        /* Leave hidden if offline or rate-limited */
+      });
+  }
+
   /* Initial render */
   updateView(false);
 })();
