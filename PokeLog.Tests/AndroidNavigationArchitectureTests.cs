@@ -90,4 +90,30 @@ public sealed class AndroidNavigationArchitectureTests
         Assert.DoesNotContain("GoToAsync", source);
         Assert.DoesNotContain("Shell.Current", source);
     }
+
+    [Fact]
+    public void MountedTabPages_DoNotDereferenceDetachedContentProperty()
+    {
+        string viewsDir = Path.Combine(RepoRoot, "PokeLog.Android", "Views");
+        string[] tabPages =
+        [
+            "ProfilePage.xaml.cs",
+            "LivingDexPage.xaml.cs",
+            "BoxViewerPage.xaml.cs",
+            "OverviewPage.xaml.cs",
+            "PokedexPage.xaml.cs",
+            "MilestonesPage.xaml.cs",
+        ];
+
+        foreach (string page in tabPages)
+        {
+            string source = File.ReadAllText(Path.Combine(viewsDir, page));
+            Assert.DoesNotContain("Content.Width", source);
+            Assert.DoesNotContain("Content.Height", source);
+            Assert.DoesNotContain("Content.SizeChanged", source);
+        }
+
+        string hostSource = File.ReadAllText(Path.Combine(viewsDir, "MainHostPage.xaml.cs"));
+        Assert.Contains("BindingContext = mainViewModel", hostSource);
+    }
 }

@@ -8,6 +8,7 @@ namespace PokeLog.Android.Views;
 /// </summary>
 public partial class MainHostPage : ContentPage
 {
+    private readonly List<ContentPage> _pages = [];
     private readonly Dictionary<string, (View Root, Action Activate, Action Deactivate)> _tabs =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -22,6 +23,7 @@ public partial class MainHostPage : ContentPage
         PokedexPage pokedexPage,
         MilestonesPage milestonesPage)
     {
+        BindingContext = mainViewModel;
         InitializeComponent();
 
         Mount("profile", profilePage, profilePage.ActivateTab, profilePage.DeactivateTab);
@@ -86,6 +88,7 @@ public partial class MainHostPage : ContentPage
 
     private void Mount(string route, ContentPage page, Action activate, Action deactivate)
     {
+        _pages.Add(page);
         var view = page.Content;
         view.BindingContext = page.BindingContext;
         view.IsVisible = false;

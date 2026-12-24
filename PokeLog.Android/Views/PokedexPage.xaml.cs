@@ -9,6 +9,7 @@ public partial class PokedexPage : ContentPage
     private readonly PokedexViewModel _viewModel;
     private readonly DualScreenViewModel _dualScreen;
     private readonly SecondScreenClaim _screenClaim;
+    private readonly View _rootView;
 
     public PokedexPage(MainViewModel mainViewModel)
     {
@@ -20,14 +21,15 @@ public partial class PokedexPage : ContentPage
         BindingContext = _viewModel;
         InitializeComponent();
 
-        Content.SizeChanged += (_, _) => UpdateGridSpan(Content.Width, Content.Height);
+        _rootView = Content;
+        _rootView.SizeChanged += (_, _) => UpdateGridSpan(_rootView.Width, _rootView.Height);
         _dualScreen.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(DualScreenViewModel.IsDualScreenActive)
                 or nameof(DualScreenViewModel.Metrics)
                 or nameof(DualScreenViewModel.PrimaryDexColumns))
             {
-                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpan(Content.Width, Content.Height));
+                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpan(_rootView.Width, _rootView.Height));
             }
         };
     }
@@ -35,7 +37,7 @@ public partial class PokedexPage : ContentPage
     internal void ActivateTab()
     {
         _screenClaim.Activate();
-        UpdateGridSpan(Content.Width, Content.Height);
+        UpdateGridSpan(_rootView.Width, _rootView.Height);
 
         if (_dualScreen.SelectedDexEntry is null && _viewModel.FlatItems.Count > 0)
             _dualScreen.SelectDexEntryCommand.Execute(_viewModel.FlatItems[0].Entry);

@@ -9,6 +9,7 @@ public partial class LivingDexPage : ContentPage
     private readonly LivingDexViewModel _viewModel;
     private readonly DualScreenViewModel _dualScreen;
     private readonly SecondScreenClaim _screenClaim;
+    private readonly View _rootView;
 
     public LivingDexPage(MainViewModel mainViewModel)
     {
@@ -20,7 +21,8 @@ public partial class LivingDexPage : ContentPage
         BindingContext = _viewModel;
         InitializeComponent();
 
-        Content.SizeChanged += (_, _) => UpdateGridSpan(Content.Width, Content.Height);
+        _rootView = Content;
+        _rootView.SizeChanged += (_, _) => UpdateGridSpan(_rootView.Width, _rootView.Height);
         SyncLayout();
         _dualScreen.PropertyChanged += (_, e) =>
         {
@@ -44,7 +46,7 @@ public partial class LivingDexPage : ContentPage
     private void SyncLayout()
     {
         InlineDetailsContainer.IsVisible = false;
-        UpdateGridSpan(Content.Width, Content.Height);
+        UpdateGridSpan(_rootView.Width, _rootView.Height);
     }
 
     private void UpdateGridSpan(double width, double height)

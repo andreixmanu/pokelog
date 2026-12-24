@@ -10,6 +10,7 @@ public partial class BoxViewerPage : ContentPage
     private readonly BoxViewerViewModel _viewModel;
     private readonly DualScreenViewModel _dualScreen;
     private readonly SecondScreenClaim _screenClaim;
+    private readonly View _rootView;
 
     public BoxViewerPage(MainViewModel mainViewModel)
     {
@@ -21,18 +22,19 @@ public partial class BoxViewerPage : ContentPage
         BindingContext = _viewModel;
         InitializeComponent();
 
-        Content.SizeChanged += (_, _) => UpdateGridSpans(Content.Width, Content.Height);
+        _rootView = Content;
+        _rootView.SizeChanged += (_, _) => UpdateGridSpans(_rootView.Width, _rootView.Height);
         _viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(BoxViewerViewModel.BoxColumns))
-                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(Content.Width, Content.Height));
+                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(_rootView.Width, _rootView.Height));
         };
         _dualScreen.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(DualScreenViewModel.IsDualScreenActive)
                 or nameof(DualScreenViewModel.Metrics))
             {
-                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(Content.Width, Content.Height));
+                MainThread.BeginInvokeOnMainThread(() => UpdateGridSpans(_rootView.Width, _rootView.Height));
             }
         };
     }
@@ -40,7 +42,7 @@ public partial class BoxViewerPage : ContentPage
     internal void ActivateTab()
     {
         _screenClaim.Activate();
-        UpdateGridSpans(Content.Width, Content.Height);
+        UpdateGridSpans(_rootView.Width, _rootView.Height);
     }
 
     internal void DeactivateTab() => _screenClaim.Release();
