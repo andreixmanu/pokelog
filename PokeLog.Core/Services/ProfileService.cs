@@ -262,8 +262,12 @@ public sealed class ProfileService
         if (oldPathToDelete is not null && File.Exists(oldPathToDelete))
             File.Delete(oldPathToDelete);
 
+        bool isContentUri = !string.IsNullOrWhiteSpace(originalFilePath)
+            && originalFilePath.StartsWith("content://", StringComparison.OrdinalIgnoreCase);
+
         // Importing the stored copy itself (e.g. re-saving an opened profile save) must keep the original source.
         bool isStoredCopy = existing is not null
+            && !isContentUri
             && !string.IsNullOrWhiteSpace(originalFilePath)
             && string.Equals(Path.GetFullPath(originalFilePath), Path.GetFullPath(GetStoredSavePath(profileId, existing)), StringComparison.OrdinalIgnoreCase);
 
@@ -290,7 +294,9 @@ public sealed class ProfileService
         entry.PlaytimeDisplay = trainer.PlaytimeDisplay;
         entry.OriginalFilePath = isStoredCopy
             ? existing!.OriginalFilePath
-            : !string.IsNullOrWhiteSpace(originalFilePath) ? Path.GetFullPath(originalFilePath) : null;
+            : isContentUri
+                ? originalFilePath
+                : !string.IsNullOrWhiteSpace(originalFilePath) ? Path.GetFullPath(originalFilePath) : null;
         entry.Sha256 = newHash;
         entry.UpdatedAt = now;
         entry.OfficialPercent = analysis.Report.OfficialTier.CompletionPercent;

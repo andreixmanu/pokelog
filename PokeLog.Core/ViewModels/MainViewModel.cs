@@ -211,7 +211,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             if (!string.IsNullOrWhiteSpace(picked.FilePath) && File.Exists(picked.FilePath))
                 LoadSaveFile(picked.FilePath);
             else
-                LoadSaveBytes(picked.Bytes, picked.FileName);
+                LoadSaveBytes(picked.Bytes, picked.FileName, originalFilePath: picked.FilePath);
         }
         catch (Exception ex)
         {
@@ -225,7 +225,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         LoadSaveFileInternal(filePath, overwriteIfExists: false, preferredGameId: null);
     }
 
-    public void LoadSaveBytes(byte[] data, string fileName, bool overwriteIfExists = false, string? preferredGameId = null)
+    public void LoadSaveBytes(
+        byte[] data,
+        string fileName,
+        bool overwriteIfExists = false,
+        string? preferredGameId = null,
+        string? originalFilePath = null)
     {
         if (data is null || data.Length == 0)
             return;
@@ -234,7 +239,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             load: () => _saveService.LoadSaveBytes(data, fileName, preferredGameId),
             fileName: fileName,
             rawBytes: data,
-            originalFilePath: null,
+            originalFilePath: originalFilePath,
             overwriteIfExists: overwriteIfExists);
     }
 
@@ -267,17 +272,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             var analysis = load();
             string gameId = analysis.Snapshot.Trainer.GameId;
             var activeProfile = _profileService.ActiveProfile;
-            var state = originalFilePath is not null
-                ? _profileService.GetSaveState(activeProfile.Id, gameId, originalFilePath)
-                : _profileService.GetSaveState(activeProfile.Id, gameId, rawBytes!);
+            var state = rawBytes is not null
+                ? _profileService.GetSaveState(activeProfile.Id, gameId, rawBytes)
+                : _profileService.GetSaveState(activeProfile.Id, gameId, originalFilePath!);
 
             if (state == ProfileSaveState.NotInProfile || (state == ProfileSaveState.Differs && overwriteIfExists))
             {
                 _profileAnalyses.TryGetValue(gameId, out var previousAnalysis);
-                if (originalFilePath is not null)
-                    _profileService.ImportSave(activeProfile.Id, originalFilePath, analysis, previousAnalysis);
+                if (rawBytes is not null)
+                    _profileService.ImportSaveBytes(activeProfile.Id, fileName, rawBytes, analysis, originalFilePath: originalFilePath, previousAnalysis: previousAnalysis);
                 else
-                    _profileService.ImportSaveBytes(activeProfile.Id, fileName, rawBytes!, analysis, originalFilePath: null, previousAnalysis: previousAnalysis);
+                    _profileService.ImportSave(activeProfile.Id, originalFilePath!, analysis, previousAnalysis);
 
                 _profileAnalyses[gameId] = analysis;
                 StatusMessage = state == ProfileSaveState.NotInProfile
@@ -314,10 +319,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             string gameId = _pendingOverwriteAnalysis.Snapshot.Trainer.GameId;
 
             _profileAnalyses.TryGetValue(gameId, out var previousAnalysis);
-            if (_pendingOverwritePath is not null)
+            if (_pendingOverwriteBytes is not null && _pendingOverwriteFileName is not null)
+                _profileService.ImportSaveBytes(activeProfile.Id, _pendingOverwriteFileName, _pendingOverwriteBytes, _pendingOverwriteAnalysis, originalFilePath: _pendingOverwritePath, previousAnalysis: previousAnalysis);
+            else if (_pendingOverwritePath is not null)
                 _profileService.ImportSave(activeProfile.Id, _pendingOverwritePath, _pendingOverwriteAnalysis, previousAnalysis);
-            else if (_pendingOverwriteBytes is not null && _pendingOverwriteFileName is not null)
-                _profileService.ImportSaveBytes(activeProfile.Id, _pendingOverwriteFileName, _pendingOverwriteBytes, _pendingOverwriteAnalysis, previousAnalysis: previousAnalysis);
             else
                 return;
 
@@ -608,21 +613,51 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             ErrorMessage = null;
             var activeProfile = _profileService.ActiveProfile;
             var entry = _profileService.FindSave(activeProfile.Id, gameId);
-            if (entry is null || string.IsNullOrWhiteSpace(entry.OriginalFilePath) || !File.Exists(entry.OriginalFilePath))
+            if (entry is null || string.IsNullOrWhiteSpace(entry.OriginalFilePath))
             {
                 ErrorMessage = "The original save file is no longer available at its previous path. Use Replace to pick a new file.";
                 return;
             }
 
-            var analysis = _saveService.LoadSave(entry.OriginalFilePath, preferredGameId: entry.GameId);
-            if (!TrainerMatches(entry, analysis.Snapshot.Trainer))
+            SaveAnalysisResult analysis;
+            if (IsContentUri(entry.OriginalFilePath))
             {
-                PromptOverwrite(entry, analysis, entry.OriginalFilePath, Path.GetFileName(entry.OriginalFilePath), null, activeProfile.Name);
-                return;
+                var source = ReadSource(entry.OriginalFilePath);
+                if (source is null || source.Bytes.Length == 0)
+                {
+                    ErrorMessage = "The original save file is no longer accessible. Use Update to pick it again.";
+                    return;
+                }
+
+                analysis = _saveService.LoadSaveBytes(source.Bytes, source.FileName, preferredGameId: entry.GameId);
+                if (!TrainerMatches(entry, analysis.Snapshot.Trainer))
+                {
+                    PromptOverwrite(entry, analysis, entry.OriginalFilePath, source.FileName, source.Bytes, activeProfile.Name);
+                    return;
+                }
+
+                _profileAnalyses.TryGetValue(entry.GameId, out var previousAnalysis);
+                _profileService.ImportSaveBytes(activeProfile.Id, source.FileName, source.Bytes, analysis, originalFilePath: entry.OriginalFilePath, previousAnalysis: previousAnalysis);
+            }
+            else
+            {
+                if (!File.Exists(entry.OriginalFilePath))
+                {
+                    ErrorMessage = "The original save file is no longer available at its previous path. Use Replace to pick a new file.";
+                    return;
+                }
+
+                analysis = _saveService.LoadSave(entry.OriginalFilePath, preferredGameId: entry.GameId);
+                if (!TrainerMatches(entry, analysis.Snapshot.Trainer))
+                {
+                    PromptOverwrite(entry, analysis, entry.OriginalFilePath, Path.GetFileName(entry.OriginalFilePath), null, activeProfile.Name);
+                    return;
+                }
+
+                _profileAnalyses.TryGetValue(entry.GameId, out var previousAnalysis);
+                _profileService.ImportSave(activeProfile.Id, entry.OriginalFilePath, analysis, previousAnalysis);
             }
 
-            _profileAnalyses.TryGetValue(entry.GameId, out var previousAnalysis);
-            _profileService.ImportSave(activeProfile.Id, entry.OriginalFilePath, analysis, previousAnalysis);
             _profileAnalyses[entry.GameId] = analysis;
 
             if (HasSave && string.Equals(Trainer?.GameId, entry.GameId, StringComparison.OrdinalIgnoreCase))
@@ -654,7 +689,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             if (!string.IsNullOrWhiteSpace(picked.FilePath) && File.Exists(picked.FilePath))
                 LoadSaveFileInternal(picked.FilePath, overwriteIfExists: true, preferredGameId: gameId);
             else
-                LoadSaveBytes(picked.Bytes, picked.FileName, overwriteIfExists: true, preferredGameId: gameId);
+                LoadSaveBytes(picked.Bytes, picked.FileName, overwriteIfExists: true, preferredGameId: gameId, originalFilePath: picked.FilePath);
         }
         catch (Exception ex)
         {
@@ -830,11 +865,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             double absolutePct = analysis?.Report.AbsoluteTier.CompletionPercent ?? entry.AbsolutePercent;
             double activePct = IsAbsoluteMode ? absolutePct : officialPct;
 
-            bool canRefresh = !string.IsNullOrWhiteSpace(entry.OriginalFilePath) && File.Exists(entry.OriginalFilePath);
+            bool canRefresh = CanReadSource(entry.OriginalFilePath);
             bool hasDiskUpdate;
             if (checkDiskUpdates)
             {
-                hasDiskUpdate = canRefresh && _profileService.GetSaveState(activeProfile.Id, entry.GameId, entry.OriginalFilePath!) == ProfileSaveState.Differs;
+                hasDiskUpdate = canRefresh && HasSourceDiffers(activeProfile.Id, entry.GameId, entry.OriginalFilePath!);
                 _diskUpdateCache[entry.GameId] = hasDiskUpdate;
             }
             else
@@ -908,11 +943,46 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         var entry = _profileService.FindSave(_profileService.ActiveProfile.Id, Trainer.GameId);
-        bool exists = entry is not null && !string.IsNullOrWhiteSpace(entry.OriginalFilePath) && File.Exists(entry.OriginalFilePath);
+        bool exists = entry is not null && CanReadSource(entry.OriginalFilePath);
         CanRefreshActiveSave = exists;
         RefreshActiveSaveTooltip = exists
             ? $"Reload latest save from {entry!.OriginalFilePath}"
             : "Original save path unavailable";
+    }
+
+    private static bool IsContentUri(string? path) =>
+        !string.IsNullOrWhiteSpace(path)
+        && path.StartsWith("content://", StringComparison.OrdinalIgnoreCase);
+
+    private bool CanReadSource(string? sourcePath) =>
+        !string.IsNullOrWhiteSpace(sourcePath)
+        && (_filePicker?.CanReadSourcePath(sourcePath) ?? (!IsContentUri(sourcePath) && File.Exists(sourcePath)));
+
+    private PickedSaveFile? ReadSource(string sourcePath)
+    {
+        if (_filePicker is not null)
+            return _filePicker.TryReadSourcePath(sourcePath);
+
+        if (IsContentUri(sourcePath) || !File.Exists(sourcePath))
+            return null;
+
+        return new PickedSaveFile(
+            Path.GetFileName(sourcePath),
+            PokemonSaveService.ReadAllBytesShared(sourcePath),
+            sourcePath);
+    }
+
+    private bool HasSourceDiffers(string profileId, string gameId, string sourcePath)
+    {
+        if (IsContentUri(sourcePath))
+        {
+            var source = ReadSource(sourcePath);
+            return source is not null
+                && source.Bytes.Length > 0
+                && _profileService.GetSaveState(profileId, gameId, source.Bytes) == ProfileSaveState.Differs;
+        }
+
+        return _profileService.GetSaveState(profileId, gameId, sourcePath) == ProfileSaveState.Differs;
     }
 
     public void ScanForUpdates(bool silentIfNone = false)
@@ -940,7 +1010,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         StopSaveWatchers();
         var watched = _profileService.ActiveProfile.Saves
-            .Select(s => s.OriginalFilePath).Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(s => s.OriginalFilePath)
+            .Where(p => !string.IsNullOrWhiteSpace(p) && !IsContentUri(p))
             .Select(p => Path.GetFullPath(p!)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         lock (_watcherLock)

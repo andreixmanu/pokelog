@@ -70,6 +70,19 @@
                             <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
                                 <Button
                                     Padding="8,2"
+                                    BackgroundColor="{StaticResource SurfaceInsetColor}"
+                                    BorderColor="{StaticResource HeartGoldAccentColor}"
+                                    BorderWidth="1"
+                                    Command="{Binding RefreshActiveSaveFromDiskCommand}"
+                                    CornerRadius="6"
+                                    FontAttributes="Bold"
+                                    FontSize="11"
+                                    HeightRequest="30"
+                                    IsVisible="{Binding CanRefreshActiveSave}"
+                                    Text="↻"
+                                    TextColor="{StaticResource HeartGoldAccentColor}" />
+                                <Button
+                                    Padding="8,2"
                                     BackgroundColor="{Binding DualScreen.IsDualScreenActive, Converter={StaticResource PillSelectedToBg}}"
                                     BorderColor="{Binding DualScreen.IsDualScreenActive, Converter={StaticResource PillSelectedToBorder}}"
                                     BorderWidth="1"

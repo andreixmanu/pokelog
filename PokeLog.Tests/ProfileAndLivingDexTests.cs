@@ -541,6 +541,51 @@ public sealed class ProfileAndLivingDexTests : IDisposable
     }
 
     [Fact]
+    public void MainViewModel_PersistedContentUri_DetectsUpdatesAndRefreshes()
+    {
+        const string uri = "content://com.android.externalstorage.documents/document/primary%3Asaves%2Fhg.sav";
+        var picker = new FakeContentUriPicker(uri, "hg.sav", CreateHeartGoldSave("Ethan", badges: 0x01, caughtSpecies: [152]).Write().ToArray());
+        var profileStore = Path.Combine(_tempRoot, "uri-store");
+
+        using var vm = new MainViewModel(_saveService, new ProfileService(profileStore), _livingDexService, picker);
+        vm.LoadSaveBytes(picker.Bytes, "hg.sav", originalFilePath: uri);
+
+        Assert.Equal(uri, vm.Profile.GameCards[0].OriginalFilePath);
+        Assert.True(vm.Profile.GameCards[0].CanRefreshFromDisk);
+        Assert.True(vm.CanRefreshActiveSave);
+        Assert.False(vm.Profile.GameCards[0].HasDiskUpdateAvailable);
+
+        picker.Bytes = CreateHeartGoldSave("Ethan", badges: 0x03, caughtSpecies: [152, 155]).Write().ToArray();
+        vm.ScanForUpdates();
+        Assert.True(vm.Profile.GameCards[0].HasDiskUpdateAvailable);
+
+        vm.RefreshGameFromDisk("heartgold");
+        Assert.False(vm.HasPendingOverwrite);
+        Assert.Equal(2, vm.LivingDex.CaughtCount);
+        Assert.Equal(uri, vm.Profile.GameCards[0].OriginalFilePath);
+
+        // Verify persistence across app restarts (fresh MainViewModel reading profiles.json).
+        using var reloaded = new MainViewModel(_saveService, new ProfileService(profileStore), _livingDexService, picker);
+        Assert.Equal(uri, reloaded.Profile.GameCards[0].OriginalFilePath);
+        Assert.True(reloaded.Profile.GameCards[0].CanRefreshFromDisk);
+        Assert.False(reloaded.Profile.GameCards[0].HasDiskUpdateAvailable);
+    }
+
+    private sealed class FakeContentUriPicker(string uri, string fileName, byte[] bytes) : ISaveFilePicker
+    {
+        public byte[] Bytes { get; set; } = bytes;
+
+        public Task<PickedSaveFile?> PickSaveFileAsync(string title = "") =>
+            Task.FromResult<PickedSaveFile?>(new PickedSaveFile(fileName, Bytes, uri));
+
+        public bool CanReadSourcePath(string? sourcePath) =>
+            string.Equals(sourcePath, uri, StringComparison.Ordinal);
+
+        public PickedSaveFile? TryReadSourcePath(string sourcePath) =>
+            CanReadSourcePath(sourcePath) ? new PickedSaveFile(fileName, Bytes, uri) : null;
+    }
+
+    [Fact]
     public void LivingDex_HomeOrigin_TracksNativeGenerationAndFiltersViewModel()
     {
         var hg = CreateHeartGoldSave("Gold", badges: 0x01, caughtSpecies: [1, 152]);

@@ -289,15 +289,31 @@
                             TextColor="{StaticResource TextSecondaryColor}" />
                     </Grid>
 
-                    <Button
-                        BackgroundColor="{StaticResource HeartGoldAccentColor}"
-                        Command="{Binding Profile.ImportSaveCommand}"
-                        CornerRadius="10"
-                        FontAttributes="Bold"
-                        FontSize="14"
-                        HeightRequest="44"
-                        Text="Import Pokémon Save (.sav / .dsv)"
-                        TextColor="#0E1116" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Button
+                            BackgroundColor="{StaticResource HeartGoldAccentColor}"
+                            Command="{Binding Profile.ImportSaveCommand}"
+                            CornerRadius="10"
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            HeightRequest="44"
+                            Text="Import Pokémon Save (.sav / .dsv)"
+                            TextColor="#0E1116" />
+                        <Button
+                            Grid.Column="1"
+                            Padding="14,0"
+                            BackgroundColor="{StaticResource SurfaceInsetColor}"
+                            BorderColor="{StaticResource BorderSubtleColor}"
+                            BorderWidth="1"
+                            Command="{Binding Profile.ScanForUpdatesCommand}"
+                            CornerRadius="10"
+                            FontAttributes="Bold"
+                            FontSize="13"
+                            HeightRequest="44"
+                            IsVisible="{Binding Profile.HasSavedGames}"
+                            Text="Scan"
+                            TextColor="{StaticResource TextPrimaryColor}" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
@@ -460,15 +476,16 @@
                                             TextColor="{StaticResource TextMutedColor}" />
                                     </Grid>
 
-                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
                                         <Label
                                             FontSize="11"
+                                            LineBreakMode="TailTruncation"
                                             Text="{Binding UpdatedAtDisplay}"
                                             TextColor="{StaticResource TextMutedColor}"
                                             VerticalOptions="Center" />
                                         <Button
                                             Grid.Column="1"
-                                            Padding="12,4"
+                                            Padding="10,4"
                                             BackgroundColor="{StaticResource HeartGoldAccentColor}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.OpenGameCommand}"
                                             CommandParameter="{Binding .}"
@@ -480,7 +497,22 @@
                                             TextColor="#0E1116" />
                                         <Button
                                             Grid.Column="2"
-                                            Padding="10,4"
+                                            Padding="9,4"
+                                            BackgroundColor="{Binding HasDiskUpdateAvailable, Converter={StaticResource PillSelectedToBg}}"
+                                            BorderColor="{Binding HasDiskUpdateAvailable, Converter={StaticResource PillSelectedToBorder}}"
+                                            BorderWidth="1"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.RefreshGameFromDiskCommand}"
+                                            CommandParameter="{Binding .}"
+                                            CornerRadius="8"
+                                            FontAttributes="Bold"
+                                            FontSize="12"
+                                            HeightRequest="32"
+                                            IsVisible="{Binding CanRefreshFromDisk}"
+                                            Text="↻"
+                                            TextColor="{Binding HasDiskUpdateAvailable, Converter={StaticResource PillSelectedToFg}}" />
+                                        <Button
+                                            Grid.Column="3"
+                                            Padding="9,4"
                                             BackgroundColor="{StaticResource SurfaceInsetColor}"
                                             BorderColor="{StaticResource BorderSubtleColor}"
                                             BorderWidth="1"
@@ -492,8 +524,8 @@
                                             Text="Update"
                                             TextColor="{StaticResource TextPrimaryColor}" />
                                         <Button
-                                            Grid.Column="3"
-                                            Padding="8,4"
+                                            Grid.Column="4"
+                                            Padding="7,4"
                                             BackgroundColor="Transparent"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.RemoveGameCommand}"
                                             CommandParameter="{Binding .}"

@@ -5,6 +5,7 @@ using Android.OS;
 using Android.Widget;
 using PokeLog.Android.Platforms.Android;
 using PokeLog.Android.Services;
+using PokeLog.ViewModels;
 using AndroidDisplay = Android.Views.Display;
 
 namespace PokeLog.Android;
@@ -26,6 +27,7 @@ public sealed class MainActivity : MauiAppCompatActivity
 {
     internal const int PickSaveRequestCode = 4091;
     private const string MovedToMainExtra = "pokelog.moved-to-main-screen";
+    private bool _hasPaused;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -59,10 +61,16 @@ public sealed class MainActivity : MauiAppCompatActivity
     {
         base.OnResume();
         GetSecondaryHost()?.ResumeAfterActivityPause();
+        if (_hasPaused)
+        {
+            _hasPaused = false;
+            IPlatformApplication.Current?.Services.GetService<MainViewModel>()?.ScanForUpdates(silentIfNone: true);
+        }
     }
 
     protected override void OnPause()
     {
+        _hasPaused = true;
         GetSecondaryHost()?.SuspendForActivityPause();
         base.OnPause();
     }

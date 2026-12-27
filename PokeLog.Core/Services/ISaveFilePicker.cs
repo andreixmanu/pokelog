@@ -19,4 +19,18 @@ public interface ISaveFilePicker
 
     Task<string?> PickBackupRestorePathAsync(string title = "Restore PokéLog Profile Backup") =>
         Task.FromResult<string?>(null);
+
+    bool CanReadSourcePath(string? sourcePath) =>
+        !string.IsNullOrWhiteSpace(sourcePath) && File.Exists(sourcePath);
+
+    PickedSaveFile? TryReadSourcePath(string sourcePath)
+    {
+        if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
+            return null;
+
+        return new PickedSaveFile(
+            Path.GetFileName(sourcePath),
+            PokemonSaveService.ReadAllBytesShared(sourcePath),
+            sourcePath);
+    }
 }
