@@ -19,7 +19,7 @@ public sealed class WpfSaveFilePicker : ISaveFilePicker
             Multiselect = false,
         };
 
-        if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.FileName))
+        if (dialog.ShowDialog(System.Windows.Application.Current?.MainWindow) != true || string.IsNullOrWhiteSpace(dialog.FileName))
             return Task.FromResult<PickedSaveFile?>(null);
 
         return Task.FromResult<PickedSaveFile?>(new PickedSaveFile(
@@ -39,7 +39,7 @@ public sealed class WpfSaveFilePicker : ISaveFilePicker
             FileName = suggestedFileName,
         };
 
-        return Task.FromResult(dialog.ShowDialog() == true ? dialog.FileName : null);
+        return Task.FromResult(dialog.ShowDialog(System.Windows.Application.Current?.MainWindow) == true ? dialog.FileName : null);
     }
 
     public Task<string?> PickBackupRestorePathAsync(string title = "Restore PokéLog Profile Backup")
@@ -52,6 +52,6 @@ public sealed class WpfSaveFilePicker : ISaveFilePicker
             Multiselect = false,
         };
 
-        return Task.FromResult(dialog.ShowDialog() == true ? dialog.FileName : null);
+        return Task.FromResult(dialog.ShowDialog(System.Windows.Application.Current?.MainWindow) == true ? dialog.FileName : null);
     }
 }

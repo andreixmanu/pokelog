@@ -5,20 +5,25 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Background="{StaticResource AppBackgroundBrush}"
     Foreground="{StaticResource TextPrimaryBrush}">
-    <ScrollViewer Padding="12,4,16,20" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <StackPanel Background="Transparent">
-            <Border Margin="0,0,0,12" Padding="12,10" Style="{StaticResource ElevatedCardStyle}">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ComboBox MinWidth="150" Margin="8,0,10,0" ItemsSource="{Binding SaveOptions}" SelectedItem="{Binding SelectedSave, Mode=TwoWay}" ToolTip="Select game save" />
-                        <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource HeartGoldAccentBrush}" Text="{Binding SummaryText}" />
-                    </StackPanel>
-                    <ui:TextBox Icon="{ui:SymbolIcon Search20}" PlaceholderText="Search all saves (species, nickname, item, move, or Pokérus)…" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" />
-                </DockPanel>
-            </Border>
+    <Grid Margin="12,4,16,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-            <!--  PKHeX-Style Per-Game Box Grid  -->
-            <StackPanel Visibility="{Binding IsShowingBox, Converter={StaticResource BoolToVis}}">
+        <Border Grid.Row="0" Margin="0,0,0,12" Padding="12,10" Style="{StaticResource ElevatedCardStyle}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox MinWidth="150" Margin="8,0,10,0" ItemsSource="{Binding SaveOptions}" SelectedItem="{Binding SelectedSave, Mode=TwoWay}" ToolTip="Select game save" />
+                    <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource HeartGoldAccentBrush}" Text="{Binding SummaryText}" />
+                </StackPanel>
+                <ui:TextBox Icon="{ui:SymbolIcon Search20}" PlaceholderText="Search all saves (species, nickname, item, move, or Pokérus)…" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" />
+            </DockPanel>
+        </Border>
+
+        <!--  PKHeX-Style Per-Game Box Grid  -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Visibility="{Binding IsShowingBox, Converter={StaticResource BoolToVis}}">
+            <StackPanel Margin="0,0,0,12">
                 <Border Margin="0,0,0,10" Padding="10,8" Style="{StaticResource ElevatedCardStyle}">
                     <DockPanel HorizontalAlignment="Center">
                         <ui:Button Padding="10,5" Appearance="Secondary" Command="{Binding PrevBoxCommand}" Icon="{ui:SymbolIcon ChevronLeft20}" ToolTip="Previous Box" />
@@ -56,40 +61,65 @@
                     </ItemsControl>
                 </Border>
             </StackPanel>
+        </ScrollViewer>
 
-            <!--  Cross-Save Search Results  -->
-            <ItemsControl ItemsSource="{Binding Results}" Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Width="220" Margin="0,0,8,8" Padding="10,8" Background="{StaticResource SurfaceElevatedBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8">
-                            <StackPanel>
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Margin="0,0,4,0" Padding="4,1" Background="{StaticResource WarningMutedBrush}" CornerRadius="4" Visibility="{Binding HasPokerus, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock FontFamily="{StaticResource MonoFontFamily}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource WarningAccentBrush}" Text="PKRS" />
-                                        </Border>
-                                        <Image Width="13" Height="13" RenderOptions.BitmapScalingMode="NearestNeighbor" Source="pack://application:,,,/Assets/Sprites/icons/shiny-stars.png" Visibility="{Binding IsShiny, Converter={StaticResource BoolToVis}}" />
-                                    </StackPanel>
-                                    <TextBlock FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Text="{Binding DexNumberDisplay}" />
-                                </DockPanel>
-                                <DockPanel Margin="0,2,0,4">
-                                    <Image Width="48" Height="42" Margin="0,0,8,0" DockPanel.Dock="Left" RenderOptions.BitmapScalingMode="NearestNeighbor" Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}" />
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock FontSize="12.5" FontWeight="SemiBold" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" Foreground="{StaticResource HeartGoldAccentBrush}" Text="{Binding LocationSummary}" />
-                                        <TextBlock FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding StoredInDisplay}" TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                </DockPanel>
-                                <TextBlock FontSize="10.5" Foreground="{StaticResource SuccessAccentBrush}" Text="{Binding HeldItem}" TextTrimming="CharacterEllipsis" Visibility="{Binding HasHeldItem, Converter={StaticResource BoolToVis}}" />
-                                <TextBlock Margin="0,2,0,0" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Text="{Binding MovesDisplay}" TextTrimming="CharacterEllipsis" />
+        <!--  Virtualized Cross-Save Search Results  -->
+        <ListBox
+            Grid.Row="1"
+            Padding="0"
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding Results}"
+            ScrollViewer.CanContentScroll="True"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+            VirtualizingStackPanel.IsVirtualizing="True"
+            VirtualizingStackPanel.VirtualizationMode="Recycling"
+            Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0,0,0,8" />
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <ContentPresenter />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Padding="12,9" Background="{StaticResource SurfaceElevatedBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Image Grid.Column="0" Width="48" Height="42" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="NearestNeighbor" Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Text="{Binding DexNumberDisplay}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <Border Margin="6,0,0,0" Padding="4,1" Background="{StaticResource WarningMutedBrush}" CornerRadius="4" Visibility="{Binding HasPokerus, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center">
+                                        <TextBlock FontFamily="{StaticResource MonoFontFamily}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource WarningAccentBrush}" Text="PKRS" />
+                                    </Border>
+                                    <Image Width="13" Height="13" Margin="6,0,0,0" RenderOptions.BitmapScalingMode="NearestNeighbor" Source="pack://application:,,,/Assets/Sprites/icons/shiny-stars.png" Visibility="{Binding IsShiny, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Margin="0,2,0,0" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding MovesDisplay}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </StackPanel>
-    </ScrollViewer>
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource HeartGoldAccentBrush}" Text="{Binding LocationSummary}" />
+                                <TextBlock HorizontalAlignment="Right" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding StoredInDisplay}" />
+                                <TextBlock HorizontalAlignment="Right" FontSize="10.5" Foreground="{StaticResource SuccessAccentBrush}" Text="{Binding HeldItem}" Visibility="{Binding HasHeldItem, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
 </Page>

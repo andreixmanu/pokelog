@@ -19,10 +19,6 @@
     PreviewDragLeave="Window_PreviewDragLeave"
     PreviewDragOver="Window_PreviewDragOver"
     PreviewDrop="Window_PreviewDrop"
-    DragEnter="Window_PreviewDragEnter"
-    DragLeave="Window_PreviewDragLeave"
-    DragOver="Window_PreviewDragOver"
-    Drop="Window_PreviewDrop"
     WindowBackdropType="Mica"
     WindowStartupLocation="CenterScreen">
 
@@ -341,11 +337,13 @@
                         Background="{StaticResource SubtleDividerBrush}" />
 
                     <!--  3. Badge Showcase with Regional Headers  -->
-                    <StackPanel
+                    <Viewbox
                         Grid.Column="4"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        Orientation="Horizontal">
+                        Stretch="Uniform"
+                        StretchDirection="DownOnly">
+                        <StackPanel Orientation="Horizontal">
                         <!--  Primary Region Badges (e.g. Johto 8/8)  -->
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock
@@ -431,7 +429,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
-                    </StackPanel>
+                        </StackPanel>
+                    </Viewbox>
 
                     <!--  4. Right: Tier Toggle + Compact Icon Actions  -->
                     <StackPanel
@@ -615,7 +614,6 @@
                     FontSize="12.5"
                     FontWeight="Medium"
                     Foreground="{StaticResource TextPrimaryBrush}"
-                    Text="{Binding StatusMessage}"
                     TextWrapping="Wrap" />
 
                 <ui:Button
@@ -635,12 +633,8 @@
             Grid.Row="0"
             Grid.RowSpan="4"
             Panel.ZIndex="100"
-            AllowDrop="True"
             Background="#CC0E1116"
-            DragEnter="Window_PreviewDragEnter"
-            DragLeave="Window_PreviewDragLeave"
-            DragOver="Window_PreviewDragOver"
-            Drop="Window_PreviewDrop"
+            IsHitTestVisible="False"
             Visibility="{Binding IsDragOver, Converter={StaticResource BoolToVis}}">
             <Border
                 Margin="14"

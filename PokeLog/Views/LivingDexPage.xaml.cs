@@ -24,6 +24,13 @@ public partial class LivingDexPage : Page
 
         int cols = Math.Max(4, (int)((e.NewSize.Width - 24) / 132));
         ViewModel.SetColumns(cols);
+
+        if (ViewModel.SelectedEntry is { } selected)
+        {
+            var row = ViewModel.Rows.FirstOrDefault(r => r.Items.Any(i => i.Entry.SpeciesId == selected.SpeciesId));
+            if (row is not null)
+                LivingDexGridList.ScrollIntoView(row);
+        }
     }
 
     private void DexTile_Click(object sender, MouseButtonEventArgs e)

@@ -63,20 +63,10 @@ public partial class MainWindow : FluentWindow
             _milestonesPage));
 
         ViewModel.PropertyChanged += ViewModel_PropertyChanged;
-        ViewModel.SaveLoaded += (_, _) => NavigateSafe(typeof(OverviewPage));
-        ViewModel.NavigationRequested += (_, target) => NavigateSafe(target switch
-        {
-            MainNavTarget.Profile => typeof(ProfilePage),
-            MainNavTarget.LivingDex => typeof(LivingDexPage),
-            MainNavTarget.OriginDex => typeof(OriginDexPage),
-            MainNavTarget.ShinyShowcase => typeof(ShinyShowcasePage),
-            MainNavTarget.BoxViewer => typeof(BoxViewerPage),
-            MainNavTarget.Overview => typeof(OverviewPage),
-            MainNavTarget.Pokedex => typeof(PokedexPage),
-            MainNavTarget.Milestones => typeof(MilestonesPage),
-            _ => typeof(ProfilePage),
-        });
+        ViewModel.SaveLoaded += ViewModel_SaveLoaded;
+        ViewModel.NavigationRequested += ViewModel_NavigationRequested;
 
+        Deactivated += (_, _) => ViewModel.IsDragOver = false;
         Loaded += (_, _) =>
         {
             NavigateSafe(ViewModel.HasSave ? typeof(OverviewPage) : typeof(ProfilePage));
@@ -85,18 +75,50 @@ public partial class MainWindow : FluentWindow
         };
     }
 
+    protected override void OnClosed(EventArgs e)
+    {
+        _toastTimer.Stop();
+        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        ViewModel.SaveLoaded -= ViewModel_SaveLoaded;
+        ViewModel.NavigationRequested -= ViewModel_NavigationRequested;
+        ViewModel.Dispose();
+        base.OnClosed(e);
+    }
+
+    private void ViewModel_SaveLoaded(object? sender, EventArgs e) => NavigateSafe(typeof(OverviewPage));
+
+    private void ViewModel_NavigationRequested(object? sender, MainNavTarget target) => NavigateSafe(target switch
+    {
+        MainNavTarget.Profile => typeof(ProfilePage),
+        MainNavTarget.LivingDex => typeof(LivingDexPage),
+        MainNavTarget.OriginDex => typeof(OriginDexPage),
+        MainNavTarget.ShinyShowcase => typeof(ShinyShowcasePage),
+        MainNavTarget.BoxViewer => typeof(BoxViewerPage),
+        MainNavTarget.Overview => typeof(OverviewPage),
+        MainNavTarget.Pokedex => typeof(PokedexPage),
+        MainNavTarget.Milestones => typeof(MilestonesPage),
+        _ => typeof(ProfilePage),
+    });
+
+    private bool _suppressStatusClearedHide;
+
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(MainViewModel.StatusMessage))
             return;
 
-        Dispatcher.BeginInvoke(() =>
-        {
-            if (ViewModel.HasStatusMessage)
-                ShowToast();
-            else if (ToastHost.Visibility == Visibility.Visible)
-                HideToast(clearStatusMessage: false);
-        });
+        if (Dispatcher.CheckAccess())
+            HandleStatusMessageChanged();
+        else
+            Dispatcher.BeginInvoke(HandleStatusMessageChanged);
+    }
+
+    private void HandleStatusMessageChanged()
+    {
+        if (ViewModel.HasStatusMessage)
+            ShowToast();
+        else if (!_suppressStatusClearedHide && ToastHost.Visibility == Visibility.Visible)
+            HideToast(clearStatusMessage: false);
     }
 
     private void ToastDismiss_Click(object sender, RoutedEventArgs e)
@@ -110,6 +132,7 @@ public partial class MainWindow : FluentWindow
         _toastTimer.Stop();
         _toastGeneration++;
 
+        ToastMessageText.Text = ViewModel.StatusMessage ?? string.Empty;
         ToastHost.Visibility = Visibility.Visible;
 
         var fadeIn = new DoubleAnimation
@@ -135,6 +158,13 @@ public partial class MainWindow : FluentWindow
     {
         int generation = ++_toastGeneration;
 
+        if (clearStatusMessage && ViewModel.HasStatusMessage)
+        {
+            _suppressStatusClearedHide = true;
+            try { ViewModel.StatusMessage = null; }
+            finally { _suppressStatusClearedHide = false; }
+        }
+
         var fadeOut = new DoubleAnimation
         {
             To = 0.0,
@@ -154,8 +184,6 @@ public partial class MainWindow : FluentWindow
                 return;
 
             ToastHost.Visibility = Visibility.Collapsed;
-            if (clearStatusMessage && ViewModel.HasStatusMessage)
-                ViewModel.StatusMessage = null;
         };
 
         ToastHost.BeginAnimation(OpacityProperty, fadeOut);
@@ -190,9 +218,7 @@ public partial class MainWindow : FluentWindow
 
     private void Window_PreviewDragLeave(object sender, DragEventArgs e)
     {
-        Point pos = e.GetPosition(this);
-        if (pos.X <= 0 || pos.Y <= 0 || pos.X >= ActualWidth || pos.Y >= ActualHeight)
-            ViewModel.IsDragOver = false;
+        ViewModel.IsDragOver = false;
     }
 
     private void Window_PreviewDrop(object sender, DragEventArgs e)
@@ -222,14 +248,12 @@ public partial class MainWindow : FluentWindow
         {
             e.Effects = DragDropEffects.Copy;
             ViewModel.IsDragOver = true;
+            e.Handled = true;
         }
         else
         {
-            e.Effects = DragDropEffects.None;
             ViewModel.IsDragOver = false;
         }
-
-        e.Handled = true;
     }
 
     private static string? ExtractFirstSupportedSaveFile(IDataObject data)
@@ -242,13 +266,28 @@ public partial class MainWindow : FluentWindow
 
         foreach (string path in files)
         {
+            if (!File.Exists(path))
+                continue;
+
             string ext = Path.GetExtension(path);
             if (ext.Equals(".sav", StringComparison.OrdinalIgnoreCase)
                 || ext.Equals(".dsv", StringComparison.OrdinalIgnoreCase)
-                || Path.GetFileName(path).Equals("main", StringComparison.OrdinalIgnoreCase)
-                || (string.IsNullOrEmpty(ext) && File.Exists(path) && new FileInfo(path).Length is 415_232 or 483_328))
+                || Path.GetFileName(path).Equals("main", StringComparison.OrdinalIgnoreCase))
             {
                 return path;
+            }
+
+            if (string.IsNullOrEmpty(ext))
+            {
+                try
+                {
+                    if (new FileInfo(path).Length is 415_232 or 483_328)
+                        return path;
+                }
+                catch
+                {
+                    // Ignore inaccessible file metadata.
+                }
             }
         }
 
@@ -265,6 +304,9 @@ public partial class MainWindow : FluentWindow
 
         foreach (string path in files)
         {
+            if (!File.Exists(path))
+                continue;
+
             string ext = Path.GetExtension(path);
             foreach (string candidate in extensions)
             {

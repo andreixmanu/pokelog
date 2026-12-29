@@ -365,7 +365,7 @@
                                     <ProgressBar
                                         Margin="0,0,0,8"
                                         Style="{StaticResource GoldProgressBarStyle}"
-                                        Value="{Binding ActivePercent}" />
+                                        Value="{Binding ActivePercent, Mode=OneWay}" />
 
                                     <!--  Compact Stats Row  -->
                                     <DockPanel Margin="0,0,0,10">
