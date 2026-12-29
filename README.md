@@ -38,15 +38,27 @@ Drop any Pokémon Gen I–VI `.sav`, DeSmuME `.dsv`, or decrypted 3DS `main` sav
 
 ## Screenshots
 
+### Windows
+
 <table>
   <tr>
     <td width="50%">
       <img src="docs/screenshots/profile-dashboard.png" alt="Multi-Save Profile Dashboard" width="100%" />
-      <p align="center"><sub><b>Multi-Save Profiles</b> — Global Completion %, Living Dex summary, per-game cards &amp; <code>.pkl</code> Backup/Restore</sub></p>
+      <p align="center"><sub><b>Multi-Save Profiles</b> — Global Completion %, Living Dex summary, Gen I–VI game cards, Save History &amp; <code>.pkl</code> Backup/Restore</sub></p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/living-dex.png" alt="Global Living Dex with Details Drawer" width="100%" />
-      <p align="center"><sub><b>Global Living Dex (#001–#721)</b> — Cross-save tracking with clickable Species Details</sub></p>
+      <p align="center"><sub><b>Global Living Dex (#001–#721)</b> — Cross-save tracking with clickable Species Details &amp; Bulbapedia links</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/box-viewer.png" alt="PC Box Viewer" width="100%" />
+      <p align="center"><sub><b>PC Box Viewer &amp; Cross-Save Search</b> — Browse per-game boxes or search across every save by species, item, move, or Pokérus</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/shiny-showcase.png" alt="Shiny Showcase Trophy Room" width="100%" />
+      <p align="center"><sub><b>Shiny Showcase</b> — Trophy room displaying all Shiny Pokémon across every save in your profile</sub></p>
     </td>
   </tr>
   <tr>
@@ -62,11 +74,44 @@ Drop any Pokémon Gen I–VI `.sav`, DeSmuME `.dsv`, or decrypted 3DS `main` sav
   <tr>
     <td width="50%">
       <img src="docs/screenshots/overview-emerald.png" alt="Pokémon Emerald Overview" width="100%" />
-      <p align="center"><sub><b>Game Overview (Emerald)</b> — Redesigned dashboard with Trainer Card, Badges, Party &amp; Frontier progress</sub></p>
+      <p align="center"><sub><b>Game Overview (Emerald)</b> — Trainer Card, Hoenn Badges, Party &amp; Battle Frontier progress</sub></p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/landing.png" alt="Landing Drop Zone" width="100%" />
-      <p align="center"><sub><b>Empty Profile &amp; Drop Zone</b> — Read-only drag-and-drop for <code>.sav</code>, <code>.dsv</code>, 3DS <code>main</code> &amp; <code>.pkl</code></sub></p>
+      <p align="center"><sub><b>Empty Profile &amp; Drop Zone</b> — Read-only drag-and-drop for all 24 Gen I–VI games (<code>.sav</code>, <code>.dsv</code>, 3DS <code>main</code> &amp; <code>.pkl</code>)</sub></p>
+    </td>
+  </tr>
+</table>
+
+### Android
+
+<table>
+  <tr>
+    <td width="33%">
+      <img src="docs/screenshots/android-overview.png" alt="PokéLog Android — Game Overview" width="100%" />
+      <p align="center"><sub><b>Overview</b> — Trainer Card, Badges, Active Party &amp; Stars</sub></p>
+    </td>
+    <td width="33%">
+      <img src="docs/screenshots/android-detail.png" alt="PokéLog Android — Pokémon Detail Modal" width="100%" />
+      <p align="center"><sub><b>Pokémon Details</b> — Moves, IVs/EVs, Copies &amp; Where to Catch</sub></p>
+    </td>
+    <td width="33%">
+      <img src="docs/screenshots/android-boxes.png" alt="PokéLog Android — PC Boxes" width="100%" />
+      <p align="center"><sub><b>PC Boxes</b> — Per-game box viewer &amp; cross-save search</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%">
+      <img src="docs/screenshots/android-profile.png" alt="PokéLog Android — Multi-Save Profiles & Dual-Screen Mode" width="100%" />
+      <p align="center"><sub><b>Profiles &amp; Display Mode</b> — Multi-save tracking &amp; dual-screen handheld support</sub></p>
+    </td>
+    <td width="33%">
+      <img src="docs/screenshots/android-livingdex.png" alt="PokéLog Android — Global Living Dex" width="100%" />
+      <p align="center"><sub><b>Global Living Dex</b> — All 721 species across your saves</sub></p>
+    </td>
+    <td width="33%">
+      <img src="docs/screenshots/android-milestones.png" alt="PokéLog Android — Milestones" width="100%" />
+      <p align="center"><sub><b>Milestones</b> — Official &amp; Absolute 100% checklists</sub></p>
     </td>
   </tr>
 </table>
