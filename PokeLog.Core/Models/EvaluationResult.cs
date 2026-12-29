@@ -117,8 +117,24 @@ public sealed class TierEvaluation
 
     public int EarnedStarCount => TrainerCardStars.Count(s => s.IsDone);
 
-    public double CompletionPercent =>
-        VerifiedCount == 0 ? 0.0 : (double)CompletedCount / VerifiedCount * 100.0;
+    public double CompletionPercent
+    {
+        get
+        {
+            if (VerifiedCount == 0)
+                return 0.0;
+
+            double progressSum = Categories
+                .SelectMany(c => c.Items)
+                .Where(i => !i.IsUnverified)
+                .Sum(i => i.ProgressFraction);
+
+            if (progressSum <= 0.0 && CompletedCount > 0)
+                progressSum = CompletedCount;
+
+            return Math.Clamp(progressSum / VerifiedCount * 100.0, 0.0, 100.0);
+        }
+    }
 
     public string FormattedPercent => $"{CompletionPercent:F1}%";
 

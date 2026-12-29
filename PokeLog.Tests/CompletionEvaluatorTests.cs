@@ -243,6 +243,36 @@ public sealed class CompletionEvaluatorTests
         Assert.Equal("Missing", report.ResultsById["mewtwo"].DisplayProgress);
     }
 
+    [Fact]
+    public void TierCompletionPercent_ReflectsPartialPokedexProgress_WithoutChangingPokedexCounts()
+    {
+        var manifest = _service.LoadManifest();
+        var mythicals = manifest.MythicalSpeciesIds.ToHashSet();
+
+        SAV4HGSS CreateWithCaught(int caughtTarget)
+        {
+            var sav = new SAV4HGSS { OT = "Ethan", TID16 = 123, Version = GameVersion.HG };
+            sav.Dex.ClearUnownForms();
+            int count = 0;
+            for (ushort sp = 1; sp <= 493 && count < caughtTarget; sp++)
+            {
+                if (mythicals.Contains(sp))
+                    continue;
+                sav.Dex.SetCaught(sp, true);
+                count++;
+            }
+            return sav;
+        }
+
+        var lowResult = _service.AnalyzeSave(CreateWithCaught(20), "low.sav");
+        var highResult = _service.AnalyzeSave(CreateWithCaught(350), "high.sav");
+
+        Assert.Equal(20, lowResult.Snapshot.Pokedex.NationalCaught);
+        Assert.Equal(350, highResult.Snapshot.Pokedex.NationalCaught);
+        Assert.True(highResult.Report.OfficialTier.CompletionPercent > lowResult.Report.OfficialTier.CompletionPercent);
+        Assert.True(highResult.Report.AbsoluteTier.CompletionPercent > lowResult.Report.AbsoluteTier.CompletionPercent);
+    }
+
     private SAV4HGSS BuildOfficial100Save()
     {
         var manifest = _service.LoadManifest();
