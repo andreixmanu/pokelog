@@ -12,8 +12,8 @@
 
     <ApplicationTitle>PokéLog</ApplicationTitle>
     <ApplicationId>com.andreixmanu.pokelog</ApplicationId>
-    <ApplicationDisplayVersion>0.8.2</ApplicationDisplayVersion>
-    <ApplicationVersion>11</ApplicationVersion>
+    <ApplicationDisplayVersion>0.9.0</ApplicationDisplayVersion>
+    <ApplicationVersion>12</ApplicationVersion>
 
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
