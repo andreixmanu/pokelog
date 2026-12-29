@@ -111,7 +111,7 @@ public sealed partial class MilestonesViewModel : ObservableObject
         TotalSummaryText = tier.ProgressSummary;
         HasUnverifiedWarning = tier.UnverifiedCount > 0;
         UnverifiedSummaryText = tier.UnverifiedCount > 0
-            ? $"{tier.UnverifiedCount} checklist entry(s) cannot be verified directly from PKHeX.Core metadata and are marked Unverified."
+            ? $"{tier.UnverifiedCount} checklist entry(s) cannot be verified directly from save-file metadata and are marked Unverified."
             : string.Empty;
 
         RebuildCategories(preserveExpanded: false);
