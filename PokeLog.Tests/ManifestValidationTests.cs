@@ -180,9 +180,31 @@ public sealed class ManifestValidationTests
         Assert.True(stream!.Length > 1000);
     }
 
+    [Fact]
+    public void AllManifests_HaveConsistentOfficialNationalTargets()
+    {
+        var service = new PokemonSaveService();
+        foreach (string gameId in PokemonSaveService.SupportedGameIds)
+        {
+            var manifest = service.LoadManifest(gameId);
+            if (manifest.OfficialNationalTarget > 0)
+            {
+                Assert.Equal(
+                    manifest.MaxSpeciesId - manifest.MythicalSpeciesIds.Count,
+                    manifest.OfficialNationalTarget);
+            }
+        }
+    }
+
     private static void AssertValidRule(PokeLog.Models.CheckRule rule)
     {
         Assert.Contains(rule.Type, SupportedRuleTypes);
+        if (rule.Type == "bag_item" && rule.Target is int target)
+        {
+            int available = rule.ItemIds?.Count
+                ?? (rule.RangeStart is int s && rule.RangeEnd is int e && e >= s ? e - s + 1 : rule.ItemId.HasValue ? 1 : 0);
+            Assert.True(target <= available, $"bag_item target {target} exceeds available item count {available}.");
+        }
         if (rule.Type == "composite")
         {
             Assert.NotNull(rule.Rules);

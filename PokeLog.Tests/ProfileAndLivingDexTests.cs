@@ -770,4 +770,60 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         File.WriteAllBytes(path, sav.Write().ToArray());
         return path;
     }
+
+    [Fact]
+    public void RegressionFixes_Gen3HeldItem_NullInputs_DoubleHash_BoxSelection_AndInvalidPath()
+    {
+        // 1. Gen 3 Leftovers (index 200) must resolve to "Leftovers", not "Chilan Berry".
+        var em = new SAV3E { OT = "Brendan", TID16 = 11111 };
+        em.SetBoxSlotAtIndex(new PK3 { Species = 25, CurrentLevel = 25, HeldItem = 200 }, 0, 0);
+        var emSnap = _saveService.AnalyzeSave(em, "emerald", "em.sav").Snapshot;
+        Assert.Equal("Leftovers", emSnap.OwnedPokemon[0].HeldItem);
+        Assert.Equal(380, emSnap.Pokedex.Entries.Count(e => e.IsRequiredForOfficialNational));
+
+        // 2. MilestonesViewModel null SearchQuery + Clear()
+        var milestones = new MilestonesViewModel();
+        milestones.SearchQuery = null!;
+        Assert.Empty(milestones.Categories);
+        milestones.Clear();
+        Assert.Equal("Official 100%", milestones.ActiveTierName);
+        Assert.Equal("0 / 0 completed", milestones.TotalSummaryText);
+
+        // 3. ProfileViewModel null ProfileNameDraft
+        var profileVm = new ProfileViewModel();
+        profileVm.ProfileNameDraft = null!;
+        profileVm.ConfirmProfileNameCommand.Execute(null);
+
+        // 4. PokedexViewModel "##" must not match every species, and Gen3 official total is 380
+        var dexVm = new PokedexViewModel();
+        dexVm.Load(emSnap.Pokedex);
+        dexVm.SetFilterCommand.Execute("National484");
+        Assert.Equal("380 / 380", dexVm.CounterDisplay);
+        dexVm.SetFilterCommand.Execute("All");
+        dexVm.SearchQuery = "##";
+        Assert.Empty(dexVm.FlatItems);
+
+        // 5. BoxViewer preserves SelectedSave across Load and normalizes PrevBox from -1
+        var hg = CreateHeartGoldSave("Ethan", badges: 0x01, caughtSpecies: [25]);
+        var hgSnap = _saveService.AnalyzeSave(hg, "heartgold", "hg.sav").Snapshot;
+        var boxVm = new BoxViewerViewModel();
+        boxVm.Load([emSnap, hgSnap]);
+        boxVm.SelectedSave = "HeartGold";
+        boxVm.Load([emSnap, hgSnap]);
+        Assert.Equal("HeartGold", boxVm.SelectedSave);
+        boxVm.SelectedBoxIndex = -1;
+        boxVm.PrevBoxCommand.Execute(null);
+        Assert.Equal(boxVm.BoxOptions.Count - 1, boxVm.SelectedBoxIndex);
+
+        // 6. Malformed OriginalFilePath in profile store does not crash MainViewModel startup
+        var storeDir = Path.Combine(_tempRoot, "bad-path-store");
+        var ps = new ProfileService(storeDir);
+        ps.Load();
+        string hgPath = WriteSave("hg_bad_path.sav", hg);
+        var entry = ps.ImportSave(ps.ActiveProfile.Id, hgPath, _saveService.AnalyzeSave(hg, "heartgold", hgPath));
+        entry.OriginalFilePath = "bad\0path.sav";
+        ps.Persist();
+        using var vm = new MainViewModel(_saveService, new ProfileService(storeDir), _livingDexService);
+        Assert.Single(vm.Profile.GameCards);
+    }
 }

@@ -30,8 +30,10 @@ jobs:
 
       - name: Publish single-file standalone PokeLog.exe and archive
         shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:TAG
           New-Item -ItemType Directory -Force -Path "release" | Out-Null
 
           # Direct standalone single-file executable (double-click, no .NET install or unzipping needed)
@@ -89,25 +91,40 @@ jobs:
         run: dotnet workload install maui-android
 
       - name: Build Android APK (Release)
-        run: >
-          dotnet build PokeLog.Android/PokeLog.Android.csproj
-          --configuration Release
-          -f net10.0-android
-          -p:AndroidSdkDirectory="$ANDROID_HOME"
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          signing_args=()
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/release.keystore"
+            signing_args+=(
+              "-p:AndroidKeyStore=true"
+              "-p:AndroidSigningKeyStore=${{ runner.temp }}/release.keystore"
+              "-p:AndroidSigningStorePass=$ANDROID_KEYSTORE_PASSWORD"
+              "-p:AndroidSigningKeyAlias=$ANDROID_KEY_ALIAS"
+              "-p:AndroidSigningKeyPass=$ANDROID_KEY_PASSWORD"
+            )
+          fi
+          dotnet publish PokeLog.Android/PokeLog.Android.csproj \
+            --configuration Release \
+            -f net10.0-android \
+            --warnaserror \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            "${signing_args[@]}"
 
       - name: Stage release APK
         env:
           TAG: ${{ github.ref_name }}
         run: |
           shopt -s nullglob
-          signed=(PokeLog.Android/bin/Release/net10.0-android/*-Signed.apk)
-          all=(PokeLog.Android/bin/Release/net10.0-android/*.apk)
+          signed=(PokeLog.Android/bin/Release/net10.0-android/*-Signed.apk PokeLog.Android/bin/Release/net10.0-android/publish/*-Signed.apk)
           if [ ${#signed[@]} -gt 0 ]; then
             apk="${signed[0]}"
-          elif [ ${#all[@]} -gt 0 ]; then
-            apk="${all[0]}"
           else
-            echo "No APK found in PokeLog.Android/bin/Release/net10.0-android/" >&2
+            echo "No signed APK found in PokeLog.Android/bin/Release/net10.0-android/" >&2
             ls -la PokeLog.Android/bin/Release/net10.0-android/ >&2
             exit 1
           fi

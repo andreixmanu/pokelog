@@ -176,9 +176,16 @@ public sealed class MultiGameEvaluatorTests
     [Fact]
     public void SoulSilver_DetectsVersion_AndGroudonLatios()
     {
+        var hgOnly = new SAV4HGSS { OT = "Lyra", Version = GameVersion.SS };
+        hgOnly.SetEventFlag(378, true); // HG Kyogre flag must not complete SS Groudon
+        hgOnly.SetWork(71, 1);          // HG Latias work must not complete SS Latios
+        var hgCheck = _service.AnalyzeSave(hgOnly, "soulsilver.sav");
+        Assert.False(hgCheck.Report.ResultsById["legend_groudon"].IsDone);
+        Assert.False(hgCheck.Report.ResultsById["legend_latios"].IsDone);
+
         var ss = new SAV4HGSS { OT = "Lyra", Version = GameVersion.SS };
-        ss.SetEventFlag(378, true); // Groudon (Embedded Tower)
-        ss.SetWork(71, 1);          // Latios (Roaming Kanto)
+        ss.SetEventFlag(377, true); // Groudon (Embedded Tower, SS)
+        ss.SetWork(72, 1);          // Latios (Roaming Kanto, SS)
 
         var res = _service.AnalyzeSave(ss, "soulsilver.sav");
 

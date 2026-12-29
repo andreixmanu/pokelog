@@ -31,22 +31,20 @@ jobs:
       - name: Verify PKHeX.Core isolation boundary
         shell: pwsh
         run: |
-          $restrictedDirs = @(
-            "PokeLog.Core/Models",
-            "PokeLog.Core/ViewModels",
-            "PokeLog/Views",
-            "PokeLog/Converters",
-            "PokeLog.Android/Views",
-            "PokeLog.Android/Converters",
-            "PokeLog.Android/Controls"
-          )
+          $scanRoots = @("PokeLog.Core", "PokeLog", "PokeLog.Android")
           $violations = @()
-          foreach ($dir in $restrictedDirs) {
-            if (Test-Path $dir) {
-              $matches = Select-String -Path "$dir\*.cs" -Pattern "using\s+PKHeX\.Core" -ErrorAction SilentlyContinue
-              if ($matches) {
-                $violations += $matches
+          foreach ($root in $scanRoots) {
+            if (-not (Test-Path $root)) { continue }
+            $files = Get-ChildItem -Path $root -Recurse -Filter "*.cs" | Where-Object {
+              $rel = $_.FullName.Replace('\', '/')
+              $rel -notmatch '/(obj|bin)/' -and
+              $rel -notmatch '/PokeLog\.Core/(Engine|Services)/'
+            }
+            foreach ($file in $files) {
+              $hits = Select-String -Path $file.FullName -Pattern "\bPKHeX\.Core\b" -ErrorAction SilentlyContinue | Where-Object {
+                $_.Line.TrimStart() -notmatch '^//'
               }
+              if ($hits) { $violations += $hits }
             }
           }
           if ($violations.Count -gt 0) {
@@ -134,12 +132,13 @@ jobs:
           dotnet build PokeLog.Android/PokeLog.Android.csproj
           --configuration Release
           -f net10.0-android
+          --warnaserror
           -p:AndroidSdkDirectory="$ANDROID_HOME"
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v7
         with:
           name: PokeLog-android-apk
-          path: PokeLog.Android/bin/Release/net10.0-android/*.apk
+          path: PokeLog.Android/bin/Release/net10.0-android/*-Signed.apk
           if-no-files-found: error
           retention-days: 14
