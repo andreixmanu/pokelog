@@ -104,7 +104,7 @@ public partial class PokemonDetailModalPage : ContentPage
     {
         SpeciesId = speciesId;
         var entry = main.LivingDex.FindEntry(speciesId);
-        var activeDex = main.HasSave ? main._currentAnalysis?.Snapshot.Pokedex.Entries.FirstOrDefault(e => e.SpeciesId == speciesId) : null;
+        var activeDex = main.HasSave ? main.CurrentSnapshot?.Pokedex.Entries.FirstOrDefault(e => e.SpeciesId == speciesId) : null;
         _hasKnownEntry = entry is not null || activeDex is not null;
 
         SpeciesName = entry?.Name ?? activeDex?.Name ?? $"#{speciesId:D3}";
@@ -130,7 +130,7 @@ public partial class PokemonDetailModalPage : ContentPage
         }
 
         // Include active save's stored copies if it's a pending-overwrite save not yet in LivingDex.
-        if (main.HasSave && main._currentAnalysis?.Snapshot is { } activeSnap)
+        if (main.HasSave && main.CurrentSnapshot is { } activeSnap)
         {
             string activeGameName = activeSnap.Trainer.GameVersionName;
             string activeTrainerName = activeSnap.Trainer.Name;

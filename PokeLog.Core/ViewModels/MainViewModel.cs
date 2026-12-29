@@ -70,6 +70,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool _hasSave;
 
     public bool ShowLandingState => !HasSave;
+    public SaveSnapshot? CurrentSnapshot => _currentAnalysis?.Snapshot;
 
     [ObservableProperty]
     private bool _isDragOver;
