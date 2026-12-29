@@ -319,7 +319,7 @@
                                                         BackgroundColor="{StaticResource SurfaceElevatedColor}"
                                                         BorderColor="{StaticResource BorderSubtleColor}"
                                                         BorderWidth="1"
-                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type views:SecondScreenContext}}, Path=Main.LivingDex.OpenSourceGameCommand}"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type views:SecondScreenContext}}, x:DataType=views:SecondScreenContext, Path=Main.LivingDex.OpenSourceGameCommand}"
                                                         CommandParameter="{Binding .}"
                                                         CornerRadius="7"
                                                         FontSize="11"
