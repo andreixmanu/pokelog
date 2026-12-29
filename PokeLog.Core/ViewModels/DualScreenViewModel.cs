@@ -27,6 +27,7 @@ public sealed partial class DualScreenViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowInlineCompanionSections))]
+    [NotifyPropertyChangedFor(nameof(ModeShortLabel))]
     [NotifyPropertyChangedFor(nameof(ModeStatusText))]
     private bool _isDualScreenActive;
 
@@ -128,7 +129,7 @@ public sealed partial class DualScreenViewModel : ObservableObject
         _savePreference = savePreference;
         _preference = initialPreference;
 
-        Routes.CurrentChanged += (_, owner) => CurrentOwner = owner;
+        Routes.CurrentChanged += (_, _) => CurrentOwner = Routes.Current;
         CurrentOwner = Routes.Current;
 
         if (_secondaryDisplay is not null)
@@ -141,7 +142,7 @@ public sealed partial class DualScreenViewModel : ObservableObject
     [RelayCommand]
     public async Task SetModeAsync(string? modeName)
     {
-        if (!Enum.TryParse<DisplayModePreference>(modeName, ignoreCase: true, out var pref))
+        if (!Enum.TryParse<DisplayModePreference>(modeName, ignoreCase: true, out var pref) || !Enum.IsDefined(pref))
             return;
 
         await SetPreferenceAsync(pref);

@@ -530,6 +530,20 @@ public sealed class ProfileService
                     Directory.CreateDirectory(newDir);
                     WriteAtomically(targetPath, bytes);
 
+                    string? sanitizedOriginalPath = null;
+                    if (!string.IsNullOrWhiteSpace(save.OriginalFilePath))
+                    {
+                        if (save.OriginalFilePath.StartsWith("content://", StringComparison.OrdinalIgnoreCase))
+                        {
+                            sanitizedOriginalPath = save.OriginalFilePath;
+                        }
+                        else
+                        {
+                            try { sanitizedOriginalPath = Path.GetFullPath(save.OriginalFilePath); }
+                            catch { /* Drop malformed source path from untrusted backup manifest. */ }
+                        }
+                    }
+
                     imported.Saves.Add(new ProfileSaveEntry
                     {
                         GameId = normalizedGameId,
@@ -539,7 +553,7 @@ public sealed class ProfileService
                         TrainerId = save.TrainerId,
                         PlaytimeDisplay = save.PlaytimeDisplay,
                         StoredFileName = safeFileName,
-                        OriginalFilePath = save.OriginalFilePath,
+                        OriginalFilePath = sanitizedOriginalPath,
                         Sha256 = ComputeHash(bytes),
                         ImportedAt = save.ImportedAt == default ? DateTimeOffset.Now : save.ImportedAt,
                         UpdatedAt = save.UpdatedAt == default ? DateTimeOffset.Now : save.UpdatedAt,

@@ -536,7 +536,7 @@
           "group": "Legendaries & Roamers",
           "rule": {
             "type": "event_work",
-            "workId": 71,
+            "workId": 72,
             "op": "eq",
             "value": 1
           },
@@ -550,7 +550,7 @@
           "group": "Legendaries & Roamers",
           "rule": {
             "type": "event_flag",
-            "flagId": 378,
+            "flagId": 377,
             "expected": true
           },
           "spriteSpeciesId": 383
@@ -1250,7 +1250,7 @@
         },
         {
           "id": "collect_key_items",
-          "title": "Permanent HeartGold Key Items",
+          "title": "Permanent SoulSilver Key Items",
           "description": "Collect the 24 permanent SoulSilver Key Items (Rods, Bike, Coin Case, Dowsing Machine, GB Sounds, Photo Album, Bells, Wings, Orbs, etc.).",
           "tier": "absolute_100",
           "group": "Machines & Bag",
@@ -1274,7 +1274,7 @@
               470,
               471,
               472,
-              474,
+              476,
               477,
               480,
               482,
@@ -1282,7 +1282,7 @@
               501,
               502,
               532,
-              535
+              534
             ],
             "target": 24,
             "unit": "key items"

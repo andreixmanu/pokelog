@@ -109,7 +109,8 @@ public sealed partial class PokedexViewModel : ObservableObject
         _allEntries.Clear();
         _allEntries.AddRange(progress.Entries);
         _maxSpeciesId = progress.MaxSpeciesId > 0 ? progress.MaxSpeciesId : progress.Entries.Count;
-        _officialNationalTotal = progress.Official484Total > 0 ? progress.Official484Total : _maxSpeciesId;
+        int nonMythicalCount = progress.Entries.Count(e => e.IsRequiredForOfficialNational);
+        _officialNationalTotal = nonMythicalCount > 0 ? nonMythicalCount : (progress.Official484Total > 0 ? progress.Official484Total : _maxSpeciesId);
         _regionalTotal = progress.Entries.Count(e => e.IsRegional || e.IsJohto);
 
         RegionalFilterLabel = string.IsNullOrWhiteSpace(progress.RegionalDexName) ? "Regional" : progress.RegionalDexName;
@@ -189,11 +190,13 @@ public sealed partial class PokedexViewModel : ObservableObject
     {
         double spriteWidth = UseBattleSprites ? 80.0 : 68.0;
         double spriteHeight = UseBattleSprites ? 80.0 : 56.0;
+        string q = (SearchQuery ?? string.Empty).Trim();
+        string qNoHash = q.TrimStart('#');
 
         var filtered = new List<DexTileItem>(_allEntries.Count);
         foreach (var entry in _allEntries)
         {
-            if (MatchesFilter(entry))
+            if (MatchesFilter(entry, q, qNoHash))
             {
                 string uri = (UseBattleSprites, ShowShinySprites) switch
                 {
@@ -226,7 +229,7 @@ public sealed partial class PokedexViewModel : ObservableObject
         Rows = rows;
     }
 
-    private bool MatchesFilter(DexEntry entry)
+    private bool MatchesFilter(DexEntry entry, string q, string qNoHash)
     {
         bool passesPill = ActiveFilter switch
         {
@@ -242,15 +245,13 @@ public sealed partial class PokedexViewModel : ObservableObject
         if (!passesPill)
             return false;
 
-        if (string.IsNullOrWhiteSpace(SearchQuery))
+        if (q.Length == 0)
             return true;
-
-        string q = SearchQuery.Trim();
-        string qNoHash = q.TrimStart('#');
 
         return entry.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
             || entry.DexNumberDisplay.Contains(q, StringComparison.OrdinalIgnoreCase)
-            || entry.SpeciesId.ToString().Contains(qNoHash, StringComparison.OrdinalIgnoreCase)
-            || entry.TypeDisplay.Contains(q, StringComparison.OrdinalIgnoreCase);
+            || (qNoHash.Length > 0 && entry.SpeciesId.ToString().Contains(qNoHash, StringComparison.OrdinalIgnoreCase))
+            || entry.Type1.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || (!string.IsNullOrEmpty(entry.Type2) && entry.Type2.Contains(q, StringComparison.OrdinalIgnoreCase));
     }
 }

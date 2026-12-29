@@ -215,6 +215,8 @@
   ],
   "mythicalSpeciesIds": [
     151,
+    249,
+    250,
     251,
     385,
     386
@@ -1160,8 +1162,8 @@
         },
         {
           "id": "bag_berries_43",
-          "title": "Berry Collection (43 Berries)",
-          "description": "Hold all 43 Gen III Berries including Scott's Lansat and Starf Berries.",
+          "title": "Berry Collection (42 Berries)",
+          "description": "Hold all 42 obtainable Gen III Berries (Cheri #01 through Starf #42) including Scott's Lansat and Starf Berries.",
           "tier": "absolute_100",
           "group": "Collectibles",
           "itemSprite": "oran-berry",
@@ -1170,7 +1172,7 @@
             "pouch": "berries",
             "rangeStart": 133,
             "rangeEnd": 174,
-            "target": 43,
+            "target": 42,
             "unit": "berries"
           }
         }

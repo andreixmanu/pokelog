@@ -792,6 +792,7 @@ public sealed class PokemonSaveService
         int nationalSeen = 0;
         int officialNationalCaught = 0;
         int regionalCaught = 0;
+        int regionalAllCaught = 0;
         int regionalSeen = 0;
         int johto256Caught = 0;
         int hoenn210Caught = 0;
@@ -808,7 +809,11 @@ public sealed class PokemonSaveService
             {
                 nationalCaught++;
                 if (!isMythical) officialNationalCaught++;
-                if (isRegional && !isMythical) regionalCaught++;
+                if (isRegional)
+                {
+                    regionalAllCaught++;
+                    if (!isMythical) regionalCaught++;
+                }
                 if (isJohto) johto256Caught++;
                 if (isRegional && species != 385) hoenn210Caught++;
             }
@@ -839,12 +844,14 @@ public sealed class PokemonSaveService
             });
         }
 
-        // For HG/SS Johto (256), include Mew/Celebi; for ORAS Hoenn (210), include Deoxys (#386) and exclude only Jirachi (#385).
+        // For HG/SS Johto (256) and Platinum Sinnoh (210), include regional Mythicals; for ORAS Hoenn (210), include Deoxys (#386) and exclude only Jirachi (#385).
         int regionalCaughtDisplay = manifest.RegionalDexName == "Johto" && manifest.RegionalDexTarget == 256
             ? johto256Caught
             : manifest.RegionalDexName == "Hoenn" && manifest.RegionalDexTarget == 210
                 ? hoenn210Caught
-                : regionalCaught;
+                : manifest.RegionalDexTarget == regionalSet.Count
+                    ? regionalAllCaught
+                    : regionalCaught;
 
         return new PokedexProgress
         {
@@ -958,28 +965,29 @@ public sealed class PokemonSaveService
 
     private static List<OwnedPokemon> BuildOwnedPokemon(SaveFile sav)
     {
+        var strings = GameInfo.GetStrings("en");
+        var itemNames = strings.GetItemStrings(sav.Context, sav.Version);
         var owned = new List<OwnedPokemon>();
         var party = sav.PartyData;
         for (int i = 0; i < party.Count; i++)
-            AddOwned(owned, party[i], box: 0, slot: i, sav);
+            AddOwned(owned, party[i], box: 0, slot: i, sav, strings, itemNames);
 
         int slotsPerBox = Math.Max(1, sav.BoxSlotCount);
         var boxData = sav.BoxData;
         for (int i = 0; i < boxData.Count; i++)
-            AddOwned(owned, boxData[i], box: (i / slotsPerBox) + 1, slot: i % slotsPerBox, sav);
+            AddOwned(owned, boxData[i], box: (i / slotsPerBox) + 1, slot: i % slotsPerBox, sav, strings, itemNames);
 
         return owned;
     }
 
-    private static void AddOwned(List<OwnedPokemon> owned, PKM pk, int box, int slot, SaveFile sav)
+    private static void AddOwned(List<OwnedPokemon> owned, PKM pk, int box, int slot, SaveFile sav, GameStrings s, string[] itemNames)
     {
         if (pk.Species == 0 || pk.Species > sav.MaxSpeciesID || pk.IsEgg)
             return;
 
         // Gen I/II PKMs don't store met Version, so fall back to the save's own version.
         var origin = pk.Version != GameVersion.Invalid ? pk.Version : sav.Version;
-        var s = GameInfo.GetStrings("en");
-        string heldItem = pk.HeldItem > 0 && pk.HeldItem < s.itemlist.Length ? s.itemlist[pk.HeldItem] : string.Empty;
+        string heldItem = pk.HeldItem > 0 && pk.HeldItem < itemNames.Length ? itemNames[pk.HeldItem] : string.Empty;
         var moves = pk.Moves.Where(m => m > 0 && m < s.movelist.Length).Select(m => s.movelist[m]).Where(m => !string.IsNullOrWhiteSpace(m)).ToList();
 
         int n = (int)pk.Nature;
@@ -1047,20 +1055,10 @@ public sealed class PokemonSaveService
     private static string ReadManifestJson(string gameId)
     {
         string fileName = $"{gameId}.json";
-        string[] candidates =
-        [
-            Path.Combine(AppContext.BaseDirectory, "Data", fileName),
-            Path.Combine(Directory.GetCurrentDirectory(), "Data", fileName),
-        ];
-
-        string? onDisk = candidates.FirstOrDefault(File.Exists);
-        if (onDisk is not null)
-            return File.ReadAllText(onDisk);
-
         string resourceName = $"PokeLog.Data.{fileName}";
         using Stream? stream = typeof(PokemonSaveService).Assembly.GetManifestResourceStream(resourceName);
         if (stream is null)
-            throw new FileNotFoundException($"Could not locate Data/{fileName} manifest on disk or in embedded resources.");
+            throw new FileNotFoundException($"Could not locate Data/{fileName} manifest in embedded resources.");
 
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();

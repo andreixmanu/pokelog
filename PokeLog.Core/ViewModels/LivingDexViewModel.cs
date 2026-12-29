@@ -85,6 +85,7 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
     private bool _useBattleSprites;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedSpriteUri))]
     private bool _showShinySprites;
 
     [ObservableProperty]
@@ -247,9 +248,12 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
             return;
         }
 
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            return;
+
         try
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            using var _ = Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
         }
         catch
         {
@@ -274,11 +278,13 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
     {
         double spriteWidth = UseBattleSprites ? 80.0 : 68.0;
         double spriteHeight = UseBattleSprites ? 80.0 : 56.0;
+        string q = (SearchQuery ?? string.Empty).Trim();
+        string qNoHash = q.TrimStart('#');
 
         var filtered = new List<LivingDexTileItem>(_allEntries.Count);
         foreach (var entry in _allEntries)
         {
-            if (!MatchesFilter(entry))
+            if (!MatchesFilter(entry, q, qNoHash))
                 continue;
 
             string uri = (UseBattleSprites, ShowShinySprites) switch
@@ -316,7 +322,7 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
         Rows = rows;
     }
 
-    private bool MatchesFilter(LivingDexEntry entry)
+    private bool MatchesFilter(LivingDexEntry entry, string q, string qNoHash)
     {
         bool passesPill = ActiveFilter switch
         {
@@ -338,15 +344,13 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
         if (!passesPill)
             return false;
 
-        if (string.IsNullOrWhiteSpace(SearchQuery))
+        if (q.Length == 0)
             return true;
-
-        string q = SearchQuery.Trim();
-        string qNoHash = q.TrimStart('#');
 
         return entry.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
             || entry.DexNumberDisplay.Contains(q, StringComparison.OrdinalIgnoreCase)
-            || entry.SpeciesId.ToString().Contains(qNoHash, StringComparison.OrdinalIgnoreCase)
-            || entry.TypeDisplay.Contains(q, StringComparison.OrdinalIgnoreCase);
+            || (qNoHash.Length > 0 && entry.SpeciesId.ToString().Contains(qNoHash, StringComparison.OrdinalIgnoreCase))
+            || entry.Type1.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || (!string.IsNullOrEmpty(entry.Type2) && entry.Type2.Contains(q, StringComparison.OrdinalIgnoreCase));
     }
 }

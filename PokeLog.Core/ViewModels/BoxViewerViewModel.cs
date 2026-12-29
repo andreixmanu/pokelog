@@ -39,6 +39,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         _isLoading = true;
         try
         {
+            string previousSave = SelectedSave;
             _all.Clear();
             _boxesBySave.Clear();
             SaveOptions.Clear();
@@ -63,8 +64,8 @@ public sealed partial class BoxViewerViewModel : ObservableObject
             }
 
             HasSaves = SaveOptions.Count > 0;
-            if (string.IsNullOrEmpty(SelectedSave) || !SaveOptions.Contains(SelectedSave))
-                SelectedSave = SaveOptions.FirstOrDefault() ?? string.Empty;
+            string? matchedSave = SaveOptions.FirstOrDefault(s => string.Equals(s, previousSave, StringComparison.OrdinalIgnoreCase));
+            SelectedSave = matchedSave ?? SaveOptions.FirstOrDefault() ?? string.Empty;
             RebuildBoxOptions();
         }
         finally
@@ -79,18 +80,31 @@ public sealed partial class BoxViewerViewModel : ObservableObject
     private void PrevBox()
     {
         if (BoxOptions.Count > 0)
-            SelectedBoxIndex = (SelectedBoxIndex - 1 + BoxOptions.Count) % BoxOptions.Count;
+        {
+            int cur = SelectedBoxIndex < 0 ? 0 : SelectedBoxIndex % BoxOptions.Count;
+            SelectedBoxIndex = (cur - 1 + BoxOptions.Count) % BoxOptions.Count;
+        }
     }
 
     [RelayCommand]
     private void NextBox()
     {
         if (BoxOptions.Count > 0)
-            SelectedBoxIndex = (SelectedBoxIndex + 1) % BoxOptions.Count;
+        {
+            int cur = SelectedBoxIndex < 0 ? -1 : SelectedBoxIndex % BoxOptions.Count;
+            SelectedBoxIndex = (cur + 1) % BoxOptions.Count;
+        }
     }
 
     partial void OnSearchQueryChanged(string value) { if (!_isLoading) UpdateView(); }
-    partial void OnSelectedSaveChanged(string value) { if (_isLoading) return; RebuildBoxOptions(); UpdateView(); }
+    partial void OnSelectedSaveChanged(string value)
+    {
+        if (_isLoading) return;
+        _isLoading = true;
+        try { RebuildBoxOptions(); }
+        finally { _isLoading = false; }
+        UpdateView();
+    }
     partial void OnSelectedBoxIndexChanged(int value) { if (!_isLoading) UpdateView(); }
 
     private void RebuildBoxOptions()
@@ -111,6 +125,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
 
         if (IsSearching)
         {
+            BoxSlots = [];
             bool matchPokerus = q.Equals("pokerus", StringComparison.OrdinalIgnoreCase)
                 || q.Equals("pokérus", StringComparison.OrdinalIgnoreCase)
                 || q.Equals("pkrs", StringComparison.OrdinalIgnoreCase);
@@ -132,6 +147,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
             return;
         }
 
+        Results = [];
         if (string.IsNullOrEmpty(SelectedSave) || !_boxesBySave.TryGetValue(SelectedSave, out var boxes) || boxes.Count == 0)
         {
             BoxSlots = [];
@@ -145,7 +161,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         BoxBackgroundHex = WallpaperHex[(uint)box.WallpaperId % (uint)WallpaperHex.Length];
 
         var bySlot = _all
-            .Where(p => p.SaveGameName == SelectedSave && p.Box == box.Index)
+            .Where(p => string.Equals(p.SaveGameName, SelectedSave, StringComparison.OrdinalIgnoreCase) && p.Box == box.Index)
             .GroupBy(p => p.Slot)
             .ToDictionary(g => g.Key, g => g.First());
 

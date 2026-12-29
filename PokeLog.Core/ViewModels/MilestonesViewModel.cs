@@ -48,10 +48,10 @@ public sealed partial class MilestoneCategoryGroupViewModel : ObservableObject
         ApplyFilter(query, incompleteOnly);
     }
 
-    public void ApplyFilter(string query, bool incompleteOnly)
+    public void ApplyFilter(string? query, bool incompleteOnly)
     {
         Items.Clear();
-        string q = query.Trim();
+        string q = (query ?? string.Empty).Trim();
 
         foreach (var item in _allItems)
         {
@@ -102,6 +102,8 @@ public sealed partial class MilestonesViewModel : ObservableObject
 
     public ObservableCollection<MilestoneCategoryGroupViewModel> Categories { get; } = [];
 
+    public event EventHandler? CategoriesRebuilt;
+
     public void Update(TierEvaluation tier)
     {
         _currentTier = tier;
@@ -118,6 +120,8 @@ public sealed partial class MilestonesViewModel : ObservableObject
     public void Clear()
     {
         _currentTier = null;
+        ActiveTierName = "Official 100%";
+        TotalSummaryText = "0 / 0 completed";
         SearchQuery = string.Empty;
         ShowIncompleteOnly = false;
         HasUnverifiedWarning = false;
@@ -154,6 +158,7 @@ public sealed partial class MilestonesViewModel : ObservableObject
         if (_currentTier is null)
         {
             Categories.Clear();
+            CategoriesRebuilt?.Invoke(this, EventArgs.Empty);
             return;
         }
 
@@ -171,5 +176,7 @@ public sealed partial class MilestonesViewModel : ObservableObject
             if (groupVm.VisibleItemCount > 0)
                 Categories.Add(groupVm);
         }
+
+        CategoriesRebuilt?.Invoke(this, EventArgs.Empty);
     }
 }

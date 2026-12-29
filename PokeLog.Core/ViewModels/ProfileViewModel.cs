@@ -41,9 +41,16 @@ public sealed class ProfileGameCardItem
     public string PokedexDisplay { get; init; } = string.Empty;
 
     public DateTimeOffset UpdatedAt { get; init; }
-    public string UpdatedAtDisplay => UpdatedAt.Date == DateTimeOffset.Now.Date
-        ? $"Updated today {UpdatedAt:HH:mm}"
-        : $"Updated {UpdatedAt:MMM d, HH:mm}";
+    public string UpdatedAtDisplay
+    {
+        get
+        {
+            var local = UpdatedAt.ToLocalTime();
+            return local.Date == DateTimeOffset.Now.Date
+                ? $"Updated today {local:HH:mm}"
+                : $"Updated {local:MMM d, HH:mm}";
+        }
+    }
 
     public string? OriginalFilePath { get; init; }
     public bool CanRefreshFromDisk { get; init; }
@@ -60,9 +67,16 @@ public sealed record ProfileSaveHistoryItem(
     DateTimeOffset UploadedAt,
     IReadOnlyList<string> Changes)
 {
-    public string UploadedAtDisplay => UploadedAt.Date == DateTimeOffset.Now.Date
-        ? $"Today, {UploadedAt:HH:mm}"
-        : $"{UploadedAt:MMM d, yyyy · HH:mm}";
+    public string UploadedAtDisplay
+    {
+        get
+        {
+            var local = UploadedAt.ToLocalTime();
+            return local.Date == DateTimeOffset.Now.Date
+                ? $"Today, {local:HH:mm}"
+                : $"{local:MMM d, yyyy · HH:mm}";
+        }
+    }
 }
 
 /// <summary>
@@ -233,7 +247,7 @@ public sealed partial class ProfileViewModel : ObservableObject
     [RelayCommand]
     private void ConfirmProfileName()
     {
-        string name = ProfileNameDraft.Trim();
+        string name = (ProfileNameDraft ?? string.Empty).Trim();
         IsEditingProfileName = false;
         if (string.IsNullOrWhiteSpace(name))
             return;

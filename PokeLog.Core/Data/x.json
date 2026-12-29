@@ -1465,7 +1465,7 @@
         {
           "id": "collect_key_items_core",
           "title": "Core Kalos Key Items",
-          "description": "Collect Town Map, all 3 Rods, Vs. Recorder, Dowsing Machine, Roller Skates, Poké Flute, Sprinklotad, Mega Ring, Honor of Kalos, Lens Case, and Looker Ticket.",
+          "description": "Collect Town Map, all 3 Rods, Vs. Recorder, Dowsing Machine, Roller Skates, Sprinklotad, Mega Ring, Honor of Kalos, Lens Case, and Looker Ticket.",
           "tier": "absolute_100",
           "itemSprite": "explorer-kit",
           "rule": {
@@ -1479,14 +1479,13 @@
               465,
               471,
               643,
-              651,
               689,
               696,
               702,
               705,
               712
             ],
-            "target": 13,
+            "target": 12,
             "unit": "items"
           }
         },

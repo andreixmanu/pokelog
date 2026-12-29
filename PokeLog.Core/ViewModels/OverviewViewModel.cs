@@ -221,6 +221,7 @@ public sealed partial class OverviewViewModel : ObservableObject
     public void Clear()
     {
         GameId = "heartgold";
+        TierName = string.Empty;
         CompletionPercent = 0;
         FormattedPercent = "0.0%";
         CompletedRatioDisplay = "0 / 0";

@@ -17,10 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Data\*.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-    </Content>
     <EmbeddedResource Include="Data\*.json" LogicalName="PokeLog.Data.%(Filename)%(Extension)" />
   </ItemGroup>
 
