@@ -17,7 +17,6 @@
 
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <NoWarn>$(NoWarn);XC0022</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

@@ -3,6 +3,8 @@
     x:Class="PokeLog.Android.Views.ProfilePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:PokeLog.ViewModels;assembly=PokeLog.Core"
+    x:DataType="vm:MainViewModel"
     Title="Profile">
 
     <ScrollView>
@@ -211,9 +213,9 @@
                 <VerticalStackLayout Spacing="10">
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
                         <Picker
+                            x:Name="ProfilePicker"
                             Title="Active Profile"
                             BackgroundColor="{StaticResource SurfaceInsetColor}"
-                            ItemDisplayBinding="{Binding Name}"
                             ItemsSource="{Binding Profile.Profiles}"
                             SelectedItem="{Binding Profile.SelectedProfile, Mode=TwoWay}"
                             TextColor="{StaticResource TextPrimaryColor}"
@@ -416,7 +418,7 @@
 
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Profile.GameCards}" Spacing="10">
                     <BindableLayout.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="vm:ProfileGameCardItem">
                             <Border Style="{StaticResource ElevatedCardStyle}">
                                 <VerticalStackLayout Spacing="8">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
@@ -487,7 +489,7 @@
                                             Grid.Column="1"
                                             Padding="10,4"
                                             BackgroundColor="{StaticResource HeartGoldAccentColor}"
-                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.OpenGameCommand}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=Profile.OpenGameCommand}"
                                             CommandParameter="{Binding .}"
                                             CornerRadius="8"
                                             FontAttributes="Bold"
@@ -501,7 +503,7 @@
                                             BackgroundColor="{Binding HasDiskUpdateAvailable, Converter={StaticResource PillSelectedToBg}}"
                                             BorderColor="{Binding HasDiskUpdateAvailable, Converter={StaticResource PillSelectedToBorder}}"
                                             BorderWidth="1"
-                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.RefreshGameFromDiskCommand}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=Profile.RefreshGameFromDiskCommand}"
                                             CommandParameter="{Binding .}"
                                             CornerRadius="8"
                                             FontAttributes="Bold"
@@ -516,7 +518,7 @@
                                             BackgroundColor="{StaticResource SurfaceInsetColor}"
                                             BorderColor="{StaticResource BorderSubtleColor}"
                                             BorderWidth="1"
-                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.ReplaceGameFromFileCommand}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=Profile.ReplaceGameFromFileCommand}"
                                             CommandParameter="{Binding .}"
                                             CornerRadius="8"
                                             FontSize="12"
@@ -527,7 +529,7 @@
                                             Grid.Column="4"
                                             Padding="7,4"
                                             BackgroundColor="Transparent"
-                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Profile.RemoveGameCommand}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=Profile.RemoveGameCommand}"
                                             CommandParameter="{Binding .}"
                                             FontSize="12"
                                             HeightRequest="32"

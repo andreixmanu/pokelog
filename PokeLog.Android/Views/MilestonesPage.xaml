@@ -3,6 +3,9 @@
     x:Class="PokeLog.Android.Views.MilestonesPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:PokeLog.Models;assembly=PokeLog.Core"
+    xmlns:vm="clr-namespace:PokeLog.ViewModels;assembly=PokeLog.Core"
+    x:DataType="vm:MilestonesViewModel"
     Title="Milestones">
 
     <Grid Padding="12,10,12,0" RowDefinitions="Auto,*" RowSpacing="8">
@@ -53,7 +56,7 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="0,0,0,12" BindableLayout.ItemsSource="{Binding Categories}" Spacing="10">
                 <BindableLayout.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="vm:MilestoneCategoryGroupViewModel">
                         <Border Style="{StaticResource ElevatedCardStyle}" Padding="12">
                             <VerticalStackLayout Spacing="8">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -81,7 +84,7 @@
                                     IsVisible="{Binding IsExpanded}"
                                     Spacing="6">
                                     <BindableLayout.ItemTemplate>
-                                        <DataTemplate>
+                                        <DataTemplate x:DataType="models:EvaluationResult">
                                             <Border Style="{StaticResource InsetTileStyle}">
                                                 <VerticalStackLayout Spacing="4">
                                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">

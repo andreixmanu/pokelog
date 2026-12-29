@@ -3,6 +3,8 @@
     x:Class="PokeLog.Android.Views.BoxViewerPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:PokeLog.ViewModels;assembly=PokeLog.Core"
+    x:DataType="vm:BoxViewerViewModel"
     Title="PC Boxes">
 
     <Grid Padding="12,10,12,0" RowDefinitions="Auto,*" RowSpacing="8">
@@ -128,7 +130,7 @@
                     <BoxView HeightRequest="12" Color="Transparent" />
                 </CollectionView.Footer>
                 <CollectionView.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="vm:BoxSlotView">
                         <Border
                             HeightRequest="76"
                             Padding="4,3"
@@ -192,7 +194,7 @@
                 <BoxView HeightRequest="12" Color="Transparent" />
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="vm:BoxSearchItem">
                     <Border Padding="10,8" Style="{StaticResource ElevatedCardStyle}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="SearchResult_Tapped" />

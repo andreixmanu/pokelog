@@ -3,6 +3,9 @@
     x:Class="PokeLog.Android.Views.OverviewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:PokeLog.Models;assembly=PokeLog.Core"
+    xmlns:vm="clr-namespace:PokeLog.ViewModels;assembly=PokeLog.Core"
+    x:DataType="vm:MainViewModel"
     Title="Overview">
 
     <ScrollView>
@@ -253,7 +256,7 @@
                                 TextColor="{StaticResource TextSecondaryColor}" />
                             <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Overview.TrainerCardStars}" Spacing="4" Margin="0,2,0,0">
                                 <BindableLayout.ItemTemplate>
-                                    <DataTemplate>
+                                    <DataTemplate x:DataType="models:EvaluationResult">
                                         <Label FontSize="14" Text="★" TextColor="{Binding IsDone, Converter={StaticResource StarEarnedToColor}}" />
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
@@ -300,7 +303,7 @@
                         <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
                             <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Trainer.Badges}" Spacing="6">
                                 <BindableLayout.ItemTemplate>
-                                    <DataTemplate>
+                                    <DataTemplate x:DataType="models:BadgeStatus">
                                         <Image
                                             Aspect="AspectFit"
                                             HeightRequest="26"
@@ -321,7 +324,7 @@
                         <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
                             <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Overview.PartyMembers}" Spacing="8">
                                 <BindableLayout.ItemTemplate>
-                                    <DataTemplate>
+                                    <DataTemplate x:DataType="models:PartyMember">
                                         <Border Style="{StaticResource InsetTileStyle}" WidthRequest="104" Padding="8">
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="PartyCard_Tapped" />
@@ -359,7 +362,7 @@
                         <Label Style="{StaticResource SectionLabelStyle}" Text="TRAINER CARD STARS" />
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Overview.TrainerCardStars}" Spacing="8">
                             <BindableLayout.ItemTemplate>
-                                <DataTemplate>
+                                <DataTemplate x:DataType="models:EvaluationResult">
                                     <VerticalStackLayout Spacing="4">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                                             <Label FontSize="14" Text="★" TextColor="{Binding IsDone, Converter={StaticResource StarEarnedToColor}}" />
@@ -380,7 +383,7 @@
                             <Label Style="{StaticResource SectionLabelStyle}" Text="NEXT UP" Margin="0,0,0,4" />
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Overview.NextClosestMilestones}" Spacing="0">
                                 <BindableLayout.ItemTemplate>
-                                    <DataTemplate>
+                                    <DataTemplate x:DataType="vm:NextUpMilestoneItem">
                                         <VerticalStackLayout>
                                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinimumHeightRequest="48" Padding="2,6">
                                                 <Image

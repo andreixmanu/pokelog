@@ -118,7 +118,7 @@ public sealed class AndroidNavigationArchitectureTests
 
         string secondScreenXaml = File.ReadAllText(Path.Combine(viewsDir, "SecondScreenPage.xaml"));
         Assert.DoesNotContain("Path=BindingContext.OpenSourceGameCommand", secondScreenXaml);
-        Assert.Contains("Path=BindingContext.Main.LivingDex.OpenSourceGameCommand", secondScreenXaml);
+        Assert.Contains("Path=Main.LivingDex.OpenSourceGameCommand", secondScreenXaml);
     }
 
     [Fact]

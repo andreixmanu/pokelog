@@ -16,6 +16,7 @@ public partial class ProfilePage : ContentPage
         _screenClaim = mainViewModel.DualScreen.Routes.CreateClaim(SecondScreenOwner.Profile);
         BindingContext = mainViewModel;
         InitializeComponent();
+        ProfilePicker.ItemDisplayBinding = new Binding("Name");
 
         GlobalRingView.Drawable = _ringDrawable;
         UpdateRing();
