@@ -117,12 +117,23 @@ public sealed class DualScreenTests
         Assert.True(vm.ShowInlineCompanionSections);
         Assert.Equal(DisplayHardwareKind.Phone, vm.Metrics.HardwareKind);
 
+        // Invalid numeric enum strings must be ignored without corrupting Preference.
+        await vm.SetModeAsync("99");
+        Assert.Equal(DisplayModePreference.SingleScreen, vm.Preference);
+        Assert.Equal(DisplayModePreference.SingleScreen, persisted);
+
         // Toggle back to DualScreen -> re-activates RG DDS layout.
         await vm.ToggleSingleDualCommand.ExecuteAsync(null);
         Assert.Equal(DisplayModePreference.DualScreen, persisted);
         Assert.True(vm.IsDualScreenActive);
         Assert.False(vm.ShowInlineCompanionSections);
         Assert.Equal("Anbernic RG DDS", vm.Metrics.DeviceLabel);
+
+        // ModeShortLabel must raise PropertyChanged when IsDualScreenActive changes.
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        await vm.SetModeAsync("SingleScreen");
+        Assert.Contains(nameof(DualScreenViewModel.ModeShortLabel), changed);
     }
 
     [Fact]

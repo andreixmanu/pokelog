@@ -826,4 +826,87 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         using var vm = new MainViewModel(_saveService, new ProfileService(storeDir), _livingDexService);
         Assert.Single(vm.Profile.GameCards);
     }
+
+    [Fact]
+    public void RegressionFixes_Gen2HeldItem_Platinum210_BackupSafety_ReplaceScope_NavigationAndTimezones()
+    {
+        // 1. Gen 2 Leftovers (index 146) must resolve to "Leftovers", not "Bridge Mail T".
+        var gsc = new SAV2(LanguageID.English, GameVersion.C) { OT = "Kris", TID16 = 22222 };
+        gsc.SetBoxSlotAtIndex(new PK2 { Species = 25, CurrentLevel = 20, HeldItem = 146 }, 0, 0);
+        var gscSnap = _saveService.AnalyzeSave(gsc, "crystal", "crystal.sav").Snapshot;
+        Assert.Equal("Leftovers", gscSnap.OwnedPokemon[0].HeldItem);
+
+        // 2. Platinum RegionalCaught includes Manaphy (#490) -> 210 / 210.
+        var pt = new SAV4Pt { OT = "Lucas", Version = GameVersion.Pt };
+        var ptManifest = _saveService.LoadManifest("platinum");
+        foreach (int id in ptManifest.RegionalSpeciesIds)
+        {
+            pt.Dex.SetSeen((ushort)id, true);
+            pt.Dex.SetCaught((ushort)id, true);
+        }
+        var ptSnap = _saveService.AnalyzeSave(pt, "platinum", "pt.sav").Snapshot;
+        Assert.Equal(210, ptSnap.Pokedex.RegionalCaught);
+        Assert.Equal(210, ptSnap.Pokedex.RegionalTotal);
+
+        // 3. Corrupt profiles.json creates .corrupt backup and recovers cleanly.
+        string corruptStore = Path.Combine(_tempRoot, "corrupt-store");
+        Directory.CreateDirectory(corruptStore);
+        File.WriteAllText(Path.Combine(corruptStore, "profiles.json"), "{ not valid json");
+        var recoveredPs = new ProfileService(corruptStore);
+        recoveredPs.Load();
+        Assert.True(File.Exists(Path.Combine(corruptStore, "profiles.json.corrupt")));
+        Assert.Single(recoveredPs.Profiles);
+
+        // 4. Scoped Replace: LoadSaveFileInternal with overwriteOnlyGameId="heartgold" must NOT silently overwrite Emerald.
+        string scopeStore = Path.Combine(_tempRoot, "scope-store");
+        using var scopeVm = new MainViewModel(_saveService, new ProfileService(scopeStore), _livingDexService);
+        string hg1 = WriteSave("hg1.sav", CreateHeartGoldSave("Ethan", 0x01, [152]));
+        string hg2 = WriteSave("hg2.sav", CreateHeartGoldSave("Ethan", 0x03, [152, 155]));
+        var em1Sav = CreateHeartGoldSave("Lyra", 0x01, [158]);
+        em1Sav.Version = GameVersion.SS;
+        string ss1 = WriteSave("ss1.sav", em1Sav);
+
+        int saveLoadedCount = 0;
+        scopeVm.SaveLoaded += (_, _) => saveLoadedCount++;
+        scopeVm.LoadSaveFile(hg1);
+        scopeVm.LoadSaveFile(ss1);
+        Assert.Equal(2, saveLoadedCount);
+
+        // RefreshGameFromDisk must NOT hijack navigation (SaveLoaded stays 2).
+        File.WriteAllBytes(hg1, File.ReadAllBytes(hg2));
+        scopeVm.RefreshGameFromDisk("heartgold");
+        Assert.Equal(2, saveLoadedCount);
+
+        // Replacing "soulsilver" with a mismatched HeartGold save must prompt instead of silently overwriting.
+        var hgMismatch = CreateHeartGoldSave("Silver", 0x01, [1]);
+        hgMismatch.TID16 = 55555;
+        string hgMismatchPath = WriteSave("hg_mismatch.sav", hgMismatch);
+        scopeVm.LoadSaveFileInternal(hgMismatchPath, overwriteIfExists: true, preferredGameId: "soulsilver");
+        Assert.True(scopeVm.HasPendingOverwrite);
+
+        // Removing the non-active save clears any pending overwrite for that game.
+        scopeVm.RemoveProfileSave("heartgold");
+        Assert.False(scopeVm.HasPendingOverwrite);
+
+        // 5. Milestones filter resyncs DualScreen.SelectedMilestoneCategory.
+        scopeVm.OpenProfileSave("soulsilver");
+        scopeVm.Milestones.SearchQuery = "Badge";
+        Assert.NotNull(scopeVm.DualScreen.SelectedMilestoneCategory);
+        Assert.Contains(scopeVm.DualScreen.SelectedMilestoneCategory!, scopeVm.Milestones.Categories);
+
+        // 6. Cross-timezone UpdatedAtDisplay uses local time ("today" when converted to local).
+        var nowUtc = DateTimeOffset.UtcNow;
+        var card = new ProfileGameCardItem
+        {
+            GameId = "heartgold",
+            GameVersionName = "HeartGold",
+            TrainerName = "Ethan",
+            UpdatedAt = nowUtc.ToOffset(TimeSpan.FromHours(14)),
+        };
+        Assert.StartsWith("Updated today", card.UpdatedAtDisplay);
+
+        // 7. Dispose blocks subsequent ScanForUpdates.
+        scopeVm.Dispose();
+        scopeVm.ScanForUpdates(silentIfNone: false);
+    }
 }

@@ -120,4 +120,59 @@ public sealed class AndroidNavigationArchitectureTests
         Assert.DoesNotContain("Path=BindingContext.OpenSourceGameCommand", secondScreenXaml);
         Assert.Contains("Path=BindingContext.Main.LivingDex.OpenSourceGameCommand", secondScreenXaml);
     }
+
+    [Fact]
+    public void Android_And_Wpf_StructuralInvariants_PreventRegressions()
+    {
+        string androidDir = Path.Combine(RepoRoot, "PokeLog.Android");
+        string mauiProgram = File.ReadAllText(Path.Combine(androidDir, "MauiProgram.cs"));
+        foreach (string page in new[] { "ProfilePage", "LivingDexPage", "BoxViewerPage", "OverviewPage", "PokedexPage", "MilestonesPage", "MainHostPage", "AppShell" })
+        {
+            Assert.Contains($"AddTransient<{page}>()", mauiProgram);
+            Assert.DoesNotContain($"AddSingleton<{page}>()", mauiProgram);
+        }
+
+        string overviewXaml = File.ReadAllText(Path.Combine(androidDir, "Views", "OverviewPage.xaml"));
+        int overviewNextUpStart = overviewXaml.IndexOf("NextClosestMilestones", StringComparison.Ordinal);
+        Assert.True(overviewNextUpStart >= 0);
+        string overviewNextUp = overviewXaml.Substring(overviewNextUpStart);
+
+        string secondScreenXaml = File.ReadAllText(Path.Combine(androidDir, "Views", "SecondScreenPage.xaml"));
+        int nextUpStart = secondScreenXaml.IndexOf("NextClosestMilestones", StringComparison.Ordinal);
+        int nextUpEnd = secondScreenXaml.IndexOf("LIVING DEX COMPANION VIEW", nextUpStart, StringComparison.Ordinal);
+        Assert.True(nextUpStart >= 0 && nextUpEnd > nextUpStart);
+        string secondScreenNextUp = secondScreenXaml.Substring(nextUpStart, nextUpEnd - nextUpStart);
+
+        foreach (string xaml in new[] { overviewNextUp, secondScreenNextUp })
+        {
+            Assert.DoesNotContain("{Binding CategoryName}", xaml);
+            Assert.DoesNotContain("{Binding DisplayProgress}", xaml);
+            Assert.Contains("{Binding Subtitle}", xaml);
+            Assert.Contains("{Binding StatusPillText}", xaml);
+        }
+        Assert.Contains("IsVisible=\"{Binding HasError}\"", overviewXaml);
+        Assert.Contains("IsVisible=\"{Binding HasStatusMessage}\"", overviewXaml);
+
+        string androidBoxXaml = File.ReadAllText(Path.Combine(androidDir, "Views", "BoxViewerPage.xaml"));
+        Assert.Contains("ItemSizingStrategy=\"MeasureAllItems\"", androidBoxXaml);
+
+        string convertersCs = File.ReadAllText(Path.Combine(androidDir, "Converters", "MauiValueConverters.cs"));
+        Assert.Contains("catch (OperationCanceledException)", convertersCs);
+
+        string secondaryHostCs = File.ReadAllText(Path.Combine(androidDir, "Platforms", "Android", "AndroidSecondaryDisplayHost.cs"));
+        Assert.Contains("DetachPage()", secondaryHostCs);
+        Assert.Contains("OnDisplayRemoved()", secondaryHostCs);
+
+        // WPF invariants
+        string wpfDir = Path.Combine(RepoRoot, "PokeLog");
+        string mainWindowCs = File.ReadAllText(Path.Combine(wpfDir, "Views", "MainWindow.xaml.cs"));
+        Assert.Contains("OnClosed(EventArgs e)", mainWindowCs);
+        Assert.Contains("ViewModel.Dispose()", mainWindowCs);
+
+        string mainWindowXaml = File.ReadAllText(Path.Combine(wpfDir, "Views", "MainWindow.xaml"));
+        Assert.Contains("IsHitTestVisible=\"False\"", mainWindowXaml);
+
+        string wpfBoxXaml = File.ReadAllText(Path.Combine(wpfDir, "Views", "BoxViewerPage.xaml"));
+        Assert.Contains("VirtualizingStackPanel.IsVirtualizing=\"True\"", wpfBoxXaml);
+    }
 }

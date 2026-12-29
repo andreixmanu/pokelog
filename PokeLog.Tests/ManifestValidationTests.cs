@@ -196,6 +196,49 @@ public sealed class ManifestValidationTests
         }
     }
 
+    [Fact]
+    public void AllManifests_SpritesExistOnDisk_AndTiersAreConsistent()
+    {
+        string repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        string spritesDir = Path.Combine(repoRoot, "PokeLog", "Assets", "Sprites");
+        string dataDir = Path.Combine(repoRoot, "PokeLog.Core", "Data");
+
+        Assert.Equal(
+            Directory.GetFiles(dataDir, "*.json").Length,
+            PokemonSaveService.SupportedGameIds.Count);
+
+        var service = new PokemonSaveService();
+        foreach (string gameId in PokemonSaveService.SupportedGameIds)
+        {
+            Assert.True(File.Exists(Path.Combine(spritesDir, "logos", $"{gameId}.png")), $"Missing logo for {gameId}");
+
+            var manifest = service.LoadManifest(gameId);
+            var abs = manifest.Tiers.FirstOrDefault(t => t.Id == "absolute_100");
+            Assert.NotNull(abs);
+            Assert.Contains("official_100", abs!.IncludesTiers);
+            Assert.Contains("absolute_100", abs.IncludesTiers);
+
+            foreach (var badge in manifest.Badges)
+            {
+                string badgeFile = Path.Combine(spritesDir, "badges", $"{badge.Name.ToLowerInvariant()}.png");
+                Assert.True(File.Exists(badgeFile), $"Missing badge sprite {badgeFile} in {gameId}");
+            }
+
+            foreach (var item in manifest.Categories.SelectMany(c => c.Items))
+            {
+                if (!string.IsNullOrWhiteSpace(item.BadgeSprite))
+                    Assert.True(File.Exists(Path.Combine(spritesDir, "badges", $"{item.BadgeSprite}.png")), $"Missing badge {item.BadgeSprite} in {gameId}");
+                if (!string.IsNullOrWhiteSpace(item.ItemSprite))
+                    Assert.True(File.Exists(Path.Combine(spritesDir, "items", $"{item.ItemSprite}.png")), $"Missing item {item.ItemSprite} in {gameId}");
+                if (item.SpriteSpeciesId is int sp)
+                {
+                    string folder = item.SpriteShiny ? "shiny" : "regular";
+                    Assert.True(File.Exists(Path.Combine(spritesDir, "battle", folder, $"{sp:D3}.png")), $"Missing battle sprite {sp:D3} in {gameId}");
+                }
+            }
+        }
+    }
+
     private static void AssertValidRule(PokeLog.Models.CheckRule rule)
     {
         Assert.Contains(rule.Type, SupportedRuleTypes);
@@ -207,6 +250,7 @@ public sealed class ManifestValidationTests
         }
         if (rule.Type == "composite")
         {
+            Assert.Contains((rule.Operator ?? "all_of").ToLowerInvariant(), new[] { "all_of", "any_of", "count_at_least" });
             Assert.NotNull(rule.Rules);
             Assert.NotEmpty(rule.Rules!);
             foreach (var child in rule.Rules!)
