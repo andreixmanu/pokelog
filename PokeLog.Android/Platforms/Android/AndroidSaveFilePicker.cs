@@ -21,9 +21,10 @@ public sealed class AndroidSaveFilePicker : ISaveFilePicker
         if (activity is null)
             return Task.FromResult<PickedSaveFile?>(null);
 
-        _pendingPick?.TrySetResult(null);
         var tcs = new TaskCompletionSource<PickedSaveFile?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _pendingPick = tcs;
+        var existing = Interlocked.CompareExchange(ref _pendingPick, tcs, null);
+        if (existing is not null)
+            return existing.Task;
 
         var intent = new Intent(Intent.ActionOpenDocument);
         intent.AddCategory(Intent.CategoryOpenable);
@@ -82,13 +83,20 @@ public sealed class AndroidSaveFilePicker : ISaveFilePicker
 
         if (!sourcePath.StartsWith("content://", StringComparison.OrdinalIgnoreCase))
         {
-            if (!File.Exists(sourcePath))
-                return null;
+            try
+            {
+                if (!File.Exists(sourcePath))
+                    return null;
 
-            return new PickedSaveFile(
-                Path.GetFileName(sourcePath),
-                PokemonSaveService.ReadAllBytesShared(sourcePath),
-                sourcePath);
+                return new PickedSaveFile(
+                    Path.GetFileName(sourcePath),
+                    PokemonSaveService.ReadAllBytesShared(sourcePath),
+                    sourcePath);
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         var context = global::Android.App.Application.Context;
@@ -125,50 +133,61 @@ public sealed class AndroidSaveFilePicker : ISaveFilePicker
             return;
         }
 
+        string? persistedUri = null;
         try
         {
-            string? persistedUri = null;
+            activity.ContentResolver?.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission);
+            persistedUri = uri.ToString();
+        }
+        catch
+        {
+            // Some document providers don't support persistable URI grants; fall back to one-time import.
+        }
+
+        var appContext = activity.ApplicationContext ?? activity;
+        _ = Task.Run(() =>
+        {
             try
             {
-                activity.ContentResolver?.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission);
-                persistedUri = uri.ToString();
-            }
-            catch
-            {
-                // Some document providers don't support persistable URI grants; fall back to one-time import.
-            }
+                string displayName = QueryDisplayName(appContext, uri) ?? "save.sav";
+                using var stream = appContext.ContentResolver?.OpenInputStream(uri);
+                if (stream is null)
+                {
+                    tcs.TrySetException(new IOException("Could not open the selected save file stream."));
+                    return;
+                }
 
-            string displayName = QueryDisplayName(activity, uri) ?? "save.sav";
-            using var stream = activity.ContentResolver?.OpenInputStream(uri);
-            if (stream is null)
-            {
-                tcs.TrySetException(new IOException("Could not open the selected save file stream."));
-                return;
+                byte[] bytes = PokemonSaveService.ReadBoundedBytes(stream, PokemonSaveService.MaxSaveFileBytes, "save file");
+                tcs.TrySetResult(new PickedSaveFile(displayName, bytes, persistedUri));
             }
-
-            byte[] bytes = PokemonSaveService.ReadBoundedBytes(stream, PokemonSaveService.MaxSaveFileBytes, "save file");
-            tcs.TrySetResult(new PickedSaveFile(displayName, bytes, persistedUri));
-        }
-        catch (Exception ex)
-        {
-            tcs.TrySetException(ex);
-        }
+            catch (Exception ex)
+            {
+                tcs.TrySetException(ex);
+            }
+        });
     }
 
     private static string? QueryDisplayName(Context context, AndroidUri uri)
     {
-        using var cursor = context.ContentResolver?.Query(
-            uri,
-            [IOpenableColumns.DisplayName],
-            null,
-            null,
-            null);
-
-        if (cursor is not null && cursor.MoveToFirst())
+        try
         {
-            int idx = cursor.GetColumnIndex(IOpenableColumns.DisplayName);
-            if (idx >= 0)
-                return cursor.GetString(idx);
+            using var cursor = context.ContentResolver?.Query(
+                uri,
+                [IOpenableColumns.DisplayName],
+                null,
+                null,
+                null);
+
+            if (cursor is not null && cursor.MoveToFirst())
+            {
+                int idx = cursor.GetColumnIndex(IOpenableColumns.DisplayName);
+                if (idx >= 0)
+                    return cursor.GetString(idx);
+            }
+        }
+        catch
+        {
+            // Some providers throw on DisplayName queries; fall back to LastPathSegment.
         }
 
         return uri.LastPathSegment;

@@ -7,6 +7,57 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="14,10,14,16" Spacing="14">
+                <!--  Error Banner  -->
+                <Border
+                    Padding="12,10"
+                    BackgroundColor="{StaticResource CrimsonMutedColor}"
+                    IsVisible="{Binding HasError}"
+                    Stroke="{StaticResource CrimsonAccentColor}"
+                    StrokeShape="RoundRectangle 10"
+                    StrokeThickness="1">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label
+                            FontSize="13"
+                            Text="{Binding ErrorMessage}"
+                            TextColor="{StaticResource TextPrimaryColor}"
+                            VerticalOptions="Center" />
+                        <Button
+                            Grid.Column="1"
+                            Padding="8,4"
+                            BackgroundColor="Transparent"
+                            Command="{Binding DismissErrorCommand}"
+                            FontAttributes="Bold"
+                            HeightRequest="30"
+                            Text="✕"
+                            TextColor="{StaticResource CrimsonAccentColor}" />
+                    </Grid>
+                </Border>
+
+                <!--  Status Banner  -->
+                <Border
+                    Padding="12,8"
+                    BackgroundColor="{StaticResource SurfaceElevatedColor}"
+                    IsVisible="{Binding HasStatusMessage}"
+                    Stroke="{StaticResource SuccessAccentColor}"
+                    StrokeShape="RoundRectangle 10"
+                    StrokeThickness="1">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label
+                            FontSize="12.5"
+                            Text="{Binding StatusMessage}"
+                            TextColor="{StaticResource TextSecondaryColor}"
+                            VerticalOptions="Center" />
+                        <Button
+                            Grid.Column="1"
+                            Padding="8,2"
+                            BackgroundColor="Transparent"
+                            Command="{Binding DismissStatusCommand}"
+                            HeightRequest="28"
+                            Text="✕"
+                            TextColor="{StaticResource TextMutedColor}" />
+                    </Grid>
+                </Border>
+
                 <!--  No Save Loaded Prompt  -->
                 <VerticalStackLayout
                     HorizontalOptions="Center"
@@ -341,9 +392,9 @@
                                                     WidthRequest="26" />
                                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                                                     <Label FontAttributes="Bold" FontSize="13" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
-                                                    <Label FontSize="11" Text="{Binding CategoryName}" TextColor="{StaticResource TextMutedColor}" />
+                                                    <Label FontSize="11" Text="{Binding Subtitle}" TextColor="{StaticResource TextMutedColor}" />
                                                 </VerticalStackLayout>
-                                                <Label Grid.Column="2" FontAttributes="Bold" FontSize="11.5" Text="{Binding DisplayProgress}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
+                                                <Label Grid.Column="2" FontAttributes="Bold" FontSize="11.5" Text="{Binding StatusPillText}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
                                             </Grid>
                                             <BoxView Style="{StaticResource HairlineStyle}" />
                                         </VerticalStackLayout>

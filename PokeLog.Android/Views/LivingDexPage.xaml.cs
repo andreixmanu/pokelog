@@ -45,7 +45,6 @@ public partial class LivingDexPage : ContentPage
 
     private void SyncLayout()
     {
-        InlineDetailsContainer.IsVisible = false;
         UpdateGridSpan(_rootView.Width, _rootView.Height);
     }
 

@@ -91,6 +91,10 @@ public partial class PokemonDetailModalPage : ContentPage
     public bool HasCatchFlags => CatchGuide is { IsVersionExclusive: true } or { IsTradeEvolution: true };
     public string CatchLocationsText => CatchGuide?.ProfileGamesDisplay ?? "No location data available.";
 
+    private bool _isClosing;
+    private static bool _isPresenting;
+    private readonly bool _hasKnownEntry;
+
     private PokemonDetailModalPage(
         MainViewModel main,
         int speciesId,
@@ -100,9 +104,12 @@ public partial class PokemonDetailModalPage : ContentPage
     {
         SpeciesId = speciesId;
         var entry = main.LivingDex.FindEntry(speciesId);
-        SpeciesName = entry?.Name ?? $"#{speciesId:D3}";
-        TypeDisplay = entry?.TypeDisplay ?? string.Empty;
-        StatusLabel = entry?.StatusLabel ?? "Unknown";
+        var activeDex = main.HasSave ? main._currentAnalysis?.Snapshot.Pokedex.Entries.FirstOrDefault(e => e.SpeciesId == speciesId) : null;
+        _hasKnownEntry = entry is not null || activeDex is not null;
+
+        SpeciesName = entry?.Name ?? activeDex?.Name ?? $"#{speciesId:D3}";
+        TypeDisplay = entry?.TypeDisplay ?? activeDex?.TypeDisplay ?? string.Empty;
+        StatusLabel = activeDex?.StatusLabel ?? entry?.StatusLabel ?? "Unknown";
 
         var copies = new List<PokemonCopyRow>();
         if (entry is not null)
@@ -121,6 +128,30 @@ public partial class PokemonDetailModalPage : ContentPage
                 }
             }
         }
+
+        // Include active save's stored copies if it's a pending-overwrite save not yet in LivingDex.
+        if (main.HasSave && main._currentAnalysis?.Snapshot is { } activeSnap)
+        {
+            string activeGameName = activeSnap.Trainer.GameVersionName;
+            string activeTrainerName = activeSnap.Trainer.Name;
+            bool alreadyListed = copies.Any(c =>
+                string.Equals(c.SaveGameName, activeGameName, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(c.TrainerName, activeTrainerName, StringComparison.OrdinalIgnoreCase));
+            if (!alreadyListed)
+            {
+                foreach (var pk in activeSnap.OwnedPokemon.Where(p => p.SpeciesId == speciesId))
+                {
+                    copies.Add(new PokemonCopyRow
+                    {
+                        SaveGameName = activeGameName,
+                        TrainerName = activeTrainerName,
+                        GameLogoUri = activeSnap.Trainer.GameLogoUri,
+                        Pokemon = pk,
+                    });
+                }
+            }
+        }
+
         Copies = copies;
 
         CatchGuide = main.LivingDex.CatchGuideResolver?.Invoke(speciesId, false);
@@ -146,7 +177,7 @@ public partial class PokemonDetailModalPage : ContentPage
         InitializeComponent();
     }
 
-    public static Task ShowAsync(
+    public static async Task ShowAsync(
         Page host,
         MainViewModel main,
         int speciesId,
@@ -154,12 +185,30 @@ public partial class PokemonDetailModalPage : ContentPage
         int? preferredBox = null,
         int? preferredSlot = null)
     {
-        Page navHost = Shell.Current?.CurrentPage ?? host;
-        if (navHost.Navigation.ModalStack.Count > 0 && navHost.Navigation.ModalStack[^1] is PokemonDetailModalPage)
-            return Task.CompletedTask;
+        if (_isPresenting)
+            return;
 
-        var modal = new PokemonDetailModalPage(main, speciesId, preferredSaveName, preferredBox, preferredSlot);
-        return navHost.Navigation.PushModalAsync(modal, animated: true);
+        Page? navHost = Shell.Current?.CurrentPage ?? Application.Current?.Windows.FirstOrDefault()?.Page ?? host;
+        if (navHost is null)
+            return;
+
+        if (navHost.Navigation.ModalStack.Count > 0 && navHost.Navigation.ModalStack[^1] is PokemonDetailModalPage)
+            return;
+
+        _isPresenting = true;
+        try
+        {
+            var modal = new PokemonDetailModalPage(main, speciesId, preferredSaveName, preferredBox, preferredSlot);
+            await navHost.Navigation.PushModalAsync(modal, animated: true);
+        }
+        catch
+        {
+            // Ignore navigation race if host is tearing down.
+        }
+        finally
+        {
+            _isPresenting = false;
+        }
     }
 
     private void SelectCopy(PokemonCopyRow copy)
@@ -200,6 +249,9 @@ public partial class PokemonDetailModalPage : ContentPage
 
     private async void OpenBulbapedia_Clicked(object? sender, EventArgs e)
     {
+        if (!_hasKnownEntry)
+            return;
+
         try
         {
             await Launcher.Default.OpenAsync(LivingDexEntry.BuildBulbapediaUrl(SpeciesName));
@@ -212,7 +264,23 @@ public partial class PokemonDetailModalPage : ContentPage
 
     private async void Close_Clicked(object? sender, EventArgs e)
     {
-        await Navigation.PopModalAsync(animated: true);
+        if (_isClosing)
+            return;
+
+        _isClosing = true;
+        try
+        {
+            if (Navigation.ModalStack.Contains(this))
+                await Navigation.PopModalAsync(animated: true);
+        }
+        catch
+        {
+            // Ignore if already popped via hardware Back.
+        }
+        finally
+        {
+            _isClosing = false;
+        }
     }
 
     private void Raise([CallerMemberName] string? name = null) =>

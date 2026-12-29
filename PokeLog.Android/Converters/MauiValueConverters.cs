@@ -36,6 +36,10 @@ public sealed class SpriteKeyToImageSourceConverter : IValueConverter
                 BytesCache[assetPath] = bytes;
                 return new MemoryStream(bytes, writable: false);
             }
+            catch (OperationCanceledException)
+            {
+                return Stream.Null;
+            }
             catch
             {
                 BytesCache[assetPath] = null;

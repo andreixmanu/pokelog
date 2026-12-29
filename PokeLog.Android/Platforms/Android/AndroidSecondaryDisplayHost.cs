@@ -114,7 +114,8 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
         {
             _resumeAfterActivityPause = false;
             UnregisterDisplayWaiter();
-            DismissPresentationLocked();
+            lock (_showGate)
+                DismissPresentationLocked();
             RefreshMetricsAndOrientation(active: false, secondDisplay: ResolveDisplay(Platform.CurrentActivity));
         });
     }
@@ -142,9 +143,8 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
         {
             var activity = Platform.CurrentActivity;
             var second = ResolveDisplay(activity);
-            bool wantsDual = _mode.WantsDualScreen(second is not null);
 
-            if (!wantsDual)
+            if (_mode.Preference == DisplayModePreference.SingleScreen || _mode.DisabledThisSession)
             {
                 _resumeAfterActivityPause = false;
                 UnregisterDisplayWaiter();
@@ -176,9 +176,12 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
 
     public void Dispose()
     {
-        UnregisterDisplayWaiter();
-        lock (_showGate)
-            DismissPresentationLocked();
+        RunOnMainThread(() =>
+        {
+            UnregisterDisplayWaiter();
+            lock (_showGate)
+                DismissPresentationLocked();
+        });
     }
 
     private void ShowOnMainThread()
@@ -192,7 +195,8 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
 
         if (!_mode.WantsDualScreen(IsHardwareAvailable) || secondDisplay is null)
         {
-            DismissPresentationLocked();
+            lock (_showGate)
+                DismissPresentationLocked();
             if (_mode.Preference == DisplayModePreference.DualScreen && !_mode.DisabledThisSession && secondDisplay is null)
                 RegisterDisplayWaiter();
             RefreshMetricsAndOrientation(active: false, secondDisplay: secondDisplay);
@@ -211,7 +215,7 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
                 RefreshMetricsAndOrientation(active: true, secondDisplay: secondDisplay, notify: false);
 
                 var page = _services.GetRequiredService<SecondScreenPage>();
-                var presentation = new PagePresentation(activity, secondDisplay, page, _services);
+                var presentation = new PagePresentation(activity, secondDisplay, page, _services, OnPresentationDisplayRemoved);
                 presentation.Show();
 
                 _presentation = presentation;
@@ -229,12 +233,23 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    private void OnPresentationDisplayRemoved()
+    {
+        RunOnMainThread(() =>
+        {
+            lock (_showGate)
+                DismissPresentationLocked();
+            RefreshMetricsAndOrientation(active: false, secondDisplay: ResolveDisplay(Platform.CurrentActivity));
+        });
+    }
+
     private void DismissPresentationLocked()
     {
         if (_presentation is not null)
         {
             try
             {
+                _presentation.DetachPage();
                 if (_presentation.IsShowing)
                     _presentation.Dismiss();
             }
@@ -439,8 +454,9 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
         if (Platform.AppContext.GetSystemService(Context.DisplayService) is not DisplayManager manager)
             return;
 
-        _displayWaiter = new DisplayWaiter(manager, () => ShowOnMainThread());
-        manager.RegisterDisplayListener(_displayWaiter, new Handler(Looper.MainLooper!));
+        var handler = new Handler(Looper.MainLooper!);
+        _displayWaiter = new DisplayWaiter(manager, handler, () => ShowOnMainThread());
+        manager.RegisterDisplayListener(_displayWaiter, handler);
     }
 
     private void UnregisterDisplayWaiter()
@@ -449,16 +465,27 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
             return;
 
         _displayWaiter.Unregister();
+        _displayWaiter.Dispose();
         _displayWaiter = null;
     }
 
-    private sealed class DisplayWaiter(DisplayManager manager, Action onDisplayReady)
+    private sealed class DisplayWaiter(DisplayManager manager, Handler handler, Action onDisplayReady)
         : Java.Lang.Object, DisplayManager.IDisplayListener
     {
         private bool _unregistered;
 
-        public void OnDisplayAdded(int displayId) => onDisplayReady();
-        public void OnDisplayChanged(int displayId) => onDisplayReady();
+        public void OnDisplayAdded(int displayId)
+        {
+            if (displayId != AndroidDisplay.DefaultDisplay)
+                onDisplayReady();
+        }
+
+        public void OnDisplayChanged(int displayId)
+        {
+            if (displayId != AndroidDisplay.DefaultDisplay)
+                onDisplayReady();
+        }
+
         public void OnDisplayRemoved(int displayId) { }
 
         public void Unregister()
@@ -468,6 +495,7 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
             _unregistered = true;
             try { manager.UnregisterDisplayListener(this); }
             catch { }
+            handler.Dispose();
         }
     }
 
@@ -475,7 +503,8 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
         Activity activity,
         AndroidDisplay display,
         ContentPage page,
-        IServiceProvider services) : Presentation(activity, display)
+        IServiceProvider services,
+        Action onDisplayRemoved) : Presentation(activity, display)
     {
         protected override void OnCreate(Bundle? savedInstanceState)
         {
@@ -489,6 +518,18 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
             // Use the Activity context (not the Presentation context) so MAUI resolves all styles & resources.
             var mauiContext = new MauiContext(services, activity);
             SetContentView(page.ToPlatform(mauiContext));
+        }
+
+        public void DetachPage()
+        {
+            page.BindingContext = null;
+            page.Handler?.DisconnectHandler();
+        }
+
+        public override void OnDisplayRemoved()
+        {
+            base.OnDisplayRemoved();
+            onDisplayRemoved();
         }
 
         public override bool DispatchKeyEvent(KeyEvent e) => activity.DispatchKeyEvent(e);

@@ -216,9 +216,9 @@
                                                     WidthRequest="24" />
                                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                                                     <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
-                                                    <Label FontSize="10.5" Text="{Binding CategoryName}" TextColor="{StaticResource TextMutedColor}" />
+                                                    <Label FontSize="10.5" Text="{Binding Subtitle}" TextColor="{StaticResource TextMutedColor}" />
                                                 </VerticalStackLayout>
-                                                <Label Grid.Column="2" FontAttributes="Bold" FontSize="11.5" Text="{Binding DisplayProgress}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
+                                                <Label Grid.Column="2" FontAttributes="Bold" FontSize="11.5" Text="{Binding StatusPillText}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

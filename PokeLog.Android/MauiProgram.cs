@@ -36,17 +36,17 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<MainViewModel>();
 
-        builder.Services.AddSingleton<ProfilePage>();
-        builder.Services.AddSingleton<LivingDexPage>();
-        builder.Services.AddSingleton<BoxViewerPage>();
-        builder.Services.AddSingleton<OverviewPage>();
-        builder.Services.AddSingleton<PokedexPage>();
-        builder.Services.AddSingleton<MilestonesPage>();
-        builder.Services.AddSingleton<MainHostPage>();
+        builder.Services.AddTransient<ProfilePage>();
+        builder.Services.AddTransient<LivingDexPage>();
+        builder.Services.AddTransient<BoxViewerPage>();
+        builder.Services.AddTransient<OverviewPage>();
+        builder.Services.AddTransient<PokedexPage>();
+        builder.Services.AddTransient<MilestonesPage>();
+        builder.Services.AddTransient<MainHostPage>();
 
         // Transient: Android Presentation must build a fresh ContentPage after every dismiss/rebuild.
         builder.Services.AddTransient<SecondScreenPage>();
-        builder.Services.AddSingleton<AppShell>();
+        builder.Services.AddTransient<AppShell>();
 
         return builder.Build();
     }

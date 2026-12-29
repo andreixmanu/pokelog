@@ -60,16 +60,17 @@ public partial class MainHostPage : ContentPage
         if (!_tabs.TryGetValue(key, out var next))
             return;
 
-        if (!string.IsNullOrEmpty(_activeRoute) && _tabs.TryGetValue(_activeRoute, out var prev) && _activeRoute != key)
-        {
-            prev.Root.IsVisible = false;
-            prev.Deactivate();
-        }
-
+        string prevKey = _activeRoute;
         _activeRoute = key;
         next.Root.IsVisible = true;
         TabBar.ActiveRoute = key;
         next.Activate();
+
+        if (!string.IsNullOrEmpty(prevKey) && prevKey != key && _tabs.TryGetValue(prevKey, out var prev))
+        {
+            prev.Root.IsVisible = false;
+            prev.Deactivate();
+        }
     }
 
     protected override void OnAppearing()
@@ -81,7 +82,7 @@ public partial class MainHostPage : ContentPage
 
     protected override void OnDisappearing()
     {
-        if (_tabs.TryGetValue(_activeRoute, out var active))
+        if (Navigation.ModalStack.Count == 0 && _tabs.TryGetValue(_activeRoute, out var active))
             active.Deactivate();
         base.OnDisappearing();
     }

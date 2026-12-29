@@ -39,8 +39,7 @@ public partial class MilestonesPage : ContentPage
         if (sender is BindableObject { BindingContext: MilestoneCategoryGroupViewModel group })
         {
             _dualScreen.SelectMilestoneCategoryCommand.Execute(group);
-            if (!_dualScreen.IsDualScreenActive)
-                group.IsExpanded = !group.IsExpanded;
+            group.IsExpanded = !group.IsExpanded;
         }
     }
 }
