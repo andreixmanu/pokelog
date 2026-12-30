@@ -14,49 +14,26 @@
         RowDefinitions="Auto,*"
         RowSpacing="8">
 
-        <!--  Slim Companion Status Strip (fits cleanly on both AYN Thor 1240x1080 & Anbernic RG DDS 960x720)  -->
-        <Border
-            Grid.Row="0"
-            Padding="10,6"
-            BackgroundColor="{StaticResource SurfaceElevatedColor}"
-            Stroke="{StaticResource BorderSubtleColor}"
-            StrokeShape="RoundRectangle 10"
-            StrokeThickness="1">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
-                    <Image HeightRequest="18" Source="app_logo.png" WidthRequest="18" />
-                    <Label
-                        FontAttributes="Bold"
-                        FontSize="12.5"
-                        Text="PokéLog"
-                        TextColor="{StaticResource TextPrimaryColor}"
-                        VerticalOptions="Center" />
-                </HorizontalStackLayout>
-
-                <Label
-                    Grid.Column="1"
-                    FontSize="11"
-                    HorizontalTextAlignment="Center"
-                    LineBreakMode="TailTruncation"
-                    Text="{Binding DualScreen.DeviceProfileBadge}"
-                    TextColor="{StaticResource HeartGoldAccentColor}"
-                    VerticalOptions="Center" />
-
-                <Button
-                    Grid.Column="2"
-                    Padding="8,2"
-                    BackgroundColor="{StaticResource SurfaceInsetColor}"
-                    BorderColor="{StaticResource BorderSubtleColor}"
-                    BorderWidth="1"
-                    Command="{Binding DualScreen.SetModeCommand}"
-                    CommandParameter="SingleScreen"
-                    CornerRadius="7"
-                    FontSize="10.5"
-                    HeightRequest="26"
-                    Text="1-Screen"
-                    TextColor="{StaticResource TextSecondaryColor}" />
-            </Grid>
-        </Border>
+        <!--  Minimal headerless toggle (no PokéLog branding bar per redesign spec)  -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="2,0">
+            <Label
+                FontSize="10.5"
+                LineBreakMode="TailTruncation"
+                Text="{Binding DualScreen.DeviceProfileBadge}"
+                TextColor="{StaticResource TextMutedColor}"
+                VerticalOptions="Center" />
+            <Label
+                Grid.Column="1"
+                Padding="8,2"
+                FontSize="11"
+                Text="1-Screen"
+                TextColor="{StaticResource TextSecondaryColor}"
+                VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding DualScreen.SetModeCommand}" CommandParameter="SingleScreen" />
+                </Label.GestureRecognizers>
+            </Label>
+        </Grid>
 
         <!--  Context-Aware Companion Content  -->
         <ScrollView Grid.Row="1">

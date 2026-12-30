@@ -63,8 +63,32 @@ public sealed class InverseBoolConverter : IValueConverter
 
 public sealed class PercentToProgressConverter : IValueConverter
 {
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is double d)
+            return Math.Clamp(d / 100.0, 0.0, 1.0);
+        if (value is string s && double.TryParse(s.Trim().TrimEnd('%'), NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed))
+            return Math.Clamp(parsed / 100.0, 0.0, 1.0);
+        return 0.0;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class IvToProgressConverter : IValueConverter
+{
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is double d ? Math.Clamp(d / 100.0, 0.0, 1.0) : 0.0;
+        value is int iv ? Math.Clamp(iv / 31.0, 0.0, 1.0) : 0.0;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class EvToProgressConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is int ev ? Math.Clamp(ev / 252.0, 0.0, 1.0) : 0.0;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -77,10 +101,10 @@ public sealed class DexStatusToSpriteOpacityConverter : IValueConverter
             ? status switch
             {
                 DexEntryStatus.Caught => 1.0,
-                DexEntryStatus.SeenOnly => 0.52,
-                _ => 0.18,
+                DexEntryStatus.SeenOnly => 0.48,
+                _ => 0.16,
             }
-            : 0.18;
+            : 0.16;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -88,19 +112,8 @@ public sealed class DexStatusToSpriteOpacityConverter : IValueConverter
 
 public sealed class DexStatusToCardBgConverter : IValueConverter
 {
-    private static readonly Color CaughtBg = Color.FromArgb("#17F5B041");
-    private static readonly Color SeenBg = Color.FromArgb("#1438BDF8");
-    private static readonly Color MissingBg = Color.FromArgb("#06FFFFFF");
-
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is DexEntryStatus status
-            ? status switch
-            {
-                DexEntryStatus.Caught => CaughtBg,
-                DexEntryStatus.SeenOnly => SeenBg,
-                _ => MissingBg,
-            }
-            : MissingBg;
+        Colors.Transparent;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -108,19 +121,8 @@ public sealed class DexStatusToCardBgConverter : IValueConverter
 
 public sealed class DexStatusToCardBorderConverter : IValueConverter
 {
-    private static readonly Color CaughtBorder = Color.FromArgb("#52F5B041");
-    private static readonly Color SeenBorder = Color.FromArgb("#4738BDF8");
-    private static readonly Color MissingBorder = Color.FromArgb("#12FFFFFF");
-
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is DexEntryStatus status
-            ? status switch
-            {
-                DexEntryStatus.Caught => CaughtBorder,
-                DexEntryStatus.SeenOnly => SeenBorder,
-                _ => MissingBorder,
-            }
-            : MissingBorder;
+        Colors.Transparent;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -128,9 +130,9 @@ public sealed class DexStatusToCardBorderConverter : IValueConverter
 
 public sealed class DexStatusToNameColorConverter : IValueConverter
 {
-    private static readonly Color CaughtFg = Color.FromArgb("#F3F5F9");
-    private static readonly Color SeenFg = Color.FromArgb("#7DD3FC");
-    private static readonly Color MissingFg = Color.FromArgb("#646E7E");
+    private static readonly Color CaughtFg = Color.FromArgb("#F2F4F7");
+    private static readonly Color SeenFg = Color.FromArgb("#58B8C9");
+    private static readonly Color MissingFg = Color.FromArgb("#545C68");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is DexEntryStatus status
@@ -148,8 +150,8 @@ public sealed class DexStatusToNameColorConverter : IValueConverter
 
 public sealed class PillSelectedToBgConverter : IValueConverter
 {
-    private static readonly Color SelectedBg = Color.FromArgb("#1FF5B041");
-    private static readonly Color DefaultBg = Color.FromArgb("#06FFFFFF");
+    private static readonly Color SelectedBg = Color.FromArgb("#20E5B552");
+    private static readonly Color DefaultBg = Colors.Transparent;
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is true ? SelectedBg : DefaultBg;
@@ -160,8 +162,8 @@ public sealed class PillSelectedToBgConverter : IValueConverter
 
 public sealed class PillSelectedToBorderConverter : IValueConverter
 {
-    private static readonly Color SelectedBorder = Color.FromArgb("#F5B041");
-    private static readonly Color DefaultBorder = Color.FromArgb("#12FFFFFF");
+    private static readonly Color SelectedBorder = Color.FromArgb("#E5B552");
+    private static readonly Color DefaultBorder = Colors.Transparent;
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is true ? SelectedBorder : DefaultBorder;
@@ -172,8 +174,8 @@ public sealed class PillSelectedToBorderConverter : IValueConverter
 
 public sealed class PillSelectedToFgConverter : IValueConverter
 {
-    private static readonly Color SelectedFg = Color.FromArgb("#F5B041");
-    private static readonly Color DefaultFg = Color.FromArgb("#9AA4B2");
+    private static readonly Color SelectedFg = Color.FromArgb("#F2F4F7");
+    private static readonly Color DefaultFg = Color.FromArgb("#7E8794");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is true ? SelectedFg : DefaultFg;
@@ -184,8 +186,8 @@ public sealed class PillSelectedToFgConverter : IValueConverter
 
 public sealed class StarEarnedToColorConverter : IValueConverter
 {
-    private static readonly Color Earned = Color.FromArgb("#F5B041");
-    private static readonly Color Unearned = Color.FromArgb("#2E3646");
+    private static readonly Color Earned = Color.FromArgb("#E5B552");
+    private static readonly Color Unearned = Color.FromArgb("#2A323F");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is true ? Earned : Unearned;
@@ -196,7 +198,7 @@ public sealed class StarEarnedToColorConverter : IValueConverter
 
 public sealed class HexToColorConverter : IValueConverter
 {
-    private static readonly Color Fallback = Color.FromArgb("#0B0D13");
+    private static readonly Color Fallback = Color.FromArgb("#0B0E13");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -212,6 +214,103 @@ public sealed class HexToColorConverter : IValueConverter
             }
         }
         return Fallback;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class StringToUpperConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string s ? s.ToUpperInvariant() : string.Empty;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class GameIdToDotColorConverter : IValueConverter
+{
+    private static readonly ConcurrentDictionary<string, Color> Cache = new(StringComparer.OrdinalIgnoreCase);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        string raw = (value as string ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(raw))
+            return Color.FromArgb("#E5B552");
+
+        return Cache.GetOrAdd(raw, static key =>
+        {
+            string id = key
+                .Replace("pokémon ", string.Empty)
+                .Replace("pokemon ", string.Empty)
+                .Replace(" ", string.Empty);
+
+            return id switch
+            {
+                "heartgold" => Color.FromArgb("#E5B552"),
+                "soulsilver" => Color.FromArgb("#A8C4E0"),
+                "emerald" => Color.FromArgb("#3FB950"),
+                "ruby" or "firered" or "red" or "y" => Color.FromArgb("#E05252"),
+                "sapphire" or "blue" => Color.FromArgb("#58A6FF"),
+                "leafgreen" => Color.FromArgb("#4CC38A"),
+                "yellow" => Color.FromArgb("#F2CC60"),
+                "gold" => Color.FromArgb("#E5B53B"),
+                "silver" => Color.FromArgb("#B0C4DE"),
+                "crystal" => Color.FromArgb("#64D2FF"),
+                "diamond" => Color.FromArgb("#6CB4EE"),
+                "pearl" => Color.FromArgb("#E6A4B4"),
+                "platinum" => Color.FromArgb("#B8C4D0"),
+                "black" or "black2" => Color.FromArgb("#7A8699"),
+                "white" or "white2" => Color.FromArgb("#D0D7DE"),
+                "x" => Color.FromArgb("#3B82F6"),
+                "omegaruby" => Color.FromArgb("#DC3C3C"),
+                "alphasapphire" => Color.FromArgb("#3A8FE6"),
+                _ => Color.FromArgb("#E5B552"),
+            };
+        });
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class EvalStatusToRedesignColorConverter : IValueConverter
+{
+    private static readonly Color CompletedGold = Color.FromArgb("#E5B552");
+    private static readonly Color UnverifiedAmber = Color.FromArgb("#C9903A");
+    private static readonly Color AvailableCyan = Color.FromArgb("#58B8C9");
+    private static readonly Color NeutralGray = Color.FromArgb("#8B949E");
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is EvaluationResult res)
+        {
+            if (res.IsDone) return CompletedGold;
+            if (res.IsUnverified) return UnverifiedAmber;
+            if (res.Current > 0 && res.Target > 1) return NeutralGray;
+            return AvailableCyan;
+        }
+        return NeutralGray;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class EvalStatusToRedesignLabelConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is EvaluationResult res)
+        {
+            if (res.IsDone) return res.Target > 1 ? $"{res.Current} / {res.Target}" : "COMPLETED";
+            if (res.IsUnverified) return "UNVERIFIED";
+            if (res.Current > 0 && res.Target > 1) return $"{res.ProgressPercent:F1}%";
+            if (res.Current > 0) return "IN PROGRESS";
+            return "AVAILABLE";
+        }
+        return string.Empty;
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

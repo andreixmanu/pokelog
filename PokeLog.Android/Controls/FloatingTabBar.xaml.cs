@@ -111,14 +111,13 @@ public partial class FloatingTabBar : ContentView
 
     private void UpdateSelection()
     {
-        Color activeAccent = GetThemeColor("HeartGoldAccentColor", "#F5B041");
-        Color activeWash = Color.FromArgb("#0AFFFFFF");
-        Color inactiveFg = GetThemeColor("TextMutedColor", "#646E7E");
+        Color activeAccent = GetThemeColor("HeartGoldAccentColor", "#E5B552");
+        Color inactiveFg = GetThemeColor("TextMutedColor", "#646D7A");
 
         foreach (var (route, host, indicator, icon, label) in _items)
         {
             bool active = string.Equals(route, _activeRoute, StringComparison.OrdinalIgnoreCase);
-            host.BackgroundColor = active ? activeWash : Colors.Transparent;
+            host.BackgroundColor = Colors.Transparent;
             indicator.Color = active ? activeAccent : Colors.Transparent;
             icon.Stroke = new SolidColorBrush(active ? activeAccent : inactiveFg);
             label.TextColor = active ? activeAccent : inactiveFg;

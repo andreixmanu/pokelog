@@ -6,45 +6,47 @@
     xmlns:conv="clr-namespace:PokeLog.Android.Converters">
     <Application.Resources>
         <ResourceDictionary>
-            <!--  PokéLog "Blended Atmosphere" Design Tokens  -->
-            <Color x:Key="AppBackgroundColor">#0B0D13</Color>
-            <Color x:Key="SurfaceRailColor">#0E1118</Color>
-            <Color x:Key="SurfaceElevatedColor">#141824</Color>
-            <Color x:Key="SurfaceInsetColor">#0AFFFFFF</Color>
-            <Color x:Key="SurfaceWashColor">#06FFFFFF</Color>
-            <Color x:Key="BorderSubtleColor">#12FFFFFF</Color>
-            <Color x:Key="BorderStrongColor">#1FFFFFFF</Color>
+            <!--  PokéLog Flat Obsidian Design Tokens  -->
+            <Color x:Key="AppBackgroundColor">#0B0E13</Color>
+            <Color x:Key="SurfaceRailColor">#080B0F</Color>
+            <Color x:Key="SurfaceElevatedColor">#0F131A</Color>
+            <Color x:Key="SurfaceInsetColor">#0E1218</Color>
+            <Color x:Key="SurfaceWashColor">#00000000</Color>
+            <Color x:Key="BorderSubtleColor">#1D232D</Color>
+            <Color x:Key="BorderStrongColor">#2B3340</Color>
 
-            <!--  Semantic Category & Status Colors  -->
-            <Color x:Key="HeartGoldAccentColor">#F5B041</Color>
-            <Color x:Key="HeartGoldMutedColor">#1FF5B041</Color>
-            <Color x:Key="CatPokedexColor">#F43F5E</Color>
-            <Color x:Key="CatPokedexMutedColor">#1FF43F5E</Color>
-            <Color x:Key="CatBattleColor">#A855F7</Color>
-            <Color x:Key="CatBattleMutedColor">#1FA855F7</Color>
-            <Color x:Key="CatSideColor">#10B981</Color>
-            <Color x:Key="CatSideMutedColor">#1F10B981</Color>
-            <Color x:Key="CatItemsColor">#38BDF8</Color>
-            <Color x:Key="CatItemsMutedColor">#1F38BDF8</Color>
-            <Color x:Key="StatusIdleColor">#7D8796</Color>
-            <Color x:Key="StatusIdleMutedColor">#1A7D8796</Color>
+            <!--  Restrained Warm Gold & Semantic Status Colors  -->
+            <Color x:Key="HeartGoldAccentColor">#E5B552</Color>
+            <Color x:Key="HeartGoldMutedColor">#20E5B552</Color>
+            <Color x:Key="CatPokedexColor">#E5B552</Color>
+            <Color x:Key="CatPokedexMutedColor">#20E5B552</Color>
+            <Color x:Key="CatBattleColor">#9AA3AF</Color>
+            <Color x:Key="CatBattleMutedColor">#1A9AA3AF</Color>
+            <Color x:Key="CatSideColor">#3FB950</Color>
+            <Color x:Key="CatSideMutedColor">#1A3FB950</Color>
+            <Color x:Key="CatItemsColor">#58B8C9</Color>
+            <Color x:Key="CatItemsMutedColor">#1A58B8C9</Color>
+            <Color x:Key="StatusIdleColor">#7E8794</Color>
+            <Color x:Key="StatusIdleMutedColor">#187E8794</Color>
 
-            <Color x:Key="CrimsonAccentColor">#EF4444</Color>
-            <Color x:Key="CrimsonMutedColor">#24EF4444</Color>
-            <Color x:Key="SuccessAccentColor">#10B981</Color>
-            <Color x:Key="WarningAccentColor">#F5B041</Color>
-            <Color x:Key="WarningMutedColor">#1FF5B041</Color>
-            <Color x:Key="KantoAccentColor">#38BDF8</Color>
-            <Color x:Key="KantoMutedColor">#1F38BDF8</Color>
+            <Color x:Key="CrimsonAccentColor">#E05252</Color>
+            <Color x:Key="CrimsonMutedColor">#24E05252</Color>
+            <Color x:Key="SuccessAccentColor">#3FB950</Color>
+            <Color x:Key="WarningAccentColor">#C9903A</Color>
+            <Color x:Key="WarningMutedColor">#20C9903A</Color>
+            <Color x:Key="KantoAccentColor">#58B8C9</Color>
+            <Color x:Key="KantoMutedColor">#2058B8C9</Color>
 
-            <Color x:Key="TextPrimaryColor">#F3F5F9</Color>
-            <Color x:Key="TextSecondaryColor">#9AA4B2</Color>
-            <Color x:Key="TextMutedColor">#646E7E</Color>
+            <Color x:Key="TextPrimaryColor">#F2F4F7</Color>
+            <Color x:Key="TextSecondaryColor">#9AA3AF</Color>
+            <Color x:Key="TextMutedColor">#646D7A</Color>
 
             <!--  Converters  -->
             <conv:SpriteKeyToImageSourceConverter x:Key="SpriteToImage" />
             <conv:InverseBoolConverter x:Key="InverseBool" />
             <conv:PercentToProgressConverter x:Key="PercentToProgress" />
+            <conv:IvToProgressConverter x:Key="IvToProgress" />
+            <conv:EvToProgressConverter x:Key="EvToProgress" />
             <conv:DexStatusToSpriteOpacityConverter x:Key="DexStatusToSpriteOpacity" />
             <conv:DexStatusToCardBgConverter x:Key="DexStatusToCardBg" />
             <conv:DexStatusToCardBorderConverter x:Key="DexStatusToCardBorder" />
@@ -54,26 +56,28 @@
             <conv:PillSelectedToFgConverter x:Key="PillSelectedToFg" />
             <conv:StarEarnedToColorConverter x:Key="StarEarnedToColor" />
             <conv:HexToColorConverter x:Key="HexToColor" />
+            <conv:StringToUpperConverter x:Key="ToUpper" />
+            <conv:GameIdToDotColorConverter x:Key="GameIdToDot" />
+            <conv:EvalStatusToRedesignColorConverter x:Key="EvalStatusToRedesignColor" />
+            <conv:EvalStatusToRedesignLabelConverter x:Key="EvalStatusToRedesignLabel" />
 
-            <!--  Base Styles (Continuous Obsidian Canvas — no heavy card walls)  -->
-            <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+            <!--  Base Styles (Flat Obsidian Canvas — zero nested card walls)  -->
+            <Style ApplyToDerivedTypes="True" TargetType="ContentPage">
                 <Setter Property="BackgroundColor" Value="{StaticResource AppBackgroundColor}" />
             </Style>
 
             <Style x:Key="ElevatedCardStyle" TargetType="Border">
-                <Setter Property="BackgroundColor" Value="{StaticResource SurfaceWashColor}" />
-                <Setter Property="Stroke" Value="{StaticResource BorderSubtleColor}" />
-                <Setter Property="StrokeThickness" Value="1" />
-                <Setter Property="StrokeShape" Value="RoundRectangle 10" />
-                <Setter Property="Padding" Value="12" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="Stroke" Value="Transparent" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="Padding" Value="0" />
             </Style>
 
             <Style x:Key="InsetTileStyle" TargetType="Border">
-                <Setter Property="BackgroundColor" Value="{StaticResource SurfaceInsetColor}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
                 <Setter Property="Stroke" Value="Transparent" />
                 <Setter Property="StrokeThickness" Value="0" />
-                <Setter Property="StrokeShape" Value="RoundRectangle 8" />
-                <Setter Property="Padding" Value="10,8" />
+                <Setter Property="Padding" Value="0" />
             </Style>
 
             <Style x:Key="HairlineStyle" TargetType="BoxView">
@@ -83,17 +87,18 @@
 
             <Style x:Key="SectionLabelStyle" TargetType="Label">
                 <Setter Property="FontAttributes" Value="Bold" />
-                <Setter Property="FontSize" Value="11" />
-                <Setter Property="CharacterSpacing" Value="0.6" />
-                <Setter Property="TextColor" Value="{StaticResource TextMutedColor}" />
+                <Setter Property="FontSize" Value="10.5" />
+                <Setter Property="CharacterSpacing" Value="0.8" />
+                <Setter Property="TextColor" Value="{StaticResource TextSecondaryColor}" />
             </Style>
 
             <Style x:Key="FilterPillStyle" TargetType="Button">
-                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="Padding" Value="6,4" />
                 <Setter Property="HeightRequest" Value="30" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="BorderWidth" Value="1" />
-                <Setter Property="FontSize" Value="12" />
+                <Setter Property="CornerRadius" Value="0" />
+                <Setter Property="BorderWidth" Value="0" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="FontSize" Value="12.5" />
                 <Setter Property="FontAttributes" Value="Bold" />
             </Style>
         </ResourceDictionary>

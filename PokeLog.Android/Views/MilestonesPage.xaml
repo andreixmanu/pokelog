@@ -8,117 +8,100 @@
     x:DataType="vm:MilestonesViewModel"
     Title="Milestones">
 
-    <Grid Padding="12,10,12,0" RowDefinitions="Auto,*" RowSpacing="8">
-        <!--  Header + Filter Bar  -->
-        <Border Grid.Row="0" Padding="10" Style="{StaticResource ElevatedCardStyle}">
-            <VerticalStackLayout Spacing="8">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+    <Grid Padding="18,20,18,0" RowDefinitions="Auto,*" RowSpacing="12">
+        <!--  HEADERLESS: BOLD RATIO, SINGLE-LINE SUBTITLE, UNDERLINE TOGGLE & FILTER  -->
+        <VerticalStackLayout Grid.Row="0" Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <VerticalStackLayout Spacing="2">
                     <Label
                         FontAttributes="Bold"
-                        FontSize="16"
-                        Text="{Binding ActiveTierName}"
-                        TextColor="{StaticResource TextPrimaryColor}"
-                        VerticalOptions="Center" />
-                    <Label
-                        Grid.Column="1"
-                        FontSize="12"
+                        FontSize="40"
                         Text="{Binding TotalSummaryText}"
-                        TextColor="{StaticResource HeartGoldAccentColor}"
-                        VerticalOptions="Center" />
-                </Grid>
-
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                    <SearchBar
-                        BackgroundColor="{StaticResource SurfaceInsetColor}"
-                        CancelButtonColor="{StaticResource TextSecondaryColor}"
-                        HeightRequest="38"
-                        Placeholder="Filter milestones…"
-                        PlaceholderColor="{StaticResource TextMutedColor}"
-                        Text="{Binding SearchQuery, Mode=TwoWay}"
                         TextColor="{StaticResource TextPrimaryColor}" />
-                    <Button
-                        Grid.Column="1"
-                        Padding="10,4"
-                        BackgroundColor="{Binding ShowIncompleteOnly, Converter={StaticResource PillSelectedToBg}}"
-                        BorderColor="{Binding ShowIncompleteOnly, Converter={StaticResource PillSelectedToBorder}}"
-                        BorderWidth="1"
-                        Clicked="ToggleRemaining_Clicked"
-                        CornerRadius="8"
-                        FontSize="12"
-                        HeightRequest="36"
-                        Text="Remaining"
-                        TextColor="{Binding ShowIncompleteOnly, Converter={StaticResource PillSelectedToFg}}" />
-                </Grid>
-            </VerticalStackLayout>
-        </Border>
+                    <Label
+                        CharacterSpacing="0.8"
+                        FontSize="11"
+                        Text="{Binding ActiveTierName, Converter={StaticResource ToUpper}}"
+                        TextColor="{StaticResource TextSecondaryColor}" />
+                </VerticalStackLayout>
 
-        <!--  Expandable Category Cards  -->
+                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="End">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="12.5"
+                        Text="Remaining"
+                        TextColor="{Binding ShowIncompleteOnly, Converter={StaticResource PillSelectedToFg}}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="ToggleRemaining_Clicked" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <BoxView Color="{Binding ShowIncompleteOnly, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <SearchBar
+                BackgroundColor="Transparent"
+                CancelButtonColor="{StaticResource TextSecondaryColor}"
+                HeightRequest="38"
+                Placeholder="Filter milestones..."
+                PlaceholderColor="{StaticResource TextMutedColor}"
+                Text="{Binding SearchQuery, Mode=TwoWay}"
+                TextColor="{StaticResource TextPrimaryColor}" />
+
+            <BoxView Style="{StaticResource HairlineStyle}" />
+        </VerticalStackLayout>
+
+        <!--  FLAT HAIRLINE-SEPARATED SECTIONS (No accordion boxes, no item cards)  -->
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="0,0,0,12" BindableLayout.ItemsSource="{Binding Categories}" Spacing="10">
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Categories}" Padding="0,4,0,20" Spacing="20">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:MilestoneCategoryGroupViewModel">
-                        <Border Style="{StaticResource ElevatedCardStyle}" Padding="12">
-                            <VerticalStackLayout Spacing="8">
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                    <Grid.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="CategoryHeader_Tapped" />
-                                    </Grid.GestureRecognizers>
-                                    <VerticalStackLayout>
-                                        <Label FontAttributes="Bold" FontSize="15" Text="{Binding Name}" TextColor="{StaticResource TextPrimaryColor}" />
-                                        <Label FontSize="11.5" Text="{Binding DisplaySummary}" TextColor="{StaticResource TextSecondaryColor}" />
-                                    </VerticalStackLayout>
-                                    <Label
-                                        Grid.Column="1"
-                                        FontSize="13"
-                                        Text="▾"
-                                        TextColor="{StaticResource TextMutedColor}"
-                                        VerticalOptions="Center" />
-                                </Grid>
+                        <VerticalStackLayout Spacing="0">
+                            <!--  Section Header  -->
+                            <Grid ColumnDefinitions="*,Auto" Padding="0,4,0,8">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="CategoryHeader_Tapped" />
+                                </Grid.GestureRecognizers>
+                                <Label Style="{StaticResource SectionLabelStyle}" Text="{Binding Name, Converter={StaticResource ToUpper}}" VerticalOptions="Center" />
+                                <Label Grid.Column="1" FontSize="11.5" Text="{Binding DisplaySummary}" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
+                            </Grid>
+                            <BoxView Style="{StaticResource HairlineStyle}" />
 
-                                <ProgressBar
-                                    Progress="{Binding CompletionPercent, Converter={StaticResource PercentToProgress}}"
-                                    ProgressColor="{StaticResource HeartGoldAccentColor}" />
-
-                                <VerticalStackLayout
-                                    BindableLayout.ItemsSource="{Binding Items}"
-                                    IsVisible="{Binding IsExpanded}"
-                                    Spacing="6">
-                                    <BindableLayout.ItemTemplate>
-                                        <DataTemplate x:DataType="models:EvaluationResult">
-                                            <Border Style="{StaticResource InsetTileStyle}">
-                                                <VerticalStackLayout Spacing="4">
-                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                                        <Image
-                                                            Aspect="AspectFit"
-                                                            HeightRequest="26"
-                                                            IsVisible="{Binding HasSprite}"
-                                                            Opacity="{Binding SpriteOpacity}"
-                                                            Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
-                                                            WidthRequest="26" />
-                                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                                                            <Label FontAttributes="Bold" FontSize="13" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
-                                                            <Label FontSize="11" Text="{Binding Description}" TextColor="{StaticResource TextMutedColor}" />
-                                                        </VerticalStackLayout>
-                                                        <Label
-                                                            Grid.Column="2"
-                                                            FontAttributes="Bold"
-                                                            FontSize="11.5"
-                                                            Text="{Binding DisplayProgress}"
-                                                            TextColor="{StaticResource HeartGoldAccentColor}"
-                                                            VerticalOptions="Center" />
-                                                    </Grid>
-
+                            <!--  Compact Single-Line Objective Rows  -->
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" IsVisible="{Binding IsExpanded}" Spacing="0">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:EvaluationResult">
+                                        <VerticalStackLayout>
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinimumHeightRequest="48" Padding="0,9">
+                                                <Image
+                                                    Aspect="AspectFit"
+                                                    HeightRequest="26"
+                                                    IsVisible="{Binding HasSprite}"
+                                                    Opacity="{Binding SpriteOpacity}"
+                                                    Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
+                                                    VerticalOptions="Center"
+                                                    WidthRequest="26" />
+                                                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                                    <Label FontAttributes="Bold" FontSize="13.5" LineBreakMode="TailTruncation" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
                                                     <ProgressBar
                                                         IsVisible="{Binding HasMultiStepProgress}"
                                                         Progress="{Binding ProgressPercent, Converter={StaticResource PercentToProgress}}"
                                                         ProgressColor="{StaticResource HeartGoldAccentColor}" />
                                                 </VerticalStackLayout>
-                                            </Border>
-                                        </DataTemplate>
-                                    </BindableLayout.ItemTemplate>
-                                </VerticalStackLayout>
+                                                <Label
+                                                    Grid.Column="2"
+                                                    FontAttributes="Bold"
+                                                    FontSize="11"
+                                                    Text="{Binding Converter={StaticResource EvalStatusToRedesignLabel}}"
+                                                    TextColor="{Binding Converter={StaticResource EvalStatusToRedesignColor}}"
+                                                    VerticalOptions="Center" />
+                                            </Grid>
+                                            <BoxView Style="{StaticResource HairlineStyle}" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
-                        </Border>
+                        </VerticalStackLayout>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
