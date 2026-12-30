@@ -162,48 +162,60 @@
                 <!--  ACTIVE PARTY: 6 Bare No-Glow Sprites Along Open Baseline  -->
                 <VerticalStackLayout IsVisible="{Binding Overview.HasParty}" Spacing="10">
                     <Label Style="{StaticResource SectionLabelStyle}" Text="ACTIVE PARTY" />
-                    <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="4" BindableLayout.ItemsSource="{Binding Overview.PartyMembers}">
+                    <FlexLayout
+                        AlignItems="End"
+                        BindableLayout.ItemsSource="{Binding Overview.PartyMembers}"
+                        Direction="Row"
+                        HorizontalOptions="Fill"
+                        JustifyContent="SpaceBetween"
+                        Wrap="NoWrap">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:PartyMember">
-                                <VerticalStackLayout HorizontalOptions="Center" Spacing="4" Grid.Column="{Binding Slot}">
+                                <VerticalStackLayout HorizontalOptions="Center" Spacing="4" FlexLayout.Basis="16.666%">
                                     <VerticalStackLayout.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="PartyCard_Tapped" />
                                     </VerticalStackLayout.GestureRecognizers>
                                     <Image
                                         Aspect="AspectFit"
-                                        HeightRequest="54"
+                                        HeightRequest="50"
                                         HorizontalOptions="Center"
                                         Source="{Binding BattleSpriteUri, Converter={StaticResource SpriteToImage}}"
-                                        WidthRequest="54" />
+                                        WidthRequest="50" />
                                     <Label
                                         FontAttributes="Bold"
-                                        FontSize="10.5"
+                                        FontSize="10"
                                         HorizontalTextAlignment="Center"
+                                        LineBreakMode="NoWrap"
                                         Text="{Binding LevelDisplay}"
                                         TextColor="{StaticResource TextPrimaryColor}" />
                                 </VerticalStackLayout>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
-                    </Grid>
+                    </FlexLayout>
                 </VerticalStackLayout>
 
                 <BoxView Style="{StaticResource HairlineStyle}" />
 
-                <!--  Bare Badge Ribbon  -->
-                <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
-                    <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Trainer.Badges}" Spacing="8">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="models:BadgeStatus">
-                                <Image
-                                    Aspect="AspectFit"
-                                    HeightRequest="24"
-                                    Opacity="{Binding BadgeOpacity}"
-                                    Source="{Binding BadgeSpriteUri, Converter={StaticResource SpriteToImage}}"
-                                    WidthRequest="24" />
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </HorizontalStackLayout>
-                </ScrollView>
+                <!--  Bare Badge Ribbon (full width edge-to-edge)  -->
+                <FlexLayout
+                    AlignItems="Center"
+                    BindableLayout.ItemsSource="{Binding Trainer.Badges}"
+                    Direction="Row"
+                    HorizontalOptions="Fill"
+                    JustifyContent="SpaceBetween"
+                    Wrap="Wrap">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:BadgeStatus">
+                            <Image
+                                Aspect="AspectFit"
+                                HeightRequest="26"
+                                Margin="2,3"
+                                Opacity="{Binding BadgeOpacity}"
+                                Source="{Binding BadgeSpriteUri, Converter={StaticResource SpriteToImage}}"
+                                WidthRequest="26" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
 
                 <BoxView Style="{StaticResource HairlineStyle}" />
 
