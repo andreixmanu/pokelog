@@ -113,7 +113,8 @@ public sealed class LivingDexService
         <= 493 => 4,
         <= 649 => 5,
         <= 721 => 6,
-        _ => 7,
+        <= 809 => 7,
+        _ => 8,
     };
 
     private static IReadOnlyList<SpeciesCatalogItem> BuildCatalog()
@@ -121,12 +122,19 @@ public sealed class LivingDexService
         var strings = GameInfo.GetStrings("en");
         var speciesNames = strings.specieslist;
         var typeNames = strings.types;
-        var personal = PersonalTable.USUM;
+        var usum = PersonalTable.USUM;
+        var swsh = PersonalTable.SWSH;
+        var la = PersonalTable.LA;
 
         var list = new List<SpeciesCatalogItem>(LivingDexReport.NationalTotal);
         for (ushort species = 1; species <= LivingDexReport.NationalTotal; species++)
         {
-            var info = personal.GetFormEntry(species, 0);
+            IPersonalType info = species switch
+            {
+                <= 807 => usum.GetFormEntry(species, 0),
+                <= 898 => swsh.GetFormEntry(species, 0),
+                _ => la.GetFormEntry(species, 0),
+            };
             string type1 = info.Type1 < typeNames.Length ? typeNames[info.Type1] : "Normal";
             string? type2 = info.Type2 != info.Type1 && info.Type2 < typeNames.Length ? typeNames[info.Type2] : null;
             string name = species < speciesNames.Length ? speciesNames[species] : $"Species #{species}";
@@ -153,6 +161,9 @@ public sealed class LivingDexService
         ("omegaruby", "Omega Ruby", GameVersion.OR), ("alphasapphire", "Alpha Sapphire", GameVersion.AS),
         ("sun", "Sun", GameVersion.SN), ("moon", "Moon", GameVersion.MN),
         ("ultrasun", "Ultra Sun", GameVersion.US), ("ultramoon", "Ultra Moon", GameVersion.UM),
+        ("sword", "Sword", GameVersion.SW), ("shield", "Shield", GameVersion.SH),
+        ("brilliantdiamond", "Brilliant Diamond", GameVersion.BD), ("shiningpearl", "Shining Pearl", GameVersion.SP),
+        ("legendsarceus", "Legends: Arceus", GameVersion.PLA),
     ];
 
     private static readonly (GameVersion A, GameVersion B)[] VersionPairs =
@@ -163,6 +174,7 @@ public sealed class LivingDexService
         (GameVersion.B, GameVersion.W), (GameVersion.B2, GameVersion.W2),
         (GameVersion.X, GameVersion.Y), (GameVersion.OR, GameVersion.AS),
         (GameVersion.SN, GameVersion.MN), (GameVersion.US, GameVersion.UM),
+        (GameVersion.SW, GameVersion.SH), (GameVersion.BD, GameVersion.SP),
     ];
 
     private static readonly GameVersion[] AllVersions = SupportedVersions.Select(v => v.Version).ToArray();
@@ -172,13 +184,13 @@ public sealed class LivingDexService
     {
         var cached = _encounterCache.GetOrAdd(speciesId, static id =>
         {
-            var tree = EvolutionTree.GetEvolutionTree(EntityContext.Gen7);
+            var tree = EvolutionTree.GetEvolutionTree(EntityContext.Gen8);
             var games = new Dictionary<GameVersion, List<string>>();
             bool isTrade = false;
             ushort cur = (ushort)id;
             for (int depth = 0; depth < 3 && cur != 0; depth++)
             {
-                var encounters = EncounterMovesetGenerator.GenerateEncounters(new PK7 { Species = cur }, ReadOnlyMemory<ushort>.Empty, AllVersions);
+                var encounters = EncounterMovesetGenerator.GenerateEncounters(new PK8 { Species = cur }, ReadOnlyMemory<ushort>.Empty, AllVersions);
                 foreach (var enc in encounters)
                 {
                     if (enc is MysteryGift) continue;

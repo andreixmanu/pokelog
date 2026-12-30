@@ -21,6 +21,7 @@ public enum LivingDexFilterMode
     Gen5,
     Gen6,
     Gen7,
+    Gen8,
 }
 
 public sealed class LivingDexTileItem(
@@ -80,6 +81,7 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
     [NotifyPropertyChangedFor(nameof(IsFilterGen5))]
     [NotifyPropertyChangedFor(nameof(IsFilterGen6))]
     [NotifyPropertyChangedFor(nameof(IsFilterGen7))]
+    [NotifyPropertyChangedFor(nameof(IsFilterGen8))]
     private LivingDexFilterMode _activeFilter = LivingDexFilterMode.All;
 
     [ObservableProperty]
@@ -149,6 +151,7 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
     public bool IsFilterGen5 => ActiveFilter == LivingDexFilterMode.Gen5;
     public bool IsFilterGen6 => ActiveFilter == LivingDexFilterMode.Gen6;
     public bool IsFilterGen7 => ActiveFilter == LivingDexFilterMode.Gen7;
+    public bool IsFilterGen8 => ActiveFilter == LivingDexFilterMode.Gen8;
     public bool IsIconSpritesMode => !UseBattleSprites;
 
     public Action<string>? OpenSourceGameAction { get; set; }
@@ -310,7 +313,8 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
             LivingDexFilterMode.Gen4 => 107,
             LivingDexFilterMode.Gen5 => 156,
             LivingDexFilterMode.Gen6 => 72,
-            LivingDexFilterMode.Gen7 => 86,
+            LivingDexFilterMode.Gen7 => 88,
+            LivingDexFilterMode.Gen8 => 96,
             _ => _allEntries.Count,
         };
         CounterDisplay = $"{filtered.Count} / {scopeTotal}";
@@ -343,6 +347,7 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
             LivingDexFilterMode.Gen5 => entry.Generation == 5,
             LivingDexFilterMode.Gen6 => entry.Generation == 6,
             LivingDexFilterMode.Gen7 => entry.Generation == 7,
+            LivingDexFilterMode.Gen8 => entry.Generation == 8,
             _ => true,
         };
 

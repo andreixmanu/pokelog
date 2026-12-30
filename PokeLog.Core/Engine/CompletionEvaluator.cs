@@ -445,6 +445,11 @@ public sealed class CompletionEvaluator
             "zygarde_cells" => EvalZygardeCells(ctx, rule),
             "festival_plaza" => EvalFestivalPlaza(ctx, rule),
             "mantine_surf" => EvalMantineSurf(ctx, rule),
+            "swsh_card" => EvalSwshCard(ctx, rule),
+            "pla_research_points" => EvalPlaResearchPoints(ctx, rule),
+            "pla_dex_complete" => EvalPlaDexComplete(ctx, rule),
+            "pla_dex_perfect" => EvalPlaDexPerfect(ctx, rule),
+            "pla_solitude" => EvalPlaSolitude(ctx, rule),
             "composite" => EvalComposite(ctx, rule),
             _ => new RuleEval(false, 0, 1, "Unsupported rule", $"Unknown rule type '{rule.Type}'"),
         };
@@ -584,6 +589,12 @@ public sealed class CompletionEvaluator
 
     private static RuleEval EvalHallOfFame(EvalContext ctx, CheckRule rule)
     {
+        if (ctx.Sav is SAV8BS bs)
+        {
+            bool cleared = bs.MyStatus.GameClear;
+            return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Entered" : "Not Entered");
+        }
+
         if (ctx.Sav is SAV7 sav7)
         {
             bool cleared = (sav7.Misc.Stamps & (1u << (int)Stamp7.IslandChallengeCompletion)) != 0
@@ -701,6 +712,8 @@ public sealed class CompletionEvaluator
 
         byte mask = ctx.Sav switch
         {
+            SAV8SWSH swsh => (byte)(swsh.Badges & 0xFF),
+            SAV8BS bs => (byte)((1 << Math.Clamp((int)bs.MyStatus.BadgeCount, 0, 8)) - 1),
             SAV6 sav6 => (byte)(sav6.Badges & 0xFF),
             SAV5 sav5 => (byte)(sav5.Misc.Badges & 0xFF),
             SAV4 sav4 => sav4.Badges,
@@ -1383,7 +1396,15 @@ public sealed class CompletionEvaluator
         };
 
         var ownedIds = new HashSet<int>();
-        var pouches = ctx.Sav.Inventory.Pouches;
+        IReadOnlyList<InventoryPouch> pouches = [];
+        try
+        {
+            pouches = ctx.Sav.Inventory.Pouches;
+        }
+        catch
+        {
+            // Blank synthetic SCBlock saves (e.g. uninitialized SAV8LA) may lack pouch blocks.
+        }
         var matchingPouch = pouches.FirstOrDefault(p => p.Type == pouchType);
         if (matchingPouch is not null)
         {
@@ -2518,6 +2539,119 @@ public sealed class CompletionEvaluator
         int target = rule.Target ?? 4;
         bool done = recorded >= target;
         return new RuleEval(done, Math.Min(recorded, target), target, FormatRatio(recorded, target, rule.Unit ?? "beaches"));
+    }
+
+    private static RuleEval EvalSwshCard(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV8SWSH swsh)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        string metric = (rule.Metric ?? "galar_dex").ToLowerInvariant();
+        if (metric == "curry_dex")
+        {
+            int curries = swsh.TrainerCard.CurryTypesOwned;
+            int target = rule.Target ?? 151;
+            bool done = curries >= target;
+            return new RuleEval(done, Math.Min(curries, target), target, FormatRatio(curries, target, rule.Unit ?? "curries"));
+        }
+
+        bool complete = metric switch
+        {
+            "armor_dex" => swsh.TrainerCard.ArmorDexComplete,
+            "crown_dex" => swsh.TrainerCard.CrownDexComplete,
+            _ => swsh.TrainerCard.PokeDexComplete,
+        };
+        return new RuleEval(complete, complete ? 1 : 0, 1, complete ? "Complete" : "Incomplete");
+    }
+
+    private static RuleEval EvalPlaResearchPoints(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV8LA la)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int pts = 0;
+        try
+        {
+            pts = la.PokedexSave.GetTotalResearchPoint();
+        }
+        catch
+        {
+            // Blank synthetic saves may lack Pokédex SCBlocks.
+        }
+
+        int target = rule.Target ?? 60000;
+        bool done = pts >= target;
+        return new RuleEval(done, Math.Min(pts, target), target, $"{pts:N0} / {target:N0} {rule.Unit ?? "pts"}".Trim());
+    }
+
+    private static RuleEval EvalPlaDexComplete(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV8LA la)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int complete = 0;
+        try
+        {
+            complete = la.PokedexSave.GetCompletePokeNum();
+        }
+        catch
+        {
+            // Blank synthetic saves may lack Pokédex SCBlocks.
+        }
+
+        int target = rule.Target ?? 240;
+        bool done = complete >= target;
+        return new RuleEval(done, Math.Min(complete, target), target, FormatRatio(complete, target, rule.Unit ?? "species"));
+    }
+
+    private static RuleEval EvalPlaDexPerfect(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV8LA la)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        var ids = rule.SpeciesIds is { Count: > 0 } custom ? custom : ctx.Manifest.RegionalSpeciesIds;
+        int perfect = 0;
+        try
+        {
+            foreach (int sp in ids)
+            {
+                if (sp >= 1 && sp <= la.MaxSpeciesID && la.PokedexSave.IsPerfect((ushort)sp))
+                    perfect++;
+            }
+        }
+        catch
+        {
+            // Blank synthetic saves may lack Pokédex SCBlocks.
+        }
+
+        int target = rule.Target ?? ids.Count;
+        bool done = perfect >= target;
+        return new RuleEval(done, Math.Min(perfect, target), target, FormatRatio(perfect, target, rule.Unit ?? "species"));
+    }
+
+    private static RuleEval EvalPlaSolitude(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV8LA la)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        var ids = rule.SpeciesIds is { Count: > 0 } custom ? custom : ctx.Manifest.RegionalSpeciesIds;
+        int cleared = 0;
+        try
+        {
+            foreach (int sp in ids)
+            {
+                if (sp >= 1 && sp <= la.MaxSpeciesID && la.PokedexSave.GetSolitudeComplete((ushort)sp))
+                    cleared++;
+            }
+        }
+        catch
+        {
+            // Blank synthetic saves may lack Pokédex SCBlocks.
+        }
+
+        int target = rule.Target ?? ids.Count;
+        bool done = cleared >= target;
+        return new RuleEval(done, Math.Min(cleared, target), target, FormatRatio(cleared, target, rule.Unit ?? "species"));
     }
 
     private static string GetPokemonDisplayName(EvalContext ctx, PKM pk)

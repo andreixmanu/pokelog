@@ -44,6 +44,11 @@ public sealed class PokemonSaveService
         "moon",
         "ultrasun",
         "ultramoon",
+        "sword",
+        "shield",
+        "brilliantdiamond",
+        "shiningpearl",
+        "legendsarceus",
     ];
 
     private static readonly BadgeDefinition[] FallbackHgssBadges =
@@ -113,7 +118,7 @@ public sealed class PokemonSaveService
         if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, safeName) || sav is null)
         {
             string message = TryDescribeIncompleteSave(data)
-                ?? "Unrecognized save format. Please select a valid Gen I–VII Pokémon (.sav, .dsv, or 3DS main) save file.";
+                ?? "Unrecognized save format. Please select a valid Gen I–VIII Pokémon (.sav, .dsv, or Switch/3DS main) save file.";
             throw new InvalidDataException(message);
         }
 
@@ -122,7 +127,7 @@ public sealed class PokemonSaveService
         {
             string detected = sav.Version != GameVersion.Invalid ? sav.Version.ToString() : sav.GetType().Name;
             throw new NotSupportedException(
-                $"Detected a {detected} save file. PokéLog supports Generation I–VII mainline Pokémon saves.");
+                $"Detected a {detected} save file. PokéLog supports Generation I–VIII mainline Pokémon saves.");
         }
 
         // A stored profile copy remembers which paired version it was imported as. Only honor the
@@ -177,6 +182,9 @@ public sealed class PokemonSaveService
         SAV6AO ao => ao.Version == GameVersion.AS ? "alphasapphire" : "omegaruby",
         SAV7SM sm => sm.Version == GameVersion.MN ? "moon" : "sun",
         SAV7USUM usum => usum.Version == GameVersion.UM ? "ultramoon" : "ultrasun",
+        SAV8SWSH swsh => swsh.Version == GameVersion.SH ? "shield" : "sword",
+        SAV8BS bs => bs.Version == GameVersion.SP ? "shiningpearl" : "brilliantdiamond",
+        SAV8LA => "legendsarceus",
         _ => null,
     };
 
@@ -361,6 +369,12 @@ public sealed class PokemonSaveService
 
             SAV3FRLG frlg => BuildFrlgHighlights(frlg, pokedex),
 
+            SAV8SWSH swsh => BuildSwshHighlights(swsh),
+
+            SAV8BS bs => BuildBdspHighlights(bs),
+
+            SAV8LA la => BuildPlaHighlights(la),
+
             SAV7SM sm => BuildSmHighlights(sm),
 
             SAV7USUM usum => BuildUsumHighlights(usum),
@@ -508,6 +522,86 @@ public sealed class PokemonSaveService
                 2,
                 miniDone >= 2 ? "Complete" : miniDone > 0 ? "1 Remaining" : "Not Started",
                 "Trophy20"));
+    }
+
+    private static (HighlightStatInfo, HighlightStatInfo) BuildSwshHighlights(SAV8SWSH swsh)
+    {
+        int diplomas = (swsh.TrainerCard.PokeDexComplete ? 1 : 0)
+            + (swsh.TrainerCard.ArmorDexComplete ? 1 : 0)
+            + (swsh.TrainerCard.CrownDexComplete ? 1 : 0);
+        int curry = Math.Min((int)swsh.TrainerCard.CurryTypesOwned, 151);
+        return (
+            new HighlightStatInfo(
+                "Diplomas",
+                $"{diplomas} / 3",
+                "Galar, Isle of Armor, and Crown Tundra Pokédex Diplomas",
+                diplomas,
+                3,
+                diplomas >= 3 ? "All Complete" : diplomas > 0 ? "In Progress" : "Not Started",
+                "Ribbon20"),
+            new HighlightStatInfo(
+                "Curry Dex",
+                $"{curry} / 151",
+                "Unique Curry recipes cooked across Galar",
+                curry,
+                151,
+                curry >= 151 ? "Golden Utensils" : $"{151 - curry} remaining",
+                "Sparkle20"));
+    }
+
+    private static (HighlightStatInfo, HighlightStatInfo) BuildBdspHighlights(SAV8BS bs)
+    {
+        int badges = Math.Clamp((int)bs.MyStatus.BadgeCount, 0, 8);
+        return (
+            new HighlightStatInfo(
+                "Sinnoh Badges",
+                $"{badges} / 8",
+                "Sinnoh Pokémon League Gym Badges earned",
+                badges,
+                8,
+                bs.MyStatus.GameClear ? "Champion" : badges >= 8 ? "League Ready" : "In Progress",
+                "Trophy20"),
+            new HighlightStatInfo(
+                "Hall of Fame",
+                bs.MyStatus.GameClear ? "Cleared" : "Not Cleared",
+                "Sinnoh Elite Four & Champion Cynthia status",
+                bs.MyStatus.GameClear ? 1 : 0,
+                1,
+                bs.MyStatus.GameClear ? "Star 1 Earned" : "Incomplete",
+                "Ribbon20"));
+    }
+
+    private static (HighlightStatInfo, HighlightStatInfo) BuildPlaHighlights(SAV8LA la)
+    {
+        int pts = 0;
+        int lv10 = 0;
+        try
+        {
+            pts = la.PokedexSave.GetTotalResearchPoint();
+            lv10 = la.PokedexSave.GetCompletePokeNum();
+        }
+        catch
+        {
+            // Blank synthetic saves may lack Pokédex SCBlocks.
+        }
+
+        return (
+            new HighlightStatInfo(
+                "Research Pts",
+                $"{pts:N0}",
+                "Survey Corps Research Points (60,000 for 10-Star Rank)",
+                Math.Min(pts, 60000),
+                60000,
+                pts >= 60000 ? "Rank 10" : "In Progress",
+                "Ribbon20"),
+            new HighlightStatInfo(
+                "Dex Lv. 10",
+                $"{lv10} / 240",
+                "Hisui Pokédex entries at Research Level 10 (Shiny Charm)",
+                Math.Min(lv10, 240),
+                240,
+                lv10 >= 240 ? "Complete" : $"{240 - lv10} remaining",
+                "BookOpen20"));
     }
 
     private static (HighlightStatInfo, HighlightStatInfo) BuildSmHighlights(SAV7SM sm)
@@ -702,6 +796,8 @@ public sealed class PokemonSaveService
 
         byte primaryMask = sav switch
         {
+            SAV8SWSH swsh => (byte)(swsh.Badges & 0xFF),
+            SAV8BS bs => (byte)((1 << Math.Clamp((int)bs.MyStatus.BadgeCount, 0, 8)) - 1),
             SAV6 sav6 => (byte)(sav6.Badges & 0xFF),
             SAV5 sav5 => (byte)(sav5.Misc.Badges & 0xFF),
             SAV4 sav4 => sav4.Badges,
@@ -760,11 +856,17 @@ public sealed class PokemonSaveService
             "moon" => "Moon",
             "ultrasun" => "Ultra Sun",
             "ultramoon" => "Ultra Moon",
+            "sword" => "Sword",
+            "shield" => "Shield",
+            "brilliantdiamond" => "Brilliant Diamond",
+            "shiningpearl" => "Shining Pearl",
+            "legendsarceus" => "Legends: Arceus",
             _ => manifest.Title,
         };
 
         string rivalName = sav switch
         {
+            SAV8BS bs => bs.RivalName ?? string.Empty,
             SAV5B2W2 b2w2 => b2w2.RivalName ?? string.Empty,
             SAV4 sav4 => sav4.RivalName ?? string.Empty,
             SAV3FRLG frlg => frlg.RivalName ?? string.Empty,
@@ -775,6 +877,7 @@ public sealed class PokemonSaveService
 
         int bp = sav switch
         {
+            SAV8SWSH swsh => swsh.Misc.BP,
             SAV7 sav7 => (int)sav7.Misc.BP,
             SAV6 sav6 => sav6.BP,
             SAV4 sav4 => sav4.BP,
@@ -793,6 +896,7 @@ public sealed class PokemonSaveService
 
         bool hasNationalDex = sav switch
         {
+            SAV8BS bs => bs.Zukan.HasNationalDex,
             SAV6XY xy => xy.Zukan.IsNationalDexUnlocked,
             SAV6AO ao => ao.Zukan.IsNationalDexUnlocked,
             SAV5 sav5 => sav5.Zukan.IsNationalDexUnlocked,
@@ -805,6 +909,8 @@ public sealed class PokemonSaveService
 
         bool isGameClear = sav switch
         {
+            SAV8BS bs => bs.MyStatus.GameClear,
+            SAV8SWSH swsh => swsh.Badges >= 0xFF && (swsh.TrainerCard.PokeDexComplete || swsh.Misc.BP > 0),
             SAV7 sav7 => (sav7.Misc.Stamps & (1u << (int)Stamp7.IslandChallengeCompletion)) != 0 || sav7.EventWork.Fame.First1 != 0 || sav7.SecondsToFame > 0,
             SAV6XY xy => xy.EventWork.GetEventFlag(2640) || xy.SecondsToFame > 0,
             SAV6AO ao => ao.EventWork.GetEventFlag(2720) || ao.SecondsToFame > 0,
@@ -815,6 +921,16 @@ public sealed class PokemonSaveService
             SAV1 sav1 => sav1.HallOfFameCount > 0,
             _ => false,
         };
+
+        uint money = 0;
+        try
+        {
+            money = sav.Money;
+        }
+        catch
+        {
+            // Blank synthetic SCBlock saves (e.g. uninitialized SAV8LA) may lack the Money block.
+        }
 
         return new TrainerProfile
         {
@@ -830,7 +946,7 @@ public sealed class PokemonSaveService
             PlayedHours = sav.PlayedHours,
             PlayedMinutes = sav.PlayedMinutes,
             PlayedSeconds = sav.PlayedSeconds,
-            Money = sav.Money,
+            Money = money,
             BattlePoints = bp,
             Coins = coins,
             HasNationalDex = hasNationalDex,

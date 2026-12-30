@@ -786,4 +786,66 @@ public sealed class MultiGameEvaluatorTests
         Assert.Equal("ultramoon", umRes.Snapshot.Trainer.GameId);
         Assert.Equal("Ultra Moon", umRes.Snapshot.Trainer.GameVersionName);
     }
+
+    [Fact]
+    public void Gen8_SwSh_Bdsp_And_LegendsArceus_EvaluateCorrectly()
+    {
+        // 1. Pokémon Sword (SAV8SWSH, GameVersion.SW)
+        var sw = new SAV8SWSH { OT = "Victor", Version = GameVersion.SW };
+        sw.Badges = 0xFF;
+        sw.TrainerCard.PokeDexComplete = true;
+        sw.TrainerCard.ArmorDexComplete = true;
+        sw.TrainerCard.CrownDexComplete = true;
+        sw.TrainerCard.CurryTypesOwned = 151;
+        sw.Misc.BP = 100;
+
+        var swManifest = _service.LoadManifest("sword");
+        foreach (int sp in swManifest.RegionalSpeciesIds)
+            sw.Zukan.SetCaught((ushort)sp, true);
+
+        var swRes = _service.AnalyzeSave(sw, "main");
+        Assert.Equal("sword", swRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Sword", swRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(8, swRes.Snapshot.Trainer.Generation);
+        Assert.Equal(8, swRes.Snapshot.Trainer.TotalBadgeCount);
+        Assert.Equal(3, swRes.Report.OfficialTier.EarnedStarCount);
+        Assert.True(swRes.Report.ResultsById["star_galar_dex"].IsDone);
+        Assert.True(swRes.Report.ResultsById["star_armor_dex"].IsDone);
+        Assert.True(swRes.Report.ResultsById["star_crown_dex"].IsDone);
+        Assert.True(swRes.Report.ResultsById["dex_galar_400"].IsDone);
+        Assert.True(swRes.Report.ResultsById["side_curry_dex_151"].IsDone);
+        Assert.Equal("3 / 3", swRes.Snapshot.HighlightStat1Value);
+        Assert.Equal("151 / 151", swRes.Snapshot.HighlightStat2Value);
+
+        // 2. Pokémon Shield (SAV8SWSH, GameVersion.SH)
+        var sh = new SAV8SWSH { OT = "Gloria", Version = GameVersion.SH };
+        var shRes = _service.AnalyzeSave(sh, "main");
+        Assert.Equal("shield", shRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Shield", shRes.Snapshot.Trainer.GameVersionName);
+
+        // 3. Pokémon Brilliant Diamond (SAV8BS, GameVersion.BD)
+        var bd = new SAV8BS { OT = "Lucas", Version = GameVersion.BD };
+        bd.MyStatus.BadgeCount = 8;
+        bd.MyStatus.GameClear = true;
+        var bdRes = _service.LoadSaveBytes(bd.Write().ToArray(), "SaveData.bin");
+        Assert.Equal("brilliantdiamond", bdRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Brilliant Diamond", bdRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(8, bdRes.Snapshot.Trainer.Generation);
+        Assert.Equal(8, bdRes.Snapshot.Trainer.TotalBadgeCount);
+        Assert.True(bdRes.Report.ResultsById["star_1_hof"].IsDone);
+        Assert.True(bdRes.Report.ResultsById["badge_beacon"].IsDone);
+
+        // 4. Pokémon Shining Pearl (SAV8BS, GameVersion.SP)
+        var spSav = new SAV8BS { OT = "Dawn", Version = GameVersion.SP };
+        var spRes = _service.LoadSaveBytes(spSav.Write().ToArray(), "SaveData.bin");
+        Assert.Equal("shiningpearl", spRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Shining Pearl", spRes.Snapshot.Trainer.GameVersionName);
+
+        // 5. Pokémon Legends: Arceus (SAV8LA, GameVersion.PLA)
+        var pla = new SAV8LA { OT = "Rei", Version = GameVersion.PLA };
+        var plaRes = _service.AnalyzeSave(pla, "main");
+        Assert.Equal("legendsarceus", plaRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Legends: Arceus", plaRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(8, plaRes.Snapshot.Trainer.Generation);
+    }
 }

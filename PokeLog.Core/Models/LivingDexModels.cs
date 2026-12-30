@@ -147,7 +147,7 @@ public sealed class LivingDexEntry
 /// </summary>
 public sealed class LivingDexReport
 {
-    public const int NationalTotal = 807;
+    public const int NationalTotal = 905;
 
     public required IReadOnlyList<LivingDexEntry> Entries { get; init; }
     public int SaveCount { get; init; }

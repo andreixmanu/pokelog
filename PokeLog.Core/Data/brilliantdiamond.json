@@ -1,0 +1,748 @@
+{
+  "gameId": "brilliantdiamond",
+  "title": "Pokémon Brilliant Diamond",
+  "version": "1.0.0",
+  "generation": 8,
+  "maxSpeciesId": 493,
+  "maxTrainerCardStars": 5,
+  "regionalDexName": "Sinnoh",
+  "regionalDexTarget": 150,
+  "officialNationalTarget": 484,
+  "supportsUnownForms": false,
+  "regionalSpeciesIds": [
+    25,
+    26,
+    35,
+    36,
+    41,
+    42,
+    54,
+    55,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    92,
+    93,
+    94,
+    95,
+    113,
+    118,
+    119,
+    122,
+    129,
+    130,
+    143,
+    163,
+    164,
+    169,
+    172,
+    173,
+    183,
+    184,
+    185,
+    190,
+    194,
+    195,
+    198,
+    200,
+    201,
+    203,
+    208,
+    214,
+    215,
+    223,
+    224,
+    226,
+    242,
+    265,
+    266,
+    267,
+    268,
+    269,
+    278,
+    279,
+    298,
+    307,
+    308,
+    315,
+    339,
+    340,
+    349,
+    350,
+    358,
+    387,
+    388,
+    389,
+    390,
+    391,
+    392,
+    393,
+    394,
+    395,
+    396,
+    397,
+    398,
+    399,
+    400,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    412,
+    413,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422,
+    423,
+    424,
+    425,
+    426,
+    427,
+    428,
+    429,
+    430,
+    431,
+    432,
+    433,
+    434,
+    435,
+    436,
+    437,
+    438,
+    439,
+    440,
+    441,
+    442,
+    443,
+    444,
+    445,
+    446,
+    447,
+    448,
+    449,
+    450,
+    451,
+    452,
+    453,
+    454,
+    455,
+    456,
+    457,
+    458,
+    459,
+    460,
+    461,
+    480,
+    481,
+    482,
+    483,
+    484,
+    490
+  ],
+  "mythicalSpeciesIds": [
+    151,
+    251,
+    385,
+    386,
+    489,
+    490,
+    491,
+    492,
+    493
+  ],
+  "badges": [
+    {
+      "name": "Coal",
+      "leader": "Roark",
+      "region": "Sinnoh",
+      "shortCode": "COL",
+      "bitIndex": 0
+    },
+    {
+      "name": "Forest",
+      "leader": "Gardenia",
+      "region": "Sinnoh",
+      "shortCode": "FOR",
+      "bitIndex": 1
+    },
+    {
+      "name": "Cobble",
+      "leader": "Maylene",
+      "region": "Sinnoh",
+      "shortCode": "COB",
+      "bitIndex": 2
+    },
+    {
+      "name": "Fen",
+      "leader": "Crasher Wake",
+      "region": "Sinnoh",
+      "shortCode": "FEN",
+      "bitIndex": 3
+    },
+    {
+      "name": "Relic",
+      "leader": "Fantina",
+      "region": "Sinnoh",
+      "shortCode": "REL",
+      "bitIndex": 4
+    },
+    {
+      "name": "Mine",
+      "leader": "Byron",
+      "region": "Sinnoh",
+      "shortCode": "MIN",
+      "bitIndex": 5
+    },
+    {
+      "name": "Icicle",
+      "leader": "Candice",
+      "region": "Sinnoh",
+      "shortCode": "ICI",
+      "bitIndex": 6
+    },
+    {
+      "name": "Beacon",
+      "leader": "Volkner",
+      "region": "Sinnoh",
+      "shortCode": "BCN",
+      "bitIndex": 7
+    }
+  ],
+  "tiers": [
+    {
+      "id": "official_100",
+      "name": "Official 100%",
+      "subtitle": "5-Star Black Trainer Card, 8 Sinnoh Badges & National Dex (484)",
+      "includesTiers": [
+        "official_100"
+      ]
+    },
+    {
+      "id": "absolute_100",
+      "name": "Absolute 100%",
+      "subtitle": "Full 493 National Dex, 100 TMs, Ramanas Park & Master Class",
+      "includesTiers": [
+        "official_100",
+        "absolute_100"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "trainer_card",
+      "name": "5-Star Black Trainer Card",
+      "description": "All 5 Trainer Card Stars in Brilliant Diamond & Shining Pearl.",
+      "icon": "Star24",
+      "items": [
+        {
+          "id": "star_1_hof",
+          "title": "Star 1: Hall of Fame Entry",
+          "description": "Defeat the Sinnoh Elite Four and Champion Cynthia.",
+          "tier": "official_100",
+          "group": "Trainer Card",
+          "isTrainerCardStar": true,
+          "starIndex": 1,
+          "itemSprite": "hall-of-fame",
+          "rule": {
+            "type": "hall_of_fame"
+          }
+        },
+        {
+          "id": "star_2_contest",
+          "title": "Star 2: Super Contest Master Rank",
+          "description": "Win Master Rank in any Super Contest Show category.",
+          "tier": "official_100",
+          "group": "Trainer Card",
+          "isTrainerCardStar": true,
+          "starIndex": 2,
+          "unverified": true,
+          "unverifiedReason": "Super Contest Master clear flags are not exposed as typed properties in PKHeX.Core SAV8BS.",
+          "itemSprite": "fashion-case"
+        },
+        {
+          "id": "star_3_statues",
+          "title": "Star 3: 100 Underground Statues",
+          "description": "Register 100 distinct Pokémon Statues in the Grand Underground.",
+          "tier": "official_100",
+          "group": "Trainer Card",
+          "isTrainerCardStar": true,
+          "starIndex": 3,
+          "unverified": true,
+          "unverifiedReason": "Grand Underground statue bitmask is not exposed as a typed count in PKHeX.Core SAV8BS.",
+          "itemSprite": "explorer-kit"
+        },
+        {
+          "id": "star_4_tower",
+          "title": "Star 4: Battle Tower 100-Win Streak",
+          "description": "Achieve a 100-win streak in standard Singles or Doubles.",
+          "tier": "official_100",
+          "group": "Trainer Card",
+          "isTrainerCardStar": true,
+          "starIndex": 4,
+          "unverified": true,
+          "unverifiedReason": "Battle Tower streak record IDs are not exposed as typed constants in PKHeX.Core SAV8BS.",
+          "itemSprite": "vs-recorder"
+        },
+        {
+          "id": "star_5_dex_484",
+          "title": "Star 5: National Pokédex (484/493)",
+          "description": "Catch all 484 non-Mythical species in the National Pokédex.",
+          "tier": "official_100",
+          "group": "Trainer Card",
+          "isTrainerCardStar": true,
+          "starIndex": 5,
+          "itemSprite": "pokedex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_official",
+            "mode": "caught",
+            "target": 484,
+            "unit": "species"
+          }
+        }
+      ]
+    },
+    {
+      "id": "badges",
+      "name": "Sinnoh Gym Badges (8)",
+      "description": "All 8 Sinnoh League Gym Badges.",
+      "icon": "Shield24",
+      "items": [
+        {
+          "id": "badge_coal",
+          "title": "Coal Badge (Roark)",
+          "description": "Defeat Roark in Oreburgh City.",
+          "tier": "official_100",
+          "badgeSprite": "coal",
+          "rule": {
+            "type": "badge",
+            "bitIndex": 0
+          }
+        },
+        {
+          "id": "badge_forest",
+          "title": "Forest Badge (Gardenia)",
+          "description": "Defeat Gardenia in Eterna City.",
+          "tier": "official_100",
+          "badgeSprite": "forest",
+          "rule": {
+            "type": "badge",
+            "bitIndex": 1
+          }
+        },
+        {
+          "id": "badge_cobble",
+          "title": "Cobble Badge (Maylene)",
+          "description": "Defeat Maylene in Veilstone City.",
+          "tier": "official_100",
+          "badgeSprite": "cobble",
+          "rule": {
+            "type": "badge",
+            "bitIndex": 2
+          }
+        },
+        {
+          "id": "badge_fen",
+          "title": "Fen Badge (Crasher Wake)",
+          "description": "Defeat Crasher Wake in Pastoria City.",
+          "tier": "official_100",
+          "badgeSprite": "fen",
+          "rule": {
+            "type": "badge",
+            "bitIndex": 3
+          }
+        },
+        {
+          "id": "badge_relic",
+          "title": "Relic Badge (Fantina)",
+          "description": "Defeat Fantina in Hearthome City.",
+          "tier": "official_100",
+          "badgeSprite": "relic",
+          "rule": {
+            "type": "badge",
+            "bitIndex": 4
+          }
+        },
+        {
+          "id": "badge_mine",
+          "title": "Mine Badge (Byron)",
+          "description": "Defeat Byron in Canalave City.",
+          "tier": "official_100",
+          "badgeSprite": "mine",
+          "rule": {
+            "type": "badge",
+            "bitIndex": 5
+          }
+        },
+        {
+          "id": "badge_icicle",
+          "title": "Icicle Badge (Candice)",
+          "description": "Defeat Candice in Snowpoint City.",
+          "tier": "official_100",
+          "badgeSprite": "icicle",
+          "rule": {
+            "type": "badge",
+            "bitIndex": 6
+          }
+        },
+        {
+          "id": "badge_beacon",
+          "title": "Beacon Badge (Volkner)",
+          "description": "Defeat Volkner in Sunyshore City.",
+          "tier": "official_100",
+          "badgeSprite": "beacon",
+          "rule": {
+            "type": "badge",
+            "bitIndex": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "pokedex",
+      "name": "Pokédex Completion",
+      "description": "Sinnoh Regional Pokédex (150/151) and National Pokédex (484/493 & 493/493).",
+      "icon": "Book24",
+      "items": [
+        {
+          "id": "dex_sinnoh_150",
+          "title": "Sinnoh Pokédex (150/151)",
+          "description": "Register 150 non-Mythical Sinnoh species.",
+          "tier": "official_100",
+          "itemSprite": "pokedex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "regional",
+            "mode": "caught",
+            "target": 150,
+            "unit": "species"
+          }
+        },
+        {
+          "id": "dex_national_493",
+          "title": "Full National Pokédex (493/493)",
+          "description": "Catch every single species through Arceus (#493), including all 9 Mythicals.",
+          "tier": "absolute_100",
+          "itemSprite": "pokedex",
+          "rule": {
+            "type": "pokedex_count",
+            "scope": "national_all",
+            "mode": "caught",
+            "target": 493,
+            "unit": "species"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legendaries",
+      "name": "Sinnoh & Ramanas Park Legendaries",
+      "description": "Catch Sinnoh Legendaries, Ramanas Park Legendaries, and save-link Mythicals.",
+      "icon": "Sparkle24",
+      "items": [
+        {
+          "id": "leg_dialga",
+          "title": "Dialga",
+          "description": "Capture Dialga at Spear Pillar.",
+          "tier": "official_100",
+          "spriteSpeciesId": 483,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 483,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_uxie",
+          "title": "Uxie",
+          "description": "Capture Uxie at Acuity Cavern.",
+          "tier": "official_100",
+          "spriteSpeciesId": 480,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 480,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_mesprit",
+          "title": "Mesprit",
+          "description": "Capture roaming Mesprit.",
+          "tier": "official_100",
+          "spriteSpeciesId": 481,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 481,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_azelf",
+          "title": "Azelf",
+          "description": "Capture Azelf at Valor Cavern.",
+          "tier": "official_100",
+          "spriteSpeciesId": 482,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 482,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_heatran",
+          "title": "Heatran",
+          "description": "Capture Heatran at Stark Mountain.",
+          "tier": "official_100",
+          "spriteSpeciesId": 485,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 485,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_regigigas",
+          "title": "Regigigas",
+          "description": "Capture Regigigas at Snowpoint Temple.",
+          "tier": "official_100",
+          "spriteSpeciesId": 486,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 486,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_giratina",
+          "title": "Giratina",
+          "description": "Capture Giratina at Turnback Cave.",
+          "tier": "official_100",
+          "spriteSpeciesId": 487,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 487,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_cresselia",
+          "title": "Cresselia",
+          "description": "Capture roaming Cresselia from Fullmoon Island.",
+          "tier": "official_100",
+          "spriteSpeciesId": 488,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 488,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_mew",
+          "title": "Mew (LGPE Save Bonus)",
+          "description": "Claim Mew in Floaroma Town.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 151,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 151,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_jirachi",
+          "title": "Jirachi (SwSh Save Bonus)",
+          "description": "Claim Jirachi in Floaroma Town.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 385,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 385,
+            "mode": "caught"
+          }
+        },
+        {
+          "id": "leg_arceus",
+          "title": "Arceus (PLA Save Bonus)",
+          "description": "Capture Arceus atop Spear Pillar via the Azure Flute.",
+          "tier": "absolute_100",
+          "spriteSpeciesId": 493,
+          "rule": {
+            "type": "pokedex_species",
+            "speciesId": 493,
+            "mode": "caught"
+          }
+        }
+      ]
+    },
+    {
+      "id": "collectibles_side",
+      "name": "Charms, TMs & Post-Game Collectibles",
+      "description": "Shiny Charm, Oval Charm, 100 TMs, and post-game rematches.",
+      "icon": "Backpack24",
+      "items": [
+        {
+          "id": "charm_shiny",
+          "title": "Shiny Charm",
+          "description": "Obtain the Shiny Charm at Hotel Grand Lake.",
+          "tier": "official_100",
+          "itemSprite": "master-ball",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "key_items",
+            "itemId": 632
+          }
+        },
+        {
+          "id": "charm_oval",
+          "title": "Oval Charm",
+          "description": "Defeat Game Freak Morimoto at Valor Lakefront.",
+          "tier": "official_100",
+          "itemSprite": "mystery-egg",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "key_items",
+            "itemId": 631
+          }
+        },
+        {
+          "id": "collect_tms_100",
+          "title": "All 100 TMs (TM01–TM100)",
+          "description": "Collect all 100 Technical Machines across Sinnoh.",
+          "tier": "absolute_100",
+          "itemSprite": "tm-case",
+          "rule": {
+            "type": "bag_item",
+            "pouch": "tmhms",
+            "itemIds": [
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386,
+              387,
+              388,
+              389,
+              390,
+              391,
+              392,
+              393,
+              394,
+              395,
+              396,
+              397,
+              398,
+              399,
+              400,
+              401,
+              402,
+              403,
+              404,
+              405,
+              406,
+              407,
+              408,
+              409,
+              410,
+              411,
+              412,
+              413,
+              414,
+              415,
+              416,
+              417,
+              418,
+              419,
+              618,
+              619,
+              620,
+              690,
+              691,
+              692,
+              693,
+              694
+            ],
+            "target": 100,
+            "unit": "TMs"
+          }
+        }
+      ]
+    }
+  ]
+}
