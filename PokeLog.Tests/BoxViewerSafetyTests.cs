@@ -88,6 +88,22 @@ public sealed class BoxViewerSafetyTests
         Assert.Null(ex);
     }
 
+    [Fact]
+    public void InspectorSelection_PopulatesStats_AndClearsOnEmptyReload()
+    {
+        var vm = new BoxViewerViewModel();
+        var snap = CreateSnapshot("HeartGold");
+        vm.Load([snap]);
+
+        Assert.True(vm.HasSelectedPokemon);
+        Assert.Equal("Sparky", vm.SelectedPokemon!.DisplayName);
+        Assert.Equal(50, vm.SelectedPokemon.Level);
+
+        vm.Load([]);
+        Assert.False(vm.HasSelectedPokemon);
+        Assert.Null(vm.SelectedPokemon);
+    }
+
     private static SaveSnapshot CreateSnapshot(string gameName) =>
         new()
         {
