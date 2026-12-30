@@ -238,6 +238,10 @@ public sealed class GameIdToDotBrushConverter : IValueConverter
         "x" => Color.FromRgb(0x3B, 0x82, 0xF6),
         "omegaruby" => Color.FromRgb(0xDC, 0x3C, 0x3C),
         "alphasapphire" => Color.FromRgb(0x3A, 0x8F, 0xE6),
+        "sun" => Color.FromRgb(0xF5, 0x82, 0x20),
+        "moon" => Color.FromRgb(0x60, 0x91, 0xF5),
+        "ultrasun" => Color.FromRgb(0xF5, 0x64, 0x19),
+        "ultramoon" => Color.FromRgb(0x78, 0x73, 0xF5),
         _ => Color.FromRgb(0xE5, 0xB5, 0x52),
     };
 }

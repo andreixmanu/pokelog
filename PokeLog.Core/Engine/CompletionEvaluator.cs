@@ -438,6 +438,13 @@ public sealed class CompletionEvaluator
             "opowers" => EvalOPowers(ctx, rule),
             "super_training" => EvalSuperTraining(ctx, rule),
             "gen6_misc" => EvalGen6Misc(ctx, rule),
+            "passport_stamp" => EvalPassportStamp(ctx, rule),
+            "mega_unlocked" => EvalMegaUnlocked(ctx),
+            "battle_tree" => EvalBattleTree(ctx, rule),
+            "poke_finder" => EvalPokeFinder(ctx, rule),
+            "zygarde_cells" => EvalZygardeCells(ctx, rule),
+            "festival_plaza" => EvalFestivalPlaza(ctx, rule),
+            "mantine_surf" => EvalMantineSurf(ctx, rule),
             "composite" => EvalComposite(ctx, rule),
             _ => new RuleEval(false, 0, 1, "Unsupported rule", $"Unknown rule type '{rule.Type}'"),
         };
@@ -449,7 +456,13 @@ public sealed class CompletionEvaluator
         bool expected = rule.Expected ?? true;
 
         bool actual;
-        if (ctx.Sav is SAV6 sav6)
+        if (ctx.Sav is SAV7 sav7)
+        {
+            if (flagId < 0 || flagId >= sav7.EventWork.EventFlagCount)
+                return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
+            actual = sav7.EventWork.GetEventFlag(flagId);
+        }
+        else if (ctx.Sav is SAV6 sav6)
         {
             if (flagId < 0 || flagId >= sav6.EventWork.EventFlagCount)
                 return new RuleEval(false, 0, 1, "Invalid flag", $"Flag {flagId} out of range");
@@ -499,7 +512,13 @@ public sealed class CompletionEvaluator
         int workId = rule.WorkId ?? -1;
         int actual;
 
-        if (ctx.Sav is SAV6 sav6)
+        if (ctx.Sav is SAV7 sav7)
+        {
+            if (workId < 0 || workId >= sav7.EventWork.EventWorkCount)
+                return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
+            actual = sav7.EventWork.GetWork(workId);
+        }
+        else if (ctx.Sav is SAV6 sav6)
         {
             if (workId < 0 || workId >= sav6.EventWork.EventWorkCount)
                 return new RuleEval(false, 0, 1, "Invalid work", $"Work {workId} out of range");
@@ -565,6 +584,17 @@ public sealed class CompletionEvaluator
 
     private static RuleEval EvalHallOfFame(EvalContext ctx, CheckRule rule)
     {
+        if (ctx.Sav is SAV7 sav7)
+        {
+            bool cleared = (sav7.Misc.Stamps & (1u << (int)Stamp7.IslandChallengeCompletion)) != 0
+                || sav7.EventWork.Fame.First1 != 0
+                || sav7.SecondsToFame > 0;
+            if (!cleared && rule.FlagId is int fid && fid >= 0 && fid < sav7.EventWork.EventFlagCount)
+                cleared = sav7.EventWork.GetEventFlag(fid);
+
+            return new RuleEval(cleared, cleared ? 1 : 0, 1, cleared ? "Entered" : "Not Entered");
+        }
+
         if (ctx.Sav is SAV6 sav6)
         {
             bool cleared = sav6.SecondsToFame > 0;
@@ -726,6 +756,27 @@ public sealed class CompletionEvaluator
             int target = rule.Target ?? 8;
             bool done = forms >= target;
             return new RuleEval(done, Math.Min(forms, target), target, FormatRatio(forms, target, rule.Unit ?? "forms"), "Spring, Summer, Autumn, Winter for Deerling & Sawsbuck");
+        }
+
+        if (rule.SpeciesIds is { Count: > 0 } customIds)
+        {
+            int customCount = 0;
+            foreach (int spId in customIds)
+            {
+                if (spId < 1 || spId > ctx.Manifest.MaxSpeciesId)
+                    continue;
+                ushort sp = (ushort)spId;
+                bool caught = IsSpeciesCaught(ctx.Sav, sp);
+                bool matched = checkSeen ? (ctx.Sav.GetSeen(sp) || caught) : caught;
+                if (matched)
+                    customCount++;
+            }
+
+            int customTarget = rule.Target ?? customIds.Count;
+            bool customDone = customCount >= customTarget;
+            int customRemaining = customTarget - Math.Min(customCount, customTarget);
+            string customNote = customDone ? "Complete" : $"{customRemaining} remaining";
+            return new RuleEval(customDone, Math.Min(customCount, customTarget), customTarget, FormatRatio(customCount, customTarget, rule.Unit), customNote);
         }
 
         int maxSpecies = ctx.Manifest.MaxSpeciesId;
@@ -1320,7 +1371,8 @@ public sealed class CompletionEvaluator
         InventoryType pouchType = (rule.Pouch ?? "items").ToLowerInvariant() switch
         {
             "tmhms" => InventoryType.TMHMs,
-            "key_items" => InventoryType.KeyItems,
+            "key_items" or "keyitems" => InventoryType.KeyItems,
+            "zcrystals" => InventoryType.ZCrystals,
             "medicine" => InventoryType.Medicine,
             "balls" => InventoryType.Balls,
             "berries" => InventoryType.Berries,
@@ -2367,6 +2419,105 @@ public sealed class CompletionEvaluator
         }
 
         return list;
+    }
+
+    private static RuleEval EvalPassportStamp(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV7 sav7)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int bit = rule.BitIndex ?? -1;
+        if (bit is < 0 or > 14)
+            return new RuleEval(false, 0, 1, "Invalid stamp");
+
+        bool earned = (sav7.Misc.Stamps & (1u << bit)) != 0;
+        return new RuleEval(earned, earned ? 1 : 0, 1, earned ? "Earned" : "Not Earned");
+    }
+
+    private static RuleEval EvalMegaUnlocked(EvalContext ctx)
+    {
+        if (ctx.Sav is not SAV7 sav7)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        bool unlocked = sav7.MyStatus.MegaUnlocked;
+        return new RuleEval(unlocked, unlocked ? 1 : 0, 1, unlocked ? "Unlocked" : "Locked");
+    }
+
+    private static RuleEval EvalBattleTree(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV7 sav7)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int battleType = (rule.Facility ?? "super_single").ToLowerInvariant() switch
+        {
+            "super_double" => 1,
+            "super_multi" => 2,
+            _ => 0,
+        };
+
+        int maxStreak = sav7.BattleTree.GetTreeStreak(battleType, super: true, max: true);
+        int target = rule.Target ?? 50;
+        bool done = maxStreak >= target;
+        return new RuleEval(done, Math.Min(maxStreak, target), target, FormatRatio(maxStreak, target, rule.Unit ?? "wins"));
+    }
+
+    private static RuleEval EvalPokeFinder(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV7 sav7)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        if (string.Equals(rule.Metric, "camera_version", StringComparison.OrdinalIgnoreCase))
+        {
+            int ver = sav7.PokeFinder.CameraVersion;
+            int targetVer = rule.Target ?? 5;
+            bool doneVer = ver >= targetVer;
+            return new RuleEval(doneVer, Math.Min(ver, targetVer), targetVer, FormatRatio(ver, targetVer, rule.Unit));
+        }
+
+        long thumbs = sav7.PokeFinder.ThumbsTotalValue;
+        long target = rule.Target ?? 1_500_000;
+        bool done = thumbs >= target;
+        int clamped = (int)Math.Min(thumbs, target);
+        return new RuleEval(done, clamped, (int)target, $"{thumbs:N0} / {target:N0} {rule.Unit ?? "pts"}".Trim());
+    }
+
+    private static RuleEval EvalZygardeCells(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV7 sav7)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int total = sav7.EventWork.ZygardeCellTotal;
+        int target = rule.Target ?? 100;
+        bool done = total >= target;
+        return new RuleEval(done, Math.Min(total, target), target, FormatRatio(total, target, rule.Unit ?? "cells"));
+    }
+
+    private static RuleEval EvalFestivalPlaza(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV7 sav7)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int rank = sav7.Festa.FestaRank;
+        int target = rule.Target ?? 100;
+        bool done = rank >= target;
+        return new RuleEval(done, Math.Min(rank, target), target, FormatRatio(rank, target, rule.Unit ?? "rank"));
+    }
+
+    private static RuleEval EvalMantineSurf(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV7 sav7)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int recorded = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            if (sav7.Misc.GetSurfScore(i) > 0)
+                recorded++;
+        }
+
+        int target = rule.Target ?? 4;
+        bool done = recorded >= target;
+        return new RuleEval(done, Math.Min(recorded, target), target, FormatRatio(recorded, target, rule.Unit ?? "beaches"));
     }
 
     private static string GetPokemonDisplayName(EvalContext ctx, PKM pk)

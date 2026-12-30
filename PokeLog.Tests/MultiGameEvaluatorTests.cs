@@ -675,4 +675,115 @@ public sealed class MultiGameEvaluatorTests
         Assert.Contains("Pokémon Black 2", b2Message);
         Assert.Contains("empty or incomplete", b2Message, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void Gen7_SunMoon_And_UltraSunUltraMoon_EvaluateStampsDexAndFacilities()
+    {
+        // 1. Pokémon Sun (SAV7SM, GameVersion.SN)
+        var sun = new SAV7SM { OT = "Elio", Version = GameVersion.SN };
+        sun.Misc.Stamps = 0x7FFFu; // all 15 Passport Stamps
+        sun.Misc.BP = 250;
+        sun.MyStatus.MegaUnlocked = true;
+        sun.BattleTree.SetTreeStreak(200, 0, super: true, max: true);
+        sun.BattleTree.SetTreeStreak(50, 1, super: true, max: true);
+        sun.BattleTree.SetTreeStreak(50, 2, super: true, max: true);
+        sun.PokeFinder.ThumbsTotalValue = 1_500_000;
+        sun.Festa.FestaRank = 100;
+        sun.EventWork.ZygardeCellTotal = 100;
+        sun.EventWork.Fame.First1 = 722;
+
+        var sunManifest = _service.LoadManifest("sun");
+        var sunMythicals = sunManifest.MythicalSpeciesIds.ToHashSet();
+        foreach (int sp in sunManifest.RegionalSpeciesIds)
+        {
+            if (!sunMythicals.Contains(sp))
+                sun.Zukan.SetCaught((ushort)sp, true);
+        }
+
+        // Give Shiny Charm (632), Oval Charm (631), 18 Type Z-Crystals (776..793) + Eevium Z (805), and 100 TMs
+        var sunBag = sun.Inventory;
+        var sunKeyPouch = sunBag.Pouches.First(p => p.Type == InventoryType.KeyItems);
+        sunKeyPouch.GiveItem(sunBag, 631, 1);
+        sunKeyPouch.GiveItem(sunBag, 632, 1);
+        var sunZPouch = sunBag.Pouches.First(p => p.Type == InventoryType.ZCrystals);
+        for (int z = 776; z <= 793; z++)
+            sunZPouch.GiveItem(sunBag, (ushort)z, 1);
+        sunZPouch.GiveItem(sunBag, 805, 1);
+        var sunTmPouch = sunBag.Pouches.First(p => p.Type == InventoryType.TMHMs);
+        for (int tm = 328; tm <= 419; tm++)
+            sunTmPouch.GiveItem(sunBag, (ushort)tm, 1);
+        for (int tm = 618; tm <= 620; tm++)
+            sunTmPouch.GiveItem(sunBag, (ushort)tm, 1);
+        for (int tm = 690; tm <= 694; tm++)
+            sunTmPouch.GiveItem(sunBag, (ushort)tm, 1);
+        sunBag.CopyTo(sun);
+
+        static byte[] WithBeef(SaveFile s)
+        {
+            byte[] b = s.Write().ToArray();
+            BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(b.Length - 0x1F0, 4), 0x42454546u);
+            return b;
+        }
+
+        byte[] sunBytes = WithBeef(sun);
+        var sunRes = _service.LoadSaveBytes(sunBytes, "main");
+        Assert.Equal("sun", sunRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Sun", sunRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(7, sunRes.Snapshot.Trainer.Generation);
+        Assert.Equal(15, sunRes.Report.OfficialTier.EarnedStarCount);
+        Assert.Equal(100.0, sunRes.Report.OfficialTier.CompletionPercent);
+        Assert.True(sunRes.Report.ResultsById["stamp_15_poke_finder"].IsDone);
+        Assert.True(sunRes.Report.ResultsById["dex_alola_300"].IsDone);
+        Assert.False(sunRes.Report.ResultsById["dex_alola_302"].IsDone);
+        Assert.True(sunRes.Report.ResultsById["tree_streak_200"].IsDone);
+        Assert.True(sunRes.Report.ResultsById["side_zygarde_cube_100"].IsDone);
+        Assert.True(sunRes.Report.ResultsById["side_z_crystals_18"].IsDone);
+        Assert.True(sunRes.Report.ResultsById["collect_tms_100"].IsDone);
+        Assert.True(sunRes.Report.ResultsById["side_festa_rank_100"].IsDone);
+        Assert.Equal("15 / 15", sunRes.Snapshot.HighlightStat1Value);
+        Assert.Equal("100 / 100", sunRes.Snapshot.HighlightStat2Value);
+
+        // 2. Pokémon Moon (SAV7SM, GameVersion.MN)
+        var moon = new SAV7SM { OT = "Selene", Version = GameVersion.MN };
+        var moonRes = _service.LoadSaveBytes(WithBeef(moon), "main");
+        Assert.Equal("moon", moonRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Moon", moonRes.Snapshot.Trainer.GameVersionName);
+
+        // 3. Pokémon Ultra Sun (SAV7USUM, GameVersion.US)
+        var us = new SAV7USUM { OT = "Elio", Version = GameVersion.US };
+        us.Misc.Stamps = 0x7FFFu;
+        us.EventWork.SetEventFlag(3520, true); // Episode RR Giovanni
+        us.MyStatus.MegaUnlocked = true;
+        us.BattleTree.SetTreeStreak(50, 0, super: true, max: true);
+        us.BattleTree.SetTreeStreak(50, 1, super: true, max: true);
+        us.BattleTree.SetTreeStreak(50, 2, super: true, max: true);
+        us.PokeFinder.ThumbsTotalValue = 1_500_000;
+        for (int b = 0; b < 4; b++)
+            us.Misc.SetSurfScore(b, 15000);
+
+        var usManifest = _service.LoadManifest("ultrasun");
+        var usMythicals = usManifest.MythicalSpeciesIds.ToHashSet();
+        foreach (int sp in usManifest.RegionalSpeciesIds)
+        {
+            if (!usMythicals.Contains(sp))
+                us.Zukan.SetCaught((ushort)sp, true);
+        }
+
+        var usRes = _service.LoadSaveBytes(WithBeef(us), "main");
+        Assert.Equal("ultrasun", usRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Ultra Sun", usRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(7, usRes.Snapshot.Trainer.Generation);
+        Assert.Equal(15, usRes.Report.OfficialTier.EarnedStarCount);
+        Assert.Equal(100.0, usRes.Report.OfficialTier.CompletionPercent);
+        Assert.True(usRes.Report.ResultsById["story_episode_rr"].IsDone);
+        Assert.True(usRes.Report.ResultsById["dex_alola_400"].IsDone);
+        Assert.False(usRes.Report.ResultsById["dex_alola_403"].IsDone);
+        Assert.True(usRes.Report.ResultsById["side_mantine_surf"].IsDone);
+
+        // 4. Pokémon Ultra Moon (SAV7USUM, GameVersion.UM)
+        var um = new SAV7USUM { OT = "Selene", Version = GameVersion.UM };
+        var umRes = _service.LoadSaveBytes(WithBeef(um), "main");
+        Assert.Equal("ultramoon", umRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Ultra Moon", umRes.Snapshot.Trainer.GameVersionName);
+    }
 }

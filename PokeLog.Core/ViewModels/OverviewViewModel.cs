@@ -135,7 +135,7 @@ public sealed partial class OverviewViewModel : ObservableObject
         CompletedRatioDisplay = $"{tier.CompletedCount} / {tier.VerifiedCount}";
 
         EarnedStarsCount = tier.EarnedStarCount;
-        TrainerCardStarColumns = Math.Max(1, tier.TrainerCardStars.Count);
+        TrainerCardStarColumns = tier.TrainerCardStars.Count > 5 ? 5 : Math.Max(1, tier.TrainerCardStars.Count);
 
         HasUnverifiedItems = tier.UnverifiedCount > 0;
         UnverifiedBadgeText = tier.UnverifiedCount > 0

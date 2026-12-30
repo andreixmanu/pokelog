@@ -112,7 +112,8 @@ public sealed class LivingDexService
         <= 386 => 3,
         <= 493 => 4,
         <= 649 => 5,
-        _ => 6,
+        <= 721 => 6,
+        _ => 7,
     };
 
     private static IReadOnlyList<SpeciesCatalogItem> BuildCatalog()
@@ -120,7 +121,7 @@ public sealed class LivingDexService
         var strings = GameInfo.GetStrings("en");
         var speciesNames = strings.specieslist;
         var typeNames = strings.types;
-        var personal = PersonalTable.XY;
+        var personal = PersonalTable.USUM;
 
         var list = new List<SpeciesCatalogItem>(LivingDexReport.NationalTotal);
         for (ushort species = 1; species <= LivingDexReport.NationalTotal; species++)
@@ -150,6 +151,8 @@ public sealed class LivingDexService
         ("black2", "Black 2", GameVersion.B2), ("white2", "White 2", GameVersion.W2),
         ("x", "X", GameVersion.X), ("y", "Y", GameVersion.Y),
         ("omegaruby", "Omega Ruby", GameVersion.OR), ("alphasapphire", "Alpha Sapphire", GameVersion.AS),
+        ("sun", "Sun", GameVersion.SN), ("moon", "Moon", GameVersion.MN),
+        ("ultrasun", "Ultra Sun", GameVersion.US), ("ultramoon", "Ultra Moon", GameVersion.UM),
     ];
 
     private static readonly (GameVersion A, GameVersion B)[] VersionPairs =
@@ -159,6 +162,7 @@ public sealed class LivingDexService
         (GameVersion.D, GameVersion.P), (GameVersion.HG, GameVersion.SS),
         (GameVersion.B, GameVersion.W), (GameVersion.B2, GameVersion.W2),
         (GameVersion.X, GameVersion.Y), (GameVersion.OR, GameVersion.AS),
+        (GameVersion.SN, GameVersion.MN), (GameVersion.US, GameVersion.UM),
     ];
 
     private static readonly GameVersion[] AllVersions = SupportedVersions.Select(v => v.Version).ToArray();
@@ -168,13 +172,13 @@ public sealed class LivingDexService
     {
         var cached = _encounterCache.GetOrAdd(speciesId, static id =>
         {
-            var tree = EvolutionTree.GetEvolutionTree(EntityContext.Gen6);
+            var tree = EvolutionTree.GetEvolutionTree(EntityContext.Gen7);
             var games = new Dictionary<GameVersion, List<string>>();
             bool isTrade = false;
             ushort cur = (ushort)id;
             for (int depth = 0; depth < 3 && cur != 0; depth++)
             {
-                var encounters = EncounterMovesetGenerator.GenerateEncounters(new PK6 { Species = cur }, ReadOnlyMemory<ushort>.Empty, AllVersions);
+                var encounters = EncounterMovesetGenerator.GenerateEncounters(new PK7 { Species = cur }, ReadOnlyMemory<ushort>.Empty, AllVersions);
                 foreach (var enc in encounters)
                 {
                     if (enc is MysteryGift) continue;

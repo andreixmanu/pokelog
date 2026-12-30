@@ -40,6 +40,10 @@ public sealed class PokemonSaveService
         "y",
         "omegaruby",
         "alphasapphire",
+        "sun",
+        "moon",
+        "ultrasun",
+        "ultramoon",
     ];
 
     private static readonly BadgeDefinition[] FallbackHgssBadges =
@@ -109,7 +113,7 @@ public sealed class PokemonSaveService
         if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, safeName) || sav is null)
         {
             string message = TryDescribeIncompleteSave(data)
-                ?? "Unrecognized save format. Please select a valid Gen I–VI Pokémon (.sav, .dsv, or 3DS main) save file.";
+                ?? "Unrecognized save format. Please select a valid Gen I–VII Pokémon (.sav, .dsv, or 3DS main) save file.";
             throw new InvalidDataException(message);
         }
 
@@ -118,7 +122,7 @@ public sealed class PokemonSaveService
         {
             string detected = sav.Version != GameVersion.Invalid ? sav.Version.ToString() : sav.GetType().Name;
             throw new NotSupportedException(
-                $"Detected a {detected} save file. PokéLog supports Generation I–VI mainline Pokémon saves.");
+                $"Detected a {detected} save file. PokéLog supports Generation I–VII mainline Pokémon saves.");
         }
 
         // A stored profile copy remembers which paired version it was imported as. Only honor the
@@ -171,6 +175,8 @@ public sealed class PokemonSaveService
         SAV5B2W2 b2w2 => ResolvePairedVersion(b2w2, filePath, GameVersion.B2, GameVersion.W2, "black2", "white2", "white"),
         SAV6XY xy => xy.Version == GameVersion.Y ? "y" : "x",
         SAV6AO ao => ao.Version == GameVersion.AS ? "alphasapphire" : "omegaruby",
+        SAV7SM sm => sm.Version == GameVersion.MN ? "moon" : "sun",
+        SAV7USUM usum => usum.Version == GameVersion.UM ? "ultramoon" : "ultrasun",
         _ => null,
     };
 
@@ -355,6 +361,10 @@ public sealed class PokemonSaveService
 
             SAV3FRLG frlg => BuildFrlgHighlights(frlg, pokedex),
 
+            SAV7SM sm => BuildSmHighlights(sm),
+
+            SAV7USUM usum => BuildUsumHighlights(usum),
+
             SAV6XY xy => BuildXyHighlights(xy),
 
             SAV6AO ao => BuildOrasHighlights(ao),
@@ -497,6 +507,56 @@ public sealed class PokemonSaveService
                 miniDone,
                 2,
                 miniDone >= 2 ? "Complete" : miniDone > 0 ? "1 Remaining" : "Not Started",
+                "Trophy20"));
+    }
+
+    private static (HighlightStatInfo, HighlightStatInfo) BuildSmHighlights(SAV7SM sm)
+    {
+        int stamps = BitOperations.PopCount(sm.Misc.Stamps & 0x7FFFu);
+        int cells = Math.Min((int)sm.EventWork.ZygardeCellTotal, 100);
+        return (
+            new HighlightStatInfo(
+                "Passport Stamps",
+                $"{stamps} / 15",
+                "Official Alola Trainer Passport Stamps earned",
+                stamps,
+                15,
+                stamps >= 15 ? "Complete" : stamps > 0 ? "In Progress" : "Not Started",
+                "Ribbon20"),
+            new HighlightStatInfo(
+                "Zygarde Cube",
+                $"{cells} / 100",
+                "Zygarde Cells & Cores collected across Alola",
+                cells,
+                100,
+                cells >= 100 ? "100% Forme Ready" : $"{100 - cells} remaining",
+                "Sparkle20"));
+    }
+
+    private static (HighlightStatInfo, HighlightStatInfo) BuildUsumHighlights(SAV7USUM usum)
+    {
+        int stamps = BitOperations.PopCount(usum.Misc.Stamps & 0x7FFFu);
+        int bestTree = Math.Max(
+            usum.BattleTree.GetTreeStreak(0, super: true, max: true),
+            Math.Max(
+                usum.BattleTree.GetTreeStreak(1, super: true, max: true),
+                usum.BattleTree.GetTreeStreak(2, super: true, max: true)));
+        return (
+            new HighlightStatInfo(
+                "Passport Stamps",
+                $"{stamps} / 15",
+                "Official Alola Trainer Passport Stamps earned",
+                stamps,
+                15,
+                stamps >= 15 ? "Complete" : stamps > 0 ? "In Progress" : "Not Started",
+                "Ribbon20"),
+            new HighlightStatInfo(
+                "Battle Tree",
+                $"{bestTree} / 50",
+                "Battle Tree best Super streak (50 for Stamp & Red/Blue)",
+                Math.Min(bestTree, 50),
+                50,
+                bestTree >= 50 ? "50-Win Cleared" : bestTree > 0 ? "In Progress" : "Not Started",
                 "Trophy20"));
     }
 
@@ -696,6 +756,10 @@ public sealed class PokemonSaveService
             "y" => "Y",
             "omegaruby" => "Omega Ruby",
             "alphasapphire" => "Alpha Sapphire",
+            "sun" => "Sun",
+            "moon" => "Moon",
+            "ultrasun" => "Ultra Sun",
+            "ultramoon" => "Ultra Moon",
             _ => manifest.Title,
         };
 
@@ -711,6 +775,7 @@ public sealed class PokemonSaveService
 
         int bp = sav switch
         {
+            SAV7 sav7 => (int)sav7.Misc.BP,
             SAV6 sav6 => sav6.BP,
             SAV4 sav4 => sav4.BP,
             SAV3E e => e.SmallBlock.BP,
@@ -740,6 +805,7 @@ public sealed class PokemonSaveService
 
         bool isGameClear = sav switch
         {
+            SAV7 sav7 => (sav7.Misc.Stamps & (1u << (int)Stamp7.IslandChallengeCompletion)) != 0 || sav7.EventWork.Fame.First1 != 0 || sav7.SecondsToFame > 0,
             SAV6XY xy => xy.EventWork.GetEventFlag(2640) || xy.SecondsToFame > 0,
             SAV6AO ao => ao.EventWork.GetEventFlag(2720) || ao.SecondsToFame > 0,
             SAV5 sav5 => sav5.EventWork.GetEventFlag(2400) || sav5.AdventureInfo.SecondsToFame > 0,

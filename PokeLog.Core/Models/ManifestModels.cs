@@ -209,6 +209,9 @@ public sealed class CheckRule
     [JsonPropertyName("speciesId")]
     public int? SpeciesId { get; set; }
 
+    [JsonPropertyName("speciesIds")]
+    public List<int>? SpeciesIds { get; set; }
+
     [JsonPropertyName("predicate")]
     public string? Predicate { get; set; }
 
