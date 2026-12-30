@@ -101,10 +101,10 @@ public sealed class DexStatusToSpriteOpacityConverter : IValueConverter
             ? status switch
             {
                 DexEntryStatus.Caught => 1.0,
-                DexEntryStatus.SeenOnly => 0.48,
-                _ => 0.16,
+                DexEntryStatus.SeenOnly => 0.45,
+                _ => 0.12,
             }
-            : 0.16;
+            : 0.12;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -131,8 +131,8 @@ public sealed class DexStatusToCardBorderConverter : IValueConverter
 public sealed class DexStatusToNameColorConverter : IValueConverter
 {
     private static readonly Color CaughtFg = Color.FromArgb("#F2F4F7");
-    private static readonly Color SeenFg = Color.FromArgb("#58B8C9");
-    private static readonly Color MissingFg = Color.FromArgb("#545C68");
+    private static readonly Color SeenFg = Color.FromArgb("#9AA3AF");
+    private static readonly Color MissingFg = Color.FromArgb("#454C58");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is DexEntryStatus status

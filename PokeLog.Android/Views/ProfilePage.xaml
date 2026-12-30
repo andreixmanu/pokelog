@@ -62,12 +62,7 @@
             <BoxView Style="{StaticResource HairlineStyle}" />
 
             <!--  Error / Overwrite / Status Inline Hairline Banners  -->
-            <Border
-                Padding="0,0,0,10"
-                BackgroundColor="Transparent"
-                IsVisible="{Binding HasError}"
-                Stroke="{StaticResource CrimsonAccentColor}"
-                StrokeThickness="0,0,0,1">
+            <VerticalStackLayout IsVisible="{Binding HasError}" Spacing="8">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <Label FontSize="12.5" Text="{Binding ErrorMessage}" TextColor="{StaticResource CrimsonAccentColor}" VerticalOptions="Center" />
                     <Label Grid.Column="1" FontSize="16" Padding="6,2" Text="×" TextColor="{StaticResource CrimsonAccentColor}">
@@ -76,37 +71,27 @@
                         </Label.GestureRecognizers>
                     </Label>
                 </Grid>
-            </Border>
+                <BoxView Color="{StaticResource CrimsonAccentColor}" HeightRequest="1" />
+            </VerticalStackLayout>
 
-            <Border
-                Padding="0,0,0,12"
-                BackgroundColor="Transparent"
-                IsVisible="{Binding HasPendingOverwrite}"
-                Stroke="{StaticResource HeartGoldAccentColor}"
-                StrokeThickness="0,0,0,1">
-                <VerticalStackLayout Spacing="8">
-                    <Label FontSize="12.5" Text="{Binding PendingOverwriteMessage}" TextColor="{StaticResource TextPrimaryColor}" />
-                    <HorizontalStackLayout Spacing="16">
-                        <Label FontAttributes="Bold" FontSize="12.5" Text="Overwrite in Profile" TextColor="{StaticResource HeartGoldAccentColor}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OverwriteActiveSaveInProfileCommand}" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                        <Label FontSize="12.5" Text="Keep Previous" TextColor="{StaticResource TextSecondaryColor}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding DismissOverwritePromptCommand}" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
-            </Border>
+            <VerticalStackLayout IsVisible="{Binding HasPendingOverwrite}" Spacing="8">
+                <Label FontSize="12.5" Text="{Binding PendingOverwriteMessage}" TextColor="{StaticResource TextPrimaryColor}" />
+                <HorizontalStackLayout Spacing="16">
+                    <Label FontAttributes="Bold" FontSize="12.5" Text="Overwrite in Profile" TextColor="{StaticResource HeartGoldAccentColor}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OverwriteActiveSaveInProfileCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <Label FontSize="12.5" Text="Keep Previous" TextColor="{StaticResource TextSecondaryColor}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DismissOverwritePromptCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </HorizontalStackLayout>
+                <BoxView Color="{StaticResource HeartGoldAccentColor}" HeightRequest="1" />
+            </VerticalStackLayout>
 
-            <Border
-                Padding="0,0,0,10"
-                BackgroundColor="Transparent"
-                IsVisible="{Binding HasStatusMessage}"
-                Stroke="{StaticResource SuccessAccentColor}"
-                StrokeThickness="0,0,0,1">
+            <VerticalStackLayout IsVisible="{Binding HasStatusMessage}" Spacing="8">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <Label FontSize="12.5" Text="{Binding StatusMessage}" TextColor="{StaticResource SuccessAccentColor}" VerticalOptions="Center" />
                     <Label Grid.Column="1" FontSize="16" Padding="6,2" Text="×" TextColor="{StaticResource TextMutedColor}">
@@ -115,7 +100,8 @@
                         </Label.GestureRecognizers>
                     </Label>
                 </Grid>
-            </Border>
+                <BoxView Color="{StaticResource SuccessAccentColor}" HeightRequest="1" />
+            </VerticalStackLayout>
 
             <!--  SAVES LIST (Flat Hairline-Separated Rows with 7px Game Dots)  -->
             <VerticalStackLayout IsVisible="{Binding Profile.HasSavedGames}" Spacing="6">

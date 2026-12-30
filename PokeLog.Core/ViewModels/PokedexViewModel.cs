@@ -95,6 +95,12 @@ public sealed partial class PokedexViewModel : ObservableObject
     [ObservableProperty]
     private string _nationalFullFilterLabel = "National (493)";
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ScopeLabel))]
+    private bool _isRegionalScope;
+
+    public string ScopeLabel => IsRegionalScope ? "Regional" : "National";
+
     public bool IsFilterAll => ActiveFilter == PokedexFilterMode.All;
     public bool IsFilterCaught => ActiveFilter == PokedexFilterMode.Caught;
     public bool IsFilterSeenOnly => ActiveFilter == PokedexFilterMode.SeenOnly;
@@ -139,6 +145,7 @@ public sealed partial class PokedexViewModel : ObservableObject
         NationalOfficialFilterLabel = "National (484)";
         NationalFullFilterLabel = "National (493)";
         SupportsUnownForms = true;
+        IsRegionalScope = false;
         CounterDisplay = "0 / 493";
         UnownDisplay = "Unown 0/28";
     }
@@ -182,6 +189,8 @@ public sealed partial class PokedexViewModel : ObservableObject
 
     partial void OnActiveFilterChanged(PokedexFilterMode value) => RebuildRows();
 
+    partial void OnIsRegionalScopeChanged(bool value) => RebuildRows();
+
     partial void OnUseBattleSpritesChanged(bool value) => RebuildRows();
 
     partial void OnShowShinySpritesChanged(bool value) => RebuildRows();
@@ -210,12 +219,11 @@ public sealed partial class PokedexViewModel : ObservableObject
         }
 
         FilteredCount = filtered.Count;
-        int scopeTotal = ActiveFilter switch
-        {
-            PokedexFilterMode.Johto => _regionalTotal,
-            PokedexFilterMode.National484 => _officialNationalTotal,
-            _ => _allEntries.Count,
-        };
+        int scopeTotal = IsRegionalScope || ActiveFilter == PokedexFilterMode.Johto
+            ? _regionalTotal
+            : ActiveFilter == PokedexFilterMode.National484
+                ? _officialNationalTotal
+                : _allEntries.Count;
         CounterDisplay = $"{FilteredCount} / {scopeTotal}";
 
         var rows = new List<DexSpriteRow>((filtered.Count + _columnsPerRow - 1) / _columnsPerRow);
@@ -231,6 +239,9 @@ public sealed partial class PokedexViewModel : ObservableObject
 
     private bool MatchesFilter(DexEntry entry, string q, string qNoHash)
     {
+        if (IsRegionalScope && !(entry.IsRegional || entry.IsJohto))
+            return false;
+
         bool passesPill = ActiveFilter switch
         {
             PokedexFilterMode.Caught => entry.Status == DexEntryStatus.Caught,

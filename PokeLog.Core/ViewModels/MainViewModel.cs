@@ -318,9 +318,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                     _profileService.ImportSave(activeProfile.Id, originalFilePath!, analysis, previousAnalysis);
 
                 _profileAnalyses[gameId] = analysis;
-                StatusMessage = state == ProfileSaveState.NotInProfile
-                    ? $"Added {analysis.Snapshot.Trainer.GameVersionName} to {activeProfile.Name}."
-                    : $"Updated {analysis.Snapshot.Trainer.GameVersionName} in {activeProfile.Name}.";
+                if (state != ProfileSaveState.NotInProfile)
+                    StatusMessage = $"Updated {analysis.Snapshot.Trainer.GameVersionName} in {activeProfile.Name}.";
                 RefreshSaveWatchers();
                 profileChanged = true;
             }

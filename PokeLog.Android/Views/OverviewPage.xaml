@@ -11,12 +11,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="20,24,20,24" Spacing="18">
             <!--  Error Banner  -->
-            <Border
-                Padding="0,0,0,10"
-                BackgroundColor="Transparent"
-                IsVisible="{Binding HasError}"
-                Stroke="{StaticResource CrimsonAccentColor}"
-                StrokeThickness="0,0,0,1">
+            <VerticalStackLayout IsVisible="{Binding HasError}" Spacing="8">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <Label FontSize="12.5" Text="{Binding ErrorMessage}" TextColor="{StaticResource CrimsonAccentColor}" VerticalOptions="Center" />
                     <Label Grid.Column="1" FontSize="16" Padding="6,2" Text="×" TextColor="{StaticResource CrimsonAccentColor}">
@@ -25,15 +20,11 @@
                         </Label.GestureRecognizers>
                     </Label>
                 </Grid>
-            </Border>
+                <BoxView Color="{StaticResource CrimsonAccentColor}" HeightRequest="1" />
+            </VerticalStackLayout>
 
             <!--  Status Banner  -->
-            <Border
-                Padding="0,0,0,10"
-                BackgroundColor="Transparent"
-                IsVisible="{Binding HasStatusMessage}"
-                Stroke="{StaticResource SuccessAccentColor}"
-                StrokeThickness="0,0,0,1">
+            <VerticalStackLayout IsVisible="{Binding HasStatusMessage}" Spacing="8">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <Label FontSize="12.5" Text="{Binding StatusMessage}" TextColor="{StaticResource SuccessAccentColor}" VerticalOptions="Center" />
                     <Label Grid.Column="1" FontSize="16" Padding="6,2" Text="×" TextColor="{StaticResource TextMutedColor}">
@@ -42,7 +33,8 @@
                         </Label.GestureRecognizers>
                     </Label>
                 </Grid>
-            </Border>
+                <BoxView Color="{StaticResource SuccessAccentColor}" HeightRequest="1" />
+            </VerticalStackLayout>
 
             <!--  No Save Loaded Prompt  -->
             <VerticalStackLayout
@@ -114,28 +106,22 @@
                 </Grid>
 
                 <!--  Overwrite Prompt  -->
-                <Border
-                    Padding="0,0,0,10"
-                    BackgroundColor="Transparent"
-                    IsVisible="{Binding HasPendingOverwrite}"
-                    Stroke="{StaticResource HeartGoldAccentColor}"
-                    StrokeThickness="0,0,0,1">
-                    <VerticalStackLayout Spacing="8">
-                        <Label FontSize="12.5" Text="{Binding PendingOverwriteMessage}" TextColor="{StaticResource TextPrimaryColor}" />
-                        <HorizontalStackLayout Spacing="16">
-                            <Label FontAttributes="Bold" FontSize="12.5" Text="Overwrite" TextColor="{StaticResource HeartGoldAccentColor}">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OverwriteActiveSaveInProfileCommand}" />
-                                </Label.GestureRecognizers>
-                            </Label>
-                            <Label FontSize="12.5" Text="Keep Previous" TextColor="{StaticResource TextSecondaryColor}">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding DismissOverwritePromptCommand}" />
-                                </Label.GestureRecognizers>
-                            </Label>
-                        </HorizontalStackLayout>
-                    </VerticalStackLayout>
-                </Border>
+                <VerticalStackLayout IsVisible="{Binding HasPendingOverwrite}" Spacing="8">
+                    <Label FontSize="12.5" Text="{Binding PendingOverwriteMessage}" TextColor="{StaticResource TextPrimaryColor}" />
+                    <HorizontalStackLayout Spacing="16">
+                        <Label FontAttributes="Bold" FontSize="12.5" Text="Overwrite" TextColor="{StaticResource HeartGoldAccentColor}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OverwriteActiveSaveInProfileCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <Label FontSize="12.5" Text="Keep Previous" TextColor="{StaticResource TextSecondaryColor}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding DismissOverwritePromptCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+                    <BoxView Color="{StaticResource HeartGoldAccentColor}" HeightRequest="1" />
+                </VerticalStackLayout>
 
                 <BoxView Style="{StaticResource HairlineStyle}" />
 
@@ -160,12 +146,13 @@
                 <BoxView Style="{StaticResource HairlineStyle}" />
 
                 <!--  ACTIVE PARTY: 6 Bare No-Glow Sprites Along Open Baseline  -->
-                <VerticalStackLayout IsVisible="{Binding Overview.HasParty}" Spacing="10">
+                <VerticalStackLayout IsVisible="{Binding Overview.HasParty}" Spacing="12">
                     <Label Style="{StaticResource SectionLabelStyle}" Text="ACTIVE PARTY" />
                     <FlexLayout
                         AlignItems="End"
                         BindableLayout.ItemsSource="{Binding Overview.PartyMembers}"
                         Direction="Row"
+                        HeightRequest="74"
                         HorizontalOptions="Fill"
                         JustifyContent="SpaceBetween"
                         Wrap="NoWrap">

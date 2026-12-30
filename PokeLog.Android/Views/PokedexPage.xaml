@@ -8,20 +8,37 @@
     Title="Pokédex">
 
     <Grid Padding="18,20,18,0" RowDefinitions="Auto,*" RowSpacing="12">
-        <!--  HEADERLESS: DISPLAY COUNT, SEARCH & PLAIN-TEXT FILTER TABS (PRESERVES CAUGHT / SEEN / MISSING)  -->
+        <!--  HEADERLESS: DISPLAY COUNT, REGIONAL/NATIONAL SWITCH, SEARCH & FILTER TABS  -->
         <VerticalStackLayout Grid.Row="0" Spacing="10">
-            <VerticalStackLayout Spacing="4">
-                <Label
-                    FontAttributes="Bold"
-                    FontSize="44"
-                    Text="{Binding CounterDisplay}"
-                    TextColor="{StaticResource TextPrimaryColor}" />
-                <Label
-                    CharacterSpacing="0.8"
-                    FontSize="11"
-                    Text="SAVE POKÉDEX · CAUGHT / SEEN / MISSING"
-                    TextColor="{StaticResource TextSecondaryColor}" />
-            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="4">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="44"
+                        Text="{Binding CounterDisplay}"
+                        TextColor="{StaticResource TextPrimaryColor}" />
+                    <Label
+                        CharacterSpacing="0.8"
+                        FontSize="11"
+                        Text="{Binding ScopeLabel, Converter={StaticResource ToUpper}}"
+                        TextColor="{StaticResource TextSecondaryColor}" />
+                </VerticalStackLayout>
+
+                <!--  Regional / National Switch (displays only the active word)  -->
+                <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="12.5"
+                        Text="{Binding ScopeLabel}"
+                        TextColor="{StaticResource TextPrimaryColor}"
+                        VerticalOptions="Center" />
+                    <Switch
+                        IsToggled="{Binding IsRegionalScope, Mode=TwoWay}"
+                        OnColor="{StaticResource HeartGoldAccentColor}"
+                        ThumbColor="{StaticResource TextPrimaryColor}"
+                        VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Grid>
 
             <SearchBar
                 BackgroundColor="Transparent"
@@ -32,55 +49,45 @@
                 Text="{Binding SearchQuery, Mode=TwoWay}"
                 TextColor="{StaticResource TextPrimaryColor}" />
 
-            <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
-                <HorizontalStackLayout Spacing="16">
-                    <VerticalStackLayout Spacing="3">
-                        <Label FontAttributes="Bold" FontSize="12.5" Text="All" TextColor="{Binding IsFilterAll, Converter={StaticResource PillSelectedToFg}}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="All" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                        <BoxView Color="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="3">
-                        <Label FontAttributes="Bold" FontSize="12.5" Text="Caught" TextColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToFg}}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Caught" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                        <BoxView Color="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="3">
-                        <Label FontAttributes="Bold" FontSize="12.5" Text="Seen Only" TextColor="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToFg}}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="SeenOnly" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                        <BoxView Color="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="3">
-                        <Label FontAttributes="Bold" FontSize="12.5" Text="Missing" TextColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToFg}}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Missing" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                        <BoxView Color="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="3">
-                        <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding RegionalFilterLabel}" TextColor="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToFg}}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Johto" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                        <BoxView Color="{Binding IsFilterJohto, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
-                    </VerticalStackLayout>
-                </HorizontalStackLayout>
-            </ScrollView>
+            <HorizontalStackLayout Spacing="18">
+                <VerticalStackLayout Spacing="3">
+                    <Label FontAttributes="Bold" FontSize="12.5" Text="All" TextColor="{Binding IsFilterAll, Converter={StaticResource PillSelectedToFg}}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="All" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <BoxView Color="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="3">
+                    <Label FontAttributes="Bold" FontSize="12.5" Text="Caught" TextColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToFg}}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Caught" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <BoxView Color="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="3">
+                    <Label FontAttributes="Bold" FontSize="12.5" Text="Seen Only" TextColor="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToFg}}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="SeenOnly" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <BoxView Color="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="3">
+                    <Label FontAttributes="Bold" FontSize="12.5" Text="Missing" TextColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToFg}}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Missing" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <BoxView Color="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
 
             <BoxView Style="{StaticResource HairlineStyle}" />
         </VerticalStackLayout>
 
-        <!--  BORDERLESS 4-COLUMN GRID (Caught / Seen Only / Missing)  -->
+        <!--  BORDERLESS 4-COLUMN GRID (Clean Caught / Seen Only / Missing contrast)  -->
         <CollectionView Grid.Row="1" ItemSizingStrategy="MeasureFirstItem" ItemsSource="{Binding FlatItems}">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout
@@ -108,12 +115,20 @@
                             Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
                             WidthRequest="64" />
 
-                        <Label
-                            FontAttributes="Bold"
-                            FontSize="13"
-                            HorizontalTextAlignment="Center"
-                            Text="{Binding Entry.DexNumberDisplay}"
-                            TextColor="{Binding Entry.Status, Converter={StaticResource DexStatusToNameColor}}" />
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="13"
+                                HorizontalTextAlignment="Center"
+                                Text="{Binding Entry.DexNumberDisplay}"
+                                TextColor="{Binding Entry.Status, Converter={StaticResource DexStatusToNameColor}}" />
+                            <Ellipse
+                                Fill="#9AA3AF"
+                                HeightRequest="5"
+                                IsVisible="{Binding Entry.IsSeenOnly}"
+                                VerticalOptions="Center"
+                                WidthRequest="5" />
+                        </HorizontalStackLayout>
 
                         <Label
                             FontSize="9.5"
