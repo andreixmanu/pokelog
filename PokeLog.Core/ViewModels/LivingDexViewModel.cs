@@ -222,7 +222,6 @@ public sealed partial class LivingDexViewModel(bool isOriginDex = false) : Obser
     private void ToggleShinySprites()
     {
         ShowShinySprites = !ShowShinySprites;
-        OnPropertyChanged(nameof(SelectedSpriteUri));
     }
 
     [RelayCommand]

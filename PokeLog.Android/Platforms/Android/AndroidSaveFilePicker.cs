@@ -15,7 +15,13 @@ public sealed class AndroidSaveFilePicker : ISaveFilePicker
 {
     private static TaskCompletionSource<PickedSaveFile?>? _pendingPick;
 
-    public Task<PickedSaveFile?> PickSaveFileAsync(string title = "Open Pokémon Save File (Gen I–VI)")
+    public static void CancelPendingPick()
+    {
+        var tcs = Interlocked.Exchange(ref _pendingPick, null);
+        tcs?.TrySetResult(null);
+    }
+
+    public Task<PickedSaveFile?> PickSaveFileAsync(string title = "Open Pokémon Save File (Gen I–IX)")
     {
         var activity = Platform.CurrentActivity;
         if (activity is null)

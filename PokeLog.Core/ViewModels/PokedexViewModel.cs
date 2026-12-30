@@ -128,26 +128,36 @@ public sealed partial class PokedexViewModel : ObservableObject
         RebuildRows();
     }
 
+    private bool _isResetting;
+
     public void Clear()
     {
-        _allEntries.Clear();
-        Rows = [];
-        FlatItems = [];
-        SearchQuery = string.Empty;
-        ActiveFilter = PokedexFilterMode.All;
-        UseBattleSprites = false;
-        ShowShinySprites = false;
-        FilteredCount = 0;
-        _regionalTotal = 256;
-        _officialNationalTotal = 484;
-        _maxSpeciesId = 493;
-        RegionalFilterLabel = "Johto";
-        NationalOfficialFilterLabel = "National (484)";
-        NationalFullFilterLabel = "National (493)";
-        SupportsUnownForms = true;
-        IsRegionalScope = false;
-        CounterDisplay = "0 / 493";
-        UnownDisplay = "Unown 0/28";
+        _isResetting = true;
+        try
+        {
+            _allEntries.Clear();
+            Rows = [];
+            FlatItems = [];
+            SearchQuery = string.Empty;
+            ActiveFilter = PokedexFilterMode.All;
+            UseBattleSprites = false;
+            ShowShinySprites = false;
+            FilteredCount = 0;
+            _regionalTotal = 256;
+            _officialNationalTotal = 484;
+            _maxSpeciesId = 493;
+            RegionalFilterLabel = "Johto";
+            NationalOfficialFilterLabel = "National (484)";
+            NationalFullFilterLabel = "National (493)";
+            SupportsUnownForms = true;
+            IsRegionalScope = false;
+            CounterDisplay = "0 / 493";
+            UnownDisplay = "Unown 0/28";
+        }
+        finally
+        {
+            _isResetting = false;
+        }
     }
 
     public void SetColumns(int columns)
@@ -197,6 +207,9 @@ public sealed partial class PokedexViewModel : ObservableObject
 
     private void RebuildRows()
     {
+        if (_isResetting)
+            return;
+
         double spriteWidth = UseBattleSprites ? 80.0 : 68.0;
         double spriteHeight = UseBattleSprites ? 80.0 : 56.0;
         string q = (SearchQuery ?? string.Empty).Trim();

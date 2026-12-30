@@ -170,7 +170,7 @@
                 Padding="12,24"
                 Spacing="10">
                 <Label FontAttributes="Bold" FontSize="18" HorizontalTextAlignment="Center" Text="Import Your First Save" TextColor="{StaticResource TextPrimaryColor}" />
-                <Label FontSize="12.5" HorizontalTextAlignment="Center" Text="Supports Gen I–VI (.sav, .dsv &amp; 3DS main). Read-only and never modified." TextColor="{StaticResource TextSecondaryColor}" />
+                <Label FontSize="12.5" HorizontalTextAlignment="Center" Text="Supports Gen I–IX (.sav, .dsv, 3DS main &amp; Switch main/SaveData.bin). Read-only and never modified." TextColor="{StaticResource TextSecondaryColor}" />
                 <Button
                     Margin="0,6,0,0"
                     BackgroundColor="{StaticResource HeartGoldAccentColor}"

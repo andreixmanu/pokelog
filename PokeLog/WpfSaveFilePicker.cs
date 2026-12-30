@@ -9,12 +9,12 @@ namespace PokeLog.Desktop.Services;
 /// </summary>
 public sealed class WpfSaveFilePicker : ISaveFilePicker
 {
-    public Task<PickedSaveFile?> PickSaveFileAsync(string title = "Open Pokémon Save File (Gen I–VI)")
+    public Task<PickedSaveFile?> PickSaveFileAsync(string title = "Open Pokémon Save File (Gen I–IX)")
     {
         var dialog = new OpenFileDialog
         {
             Title = title,
-            Filter = "Pokémon Save Files (*.sav;*.dsv;main)|*.sav;*.dsv;main|Raw Save (*.sav)|*.sav|DeSmuME Save (*.dsv)|*.dsv|3DS Save (main)|main|All Files (*.*)|*.*",
+            Filter = "Pokémon Save Files (*.sav;*.dsv;main;*.bin)|*.sav;*.dsv;main;*.bin|Raw Save (*.sav)|*.sav|DeSmuME Save (*.dsv)|*.dsv|3DS / Switch Save (main;*.bin)|main;*.bin|All Files (*.*)|*.*",
             CheckFileExists = true,
             Multiselect = false,
         };

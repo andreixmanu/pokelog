@@ -58,11 +58,6 @@ public partial class PokedexPage : ContentPage
             PokedexGridLayout.Span = span;
     }
 
-    private void ToggleSpriteMode_Clicked(object? sender, EventArgs e)
-    {
-        _viewModel.UseBattleSprites = !_viewModel.UseBattleSprites;
-    }
-
     private async void DexTile_Tapped(object? sender, TappedEventArgs e)
     {
         if (sender is BindableObject { BindingContext: DexTileItem tile })

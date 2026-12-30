@@ -10,7 +10,7 @@ namespace PokeLog.ViewModels;
 /// <c>SecondScreenPage</c>. Keeps single-screen phone mode and dual-screen handheld mode
 /// (AYN Thor, Anbernic RG DDS, RG DS) seamlessly switchable at runtime.
 /// </summary>
-public sealed partial class DualScreenViewModel : ObservableObject
+public sealed partial class DualScreenViewModel : ObservableObject, IDisposable
 {
     private readonly ISecondaryDisplay? _secondaryDisplay;
     private readonly Action<DisplayModePreference>? _savePreference;
@@ -129,14 +129,25 @@ public sealed partial class DualScreenViewModel : ObservableObject
         _savePreference = savePreference;
         _preference = initialPreference;
 
-        Routes.CurrentChanged += (_, _) => CurrentOwner = Routes.Current;
+        Routes.CurrentChanged += OnRouteChanged;
         CurrentOwner = Routes.Current;
 
         if (_secondaryDisplay is not null)
         {
-            _secondaryDisplay.StateChanged += (_, _) => SyncFromHost();
+            _secondaryDisplay.StateChanged += OnSecondaryDisplayStateChanged;
             SyncFromHost();
         }
+    }
+
+    private void OnRouteChanged(object? sender, SecondScreenOwner e) => CurrentOwner = Routes.Current;
+
+    private void OnSecondaryDisplayStateChanged(object? sender, EventArgs e) => SyncFromHost();
+
+    public void Dispose()
+    {
+        Routes.CurrentChanged -= OnRouteChanged;
+        if (_secondaryDisplay is not null)
+            _secondaryDisplay.StateChanged -= OnSecondaryDisplayStateChanged;
     }
 
     [RelayCommand]

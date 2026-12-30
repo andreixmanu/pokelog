@@ -44,6 +44,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly object _watcherLock = new();
     private HashSet<string> _watchedFilePaths = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource? _scanDebounceCts;
+    private CancellationTokenSource? _scanCts;
+    private bool _pickerInFlight;
     private volatile bool _disposed;
     private LivingDexReport _cachedLivingDex = LivingDexReport.Empty;
 
@@ -208,13 +210,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task BrowseSaveFileAsync()
     {
-        if (_filePicker is null)
+        if (_filePicker is null || _pickerInFlight)
             return;
 
+        _pickerInFlight = true;
+        string targetProfileId = _profileService.ActiveProfile.Id;
         try
         {
-            var picked = await _filePicker.PickSaveFileAsync("Open Pokémon Save File (Gen I–VI)");
-            if (picked is null)
+            var picked = await _filePicker.PickSaveFileAsync("Open Pokémon Save File (Gen I–IX)");
+            if (picked is null || !string.Equals(_profileService.ActiveProfile.Id, targetProfileId, StringComparison.Ordinal))
                 return;
 
             if (!string.IsNullOrWhiteSpace(picked.FilePath) && File.Exists(picked.FilePath))
@@ -225,6 +229,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            _pickerInFlight = false;
         }
     }
 
@@ -464,6 +472,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
+            RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
         }
     }
 
@@ -527,38 +536,50 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public async Task ExportActiveProfileBackupAsync()
     {
-        if (_filePicker is null)
+        if (_filePicker is null || _pickerInFlight)
             return;
 
+        _pickerInFlight = true;
         var activeProfile = _profileService.ActiveProfile;
-        string safeName = SanitizeFileName(activeProfile.Name);
+        string targetProfileId = activeProfile.Id;
+        string targetProfileName = activeProfile.Name;
+        string safeName = SanitizeFileName(targetProfileName);
         string suggested = $"{safeName}-{DateTime.Now:yyyy-MM-dd}{ProfileService.BackupFileExtension}";
 
         try
         {
             string? targetPath = await _filePicker.PickBackupSavePathAsync(
                 suggested,
-                $"Backup Profile \"{activeProfile.Name}\"");
+                $"Backup Profile \"{targetProfileName}\"");
             if (string.IsNullOrWhiteSpace(targetPath))
                 return;
 
+            var currentProfile = _profileService.Profiles.FirstOrDefault(p => p.Id == targetProfileId);
+            if (currentProfile is null)
+                return;
+
             ErrorMessage = null;
-            _profileService.ExportProfileBackup(activeProfile.Id, targetPath);
-            int count = activeProfile.Saves.Count;
+            _profileService.ExportProfileBackup(targetProfileId, targetPath);
+            int count = currentProfile.Saves.Count;
             string savesLabel = count == 1 ? "1 save" : $"{count} saves";
-            StatusMessage = $"Backed up \"{activeProfile.Name}\" ({savesLabel}) to {Path.GetFileName(targetPath)}.";
+            StatusMessage = $"Backed up \"{currentProfile.Name}\" ({savesLabel}) to {Path.GetFileName(targetPath)}.";
         }
         catch (Exception ex)
         {
             ErrorMessage = $"Failed to back up profile: {ex.Message}";
         }
+        finally
+        {
+            _pickerInFlight = false;
+        }
     }
 
     public async Task BrowseProfileBackupAsync()
     {
-        if (_filePicker is null)
+        if (_filePicker is null || _pickerInFlight)
             return;
 
+        _pickerInFlight = true;
         try
         {
             string? path = await _filePicker.PickBackupRestorePathAsync("Restore PokéLog Profile Backup");
@@ -568,6 +589,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             ErrorMessage = $"Failed to restore profile backup: {ex.Message}";
+        }
+        finally
+        {
+            _pickerInFlight = false;
         }
     }
 
@@ -711,13 +736,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public async Task ReplaceGameFromFileAsync(string gameId)
     {
-        if (_filePicker is null)
+        if (_filePicker is null || _pickerInFlight)
             return;
 
+        _pickerInFlight = true;
+        string targetProfileId = _profileService.ActiveProfile.Id;
         try
         {
             var picked = await _filePicker.PickSaveFileAsync("Select Updated Pokémon Save File");
-            if (picked is null)
+            if (picked is null || !string.Equals(_profileService.ActiveProfile.Id, targetProfileId, StringComparison.Ordinal))
                 return;
 
             if (!string.IsNullOrWhiteSpace(picked.FilePath) && File.Exists(picked.FilePath))
@@ -728,6 +755,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            _pickerInFlight = false;
         }
     }
 
@@ -1035,6 +1066,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public async Task ScanForUpdatesAsync(bool silentIfNone = true)
     {
         if (_disposed) return;
+
+        _scanCts?.Cancel();
+        _scanCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _scanCts = cts;
+        var ct = cts.Token;
+
         var activeProfile = _profileService.ActiveProfile;
         var targets = activeProfile.Saves
             .Where(e => !string.IsNullOrWhiteSpace(e.OriginalFilePath))
@@ -1049,17 +1087,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             var dict = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
             foreach (var (gameId, sourcePath) in targets)
             {
-                if (_disposed) break;
+                if (_disposed || ct.IsCancellationRequested) break;
                 dict[gameId] = CanReadSource(sourcePath) && HasSourceDiffers(activeProfile.Id, gameId, sourcePath);
             }
             return dict;
-        });
+        }, ct);
 
-        if (_disposed || !string.Equals(_profileService.ActiveProfile.Id, activeProfile.Id, StringComparison.Ordinal))
+        if (_disposed || ct.IsCancellationRequested)
             return;
 
+        var currentProfile = _profileService.ActiveProfile;
+        if (!string.Equals(currentProfile.Id, activeProfile.Id, StringComparison.Ordinal))
+            return;
+
+        var currentGames = currentProfile.Saves.Select(s => s.GameId).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var (gameId, differs) in results)
-            _diskUpdateCache[gameId] = differs;
+        {
+            if (currentGames.Contains(gameId))
+                _diskUpdateCache[gameId] = differs;
+        }
 
         RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
         var updated = Profile.GameCards.Where(c => c.HasDiskUpdateAvailable).Select(c => c.GameVersionName).ToList();
@@ -1134,7 +1180,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             _uiContext.Post(_ =>
             {
                 if (!_disposed)
-                    ScanForUpdates(silentIfNone: true);
+                    _ = ScanForUpdatesAsync(silentIfNone: true);
             }, null);
         }, TaskScheduler.Default);
     }
@@ -1164,6 +1210,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _disposed = true;
+        _scanCts?.Cancel();
+        _scanCts?.Dispose();
+        _scanCts = null;
         StopSaveWatchers();
+        DualScreen.Dispose();
     }
 }

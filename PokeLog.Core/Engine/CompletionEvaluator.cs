@@ -2551,18 +2551,36 @@ public sealed class CompletionEvaluator
         string metric = (rule.Metric ?? "galar_dex").ToLowerInvariant();
         if (metric == "curry_dex")
         {
-            int curries = swsh.TrainerCard.CurryTypesOwned;
+            int curries = 0;
+            try
+            {
+                curries = swsh.TrainerCard.CurryTypesOwned;
+            }
+            catch
+            {
+                // Blank synthetic saves may lack TrainerCard SCBlocks.
+            }
+
             int target = rule.Target ?? 151;
             bool done = curries >= target;
             return new RuleEval(done, Math.Min(curries, target), target, FormatRatio(curries, target, rule.Unit ?? "curries"));
         }
 
-        bool complete = metric switch
+        bool complete = false;
+        try
         {
-            "armor_dex" => swsh.TrainerCard.ArmorDexComplete,
-            "crown_dex" => swsh.TrainerCard.CrownDexComplete,
-            _ => swsh.TrainerCard.PokeDexComplete,
-        };
+            complete = metric switch
+            {
+                "armor_dex" => swsh.TrainerCard.ArmorDexComplete,
+                "crown_dex" => swsh.TrainerCard.CrownDexComplete,
+                _ => swsh.TrainerCard.PokeDexComplete,
+            };
+        }
+        catch
+        {
+            // Blank synthetic saves may lack TrainerCard SCBlocks.
+        }
+
         return new RuleEval(complete, complete ? 1 : 0, 1, complete ? "Complete" : "Incomplete");
     }
 
@@ -2626,7 +2644,7 @@ public sealed class CompletionEvaluator
             // Blank synthetic saves may lack Pokédex SCBlocks.
         }
 
-        int target = rule.Target ?? ids.Count;
+        int target = Math.Max(1, rule.Target ?? ids.Count);
         bool done = perfect >= target;
         return new RuleEval(done, Math.Min(perfect, target), target, FormatRatio(perfect, target, rule.Unit ?? "species"));
     }
@@ -2651,7 +2669,7 @@ public sealed class CompletionEvaluator
             // Blank synthetic saves may lack Pokédex SCBlocks.
         }
 
-        int target = rule.Target ?? ids.Count;
+        int target = Math.Max(1, rule.Target ?? ids.Count);
         bool done = cleared >= target;
         return new RuleEval(done, Math.Min(cleared, target), target, FormatRatio(cleared, target, rule.Unit ?? "species"));
     }
@@ -2689,8 +2707,8 @@ public sealed class CompletionEvaluator
         {
             string mode = (rule.Mode ?? "wins").ToLowerInvariant();
             count = mode == "medals"
-                ? (int)za.InfiniteRoyale.PrizeMedals
-                : (int)za.InfiniteRoyale.Wins;
+                ? (int)Math.Min(za.InfiniteRoyale.PrizeMedals, int.MaxValue)
+                : (int)Math.Min(za.InfiniteRoyale.Wins, int.MaxValue);
         }
         catch
         {

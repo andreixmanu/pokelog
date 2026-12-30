@@ -117,16 +117,26 @@ public sealed partial class MilestonesViewModel : ObservableObject
         RebuildCategories(preserveExpanded: false);
     }
 
+    private bool _isResetting;
+
     public void Clear()
     {
-        _currentTier = null;
-        ActiveTierName = "Official 100%";
-        TotalSummaryText = "0 / 0 completed";
-        SearchQuery = string.Empty;
-        ShowIncompleteOnly = false;
-        HasUnverifiedWarning = false;
-        UnverifiedSummaryText = string.Empty;
-        Categories.Clear();
+        _isResetting = true;
+        try
+        {
+            _currentTier = null;
+            ActiveTierName = "Official 100%";
+            TotalSummaryText = "0 / 0 completed";
+            SearchQuery = string.Empty;
+            ShowIncompleteOnly = false;
+            HasUnverifiedWarning = false;
+            UnverifiedSummaryText = string.Empty;
+            Categories.Clear();
+        }
+        finally
+        {
+            _isResetting = false;
+        }
     }
 
     [RelayCommand]
@@ -155,6 +165,9 @@ public sealed partial class MilestonesViewModel : ObservableObject
 
     private void RebuildCategories(bool preserveExpanded)
     {
+        if (_isResetting)
+            return;
+
         if (_currentTier is null)
         {
             Categories.Clear();

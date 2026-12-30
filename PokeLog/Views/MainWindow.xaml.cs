@@ -272,6 +272,7 @@ public partial class MainWindow : FluentWindow
             string ext = Path.GetExtension(path);
             if (ext.Equals(".sav", StringComparison.OrdinalIgnoreCase)
                 || ext.Equals(".dsv", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".bin", StringComparison.OrdinalIgnoreCase)
                 || Path.GetFileName(path).Equals("main", StringComparison.OrdinalIgnoreCase))
             {
                 return path;
@@ -281,7 +282,8 @@ public partial class MainWindow : FluentWindow
             {
                 try
                 {
-                    if (new FileInfo(path).Length is 415_232 or 483_328)
+                    long len = new FileInfo(path).Length;
+                    if (len > 0 && len <= PokeLog.Services.PokemonSaveService.MaxSaveFileBytes)
                         return path;
                 }
                 catch

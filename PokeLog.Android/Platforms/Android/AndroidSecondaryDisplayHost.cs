@@ -216,9 +216,9 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
 
                 var page = _services.GetRequiredService<SecondScreenPage>();
                 var presentation = new PagePresentation(activity, secondDisplay, page, _services, OnPresentationDisplayRemoved);
+                _presentation = presentation;
                 presentation.Show();
 
-                _presentation = presentation;
                 _resumeAfterActivityPause = true;
                 IsActive = true;
             }
@@ -239,7 +239,11 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
         {
             lock (_showGate)
                 DismissPresentationLocked();
-            RefreshMetricsAndOrientation(active: false, secondDisplay: ResolveDisplay(Platform.CurrentActivity));
+
+            var secondDisplay = ResolveDisplay(Platform.CurrentActivity);
+            if (secondDisplay is null && _mode.Preference != DisplayModePreference.SingleScreen && !_mode.DisabledThisSession)
+                RegisterDisplayWaiter();
+            RefreshMetricsAndOrientation(active: false, secondDisplay: secondDisplay);
         });
     }
 
@@ -455,7 +459,7 @@ public sealed class AndroidSecondaryDisplayHost : ISecondaryDisplay, IDisposable
             return;
 
         var handler = new Handler(Looper.MainLooper!);
-        _displayWaiter = new DisplayWaiter(manager, handler, () => ShowOnMainThread());
+        _displayWaiter = new DisplayWaiter(manager, handler, () => MainThread.BeginInvokeOnMainThread(ShowOnMainThread));
         manager.RegisterDisplayListener(_displayWaiter, handler);
     }
 

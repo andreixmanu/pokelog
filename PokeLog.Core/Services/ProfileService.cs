@@ -30,6 +30,7 @@ public sealed class ProfileService
     };
 
     private readonly string _rootDirectory;
+    private readonly object _gate = new();
     private ProfileStore _store = new();
 
     public ProfileService(string? rootDirectory = null)
@@ -44,12 +45,25 @@ public sealed class ProfileService
 
     public string RootDirectory => _rootDirectory;
 
-    public IReadOnlyList<SaveProfile> Profiles => _store.Profiles;
+    public IReadOnlyList<SaveProfile> Profiles
+    {
+        get
+        {
+            lock (_gate)
+                return _store.Profiles.ToList();
+        }
+    }
 
-    public SaveProfile ActiveProfile =>
-        _store.Profiles.FirstOrDefault(p => p.Id == _store.ActiveProfileId)
-        ?? _store.Profiles.FirstOrDefault()
-        ?? EnsureDefaultProfile();
+    public SaveProfile ActiveProfile
+    {
+        get
+        {
+            lock (_gate)
+                return _store.Profiles.FirstOrDefault(p => p.Id == _store.ActiveProfileId)
+                    ?? _store.Profiles.FirstOrDefault()
+                    ?? EnsureDefaultProfile();
+        }
+    }
 
     /// <summary>
     /// Loads <c>profiles.json</c> (creating a default profile when none exists) and drops
@@ -57,73 +71,83 @@ public sealed class ProfileService
     /// </summary>
     public void Load()
     {
-        string path = StorePath;
-        ProfileStore? loaded = null;
-
-        if (File.Exists(path))
+        lock (_gate)
         {
-            try
+            string path = StorePath;
+            ProfileStore? loaded = null;
+
+            if (File.Exists(path))
             {
-                loaded = JsonSerializer.Deserialize<ProfileStore>(File.ReadAllText(path), JsonOptions);
+                try
+                {
+                    loaded = JsonSerializer.Deserialize<ProfileStore>(File.ReadAllText(path), JsonOptions);
+                }
+                catch (JsonException)
+                {
+                    // Keep the unreadable file for manual recovery and start fresh.
+                    File.Copy(path, path + ".corrupt", overwrite: true);
+                }
             }
-            catch (JsonException)
+
+            _store = loaded ?? new ProfileStore();
+            _store.Profiles ??= [];
+            _store.Profiles.RemoveAll(p => p is null || !IsSafePathSegment(p.Id));
+
+            foreach (var profile in _store.Profiles)
             {
-                // Keep the unreadable file for manual recovery and start fresh.
-                File.Copy(path, path + ".corrupt", overwrite: true);
+                profile.Name = NormalizeName(profile.Name, DefaultProfileName);
+                profile.Saves ??= [];
+                profile.Saves.RemoveAll(s =>
+                    s is null
+                    || string.IsNullOrWhiteSpace(s.GameId)
+                    || !IsSafePathSegment(s.StoredFileName)
+                    || !File.Exists(GetStoredSavePath(profile.Id, s)));
+
+                foreach (var save in profile.Saves)
+                {
+                    save.History ??= [];
+                    save.History.RemoveAll(h => h is null);
+                    foreach (var h in save.History)
+                        h.Changes ??= [];
+                }
             }
+
+            if (_store.Profiles.Count == 0)
+                EnsureDefaultProfile();
+
+            if (_store.Profiles.All(p => p.Id != _store.ActiveProfileId))
+                _store.ActiveProfileId = _store.Profiles[0].Id;
+
+            Persist();
         }
-
-        _store = loaded ?? new ProfileStore();
-        _store.Profiles ??= [];
-        _store.Profiles.RemoveAll(p => p is null || !IsSafePathSegment(p.Id));
-
-        foreach (var profile in _store.Profiles)
-        {
-            profile.Name = NormalizeName(profile.Name, DefaultProfileName);
-            profile.Saves ??= [];
-            profile.Saves.RemoveAll(s =>
-                s is null
-                || string.IsNullOrWhiteSpace(s.GameId)
-                || !IsSafePathSegment(s.StoredFileName)
-                || !File.Exists(GetStoredSavePath(profile.Id, s)));
-
-            foreach (var save in profile.Saves)
-            {
-                save.History ??= [];
-                foreach (var h in save.History)
-                    h.Changes ??= [];
-            }
-        }
-
-        if (_store.Profiles.Count == 0)
-            EnsureDefaultProfile();
-
-        if (_store.Profiles.All(p => p.Id != _store.ActiveProfileId))
-            _store.ActiveProfileId = _store.Profiles[0].Id;
-
-        Persist();
     }
 
     public SaveProfile CreateProfile(string name)
     {
-        var profile = new SaveProfile
+        lock (_gate)
         {
-            Id = Guid.NewGuid().ToString("N")[..12],
-            Name = NormalizeName(name, $"Profile {_store.Profiles.Count + 1}"),
-            CreatedAt = DateTimeOffset.Now,
-        };
+            var profile = new SaveProfile
+            {
+                Id = Guid.NewGuid().ToString("N")[..12],
+                Name = NormalizeName(name, $"Profile {_store.Profiles.Count + 1}"),
+                CreatedAt = DateTimeOffset.Now,
+            };
 
-        _store.Profiles.Add(profile);
-        _store.ActiveProfileId = profile.Id;
-        Persist();
-        return profile;
+            _store.Profiles.Add(profile);
+            _store.ActiveProfileId = profile.Id;
+            Persist();
+            return profile;
+        }
     }
 
     public void RenameProfile(string profileId, string name)
     {
-        var profile = GetProfile(profileId);
-        profile.Name = NormalizeName(name, profile.Name);
-        Persist();
+        lock (_gate)
+        {
+            var profile = GetProfile(profileId);
+            profile.Name = NormalizeName(name, profile.Name);
+            Persist();
+        }
     }
 
     /// <summary>
@@ -131,38 +155,47 @@ public sealed class ProfileService
     /// </summary>
     public void DeleteProfile(string profileId)
     {
-        var profile = GetProfile(profileId);
-        _store.Profiles.Remove(profile);
-
-        if (IsSafePathSegment(profileId))
+        lock (_gate)
         {
-            string rootFull = Path.GetFullPath(_rootDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            string dirFull = Path.GetFullPath(GetProfileDirectory(profileId));
-            if (dirFull.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase) && Directory.Exists(dirFull))
-                Directory.Delete(dirFull, recursive: true);
+            var profile = GetProfile(profileId);
+            _store.Profiles.Remove(profile);
+
+            if (IsSafePathSegment(profileId))
+            {
+                string rootFull = Path.GetFullPath(_rootDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                string dirFull = Path.GetFullPath(GetProfileDirectory(profileId));
+                if (dirFull.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase) && Directory.Exists(dirFull))
+                    Directory.Delete(dirFull, recursive: true);
+            }
+
+            if (_store.Profiles.Count == 0)
+                EnsureDefaultProfile();
+
+            if (_store.ActiveProfileId == profileId)
+                _store.ActiveProfileId = _store.Profiles[0].Id;
+
+            Persist();
         }
-
-        if (_store.Profiles.Count == 0)
-            EnsureDefaultProfile();
-
-        if (_store.ActiveProfileId == profileId)
-            _store.ActiveProfileId = _store.Profiles[0].Id;
-
-        Persist();
     }
 
     public void SetActiveProfile(string profileId)
     {
-        _ = GetProfile(profileId);
-        if (_store.ActiveProfileId == profileId)
-            return;
+        lock (_gate)
+        {
+            _ = GetProfile(profileId);
+            if (_store.ActiveProfileId == profileId)
+                return;
 
-        _store.ActiveProfileId = profileId;
-        Persist();
+            _store.ActiveProfileId = profileId;
+            Persist();
+        }
     }
 
-    public ProfileSaveEntry? FindSave(string profileId, string gameId) =>
-        GetProfile(profileId).Saves.FirstOrDefault(s => string.Equals(s.GameId, gameId, StringComparison.OrdinalIgnoreCase));
+    public ProfileSaveEntry? FindSave(string profileId, string gameId)
+    {
+        lock (_gate)
+            return GetProfile(profileId).Saves.FirstOrDefault(s => string.Equals(s.GameId, gameId, StringComparison.OrdinalIgnoreCase));
+    }
 
     public string GetStoredSavePath(string profileId, ProfileSaveEntry entry) =>
         Path.Combine(GetProfileDirectory(profileId), entry.StoredFileName);
@@ -172,7 +205,10 @@ public sealed class ProfileService
     /// </summary>
     public ProfileSaveState GetSaveState(string profileId, string gameId, string sourcePath)
     {
-        var entry = FindSave(profileId, gameId);
+        ProfileSaveEntry? entry;
+        lock (_gate)
+            entry = FindSave(profileId, gameId);
+
         if (entry is null)
             return ProfileSaveState.NotInProfile;
 
@@ -183,9 +219,9 @@ public sealed class ProfileService
         {
             return GetSaveState(profileId, gameId, PokemonSaveService.ReadAllBytesShared(sourcePath));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            return ProfileSaveState.UpToDate;
+            return ProfileSaveState.Differs;
         }
     }
 
@@ -194,12 +230,17 @@ public sealed class ProfileService
     /// </summary>
     public ProfileSaveState GetSaveState(string profileId, string gameId, byte[] data)
     {
-        var entry = FindSave(profileId, gameId);
-        if (entry is null)
-            return ProfileSaveState.NotInProfile;
+        string expectedHash;
+        lock (_gate)
+        {
+            var entry = FindSave(profileId, gameId);
+            if (entry is null)
+                return ProfileSaveState.NotInProfile;
+            expectedHash = entry.Sha256;
+        }
 
         string hash = ComputeHash(data);
-        return string.Equals(hash, entry.Sha256, StringComparison.OrdinalIgnoreCase)
+        return string.Equals(hash, expectedHash, StringComparison.OrdinalIgnoreCase)
             ? ProfileSaveState.UpToDate
             : ProfileSaveState.Differs;
     }
@@ -265,64 +306,80 @@ public sealed class ProfileService
         bool isContentUri = !string.IsNullOrWhiteSpace(originalFilePath)
             && originalFilePath.StartsWith("content://", StringComparison.OrdinalIgnoreCase);
 
-        // Importing the stored copy itself (e.g. re-saving an opened profile save) must keep the original source.
-        bool isStoredCopy = existing is not null
-            && !isContentUri
-            && !string.IsNullOrWhiteSpace(originalFilePath)
-            && string.Equals(Path.GetFullPath(originalFilePath), Path.GetFullPath(GetStoredSavePath(profileId, existing)), StringComparison.OrdinalIgnoreCase);
-
-        var now = DateTimeOffset.Now;
-        string newHash = ComputeHash(data);
-        bool hashChanged = existing is null || !string.Equals(existing.Sha256, newHash, StringComparison.OrdinalIgnoreCase);
-
-        var entry = existing ?? new ProfileSaveEntry
+        string? normalizedOriginalPath = null;
+        if (!string.IsNullOrWhiteSpace(originalFilePath))
         {
-            GameId = gameId,
-            StoredFileName = storedFileName,
-            ImportedAt = now,
-        };
+            if (isContentUri)
+            {
+                normalizedOriginalPath = originalFilePath;
+            }
+            else
+            {
+                try { normalizedOriginalPath = Path.GetFullPath(originalFilePath); }
+                catch { /* Ignore malformed source paths. */ }
+            }
+        }
 
-        entry.History ??= [];
-        if (hashChanged)
-            entry.History.Add(BuildHistoryEntry(analysis, previousAnalysis, existing, now));
+        lock (_gate)
+        {
+            // Importing the stored copy itself (e.g. re-saving an opened profile save) must keep the original source.
+            bool isStoredCopy = existing is not null
+                && !isContentUri
+                && normalizedOriginalPath is not null
+                && string.Equals(normalizedOriginalPath, Path.GetFullPath(GetStoredSavePath(profileId, existing)), StringComparison.OrdinalIgnoreCase);
 
-        entry.StoredFileName = storedFileName;
-        entry.GameVersionName = trainer.GameVersionName;
-        entry.Generation = trainer.Generation;
-        entry.TrainerName = trainer.Name;
-        entry.TrainerId = trainer.TrainerId;
-        entry.PlaytimeDisplay = trainer.PlaytimeDisplay;
-        entry.OriginalFilePath = isStoredCopy
-            ? existing!.OriginalFilePath
-            : isContentUri
-                ? originalFilePath
-                : !string.IsNullOrWhiteSpace(originalFilePath) ? Path.GetFullPath(originalFilePath) : null;
-        entry.Sha256 = newHash;
-        entry.UpdatedAt = now;
-        entry.OfficialPercent = analysis.Report.OfficialTier.CompletionPercent;
-        entry.AbsolutePercent = analysis.Report.AbsoluteTier.CompletionPercent;
+            var now = DateTimeOffset.Now;
+            string newHash = ComputeHash(data);
+            bool hashChanged = existing is null || !string.Equals(existing.Sha256, newHash, StringComparison.OrdinalIgnoreCase);
 
-        if (existing is null)
-            profile.Saves.Add(entry);
+            var entry = existing ?? new ProfileSaveEntry
+            {
+                GameId = gameId,
+                StoredFileName = storedFileName,
+                ImportedAt = now,
+            };
 
-        SortSaves(profile);
-        Persist();
-        return entry;
+            entry.History ??= [];
+            if (hashChanged)
+                entry.History.Add(BuildHistoryEntry(analysis, previousAnalysis, existing, now));
+
+            entry.StoredFileName = storedFileName;
+            entry.GameVersionName = trainer.GameVersionName;
+            entry.Generation = trainer.Generation;
+            entry.TrainerName = trainer.Name;
+            entry.TrainerId = trainer.TrainerId;
+            entry.PlaytimeDisplay = trainer.PlaytimeDisplay;
+            entry.OriginalFilePath = isStoredCopy ? existing!.OriginalFilePath : normalizedOriginalPath;
+            entry.Sha256 = newHash;
+            entry.UpdatedAt = now;
+            entry.OfficialPercent = analysis.Report.OfficialTier.CompletionPercent;
+            entry.AbsolutePercent = analysis.Report.AbsoluteTier.CompletionPercent;
+
+            if (existing is null)
+                profile.Saves.Add(entry);
+
+            SortSaves(profile);
+            Persist();
+            return entry;
+        }
     }
 
     public void RemoveSave(string profileId, string gameId)
     {
-        var profile = GetProfile(profileId);
-        var entry = FindSave(profileId, gameId);
-        if (entry is null)
-            return;
+        lock (_gate)
+        {
+            var profile = GetProfile(profileId);
+            var entry = FindSave(profileId, gameId);
+            if (entry is null)
+                return;
 
-        string path = GetStoredSavePath(profileId, entry);
-        if (File.Exists(path))
-            File.Delete(path);
+            string path = GetStoredSavePath(profileId, entry);
+            if (File.Exists(path))
+                File.Delete(path);
 
-        profile.Saves.Remove(entry);
-        Persist();
+            profile.Saves.Remove(entry);
+            Persist();
+        }
     }
 
     /// <summary>
@@ -330,13 +387,16 @@ public sealed class ProfileService
     /// </summary>
     public void UpdateCachedProgress(string profileId, string gameId, double officialPercent, double absolutePercent)
     {
-        var entry = FindSave(profileId, gameId);
-        if (entry is null)
-            return;
+        lock (_gate)
+        {
+            var entry = FindSave(profileId, gameId);
+            if (entry is null)
+                return;
 
-        entry.OfficialPercent = officialPercent;
-        entry.AbsolutePercent = absolutePercent;
-        Persist();
+            entry.OfficialPercent = officialPercent;
+            entry.AbsolutePercent = absolutePercent;
+            Persist();
+        }
     }
 
     /// <summary>
@@ -502,7 +562,7 @@ public sealed class ProfileService
 
                 foreach (var save in sourceSaves)
                 {
-                    if (string.IsNullOrWhiteSpace(save.GameId) || string.IsNullOrWhiteSpace(save.StoredFileName))
+                    if (save is null || string.IsNullOrWhiteSpace(save.GameId) || string.IsNullOrWhiteSpace(save.StoredFileName))
                         continue;
 
                     string normalizedGameId = save.GameId.Trim().ToLowerInvariant();
@@ -564,9 +624,13 @@ public sealed class ProfileService
                 }
 
                 SortSaves(imported);
-                _store.Profiles.Add(imported);
-                _store.ActiveProfileId = imported.Id;
-                Persist();
+                lock (_gate)
+                {
+                    imported.Name = MakeUniqueProfileName(imported.Name);
+                    _store.Profiles.Add(imported);
+                    _store.ActiveProfileId = imported.Id;
+                    Persist();
+                }
                 return imported;
             }
             catch
@@ -584,9 +648,12 @@ public sealed class ProfileService
 
     public void Persist()
     {
-        Directory.CreateDirectory(_rootDirectory);
-        string json = JsonSerializer.Serialize(_store, JsonOptions);
-        WriteAtomically(StorePath, System.Text.Encoding.UTF8.GetBytes(json));
+        lock (_gate)
+        {
+            Directory.CreateDirectory(_rootDirectory);
+            string json = JsonSerializer.Serialize(_store, JsonOptions);
+            WriteAtomically(StorePath, System.Text.Encoding.UTF8.GetBytes(json));
+        }
     }
 
     public static string ComputeHash(byte[] data) => Convert.ToHexString(SHA256.HashData(data));
@@ -671,7 +738,7 @@ public sealed class ProfileService
     }
 
     private static List<SaveHistoryEntry> CloneHistory(List<SaveHistoryEntry>? history) =>
-        history?.Select(h => new SaveHistoryEntry { UploadedAt = h.UploadedAt, Changes = [.. (h.Changes ?? [])] }).ToList() ?? [];
+        history?.Where(h => h is not null).Select(h => new SaveHistoryEntry { UploadedAt = h.UploadedAt, Changes = [.. (h.Changes ?? [])] }).ToList() ?? [];
 
     private static SaveHistoryEntry BuildHistoryEntry(
         SaveAnalysisResult current,

@@ -909,4 +909,56 @@ public sealed class ProfileAndLivingDexTests : IDisposable
         scopeVm.Dispose();
         scopeVm.ScanForUpdates(silentIfNone: false);
     }
+
+    [Fact]
+    public void AuditFixes_OriginGen7To9_And_NullJsonSafety()
+    {
+        // 1. IsHomeOrigin supports Gen VII-IX native origin marks.
+        Assert.True(PokemonSaveService.IsHomeOrigin(722, GameVersion.SN));
+        Assert.True(PokemonSaveService.IsHomeOrigin(807, GameVersion.UM));
+        Assert.True(PokemonSaveService.IsHomeOrigin(810, GameVersion.SW));
+        Assert.True(PokemonSaveService.IsHomeOrigin(905, GameVersion.PLA));
+        Assert.True(PokemonSaveService.IsHomeOrigin(906, GameVersion.SL));
+        Assert.True(PokemonSaveService.IsHomeOrigin(1025, GameVersion.VL));
+        Assert.False(PokemonSaveService.IsHomeOrigin(722, GameVersion.SL));
+
+        // 2. ProfileService.Load tolerates null history entries without throwing.
+        string tempDir = Path.Combine(Path.GetTempPath(), $"pokelog-audit-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            string profileId = "abc123def456";
+            Directory.CreateDirectory(Path.Combine(tempDir, profileId));
+            File.WriteAllBytes(Path.Combine(tempDir, profileId, "heartgold.sav"), [1, 2, 3]);
+            File.WriteAllText(Path.Combine(tempDir, "profiles.json"), $$"""
+                {
+                  "ActiveProfileId": "{{profileId}}",
+                  "Profiles": [
+                    {
+                      "Id": "{{profileId}}",
+                      "Name": "Test",
+                      "Saves": [
+                        {
+                          "GameId": "heartgold",
+                          "StoredFileName": "heartgold.sav",
+                          "Sha256": "00",
+                          "History": [ null ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+                """);
+
+            var svc = new ProfileService(tempDir);
+            svc.Load();
+            Assert.Single(svc.ActiveProfile.Saves);
+            Assert.Empty(svc.ActiveProfile.Saves[0].History);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
 }

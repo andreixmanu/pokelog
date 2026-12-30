@@ -41,7 +41,7 @@
                 </TextBlock>
 
                 <ProgressBar
-                    Maximum="721"
+                    Maximum="1025"
                     Minimum="0"
                     Style="{StaticResource GoldProgressBarStyle}"
                     Value="{Binding CaughtCount, Mode=OneWay}" />

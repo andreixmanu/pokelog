@@ -535,10 +535,19 @@ public sealed class PokemonSaveService
 
     private static (HighlightStatInfo, HighlightStatInfo) BuildSwshHighlights(SAV8SWSH swsh)
     {
-        int diplomas = (swsh.TrainerCard.PokeDexComplete ? 1 : 0)
-            + (swsh.TrainerCard.ArmorDexComplete ? 1 : 0)
-            + (swsh.TrainerCard.CrownDexComplete ? 1 : 0);
-        int curry = Math.Min((int)swsh.TrainerCard.CurryTypesOwned, 151);
+        int diplomas = 0;
+        int curry = 0;
+        try
+        {
+            diplomas = (swsh.TrainerCard.PokeDexComplete ? 1 : 0)
+                + (swsh.TrainerCard.ArmorDexComplete ? 1 : 0)
+                + (swsh.TrainerCard.CrownDexComplete ? 1 : 0);
+            curry = Math.Min((int)swsh.TrainerCard.CurryTypesOwned, 151);
+        }
+        catch
+        {
+            // Blank synthetic saves may lack TrainerCard SCBlocks.
+        }
         return (
             new HighlightStatInfo(
                 "Diplomas",
@@ -652,8 +661,8 @@ public sealed class PokemonSaveService
         int medals = 0;
         try
         {
-            wins = (int)za.InfiniteRoyale.Wins;
-            medals = (int)za.InfiniteRoyale.PrizeMedals;
+            wins = (int)Math.Min(za.InfiniteRoyale.Wins, int.MaxValue);
+            medals = (int)Math.Min(za.InfiniteRoyale.PrizeMedals, int.MaxValue);
         }
         catch
         {
@@ -956,7 +965,7 @@ public sealed class PokemonSaveService
         int bp = sav switch
         {
             SAV9SV sv => SafeGetBlueberryPoints(sv),
-            SAV8SWSH swsh => swsh.Misc.BP,
+            SAV8SWSH swsh => SafeGetSwshBp(swsh),
             SAV7 sav7 => (int)sav7.Misc.BP,
             SAV6 sav6 => sav6.BP,
             SAV4 sav4 => sav4.BP,
@@ -989,7 +998,7 @@ public sealed class PokemonSaveService
         bool isGameClear = sav switch
         {
             SAV8BS bs => bs.MyStatus.GameClear,
-            SAV8SWSH swsh => swsh.Badges >= 0xFF && (swsh.TrainerCard.PokeDexComplete || swsh.Misc.BP > 0),
+            SAV8SWSH swsh => SafeIsSwshGameClear(swsh),
             SAV7 sav7 => (sav7.Misc.Stamps & (1u << (int)Stamp7.IslandChallengeCompletion)) != 0 || sav7.EventWork.Fame.First1 != 0 || sav7.SecondsToFame > 0,
             SAV6XY xy => xy.EventWork.GetEventFlag(2640) || xy.SecondsToFame > 0,
             SAV6AO ao => ao.EventWork.GetEventFlag(2720) || ao.SecondsToFame > 0,
@@ -1161,7 +1170,7 @@ public sealed class PokemonSaveService
         for (int i = 0; i < party.Count; i++)
         {
             var pk = party[i];
-            if (pk.Species == 0)
+            if (pk.Species == 0 || pk.Species > sav.MaxSpeciesID)
                 continue;
 
             int leafCount = 0;
@@ -1324,6 +1333,9 @@ public sealed class PokemonSaveService
             4 => origin is GameVersion.D or GameVersion.P or GameVersion.Pt,
             5 => origin is GameVersion.B or GameVersion.W or GameVersion.B2 or GameVersion.W2,
             6 => origin is GameVersion.X or GameVersion.Y,
+            7 => origin is GameVersion.SN or GameVersion.MN or GameVersion.US or GameVersion.UM,
+            8 => origin is GameVersion.SW or GameVersion.SH or GameVersion.PLA or GameVersion.BD or GameVersion.SP,
+            9 => origin is GameVersion.SL or GameVersion.VL or GameVersion.ZA,
             _ => false,
         };
 
@@ -1428,6 +1440,30 @@ public sealed class PokemonSaveService
         catch
         {
             return 0;
+        }
+    }
+
+    private static int SafeGetSwshBp(SAV8SWSH swsh)
+    {
+        try
+        {
+            return swsh.Misc.BP;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private static bool SafeIsSwshGameClear(SAV8SWSH swsh)
+    {
+        try
+        {
+            return swsh.Badges >= 0xFF && (swsh.TrainerCard.PokeDexComplete || swsh.Misc.BP > 0);
+        }
+        catch
+        {
+            return false;
         }
     }
 }

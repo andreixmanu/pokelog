@@ -105,6 +105,12 @@ public sealed class MainActivity : MauiAppCompatActivity
         }
     }
 
+    protected override void OnDestroy()
+    {
+        AndroidSaveFilePicker.CancelPendingPick();
+        base.OnDestroy();
+    }
+
     private static AndroidSecondaryDisplayHost? GetSecondaryHost() =>
         IPlatformApplication.Current?.Services.GetService<AndroidSecondaryDisplayHost>();
 }
