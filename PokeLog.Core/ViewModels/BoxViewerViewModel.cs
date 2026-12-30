@@ -24,6 +24,12 @@ public sealed partial class BoxViewerViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<BoxSlotView> _boxSlots = [];
     [ObservableProperty] private IReadOnlyList<BoxSearchItem> _results = [];
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedPokemon))]
+    private BoxSearchItem? _selectedPokemon;
+
+    public bool HasSelectedPokemon => SelectedPokemon is not null;
+
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private string _selectedSave = string.Empty;
     [ObservableProperty] private int _selectedBoxIndex = -1;
@@ -59,7 +65,23 @@ public sealed partial class BoxViewerViewModel : ObservableObject
                     string speciesName = names.TryGetValue(pk.SpeciesId, out var n) ? n : $"#{pk.SpeciesId:D3}";
                     _all.Add(new BoxSearchItem(
                         pk.SpeciesId, speciesName, pk.Nickname, pk.IsNicknamed, pk.Level, pk.Box, pk.Slot,
-                        pk.IsShiny, pk.HasPokerus, pk.HeldItem, pk.Moves, saveName, snap.Trainer.Name));
+                        pk.IsShiny, pk.HasPokerus, pk.HeldItem, pk.Moves, saveName, snap.Trainer.Name)
+                    {
+                        Ability = pk.Ability,
+                        Nature = pk.Nature,
+                        IvHp = pk.IvHp,
+                        IvAtk = pk.IvAtk,
+                        IvDef = pk.IvDef,
+                        IvSpA = pk.IvSpA,
+                        IvSpD = pk.IvSpD,
+                        IvSpe = pk.IvSpe,
+                        EvHp = pk.EvHp,
+                        EvAtk = pk.EvAtk,
+                        EvDef = pk.EvDef,
+                        EvSpA = pk.EvSpA,
+                        EvSpD = pk.EvSpD,
+                        EvSpe = pk.EvSpe,
+                    });
                 }
             }
 
@@ -74,6 +96,13 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         }
 
         UpdateView();
+    }
+
+    [RelayCommand]
+    private void SelectPokemon(BoxSearchItem? item)
+    {
+        if (item is not null)
+            SelectedPokemon = item;
     }
 
     [RelayCommand]
@@ -176,5 +205,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
 
         BoxSlots = slots;
         SummaryText = $"{occupied} / {box.SlotCount}";
+        if (SelectedPokemon is null || !slots.Any(s => s.Pokemon == SelectedPokemon))
+            SelectedPokemon = slots.FirstOrDefault(s => s.IsOccupied)?.Pokemon;
     }
 }

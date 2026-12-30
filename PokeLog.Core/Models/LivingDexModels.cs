@@ -214,6 +214,36 @@ public sealed record BoxSearchItem(
     string SaveGameName,
     string SaveTrainerName)
 {
+    public string Ability { get; init; } = string.Empty;
+    public string Nature { get; init; } = string.Empty;
+    public int IvHp { get; init; }
+    public int IvAtk { get; init; }
+    public int IvDef { get; init; }
+    public int IvSpA { get; init; }
+    public int IvSpD { get; init; }
+    public int IvSpe { get; init; }
+    public int EvHp { get; init; }
+    public int EvAtk { get; init; }
+    public int EvDef { get; init; }
+    public int EvSpA { get; init; }
+    public int EvSpD { get; init; }
+    public int EvSpe { get; init; }
+
+    public int IvTotal => IvHp + IvAtk + IvDef + IvSpA + IvSpD + IvSpe;
+    public int EvTotal => EvHp + EvAtk + EvDef + EvSpA + EvSpD + EvSpe;
+    public string InspectorSpriteUri => $"battle/{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png";
+    public string InspectorSubtitle
+    {
+        get
+        {
+            var parts = new List<string>(3);
+            if (!string.IsNullOrWhiteSpace(Ability)) parts.Add(Ability);
+            if (!string.IsNullOrWhiteSpace(Nature)) parts.Add(Nature);
+            if (!string.IsNullOrWhiteSpace(HeldItem)) parts.Add(HeldItem);
+            return parts.Count > 0 ? string.Join(" · ", parts) : $"{SaveGameName} · {SaveTrainerName}";
+        }
+    }
+
     public string DisplayName => IsNicknamed && !string.IsNullOrWhiteSpace(Nickname) ? Nickname : SpeciesName;
     public string DexNumberDisplay => $"#{SpeciesId:D3}";
     public string SpriteUri => $"{(IsShiny ? "shiny" : "regular")}/{SpeciesId:D3}.png";

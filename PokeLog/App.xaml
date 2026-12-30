@@ -13,37 +13,39 @@
                 <ui:ControlsDictionary />
             </ResourceDictionary.MergedDictionaries>
 
-            <!--  HeartGold Dark Theme Color Tokens  -->
-            <Color x:Key="AppBackgroundColor">#0E1116</Color>
-            <Color x:Key="SurfaceElevatedColor">#161B22</Color>
-            <Color x:Key="SurfaceHoverColor">#1D2430</Color>
-            <Color x:Key="SurfaceInsetColor">#11161D</Color>
-            <Color x:Key="BorderSubtleColor">#262E3B</Color>
-            <Color x:Key="BorderStrongColor">#394457</Color>
+            <!--  Flat Obsidian Dark Theme Color Tokens  -->
+            <Color x:Key="AppBackgroundColor">#0B0E13</Color>
+            <Color x:Key="SidebarBackgroundColor">#080B0F</Color>
+            <Color x:Key="SurfaceElevatedColor">#11151C</Color>
+            <Color x:Key="SurfaceHoverColor">#161B24</Color>
+            <Color x:Key="SurfaceInsetColor">#0E1218</Color>
+            <Color x:Key="BorderSubtleColor">#1D232D</Color>
+            <Color x:Key="BorderStrongColor">#2B3340</Color>
 
-            <Color x:Key="HeartGoldAccentColor">#F5B041</Color>
-            <Color x:Key="HeartGoldMutedColor">#29F5B041</Color>
+            <Color x:Key="HeartGoldAccentColor">#E5B552</Color>
+            <Color x:Key="HeartGoldMutedColor">#24E5B552</Color>
             <Color x:Key="CrimsonAccentColor">#E05252</Color>
             <Color x:Key="CrimsonMutedColor">#26E05252</Color>
             <Color x:Key="SuccessAccentColor">#3FB950</Color>
             <Color x:Key="SuccessMutedColor">#243FB950</Color>
-            <Color x:Key="WarningAccentColor">#D29922</Color>
-            <Color x:Key="WarningMutedColor">#26D29922</Color>
-            <Color x:Key="KantoAccentColor">#58A6FF</Color>
-            <Color x:Key="KantoMutedColor">#2658A6FF</Color>
+            <Color x:Key="WarningAccentColor">#C9903A</Color>
+            <Color x:Key="WarningMutedColor">#22C9903A</Color>
+            <Color x:Key="KantoAccentColor">#58B8C9</Color>
+            <Color x:Key="KantoMutedColor">#2258B8C9</Color>
             <Color x:Key="SlateMutedColor">#8B949E</Color>
-            <Color x:Key="SlatePillBgColor">#1C8B949E</Color>
-            <Color x:Key="SlatePillBorderColor">#338B949E</Color>
-            <Color x:Key="SubtleDividerColor">#10FFFFFF</Color>
-            <Color x:Key="PriorityHighlightBgColor">#14F5B041</Color>
-            <Color x:Key="PriorityHighlightBorderColor">#66F5B041</Color>
+            <Color x:Key="SlatePillBgColor">#188B949E</Color>
+            <Color x:Key="SlatePillBorderColor">#2E8B949E</Color>
+            <Color x:Key="SubtleDividerColor">#18FFFFFF</Color>
+            <Color x:Key="PriorityHighlightBgColor">#10E5B552</Color>
+            <Color x:Key="PriorityHighlightBorderColor">#4DE5B552</Color>
 
-            <Color x:Key="TextPrimaryColor">#F0F4F8</Color>
-            <Color x:Key="TextSecondaryColor">#9BA7B8</Color>
-            <Color x:Key="TextMutedColor">#667387</Color>
+            <Color x:Key="TextPrimaryColor">#F2F4F7</Color>
+            <Color x:Key="TextSecondaryColor">#9AA3AF</Color>
+            <Color x:Key="TextMutedColor">#646D7A</Color>
 
             <!--  Brushes  -->
             <SolidColorBrush x:Key="AppBackgroundBrush" Color="{StaticResource AppBackgroundColor}" />
+            <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="{StaticResource SidebarBackgroundColor}" />
             <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="{StaticResource SurfaceElevatedColor}" />
             <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{StaticResource SurfaceHoverColor}" />
             <SolidColorBrush x:Key="SurfaceInsetBrush" Color="{StaticResource SurfaceInsetColor}" />
@@ -88,13 +90,21 @@
             <conv:EvalStatusToBrushConverter x:Key="EvalStatusToBrush" />
             <conv:EvalStatusToTintBrushConverter x:Key="EvalStatusToTint" />
             <conv:EvalStatusToSymbolConverter x:Key="EvalStatusToSymbol" />
+            <conv:EvalStatusToRedesignBrushConverter x:Key="EvalStatusToRedesignBrush" />
+            <conv:EvalStatusToRedesignLabelConverter x:Key="EvalStatusToRedesignLabel" />
             <conv:DexStatusToBrushConverter x:Key="DexStatusToBrush" />
             <conv:DexStatusToTintBrushConverter x:Key="DexStatusToTint" />
             <conv:StarEarnedToBrushConverter x:Key="StarEarnedToBrush" />
             <conv:StringToSymbolConverter x:Key="StringToSymbol" />
+            <conv:StringToUpperConverter x:Key="ToUpper" />
+            <conv:GameIdToDotBrushConverter x:Key="GameIdToDot" />
             <conv:PillSelectedToBackgroundConverter x:Key="PillSelectedToBg" />
             <conv:PillSelectedToBorderConverter x:Key="PillSelectedToBorder" />
             <conv:PillSelectedToForegroundConverter x:Key="PillSelectedToFg" />
+            <conv:PlainTabForegroundConverter x:Key="PlainTabFg" />
+            <conv:PlainTabUnderlineConverter x:Key="PlainTabUnderline" />
+            <conv:EntrySelectedToVisibilityConverter x:Key="EntrySelectedToVis" />
+            <conv:EntrySelectedToBorderBrushConverter x:Key="EntrySelectedToBorder" />
             <conv:GameIdToAmbientGlowConverter x:Key="GameIdToAmbientGlow" />
             <conv:PokemonTypeToCardBackgroundConverter x:Key="PokemonTypeToCardBg" />
             <conv:PokemonTypeToCardBorderConverter x:Key="PokemonTypeToCardBorder" />
@@ -106,21 +116,27 @@
             <conv:NextUpPillBorderConverter x:Key="NextUpPillBorder" />
             <conv:NextUpPillForegroundConverter x:Key="NextUpPillFg" />
 
-            <!--  Shared Elevated Card Style  -->
+            <!--  Shared Elevated Card Style (kept for toast/banners only)  -->
             <Style x:Key="ElevatedCardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{StaticResource SurfaceElevatedBrush}" />
                 <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <!--  1px Horizontal Hairline Divider  -->
+            <Style x:Key="HairlineDividerStyle" TargetType="Border">
+                <Setter Property="Height" Value="1" />
+                <Setter Property="Background" Value="{StaticResource BorderSubtleBrush}" />
             </Style>
 
             <!--  Compact Thin ProgressBar Style  -->
             <Style x:Key="GoldProgressBarStyle" TargetType="ProgressBar">
-                <Setter Property="Height" Value="6" />
+                <Setter Property="Height" Value="4" />
                 <Setter Property="Minimum" Value="0" />
                 <Setter Property="Maximum" Value="100" />
-                <Setter Property="Background" Value="{StaticResource SurfaceInsetBrush}" />
+                <Setter Property="Background" Value="{StaticResource BorderSubtleBrush}" />
                 <Setter Property="Foreground" Value="{StaticResource HeartGoldAccentBrush}" />
                 <Setter Property="Template">
                     <Setter.Value>
@@ -129,24 +145,24 @@
                                 <Border
                                     x:Name="PART_Track"
                                     Background="{TemplateBinding Background}"
-                                    CornerRadius="3" />
+                                    CornerRadius="2" />
                                 <Border
                                     x:Name="PART_Indicator"
                                     HorizontalAlignment="Left"
                                     Background="{TemplateBinding Foreground}"
-                                    CornerRadius="3" />
+                                    CornerRadius="2" />
                             </Grid>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
 
-            <!--  Ultra-Thin 4px ProgressBar Style for Hero Stats & 5-Star Cards  -->
+            <!--  Ultra-Thin 4px ProgressBar Style  -->
             <Style x:Key="ThinProgressBarStyle" TargetType="ProgressBar">
                 <Setter Property="Height" Value="4" />
                 <Setter Property="Minimum" Value="0" />
                 <Setter Property="Maximum" Value="100" />
-                <Setter Property="Background" Value="{StaticResource SurfaceInsetBrush}" />
+                <Setter Property="Background" Value="{StaticResource BorderSubtleBrush}" />
                 <Setter Property="Foreground" Value="{StaticResource HeartGoldAccentBrush}" />
                 <Setter Property="Template">
                     <Setter.Value>
@@ -167,53 +183,81 @@
                 </Setter>
             </Style>
 
-            <!--  Filter Pill Button Style  -->
-            <Style x:Key="FilterPillButtonStyle" TargetType="Button">
-                <Setter Property="Padding" Value="12,5" />
-                <Setter Property="Margin" Value="0,0,6,6" />
+            <!--  Borderless Plain-Text Filter / Toggle Tab Button (underline active state)  -->
+            <Style x:Key="PlainTabButtonStyle" TargetType="Button">
+                <Setter Property="Padding" Value="0,4,0,6" />
+                <Setter Property="Margin" Value="0,0,18,0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0,0,0,2" />
                 <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
-                <Setter Property="FontSize" Value="12" />
-                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
                 <Setter Property="Cursor" Value="Hand" />
-                <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
                             <Border
                                 Padding="{TemplateBinding Padding}"
-                                Background="{TemplateBinding Background}"
+                                Background="Transparent"
                                 BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="14">
+                                BorderThickness="{TemplateBinding BorderThickness}">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
 
-            <!--  Segmented Toggle Button Style  -->
-            <Style x:Key="SegmentToggleButtonStyle" TargetType="Button">
-                <Setter Property="Padding" Value="12,6" />
+            <!--  Borderless Minimal Utility Text Button  -->
+            <Style x:Key="PlainUtilityButtonStyle" TargetType="Button">
+                <Setter Property="Padding" Value="4,4" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
-                <Setter Property="FontSize" Value="12" />
-                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="FontWeight" Value="Regular" />
+                <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
                 <Setter Property="Cursor" Value="Hand" />
-                <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border
-                                Padding="{TemplateBinding Padding}"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6">
+                            <Border Padding="{TemplateBinding Padding}" Background="Transparent">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
+            </Style>
+
+            <!--  Borderless Underline Search TextBox Style  -->
+            <Style x:Key="UnderlineSearchBoxStyle" TargetType="ui:TextBox">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
+                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                <Setter Property="Padding" Value="0,6,4,6" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                <Setter Property="PlaceholderEnabled" Value="True" />
+            </Style>
+
+            <!--  Legacy Filter Pill Style (mapped to clean underline tab for redesign)  -->
+            <Style x:Key="FilterPillButtonStyle" TargetType="Button" BasedOn="{StaticResource PlainTabButtonStyle}" />
+
+            <!--  Legacy Segmented Toggle Style (mapped to clean underline tab for redesign)  -->
+            <Style x:Key="SegmentToggleButtonStyle" TargetType="Button" BasedOn="{StaticResource PlainTabButtonStyle}">
+                <Setter Property="Margin" Value="0,0,12,0" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

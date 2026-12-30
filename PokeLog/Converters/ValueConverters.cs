@@ -683,3 +683,180 @@ public sealed class NextUpPillForegroundConverter : IValueConverter
         return brush;
     }
 }
+
+public sealed class GameIdToDotBrushConverter : IValueConverter
+{
+    private static readonly ConcurrentDictionary<string, SolidColorBrush> Cache = new(StringComparer.OrdinalIgnoreCase);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        string key = (value as string ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(key))
+            key = "heartgold";
+
+        return Cache.GetOrAdd(key, static raw =>
+        {
+            string normalized = raw
+                .Replace("pokémon ", string.Empty)
+                .Replace("pokemon ", string.Empty)
+                .Replace(" ", string.Empty);
+
+            Color accent = GameIdToAmbientGlowConverter.ResolveGameAccentColor(normalized);
+            var brush = new SolidColorBrush(accent);
+            brush.Freeze();
+            return brush;
+        });
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class StringToUpperConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string s ? s.ToUpperInvariant() : string.Empty;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class EvalStatusToRedesignBrushConverter : IValueConverter
+{
+    private static readonly SolidColorBrush CompletedGold = Freeze(0xE5, 0xB5, 0x52);
+    private static readonly SolidColorBrush UnverifiedAmber = Freeze(0xC9, 0x90, 0x3A);
+    private static readonly SolidColorBrush AvailableCyan = Freeze(0x58, 0xB8, 0xC9);
+    private static readonly SolidColorBrush NeutralGray = Freeze(0x8B, 0x94, 0x9E);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is EvaluationResult res)
+        {
+            if (res.IsDone) return CompletedGold;
+            if (res.IsUnverified) return UnverifiedAmber;
+            if (res.Current > 0 && res.Target > 1) return NeutralGray;
+            return AvailableCyan;
+        }
+
+        return NeutralGray;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+
+    private static SolidColorBrush Freeze(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+}
+
+public sealed class EvalStatusToRedesignLabelConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is EvaluationResult res)
+        {
+            if (res.IsDone)
+            {
+                return res.Target > 1 ? $"{res.Current} / {res.Target} · COMPLETED" : "COMPLETED";
+            }
+            if (res.IsUnverified) return "UNVERIFIED";
+            if (res.Current > 0 && res.Target > 1) return $"{res.ProgressPercent:F1}%";
+            if (res.Current > 0) return "IN PROGRESS";
+            return "AVAILABLE";
+        }
+
+        return string.Empty;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class PlainTabForegroundConverter : IValueConverter
+{
+    private static readonly SolidColorBrush ActiveBrush = Freeze(0xF2, 0xF4, 0xF7);
+    private static readonly SolidColorBrush InactiveBrush = Freeze(0x7E, 0x87, 0x94);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is true ? ActiveBrush : InactiveBrush;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+
+    private static SolidColorBrush Freeze(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+}
+
+public sealed class PlainTabUnderlineConverter : IValueConverter
+{
+    private static readonly SolidColorBrush ActiveGold = Freeze(0xE5, 0xB5, 0x52);
+    private static readonly SolidColorBrush Transparent = Brushes.Transparent;
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is true ? ActiveGold : Transparent;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+
+    private static SolidColorBrush Freeze(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+}
+
+public sealed class EntrySelectedToVisibilityConverter : IMultiValueConverter
+{
+    public object Convert(object?[] values, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (values.Length >= 2
+            && values[0] is int entryId
+            && values[1] is int selectedId
+            && entryId == selectedId)
+        {
+            return Visibility.Visible;
+        }
+
+        return Visibility.Collapsed;
+    }
+
+    public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
+        [];
+}
+
+public sealed class EntrySelectedToBorderBrushConverter : IMultiValueConverter
+{
+    private static readonly SolidColorBrush SelectedBrush = Freeze(0x55, 0xE5, 0xB5, 0x52);
+
+    public object Convert(object?[] values, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (values.Length >= 2
+            && values[0] is int entryId
+            && values[1] is int selectedId
+            && entryId == selectedId)
+        {
+            return SelectedBrush;
+        }
+
+        return Brushes.Transparent;
+    }
+
+    public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
+        [];
+
+    private static SolidColorBrush Freeze(byte a, byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+}
+
