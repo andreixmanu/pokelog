@@ -82,7 +82,6 @@
                         Margin="0,12,0,0"
                         Progress="{Binding Overview.CompletionPercent, Converter={StaticResource PercentToProgress}}"
                         ProgressColor="{StaticResource HeartGoldAccentColor}" />
-                    <GraphicsView x:Name="OverviewRingView" HeightRequest="0" IsVisible="False" WidthRequest="0" />
                 </VerticalStackLayout>
 
                 <!--  Official | Absolute Plain-Text Underline Toggle  -->

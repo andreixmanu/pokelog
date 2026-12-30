@@ -110,24 +110,6 @@ public sealed class DexStatusToSpriteOpacityConverter : IValueConverter
         Binding.DoNothing;
 }
 
-public sealed class DexStatusToCardBgConverter : IValueConverter
-{
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Colors.Transparent;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-}
-
-public sealed class DexStatusToCardBorderConverter : IValueConverter
-{
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Colors.Transparent;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-}
-
 public sealed class DexStatusToNameColorConverter : IValueConverter
 {
     private static readonly Color CaughtFg = Color.FromArgb("#F2F4F7");
@@ -143,18 +125,6 @@ public sealed class DexStatusToNameColorConverter : IValueConverter
                 _ => MissingFg,
             }
             : MissingFg;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-}
-
-public sealed class PillSelectedToBgConverter : IValueConverter
-{
-    private static readonly Color SelectedBg = Color.FromArgb("#20E5B552");
-    private static readonly Color DefaultBg = Colors.Transparent;
-
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is true ? SelectedBg : DefaultBg;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -179,42 +149,6 @@ public sealed class PillSelectedToFgConverter : IValueConverter
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is true ? SelectedFg : DefaultFg;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-}
-
-public sealed class StarEarnedToColorConverter : IValueConverter
-{
-    private static readonly Color Earned = Color.FromArgb("#E5B552");
-    private static readonly Color Unearned = Color.FromArgb("#2A323F");
-
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is true ? Earned : Unearned;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-}
-
-public sealed class HexToColorConverter : IValueConverter
-{
-    private static readonly Color Fallback = Color.FromArgb("#0B0E13");
-
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        if (value is string hex && !string.IsNullOrWhiteSpace(hex))
-        {
-            try
-            {
-                return Color.FromArgb(hex);
-            }
-            catch
-            {
-                return Fallback;
-            }
-        }
-        return Fallback;
-    }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;

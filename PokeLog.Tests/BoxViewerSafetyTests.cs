@@ -104,6 +104,36 @@ public sealed class BoxViewerSafetyTests
         Assert.Null(vm.SelectedPokemon);
     }
 
+    [Fact]
+    public void PokedexViewModel_RegionalScopeToggle_FiltersAndUpdatesLabel()
+    {
+        var vm = new PokedexViewModel();
+        vm.Load(new PokedexProgress
+        {
+            RegionalDexName = "Sinnoh",
+            MaxSpeciesId = 493,
+            Entries =
+            [
+                new DexEntry { SpeciesId = 1, Name = "Bulbasaur", Type1 = "Grass", IsRegional = false, Status = DexEntryStatus.Caught, IsCaught = true },
+                new DexEntry { SpeciesId = 387, Name = "Turtwig", Type1 = "Grass", IsRegional = true, Status = DexEntryStatus.Caught, IsCaught = true },
+                new DexEntry { SpeciesId = 390, Name = "Chimchar", Type1 = "Fire", IsRegional = true, Status = DexEntryStatus.SeenOnly, IsSeen = true },
+            ],
+        });
+
+        Assert.False(vm.IsRegionalScope);
+        Assert.Equal("National", vm.ScopeLabel);
+        Assert.Equal("3 / 3", vm.CounterDisplay);
+
+        vm.IsRegionalScope = true;
+        Assert.Equal("Regional", vm.ScopeLabel);
+        Assert.Equal("2 / 2", vm.CounterDisplay);
+
+        vm.SetFilterCommand.Execute("SeenOnly");
+        Assert.Single(vm.FlatItems);
+        Assert.Equal("Chimchar", vm.FlatItems[0].Entry.Name);
+        Assert.Equal("1 / 2", vm.CounterDisplay);
+    }
+
     private static SaveSnapshot CreateSnapshot(string gameName) =>
         new()
         {
