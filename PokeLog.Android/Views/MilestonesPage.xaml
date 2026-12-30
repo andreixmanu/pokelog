@@ -35,7 +35,7 @@
                             <TapGestureRecognizer Tapped="ToggleRemaining_Clicked" />
                         </Label.GestureRecognizers>
                     </Label>
-                    <BoxView Color="{Binding ShowIncompleteOnly, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                    <BoxView Color="{DynamicResource HeartGoldAccentColor}" HeightRequest="2" Opacity="{Binding ShowIncompleteOnly, Converter={StaticResource BoolToOpacity}}" />
                 </VerticalStackLayout>
             </Grid>
 
@@ -94,7 +94,13 @@
                                                     FontSize="11"
                                                     Text="{Binding Converter={StaticResource EvalStatusToRedesignLabel}}"
                                                     TextColor="{Binding Converter={StaticResource EvalStatusToRedesignColor}}"
-                                                    VerticalOptions="Center" />
+                                                    VerticalOptions="Center">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                            <Setter Property="TextColor" Value="{DynamicResource HeartGoldAccentColor}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
                                             </Grid>
                                             <BoxView Style="{StaticResource HairlineStyle}" />
                                         </VerticalStackLayout>

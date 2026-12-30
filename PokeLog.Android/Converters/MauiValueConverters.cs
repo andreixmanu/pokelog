@@ -130,13 +130,10 @@ public sealed class DexStatusToNameColorConverter : IValueConverter
         Binding.DoNothing;
 }
 
-public sealed class PillSelectedToBorderConverter : IValueConverter
+public sealed class BoolToOpacityConverter : IValueConverter
 {
-    private static readonly Color FallbackSelectedBorder = Color.FromArgb("#E5B552");
-    private static readonly Color DefaultBorder = Colors.Transparent;
-
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is true ? AndroidThemeColor.Accent(FallbackSelectedBorder) : DefaultBorder;
+        value is true ? 1.0 : 0.0;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -173,48 +170,7 @@ public sealed class GameIdToDotColorConverter : IValueConverter
         if (string.IsNullOrEmpty(raw))
             return Color.FromArgb("#E5B552");
 
-        return Cache.GetOrAdd(raw, static key =>
-        {
-            string id = key
-                .Replace("pokémon ", string.Empty)
-                .Replace("pokemon ", string.Empty)
-                .Replace(" ", string.Empty);
-
-            return id switch
-            {
-                "heartgold" => Color.FromArgb("#E5B552"),
-                "soulsilver" => Color.FromArgb("#A8C4E0"),
-                "emerald" => Color.FromArgb("#3FB950"),
-                "ruby" or "firered" or "red" or "y" => Color.FromArgb("#E05252"),
-                "sapphire" or "blue" => Color.FromArgb("#58A6FF"),
-                "leafgreen" => Color.FromArgb("#4CC38A"),
-                "yellow" => Color.FromArgb("#F2CC60"),
-                "gold" => Color.FromArgb("#E5B53B"),
-                "silver" => Color.FromArgb("#B0C4DE"),
-                "crystal" => Color.FromArgb("#64D2FF"),
-                "diamond" => Color.FromArgb("#6CB4EE"),
-                "pearl" => Color.FromArgb("#E6A4B4"),
-                "platinum" => Color.FromArgb("#B8C4D0"),
-                "black" or "black2" => Color.FromArgb("#7A8699"),
-                "white" or "white2" => Color.FromArgb("#D0D7DE"),
-                "x" => Color.FromArgb("#3B82F6"),
-                "omegaruby" => Color.FromArgb("#DC3C3C"),
-                "alphasapphire" => Color.FromArgb("#3A8FE6"),
-                "sun" => Color.FromArgb("#F58220"),
-                "moon" => Color.FromArgb("#6091F5"),
-                "ultrasun" => Color.FromArgb("#F56419"),
-                "ultramoon" => Color.FromArgb("#7873F5"),
-                "sword" => Color.FromArgb("#38BDF8"),
-                "shield" => Color.FromArgb("#F43F5E"),
-                "brilliantdiamond" => Color.FromArgb("#60A5FA"),
-                "shiningpearl" => Color.FromArgb("#EC78AF"),
-                "legendsarceus" or "legends:arceus" => Color.FromArgb("#F5C341"),
-                "scarlet" => Color.FromArgb("#EF4444"),
-                "violet" => Color.FromArgb("#A855F7"),
-                "legendsza" or "legends:z-a" => Color.FromArgb("#34D399"),
-                _ => Color.FromArgb("#E5B552"),
-            };
-        });
+        return Cache.GetOrAdd(raw, static key => Color.FromArgb(ThemeCatalog.ResolveGameHex(key)));
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

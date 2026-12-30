@@ -21,6 +21,7 @@
 
             <Color x:Key="HeartGoldAccentColor">#E5B552</Color>
             <Color x:Key="HeartGoldMutedColor">#24E5B552</Color>
+            <Color x:Key="HeartGoldSelectedColor">#55E5B552</Color>
             <Color x:Key="CrimsonAccentColor">#E05252</Color>
             <Color x:Key="CrimsonMutedColor">#26E05252</Color>
             <Color x:Key="SuccessAccentColor">#3FB950</Color>
@@ -41,6 +42,7 @@
 
             <SolidColorBrush x:Key="HeartGoldAccentBrush" Color="{StaticResource HeartGoldAccentColor}" />
             <SolidColorBrush x:Key="HeartGoldMutedBrush" Color="{StaticResource HeartGoldMutedColor}" />
+            <SolidColorBrush x:Key="HeartGoldSelectedBrush" Color="{StaticResource HeartGoldSelectedColor}" />
             <SolidColorBrush x:Key="CrimsonAccentBrush" Color="{StaticResource CrimsonAccentColor}" />
             <SolidColorBrush x:Key="CrimsonMutedBrush" Color="{StaticResource CrimsonMutedColor}" />
             <SolidColorBrush x:Key="SuccessAccentBrush" Color="{StaticResource SuccessAccentColor}" />

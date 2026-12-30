@@ -81,4 +81,23 @@ public static class ThemeCatalog
             !o.IsDynamic && string.Equals(o.Id, activeGameId.Trim(), StringComparison.OrdinalIgnoreCase));
         return gameOption?.HexColor ?? DefaultHex;
     }
+
+    public static string ResolveGameHex(string? gameIdOrName)
+    {
+        if (string.IsNullOrWhiteSpace(gameIdOrName))
+            return DefaultHex;
+
+        string key = gameIdOrName
+            .Trim()
+            .ToLowerInvariant()
+            .Replace("pokémon ", string.Empty)
+            .Replace("pokemon ", string.Empty)
+            .Replace(":", string.Empty)
+            .Replace("-", string.Empty)
+            .Replace(" ", string.Empty);
+
+        var match = Options.FirstOrDefault(o =>
+            !o.IsDynamic && string.Equals(o.Id, key, StringComparison.OrdinalIgnoreCase));
+        return match?.HexColor ?? DefaultHex;
+    }
 }

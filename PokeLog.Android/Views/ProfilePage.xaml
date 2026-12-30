@@ -244,7 +244,7 @@
                                     <TapGestureRecognizer Command="{Binding SelectOfficialModeCommand}" />
                                 </Label.GestureRecognizers>
                             </Label>
-                            <BoxView Color="{Binding IsOfficialMode, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                            <BoxView Color="{DynamicResource HeartGoldAccentColor}" HeightRequest="2" Opacity="{Binding IsOfficialMode, Converter={StaticResource BoolToOpacity}}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Spacing="3">
                             <Label FontAttributes="Bold" FontSize="12.5" Text="Absolute" TextColor="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToFg}}">
@@ -252,7 +252,7 @@
                                     <TapGestureRecognizer Command="{Binding SelectAbsoluteModeCommand}" />
                                 </Label.GestureRecognizers>
                             </Label>
-                            <BoxView Color="{Binding IsAbsoluteMode, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                            <BoxView Color="{DynamicResource HeartGoldAccentColor}" HeightRequest="2" Opacity="{Binding IsAbsoluteMode, Converter={StaticResource BoolToOpacity}}" />
                         </VerticalStackLayout>
                     </HorizontalStackLayout>
 

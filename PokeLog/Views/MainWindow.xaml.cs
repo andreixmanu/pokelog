@@ -350,9 +350,11 @@ public partial class MainWindow : FluentWindow
         }
 
         var muted = System.Windows.Media.Color.FromArgb(0x24, color.R, color.G, color.B);
+        var selected = System.Windows.Media.Color.FromArgb(0x55, color.R, color.G, color.B);
         var resources = Application.Current.Resources;
         resources["HeartGoldAccentColor"] = color;
         resources["HeartGoldMutedColor"] = muted;
+        resources["HeartGoldSelectedColor"] = selected;
 
         if (resources["HeartGoldAccentBrush"] is System.Windows.Media.SolidColorBrush accentBrush && !accentBrush.IsFrozen)
             accentBrush.Color = color;
@@ -363,6 +365,11 @@ public partial class MainWindow : FluentWindow
             mutedBrush.Color = muted;
         else
             resources["HeartGoldMutedBrush"] = new System.Windows.Media.SolidColorBrush(muted);
+
+        if (resources["HeartGoldSelectedBrush"] is System.Windows.Media.SolidColorBrush selectedBrush && !selectedBrush.IsFrozen)
+            selectedBrush.Color = selected;
+        else
+            resources["HeartGoldSelectedBrush"] = new System.Windows.Media.SolidColorBrush(selected);
     }
 
     private sealed class PokeLogPageProvider(

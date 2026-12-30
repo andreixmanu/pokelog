@@ -31,7 +31,7 @@
             <conv:EvToProgressConverter x:Key="EvToProgress" />
             <conv:DexStatusToSpriteOpacityConverter x:Key="DexStatusToSpriteOpacity" />
             <conv:DexStatusToNameColorConverter x:Key="DexStatusToNameColor" />
-            <conv:PillSelectedToBorderConverter x:Key="PillSelectedToBorder" />
+            <conv:BoolToOpacityConverter x:Key="BoolToOpacity" />
             <conv:PillSelectedToFgConverter x:Key="PillSelectedToFg" />
             <conv:StringToUpperConverter x:Key="ToUpper" />
             <conv:GameIdToDotColorConverter x:Key="GameIdToDot" />

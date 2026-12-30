@@ -126,7 +126,7 @@ public sealed class AndroidNavigationArchitectureTests
     {
         string androidDir = Path.Combine(RepoRoot, "PokeLog.Android");
         string mauiProgram = File.ReadAllText(Path.Combine(androidDir, "MauiProgram.cs"));
-        foreach (string page in new[] { "ProfilePage", "LivingDexPage", "BoxViewerPage", "OverviewPage", "PokedexPage", "MilestonesPage", "MainHostPage", "AppShell" })
+        foreach (string page in new[] { "ProfilePage", "LivingDexPage", "BoxViewerPage", "OverviewPage", "PokedexPage", "MilestonesPage", "OptionsPage", "MainHostPage", "AppShell" })
         {
             Assert.Contains($"AddTransient<{page}>()", mauiProgram);
             Assert.DoesNotContain($"AddSingleton<{page}>()", mauiProgram);

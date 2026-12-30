@@ -378,7 +378,13 @@
                                                 FontSize="10.5"
                                                 Text="{Binding Converter={StaticResource EvalStatusToRedesignLabel}}"
                                                 TextColor="{Binding Converter={StaticResource EvalStatusToRedesignColor}}"
-                                                VerticalOptions="Center" />
+                                                VerticalOptions="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                        <Setter Property="TextColor" Value="{DynamicResource HeartGoldAccentColor}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
                                         </Grid>
                                         <BoxView Style="{StaticResource HairlineStyle}" />
                                     </VerticalStackLayout>

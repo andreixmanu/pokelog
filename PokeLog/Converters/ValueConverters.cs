@@ -203,12 +203,7 @@ public sealed class GameIdToDotBrushConverter : IValueConverter
 
         return Cache.GetOrAdd(key, static raw =>
         {
-            string normalized = raw
-                .Replace("pokémon ", string.Empty)
-                .Replace("pokemon ", string.Empty)
-                .Replace(" ", string.Empty);
-
-            Color accent = ResolveGameAccentColor(normalized);
+            var accent = (Color)ColorConverter.ConvertFromString(ThemeCatalog.ResolveGameHex(raw));
             var brush = new SolidColorBrush(accent);
             brush.Freeze();
             return brush;
@@ -217,41 +212,6 @@ public sealed class GameIdToDotBrushConverter : IValueConverter
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
-
-    private static Color ResolveGameAccentColor(string gameId) => gameId switch
-    {
-        "heartgold" => Color.FromRgb(0xE5, 0xB5, 0x52),
-        "soulsilver" => Color.FromRgb(0xA8, 0xC4, 0xE0),
-        "emerald" => Color.FromRgb(0x3F, 0xB9, 0x50),
-        "ruby" or "firered" or "red" or "y" => Color.FromRgb(0xE0, 0x52, 0x52),
-        "sapphire" or "blue" => Color.FromRgb(0x58, 0xA6, 0xFF),
-        "leafgreen" => Color.FromRgb(0x4C, 0xC3, 0x8A),
-        "yellow" => Color.FromRgb(0xF2, 0xCC, 0x60),
-        "gold" => Color.FromRgb(0xE5, 0xB5, 0x3B),
-        "silver" => Color.FromRgb(0xB0, 0xC4, 0xDE),
-        "crystal" => Color.FromRgb(0x64, 0xD2, 0xFF),
-        "diamond" => Color.FromRgb(0x6C, 0xB4, 0xEE),
-        "pearl" => Color.FromRgb(0xE6, 0xA4, 0xB4),
-        "platinum" => Color.FromRgb(0xB8, 0xC4, 0xD0),
-        "black" or "black2" => Color.FromRgb(0x7A, 0x86, 0x99),
-        "white" or "white2" => Color.FromRgb(0xD0, 0xD7, 0xDE),
-        "x" => Color.FromRgb(0x3B, 0x82, 0xF6),
-        "omegaruby" => Color.FromRgb(0xDC, 0x3C, 0x3C),
-        "alphasapphire" => Color.FromRgb(0x3A, 0x8F, 0xE6),
-        "sun" => Color.FromRgb(0xF5, 0x82, 0x20),
-        "moon" => Color.FromRgb(0x60, 0x91, 0xF5),
-        "ultrasun" => Color.FromRgb(0xF5, 0x64, 0x19),
-        "ultramoon" => Color.FromRgb(0x78, 0x73, 0xF5),
-        "sword" => Color.FromRgb(0x38, 0xBD, 0xF8),
-        "shield" => Color.FromRgb(0xF4, 0x3F, 0x5E),
-        "brilliantdiamond" => Color.FromRgb(0x60, 0xA5, 0xFA),
-        "shiningpearl" => Color.FromRgb(0xEC, 0x78, 0xAF),
-        "legendsarceus" => Color.FromRgb(0xF5, 0xC3, 0x41),
-        "scarlet" => Color.FromRgb(0xEF, 0x44, 0x44),
-        "violet" => Color.FromRgb(0xA8, 0x55, 0xF7),
-        "legendsza" => Color.FromRgb(0x34, 0xD3, 0x99),
-        _ => Color.FromRgb(0xE5, 0xB5, 0x52),
-    };
 }
 
 public sealed class StringToUpperConverter : IValueConverter
@@ -369,7 +329,7 @@ public sealed class EntrySelectedToBorderBrushConverter : IMultiValueConverter
 
     public object Convert(object?[] values, Type targetType, object? parameter, CultureInfo culture) =>
         values.Length >= 2 && values[0] is not null && ReferenceEquals(values[0], values[1])
-            ? ValueConverterTheme.AccentAlphaBrush(0x55, FallbackSelectedBrush)
+            ? Application.Current?.Resources["HeartGoldSelectedBrush"] as SolidColorBrush ?? FallbackSelectedBrush
             : Brushes.Transparent;
 
     public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
@@ -387,15 +347,4 @@ internal static class ValueConverterTheme
 {
     public static SolidColorBrush AccentBrush(SolidColorBrush fallback) =>
         Application.Current?.Resources["HeartGoldAccentBrush"] as SolidColorBrush ?? fallback;
-
-    public static SolidColorBrush AccentAlphaBrush(byte alpha, SolidColorBrush fallback)
-    {
-        if (Application.Current?.Resources["HeartGoldAccentBrush"] is SolidColorBrush brush)
-        {
-            var c = brush.Color;
-            return new SolidColorBrush(Color.FromArgb(alpha, c.R, c.G, c.B));
-        }
-
-        return fallback;
-    }
 }

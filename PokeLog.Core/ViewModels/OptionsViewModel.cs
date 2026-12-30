@@ -12,12 +12,9 @@ public sealed partial class OptionsViewModel : ObservableObject
     public IReadOnlyList<AccentThemeOption> ThemeOptions => ThemeCatalog.Options;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedThemeLabel))]
     [NotifyPropertyChangedFor(nameof(SelectedThemeDescription))]
     [NotifyPropertyChangedFor(nameof(IsDynamicTheme))]
     private AccentThemeOption _selectedTheme = ThemeCatalog.Options[0];
-
-    public string SelectedThemeLabel => SelectedTheme.Label;
 
     public bool IsDynamicTheme => SelectedTheme.IsDynamic;
 
@@ -48,12 +45,5 @@ public sealed partial class OptionsViewModel : ObservableObject
             return;
 
         ThemeChangedAction?.Invoke(value.Id);
-    }
-
-    [RelayCommand]
-    private void SelectTheme(AccentThemeOption? option)
-    {
-        if (option is not null)
-            SelectedTheme = option;
     }
 }

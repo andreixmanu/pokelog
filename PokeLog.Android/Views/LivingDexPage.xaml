@@ -49,7 +49,7 @@
                                 <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="All" />
                             </Label.GestureRecognizers>
                         </Label>
-                        <BoxView Color="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                        <BoxView Color="{DynamicResource HeartGoldAccentColor}" HeightRequest="2" Opacity="{Binding IsFilterAll, Converter={StaticResource BoolToOpacity}}" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="3">
                         <Label FontAttributes="Bold" FontSize="12.5" Text="Caught" TextColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToFg}}">
@@ -57,7 +57,7 @@
                                 <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Caught" />
                             </Label.GestureRecognizers>
                         </Label>
-                        <BoxView Color="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                        <BoxView Color="{DynamicResource HeartGoldAccentColor}" HeightRequest="2" Opacity="{Binding IsFilterCaught, Converter={StaticResource BoolToOpacity}}" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="3">
                         <Label FontAttributes="Bold" FontSize="12.5" Text="Missing" TextColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToFg}}">
@@ -65,7 +65,7 @@
                                 <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Missing" />
                             </Label.GestureRecognizers>
                         </Label>
-                        <BoxView Color="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                        <BoxView Color="{DynamicResource HeartGoldAccentColor}" HeightRequest="2" Opacity="{Binding IsFilterMissing, Converter={StaticResource BoolToOpacity}}" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
             </Grid>
