@@ -247,6 +247,9 @@ public sealed class GameIdToDotBrushConverter : IValueConverter
         "brilliantdiamond" => Color.FromRgb(0x60, 0xA5, 0xFA),
         "shiningpearl" => Color.FromRgb(0xEC, 0x78, 0xAF),
         "legendsarceus" => Color.FromRgb(0xF5, 0xC3, 0x41),
+        "scarlet" => Color.FromRgb(0xEF, 0x44, 0x44),
+        "violet" => Color.FromRgb(0xA8, 0x55, 0xF7),
+        "legendsza" => Color.FromRgb(0x34, 0xD3, 0x99),
         _ => Color.FromRgb(0xE5, 0xB5, 0x52),
     };
 }

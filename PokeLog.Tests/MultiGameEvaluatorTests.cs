@@ -848,4 +848,33 @@ public sealed class MultiGameEvaluatorTests
         Assert.Equal("Legends: Arceus", plaRes.Snapshot.Trainer.GameVersionName);
         Assert.Equal(8, plaRes.Snapshot.Trainer.Generation);
     }
+
+    [Fact]
+    public void Gen9_ScarletViolet_And_LegendsZA_EvaluateCorrectly()
+    {
+        // 1. Pokémon Scarlet (SAV9SV, GameVersion.SL)
+        var sl = new SAV9SV { OT = "Florian", Version = GameVersion.SL };
+        var slRes = _service.AnalyzeSave(sl, "main");
+        Assert.Equal("scarlet", slRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Scarlet", slRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(9, slRes.Snapshot.Trainer.Generation);
+        Assert.False(slRes.Report.ResultsById["scarlet_paldea_dex"].IsDone);
+        Assert.False(slRes.Report.ResultsById["scarlet_bbq_solo"].IsDone);
+
+        // 2. Pokémon Violet (SAV9SV, GameVersion.VL)
+        var vl = new SAV9SV { OT = "Juliana", Version = GameVersion.VL };
+        var vlRes = _service.AnalyzeSave(vl, "main");
+        Assert.Equal("violet", vlRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Violet", vlRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(9, vlRes.Snapshot.Trainer.Generation);
+
+        // 3. Pokémon Legends: Z-A (SAV9ZA, GameVersion.ZA)
+        var za = new SAV9ZA { OT = "Paxton", Version = GameVersion.ZA };
+        var zaRes = _service.AnalyzeSave(za, "main");
+        Assert.Equal("legendsza", zaRes.Snapshot.Trainer.GameId);
+        Assert.Equal("Legends: Z-A", zaRes.Snapshot.Trainer.GameVersionName);
+        Assert.Equal(9, zaRes.Snapshot.Trainer.Generation);
+        Assert.False(zaRes.Report.ResultsById["za_lumiose_dex_230"].IsDone);
+        Assert.False(zaRes.Report.ResultsById["za_infinite_royale_1"].IsDone);
+    }
 }

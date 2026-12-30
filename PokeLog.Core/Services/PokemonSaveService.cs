@@ -49,6 +49,9 @@ public sealed class PokemonSaveService
         "brilliantdiamond",
         "shiningpearl",
         "legendsarceus",
+        "scarlet",
+        "violet",
+        "legendsza",
     ];
 
     private static readonly BadgeDefinition[] FallbackHgssBadges =
@@ -118,7 +121,7 @@ public sealed class PokemonSaveService
         if (!SaveUtil.TryGetSaveFile(data, out SaveFile? sav, safeName) || sav is null)
         {
             string message = TryDescribeIncompleteSave(data)
-                ?? "Unrecognized save format. Please select a valid Gen I–VIII Pokémon (.sav, .dsv, or Switch/3DS main) save file.";
+                ?? "Unrecognized save format. Please select a valid Gen I–IX Pokémon (.sav, .dsv, or Switch/3DS main) save file.";
             throw new InvalidDataException(message);
         }
 
@@ -185,6 +188,8 @@ public sealed class PokemonSaveService
         SAV8SWSH swsh => swsh.Version == GameVersion.SH ? "shield" : "sword",
         SAV8BS bs => bs.Version == GameVersion.SP ? "shiningpearl" : "brilliantdiamond",
         SAV8LA => "legendsarceus",
+        SAV9SV sv => sv.Version == GameVersion.VL ? "violet" : "scarlet",
+        SAV9ZA => "legendsza",
         _ => null,
     };
 
@@ -374,6 +379,10 @@ public sealed class PokemonSaveService
             SAV8BS bs => BuildBdspHighlights(bs),
 
             SAV8LA la => BuildPlaHighlights(la),
+
+            SAV9SV sv => BuildSvHighlights(sv),
+
+            SAV9ZA za => BuildZaHighlights(za),
 
             SAV7SM sm => BuildSmHighlights(sm),
 
@@ -602,6 +611,72 @@ public sealed class PokemonSaveService
                 240,
                 lv10 >= 240 ? "Complete" : $"{240 - lv10} remaining",
                 "BookOpen20"));
+    }
+
+    private static (HighlightStatInfo, HighlightStatInfo) BuildSvHighlights(SAV9SV sv)
+    {
+        int lp = 0;
+        int bbqs = 0;
+        try
+        {
+            lp = (int)Math.Min(sv.LeaguePoints, int.MaxValue);
+            bbqs = (int)Math.Min((ulong)sv.BlueberryQuestRecord.QuestsDoneSolo + sv.BlueberryQuestRecord.QuestsDoneGroup, int.MaxValue);
+        }
+        catch
+        {
+            // Blank synthetic saves may lack SCBlocks.
+        }
+
+        return (
+            new HighlightStatInfo(
+                "League Points",
+                $"{lp:N0}",
+                "Paldea League Points (LP)",
+                Math.Min(lp, 100000),
+                100000,
+                lp > 0 ? "Active" : "0 LP",
+                "Star20"),
+            new HighlightStatInfo(
+                "Blueberry Quests",
+                $"{bbqs}",
+                "Total Solo & Group BBQs completed in Blueberry Academy",
+                Math.Min(bbqs, 100),
+                100,
+                bbqs >= 10 ? "Active" : $"{bbqs} completed",
+                "Ribbon20"));
+    }
+
+    private static (HighlightStatInfo, HighlightStatInfo) BuildZaHighlights(SAV9ZA za)
+    {
+        int wins = 0;
+        int medals = 0;
+        try
+        {
+            wins = (int)za.InfiniteRoyale.Wins;
+            medals = (int)za.InfiniteRoyale.PrizeMedals;
+        }
+        catch
+        {
+            // Blank synthetic saves may lack InfiniteRoyale SCBlocks.
+        }
+
+        return (
+            new HighlightStatInfo(
+                "Infinite Royale",
+                $"{wins} wins",
+                "Infinite Z-A Royale reward match wins (15 for full postgame)",
+                Math.Min(wins, 15),
+                15,
+                wins >= 15 ? "Complete" : $"{15 - Math.Min(wins, 15)} remaining",
+                "Trophy20"),
+            new HighlightStatInfo(
+                "Prize Medals",
+                $"{medals}",
+                "Infinite Z-A Royale Prize Medals earned",
+                Math.Min(medals, 100),
+                100,
+                medals > 0 ? "Earned" : "None yet",
+                "Ribbon20"));
     }
 
     private static (HighlightStatInfo, HighlightStatInfo) BuildSmHighlights(SAV7SM sm)
@@ -861,6 +936,9 @@ public sealed class PokemonSaveService
             "brilliantdiamond" => "Brilliant Diamond",
             "shiningpearl" => "Shining Pearl",
             "legendsarceus" => "Legends: Arceus",
+            "scarlet" => "Scarlet",
+            "violet" => "Violet",
+            "legendsza" => "Legends: Z-A",
             _ => manifest.Title,
         };
 
@@ -877,6 +955,7 @@ public sealed class PokemonSaveService
 
         int bp = sav switch
         {
+            SAV9SV sv => SafeGetBlueberryPoints(sv),
             SAV8SWSH swsh => swsh.Misc.BP,
             SAV7 sav7 => (int)sav7.Misc.BP,
             SAV6 sav6 => sav6.BP,
@@ -932,6 +1011,20 @@ public sealed class PokemonSaveService
             // Blank synthetic SCBlock saves (e.g. uninitialized SAV8LA) may lack the Money block.
         }
 
+        int playedHours = 0;
+        int playedMinutes = 0;
+        int playedSeconds = 0;
+        try
+        {
+            playedHours = sav.PlayedHours;
+            playedMinutes = sav.PlayedMinutes;
+            playedSeconds = sav.PlayedSeconds;
+        }
+        catch
+        {
+            // Blank synthetic SCBlock saves (e.g. uninitialized SAV9ZA) may lack PlayTime blocks.
+        }
+
         return new TrainerProfile
         {
             Name = string.IsNullOrWhiteSpace(sav.OT) ? "Trainer" : sav.OT,
@@ -943,9 +1036,9 @@ public sealed class PokemonSaveService
             GameVersionName = versionName,
             IsMale = sav.Gender == 0,
             RivalName = rivalName,
-            PlayedHours = sav.PlayedHours,
-            PlayedMinutes = sav.PlayedMinutes,
-            PlayedSeconds = sav.PlayedSeconds,
+            PlayedHours = playedHours,
+            PlayedMinutes = playedMinutes,
+            PlayedSeconds = playedSeconds,
             Money = money,
             BattlePoints = bp,
             Coins = coins,
@@ -1303,7 +1396,7 @@ public sealed class PokemonSaveService
     {
         using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         if (fs.Length > MaxSaveFileBytes)
-            throw new InvalidDataException($"The selected file is too large ({fs.Length / (1024 * 1024):N0} MB) to be a Gen I–VI Pokémon save file.");
+            throw new InvalidDataException($"The selected file is too large ({fs.Length / (1024 * 1024):N0} MB) to be a Gen I–IX Pokémon save file.");
 
         return ReadBoundedBytes(fs, MaxSaveFileBytes, "save file");
     }
@@ -1324,5 +1417,17 @@ public sealed class PokemonSaveService
         }
 
         return ms.ToArray();
+    }
+
+    private static int SafeGetBlueberryPoints(SAV9SV sv)
+    {
+        try
+        {
+            return (int)Math.Min(sv.BlueberryPoints, int.MaxValue);
+        }
+        catch
+        {
+            return 0;
+        }
     }
 }

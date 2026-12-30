@@ -450,6 +450,8 @@ public sealed class CompletionEvaluator
             "pla_dex_complete" => EvalPlaDexComplete(ctx, rule),
             "pla_dex_perfect" => EvalPlaDexPerfect(ctx, rule),
             "pla_solitude" => EvalPlaSolitude(ctx, rule),
+            "sv_bbq" => EvalSvBbq(ctx, rule),
+            "za_royale" => EvalZaRoyale(ctx, rule),
             "composite" => EvalComposite(ctx, rule),
             _ => new RuleEval(false, 0, 1, "Unsupported rule", $"Unknown rule type '{rule.Type}'"),
         };
@@ -2652,6 +2654,52 @@ public sealed class CompletionEvaluator
         int target = rule.Target ?? ids.Count;
         bool done = cleared >= target;
         return new RuleEval(done, Math.Min(cleared, target), target, FormatRatio(cleared, target, rule.Unit ?? "species"));
+    }
+
+    private static RuleEval EvalSvBbq(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV9SV sv)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int count = 0;
+        try
+        {
+            string mode = (rule.Mode ?? "solo").ToLowerInvariant();
+            count = mode == "group"
+                ? (int)Math.Min(sv.BlueberryQuestRecord.QuestsDoneGroup, int.MaxValue)
+                : (int)Math.Min(sv.BlueberryQuestRecord.QuestsDoneSolo, int.MaxValue);
+        }
+        catch
+        {
+            // Blank synthetic saves may lack BlueberryQuestRecord SCBlocks.
+        }
+
+        int target = rule.Target ?? 1;
+        bool done = count >= target;
+        return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "quests"));
+    }
+
+    private static RuleEval EvalZaRoyale(EvalContext ctx, CheckRule rule)
+    {
+        if (ctx.Sav is not SAV9ZA za)
+            return new RuleEval(false, 0, 1, "Unsupported");
+
+        int count = 0;
+        try
+        {
+            string mode = (rule.Mode ?? "wins").ToLowerInvariant();
+            count = mode == "medals"
+                ? (int)za.InfiniteRoyale.PrizeMedals
+                : (int)za.InfiniteRoyale.Wins;
+        }
+        catch
+        {
+            // Blank synthetic saves may lack InfiniteRoyale SCBlocks.
+        }
+
+        int target = rule.Target ?? 1;
+        bool done = count >= target;
+        return new RuleEval(done, Math.Min(count, target), target, FormatRatio(count, target, rule.Unit ?? "wins"));
     }
 
     private static string GetPokemonDisplayName(EvalContext ctx, PKM pk)

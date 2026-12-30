@@ -114,7 +114,8 @@ public sealed class LivingDexService
         <= 649 => 5,
         <= 721 => 6,
         <= 809 => 7,
-        _ => 8,
+        <= 905 => 8,
+        _ => 9,
     };
 
     private static IReadOnlyList<SpeciesCatalogItem> BuildCatalog()
@@ -125,6 +126,7 @@ public sealed class LivingDexService
         var usum = PersonalTable.USUM;
         var swsh = PersonalTable.SWSH;
         var la = PersonalTable.LA;
+        var sv = PersonalTable.SV;
 
         var list = new List<SpeciesCatalogItem>(LivingDexReport.NationalTotal);
         for (ushort species = 1; species <= LivingDexReport.NationalTotal; species++)
@@ -133,7 +135,8 @@ public sealed class LivingDexService
             {
                 <= 807 => usum.GetFormEntry(species, 0),
                 <= 898 => swsh.GetFormEntry(species, 0),
-                _ => la.GetFormEntry(species, 0),
+                <= 905 => la.GetFormEntry(species, 0),
+                _ => sv.GetFormEntry(species, 0),
             };
             string type1 = info.Type1 < typeNames.Length ? typeNames[info.Type1] : "Normal";
             string? type2 = info.Type2 != info.Type1 && info.Type2 < typeNames.Length ? typeNames[info.Type2] : null;
@@ -164,6 +167,8 @@ public sealed class LivingDexService
         ("sword", "Sword", GameVersion.SW), ("shield", "Shield", GameVersion.SH),
         ("brilliantdiamond", "Brilliant Diamond", GameVersion.BD), ("shiningpearl", "Shining Pearl", GameVersion.SP),
         ("legendsarceus", "Legends: Arceus", GameVersion.PLA),
+        ("scarlet", "Scarlet", GameVersion.SL), ("violet", "Violet", GameVersion.VL),
+        ("legendsza", "Legends: Z-A", GameVersion.ZA),
     ];
 
     private static readonly (GameVersion A, GameVersion B)[] VersionPairs =
@@ -175,6 +180,7 @@ public sealed class LivingDexService
         (GameVersion.X, GameVersion.Y), (GameVersion.OR, GameVersion.AS),
         (GameVersion.SN, GameVersion.MN), (GameVersion.US, GameVersion.UM),
         (GameVersion.SW, GameVersion.SH), (GameVersion.BD, GameVersion.SP),
+        (GameVersion.SL, GameVersion.VL),
     ];
 
     private static readonly GameVersion[] AllVersions = SupportedVersions.Select(v => v.Version).ToArray();
@@ -184,13 +190,14 @@ public sealed class LivingDexService
     {
         var cached = _encounterCache.GetOrAdd(speciesId, static id =>
         {
-            var tree = EvolutionTree.GetEvolutionTree(EntityContext.Gen8);
+            var tree = EvolutionTree.GetEvolutionTree(id <= 905 ? EntityContext.Gen8 : EntityContext.Gen9);
             var games = new Dictionary<GameVersion, List<string>>();
             bool isTrade = false;
             ushort cur = (ushort)id;
             for (int depth = 0; depth < 3 && cur != 0; depth++)
             {
-                var encounters = EncounterMovesetGenerator.GenerateEncounters(new PK8 { Species = cur }, ReadOnlyMemory<ushort>.Empty, AllVersions);
+                PKM template = cur <= 905 ? new PK8 { Species = cur } : new PK9 { Species = cur };
+                var encounters = EncounterMovesetGenerator.GenerateEncounters(template, ReadOnlyMemory<ushort>.Empty, AllVersions);
                 foreach (var enc in encounters)
                 {
                     if (enc is MysteryGift) continue;

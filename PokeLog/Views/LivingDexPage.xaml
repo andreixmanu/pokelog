@@ -156,6 +156,14 @@
                         Content="Gen VIII"
                         Foreground="{Binding IsFilterGen8, Converter={StaticResource PlainTabFg}}"
                         Style="{StaticResource PlainTabButtonStyle}" />
+                    <Button
+                        Margin="0"
+                        BorderBrush="{Binding IsFilterGen9, Converter={StaticResource PlainTabUnderline}}"
+                        Command="{Binding SetFilterCommand}"
+                        CommandParameter="Gen9"
+                        Content="Gen IX"
+                        Foreground="{Binding IsFilterGen9, Converter={StaticResource PlainTabFg}}"
+                        Style="{StaticResource PlainTabButtonStyle}" />
                 </StackPanel>
 
                 <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
