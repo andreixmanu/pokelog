@@ -200,6 +200,18 @@ public sealed class GameIdToDotColorConverter : IValueConverter
                 "x" => Color.FromArgb("#3B82F6"),
                 "omegaruby" => Color.FromArgb("#DC3C3C"),
                 "alphasapphire" => Color.FromArgb("#3A8FE6"),
+                "sun" => Color.FromArgb("#F58220"),
+                "moon" => Color.FromArgb("#6091F5"),
+                "ultrasun" => Color.FromArgb("#F56419"),
+                "ultramoon" => Color.FromArgb("#7873F5"),
+                "sword" => Color.FromArgb("#38BDF8"),
+                "shield" => Color.FromArgb("#F43F5E"),
+                "brilliantdiamond" => Color.FromArgb("#60A5FA"),
+                "shiningpearl" => Color.FromArgb("#EC78AF"),
+                "legendsarceus" or "legends:arceus" => Color.FromArgb("#F5C341"),
+                "scarlet" => Color.FromArgb("#EF4444"),
+                "violet" => Color.FromArgb("#A855F7"),
+                "legendsza" or "legends:z-a" => Color.FromArgb("#34D399"),
                 _ => Color.FromArgb("#E5B552"),
             };
         });
