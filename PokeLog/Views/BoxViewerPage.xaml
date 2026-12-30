@@ -115,8 +115,8 @@
                                     Visibility="{Binding IsOccupied, Converter={StaticResource BoolToVis}}">
                                     <Border.BorderBrush>
                                         <MultiBinding Converter="{StaticResource EntrySelectedToBorder}">
-                                            <Binding Path="Pokemon.Slot" />
-                                            <Binding Path="DataContext.SelectedPokemon.Slot" RelativeSource="{RelativeSource AncestorType=Page}" />
+                                            <Binding Path="Pokemon" />
+                                            <Binding Path="DataContext.SelectedPokemon" RelativeSource="{RelativeSource AncestorType=Page}" />
                                         </MultiBinding>
                                     </Border.BorderBrush>
                                     <StackPanel VerticalAlignment="Center">
