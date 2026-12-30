@@ -6,9 +6,12 @@ public sealed record SecondScreenContext(MainViewModel Main, DualScreenViewModel
 
 public partial class SecondScreenPage : ContentPage
 {
+    public SecondScreenContext Context { get; }
+
     public SecondScreenPage(MainViewModel mainViewModel, DualScreenViewModel dualScreenViewModel)
     {
-        BindingContext = new SecondScreenContext(mainViewModel, dualScreenViewModel);
+        Context = new SecondScreenContext(mainViewModel, dualScreenViewModel);
+        BindingContext = Context;
         InitializeComponent();
     }
 }
