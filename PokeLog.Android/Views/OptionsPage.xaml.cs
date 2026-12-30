@@ -1,22 +1,20 @@
+using PokeLog.DualScreen;
 using PokeLog.ViewModels;
 
 namespace PokeLog.Android.Views;
 
 public partial class OptionsPage : ContentPage
 {
-    private readonly MainViewModel _mainViewModel;
+    private readonly SecondScreenClaim _screenClaim;
 
     public OptionsPage(MainViewModel mainViewModel)
     {
-        _mainViewModel = mainViewModel;
+        _screenClaim = mainViewModel.DualScreen.Routes.CreateClaim(SecondScreenOwner.Profile);
         BindingContext = mainViewModel.Options;
         InitializeComponent();
     }
 
-    public void ActivateTab()
-    {
-        _mainViewModel.DualScreen.Routes.SetPrimary(PokeLog.DualScreen.SecondScreenOwner.Profile);
-    }
+    internal void ActivateTab() => _screenClaim.Activate();
 
-    public void DeactivateTab() { }
+    internal void DeactivateTab() => _screenClaim.Release();
 }
