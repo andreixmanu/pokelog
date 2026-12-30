@@ -12,7 +12,7 @@
     <Grid
         Padding="{Binding DualScreen.Metrics.SecondaryPagePadding}"
         RowDefinitions="Auto,*"
-        RowSpacing="8">
+        RowSpacing="10">
 
         <!--  Minimal headerless toggle (no PokéLog branding bar per redesign spec)  -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="2,0">
@@ -35,484 +35,487 @@
             </Label>
         </Grid>
 
-        <!--  Context-Aware Companion Content  -->
+        <!--  Context-Aware Flat Obsidian Companion Content  -->
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Spacing="8">
+            <VerticalStackLayout Padding="4,2,4,12" Spacing="14">
 
                 <!--  1. PROFILE / IDLE COMPANION VIEW  -->
-                <VerticalStackLayout IsVisible="{Binding DualScreen.IsProfileOrIdle}" Spacing="8">
-                    <Border Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}" Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout Spacing="8">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                <Image HeightRequest="48" Source="app_logo.png" WidthRequest="48" />
-                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                    <Label
-                                        FontAttributes="Bold"
-                                        FontSize="16"
-                                        Text="{Binding Main.Profile.ActiveProfileName}"
-                                        TextColor="{StaticResource TextPrimaryColor}" />
-                                    <Label FontSize="12" TextColor="{StaticResource HeartGoldAccentColor}">
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="{Binding Main.Profile.FormattedGlobalPercent}" />
-                                                <Span Text=" · " />
-                                                <Span Text="{Binding Main.Profile.ActiveTierLabel}" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                    <Label
-                                        FontSize="11.5"
-                                        Text="{Binding Main.Profile.SavedGamesSummary}"
-                                        TextColor="{StaticResource TextSecondaryColor}" />
-                                </VerticalStackLayout>
-                            </Grid>
+                <VerticalStackLayout IsVisible="{Binding DualScreen.IsProfileOrIdle}" Spacing="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="40"
+                            HorizontalTextAlignment="Center"
+                            Text="{Binding Main.Profile.FormattedGlobalPercent}"
+                            TextColor="{StaticResource TextPrimaryColor}" />
+                        <Label
+                            CharacterSpacing="0.8"
+                            FontSize="10.5"
+                            HorizontalTextAlignment="Center"
+                            TextColor="{StaticResource TextSecondaryColor}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="GLOBAL COMPLETION · " />
+                                    <Span Text="{Binding Main.Profile.ActiveProfileName, Converter={StaticResource ToUpper}}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <ProgressBar
+                            Margin="0,8,0,0"
+                            Progress="{Binding Main.Profile.GlobalCompletionPercent, Converter={StaticResource PercentToProgress}}"
+                            ProgressColor="{StaticResource HeartGoldAccentColor}" />
+                    </VerticalStackLayout>
 
-                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
-                                <Border Style="{StaticResource InsetTileStyle}">
-                                    <VerticalStackLayout Spacing="1">
-                                        <Label FontAttributes="Bold" FontSize="14" Text="{Binding Main.Profile.LivingDexCaughtDisplay}" TextColor="{StaticResource HeartGoldAccentColor}" />
-                                        <Label FontSize="10.5" Text="Living Dex" TextColor="{StaticResource TextMutedColor}" />
-                                    </VerticalStackLayout>
-                                </Border>
-                                <Border Grid.Column="1" Style="{StaticResource InsetTileStyle}">
-                                    <VerticalStackLayout Spacing="1">
-                                        <Label FontAttributes="Bold" FontSize="14" Text="{Binding Main.Profile.LivingDexSeenDisplay}" TextColor="{StaticResource KantoAccentColor}" />
-                                        <Label FontSize="10.5" Text="Seen" TextColor="{StaticResource TextMutedColor}" />
-                                    </VerticalStackLayout>
-                                </Border>
-                                <Border Grid.Column="2" Style="{StaticResource InsetTileStyle}">
-                                    <VerticalStackLayout Spacing="1">
-                                        <Label FontAttributes="Bold" FontSize="14" Text="{Binding Main.Profile.TotalPlaytimeDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
-                                        <Label FontSize="10.5" Text="Playtime" TextColor="{StaticResource TextMutedColor}" />
-                                    </VerticalStackLayout>
-                                </Border>
-                            </Grid>
-                        </VerticalStackLayout>
-                    </Border>
+                    <BoxView Style="{StaticResource HairlineStyle}" />
 
-                    <!--  Supported Gen I–VI Versions Showcase  -->
-                    <Border Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}" Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout Spacing="6">
-                            <Label
-                                FontAttributes="Bold"
-                                FontSize="11"
-                                Text="SUPPORTED GENERATIONS (I–VI · 24 GAMES)"
-                                TextColor="{StaticResource TextSecondaryColor}" />
-                            <FlexLayout
-                                AlignItems="Center"
-                                JustifyContent="SpaceEvenly"
-                                Wrap="Wrap">
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/red.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/blue.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/yellow.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/gold.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/silver.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/crystal.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/ruby.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/sapphire.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/emerald.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/firered.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/leafgreen.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/diamond.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/pearl.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/platinum.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/heartgold.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/soulsilver.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/black.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/white.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/black2.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/white2.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/x.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/y.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/omegaruby.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                <Image HeightRequest="22" Margin="4,3" Source="{Binding Source='logos/alphasapphire.png', Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                            </FlexLayout>
+                    <!--  3-Column Hairline-Separated Stat Strip  -->
+                    <Grid ColumnDefinitions="*,1,*,1,*" ColumnSpacing="6">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="1">
+                            <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="{Binding Main.Profile.LivingDexCaughtDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
+                            <Label FontSize="10" HorizontalTextAlignment="Center" Text="Caught" TextColor="{StaticResource TextMutedColor}" />
                         </VerticalStackLayout>
-                    </Border>
+                        <BoxView Grid.Column="1" Color="{StaticResource BorderSubtleColor}" WidthRequest="1" />
+                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="1">
+                            <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="{Binding Main.Profile.TotalPlaytimeDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
+                            <Label FontSize="10" HorizontalTextAlignment="Center" Text="Playtime" TextColor="{StaticResource TextMutedColor}" />
+                        </VerticalStackLayout>
+                        <BoxView Grid.Column="3" Color="{StaticResource BorderSubtleColor}" WidthRequest="1" />
+                        <VerticalStackLayout Grid.Column="4" HorizontalOptions="Center" Spacing="1">
+                            <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="{Binding Main.Profile.SavedGamesCount}" TextColor="{StaticResource TextPrimaryColor}" />
+                            <Label FontSize="10" HorizontalTextAlignment="Center" Text="Saves" TextColor="{StaticResource TextMutedColor}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <BoxView Style="{StaticResource HairlineStyle}" />
+
+                    <!--  Flat Hairline-Separated Saves List  -->
+                    <VerticalStackLayout IsVisible="{Binding Main.Profile.HasSavedGames}" Spacing="4">
+                        <Label Style="{StaticResource SectionLabelStyle}" Text="{Binding Main.Profile.SavedGamesCount, StringFormat='SAVES ({0})'}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Main.Profile.GameCards}" Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ProfileGameCardItem">
+                                    <VerticalStackLayout>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,8">
+                                            <Ellipse
+                                                Fill="{Binding GameId, Converter={StaticResource GameIdToDot}}"
+                                                HeightRequest="7"
+                                                VerticalOptions="Center"
+                                                WidthRequest="7" />
+                                            <Label Grid.Column="1" FontSize="12.5" LineBreakMode="TailTruncation" VerticalOptions="Center">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span FontAttributes="Bold" Text="{Binding GameVersionName}" TextColor="{StaticResource TextPrimaryColor}" />
+                                                        <Span Text=" · " TextColor="{StaticResource TextMutedColor}" />
+                                                        <Span Text="{Binding FormattedActivePercent}" TextColor="{StaticResource TextSecondaryColor}" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                            <Label
+                                                Grid.Column="2"
+                                                FontSize="11.5"
+                                                Text="{Binding BadgesDisplay, StringFormat='{0} Badges'}"
+                                                TextColor="{StaticResource TextSecondaryColor}"
+                                                VerticalOptions="Center" />
+                                        </Grid>
+                                        <BoxView Style="{StaticResource HairlineStyle}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
 
-                <!--  2. OVERVIEW COMPANION VIEW: BADGE CASE + NEXT UP MILESTONES  -->
-                <VerticalStackLayout IsVisible="{Binding DualScreen.IsOverviewOwner}" Spacing="8">
-                    <Border
-                        IsVisible="{Binding Main.HasSave}"
-                        Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}"
-                        Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout Spacing="6">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label FontAttributes="Bold" FontSize="11.5" Text="GYM BADGES" TextColor="{StaticResource TextSecondaryColor}" />
-                                <Label Grid.Column="1" FontAttributes="Bold" FontSize="11.5" Text="{Binding Main.Overview.BadgesQuickDisplay}" TextColor="{StaticResource HeartGoldAccentColor}" />
-                            </Grid>
-                            <FlexLayout
-                                AlignItems="Center"
-                                BindableLayout.ItemsSource="{Binding Main.Trainer.Badges}"
-                                JustifyContent="Start"
-                                Wrap="Wrap">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="models:BadgeStatus">
-                                        <Border
-                                            Margin="3"
-                                            Padding="5"
-                                            BackgroundColor="{StaticResource SurfaceInsetColor}"
-                                            Stroke="{StaticResource BorderSubtleColor}"
-                                            StrokeShape="RoundRectangle 8"
-                                            StrokeThickness="1"
-                                            WidthRequest="54">
-                                            <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
-                                                <Image
-                                                    Aspect="AspectFit"
-                                                    HeightRequest="26"
-                                                    Opacity="{Binding BadgeOpacity}"
-                                                    Source="{Binding BadgeSpriteUri, Converter={StaticResource SpriteToImage}}"
-                                                    WidthRequest="26" />
-                                                <Label
-                                                    FontSize="9.5"
-                                                    HorizontalTextAlignment="Center"
-                                                    LineBreakMode="TailTruncation"
-                                                    Text="{Binding Name}"
-                                                    TextColor="{StaticResource TextSecondaryColor}" />
+                <!--  2. OVERVIEW COMPANION VIEW: BARE BADGE RIBBON + CURRENT OBJECTIVES  -->
+                <VerticalStackLayout IsVisible="{Binding DualScreen.IsOverviewOwner}" Spacing="12">
+                    <VerticalStackLayout IsVisible="{Binding Main.HasSave}" Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Style="{StaticResource SectionLabelStyle}" Text="GYM BADGES" />
+                            <Label Grid.Column="1" FontAttributes="Bold" FontSize="11.5" Text="{Binding Main.Overview.BadgesQuickDisplay}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                        </Grid>
+                        <FlexLayout
+                            AlignItems="Center"
+                            BindableLayout.ItemsSource="{Binding Main.Trainer.Badges}"
+                            Direction="Row"
+                            HorizontalOptions="Fill"
+                            JustifyContent="SpaceBetween"
+                            Wrap="Wrap">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:BadgeStatus">
+                                    <Image
+                                        Aspect="AspectFit"
+                                        HeightRequest="26"
+                                        Margin="2,3"
+                                        Opacity="{Binding BadgeOpacity}"
+                                        Source="{Binding BadgeSpriteUri, Converter={StaticResource SpriteToImage}}"
+                                        WidthRequest="26" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </VerticalStackLayout>
+
+                    <BoxView Style="{StaticResource HairlineStyle}" />
+
+                    <VerticalStackLayout IsVisible="{Binding Main.Overview.HasNextMilestones}" Spacing="4">
+                        <Label Style="{StaticResource SectionLabelStyle}" Text="CURRENT OBJECTIVES" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Main.Overview.NextClosestMilestones}" Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:NextUpMilestoneItem">
+                                    <VerticalStackLayout>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinimumHeightRequest="44" Padding="0,7">
+                                            <Image
+                                                Aspect="AspectFit"
+                                                HeightRequest="24"
+                                                IsVisible="{Binding HasSprite}"
+                                                Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
+                                                VerticalOptions="Center"
+                                                WidthRequest="24" />
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                                <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
+                                                <Label FontSize="10.5" Text="{Binding Subtitle}" TextColor="{StaticResource TextMutedColor}" />
                                             </VerticalStackLayout>
-                                        </Border>
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </FlexLayout>
+                                            <Label Grid.Column="2" FontAttributes="Bold" FontSize="11" Text="{Binding StatusPillText}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
+                                        </Grid>
+                                        <BoxView Style="{StaticResource HairlineStyle}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                    </Border>
-
-                    <Border
-                        IsVisible="{Binding Main.Overview.HasNextMilestones}"
-                        Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}"
-                        Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout Spacing="6">
-                            <Label FontAttributes="Bold" FontSize="11.5" Text="NEXT UP MILESTONES" TextColor="{StaticResource TextSecondaryColor}" />
-                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Main.Overview.NextClosestMilestones}" Spacing="5">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:NextUpMilestoneItem">
-                                        <Border Padding="8,6" Style="{StaticResource InsetTileStyle}">
-                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                                <Image
-                                                    Aspect="AspectFit"
-                                                    HeightRequest="24"
-                                                    IsVisible="{Binding HasSprite}"
-                                                    Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
-                                                    WidthRequest="24" />
-                                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                                                    <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
-                                                    <Label FontSize="10.5" Text="{Binding Subtitle}" TextColor="{StaticResource TextMutedColor}" />
-                                                </VerticalStackLayout>
-                                                <Label Grid.Column="2" FontAttributes="Bold" FontSize="11.5" Text="{Binding StatusPillText}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
-                        </VerticalStackLayout>
-                    </Border>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
 
-                <!--  3. LIVING DEX COMPANION VIEW: SPECIES DETAILS INSPECTOR  -->
-                <VerticalStackLayout IsVisible="{Binding DualScreen.IsLivingDexOwner}" Spacing="8">
-                    <Border
+                <!--  3. LIVING DEX COMPANION VIEW: FLAT SPECIES INSPECTOR  -->
+                <VerticalStackLayout IsVisible="{Binding DualScreen.IsLivingDexOwner}" Spacing="12">
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
                         IsVisible="{Binding Main.LivingDex.HasSelectedEntry, Converter={StaticResource InverseBool}}"
-                        Padding="18"
-                        Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout HorizontalOptions="Center" Spacing="6">
-                            <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="Global Living Dex Inspector" TextColor="{StaticResource TextPrimaryColor}" />
-                            <Label FontSize="12" HorizontalTextAlignment="Center" Text="Tap any Pokémon on the top screen to inspect which saves in your profile have caught, stored, or seen it." TextColor="{StaticResource TextSecondaryColor}" />
-                        </VerticalStackLayout>
-                    </Border>
+                        Padding="12,32"
+                        Spacing="6">
+                        <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="Global Living Dex Inspector" TextColor="{StaticResource TextPrimaryColor}" />
+                        <Label FontSize="12" HorizontalTextAlignment="Center" Text="Tap any species to inspect copies in your saves." TextColor="{StaticResource TextSecondaryColor}" />
+                    </VerticalStackLayout>
 
-                    <Border
-                        IsVisible="{Binding Main.LivingDex.HasSelectedEntry}"
-                        Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}"
-                        Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout Spacing="8">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                <Image
-                                    Aspect="AspectFit"
-                                    HeightRequest="{Binding DualScreen.CompanionSpriteSize}"
-                                    Source="{Binding Main.LivingDex.SelectedSpriteUri, Converter={StaticResource SpriteToImage}}"
-                                    WidthRequest="{Binding DualScreen.CompanionSpriteSize}" />
-                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                    <Label FontSize="11" TextColor="{StaticResource TextMutedColor}">
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="{Binding Main.LivingDex.SelectedEntry.DexNumberDisplay}" />
-                                                <Span Text=" · Gen " />
-                                                <Span Text="{Binding Main.LivingDex.SelectedEntry.Generation}" />
-                                                <Span Text=" · " />
-                                                <Span Text="{Binding Main.LivingDex.SelectedEntry.TypeDisplay}" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                    <Label FontAttributes="Bold" FontSize="18" Text="{Binding Main.LivingDex.SelectedEntry.Name}" TextColor="{StaticResource TextPrimaryColor}" />
-                                    <Label FontAttributes="Bold" FontSize="12" Text="{Binding Main.LivingDex.SelectedEntry.StatusLabel}" TextColor="{StaticResource HeartGoldAccentColor}" />
-                                </VerticalStackLayout>
-                                <Button
-                                    Grid.Column="2"
-                                    Padding="10,4"
-                                    BackgroundColor="{Binding Main.LivingDex.ShowShinySprites, Converter={StaticResource PillSelectedToBg}}"
-                                    BorderColor="{Binding Main.LivingDex.ShowShinySprites, Converter={StaticResource PillSelectedToBorder}}"
-                                    BorderWidth="1"
-                                    Command="{Binding Main.LivingDex.ToggleShinySpritesCommand}"
-                                    CornerRadius="8"
-                                    FontSize="12"
-                                    HeightRequest="32"
-                                    Text="★ Shiny"
-                                    TextColor="{Binding Main.LivingDex.ShowShinySprites, Converter={StaticResource PillSelectedToFg}}"
-                                    VerticalOptions="Start" />
-                            </Grid>
-
-                            <Label
-                                FontSize="12"
-                                IsVisible="{Binding Main.LivingDex.SelectedHasNoSources}"
-                                Text="Not caught or seen in any save in this profile yet."
-                                TextColor="{StaticResource TextMutedColor}" />
-
-                            <VerticalStackLayout
-                                BindableLayout.ItemsSource="{Binding Main.LivingDex.SelectedEntry.Sources}"
-                                IsVisible="{Binding Main.LivingDex.SelectedHasSources}"
-                                Spacing="6">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="models:LivingDexSource">
-                                        <Border Padding="9,7" Style="{StaticResource InsetTileStyle}">
-                                            <VerticalStackLayout Spacing="4">
-                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                                    <Image Aspect="AspectFit" HeightRequest="20" Source="{Binding GameLogoUri, Converter={StaticResource SpriteToImage}}" WidthRequest="52" />
-                                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                                                        <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding GameName}" TextColor="{StaticResource TextPrimaryColor}" />
-                                                        <Label FontSize="10.5" TextColor="{StaticResource TextMutedColor}">
-                                                            <Label.FormattedText>
-                                                                <FormattedString>
-                                                                    <Span Text="{Binding TrainerName}" />
-                                                                    <Span Text=" · " />
-                                                                    <Span Text="{Binding StatusLabel}" />
-                                                                </FormattedString>
-                                                            </Label.FormattedText>
-                                                        </Label>
-                                                    </VerticalStackLayout>
-                                                    <Button
-                                                        Grid.Column="2"
-                                                        Padding="9,3"
-                                                        BackgroundColor="{StaticResource SurfaceElevatedColor}"
-                                                        BorderColor="{StaticResource BorderSubtleColor}"
-                                                        BorderWidth="1"
-                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type views:SecondScreenContext}}, x:DataType=views:SecondScreenContext, Path=Main.LivingDex.OpenSourceGameCommand}"
-                                                        CommandParameter="{Binding .}"
-                                                        CornerRadius="7"
-                                                        FontSize="11"
-                                                        HeightRequest="28"
-                                                        Text="Open"
-                                                        TextColor="{StaticResource TextPrimaryColor}" />
-                                                </Grid>
-
-                                                <Label
-                                                    FontSize="11"
-                                                    IsVisible="{Binding HasSpecimens, Converter={StaticResource InverseBool}}"
-                                                    Text="{Binding SpecimenSummary}"
-                                                    TextColor="{StaticResource TextSecondaryColor}" />
-
-                                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Specimens}" IsVisible="{Binding HasSpecimens}" Spacing="2">
-                                                    <BindableLayout.ItemTemplate>
-                                                        <DataTemplate x:DataType="models:OwnedPokemon">
-                                                            <Label FontSize="11" Text="{Binding Summary}" TextColor="{StaticResource TextPrimaryColor}" />
-                                                        </DataTemplate>
-                                                    </BindableLayout.ItemTemplate>
-                                                </VerticalStackLayout>
-                                            </VerticalStackLayout>
-                                        </Border>
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
-                        </VerticalStackLayout>
-                    </Border>
-                </VerticalStackLayout>
-
-                <!--  4. POKÉDEX COMPANION VIEW: SELECTED SPECIES INSPECTOR  -->
-                <VerticalStackLayout IsVisible="{Binding DualScreen.IsPokedexOwner}" Spacing="8">
-                    <Border
-                        IsVisible="{Binding DualScreen.HasSelectedDexEntry, Converter={StaticResource InverseBool}}"
-                        Padding="18"
-                        Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout HorizontalOptions="Center" Spacing="6">
-                            <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="Pokédex Inspector" TextColor="{StaticResource TextPrimaryColor}" />
-                            <Label FontSize="12" HorizontalTextAlignment="Center" Text="Tap any Pokémon tile on the top screen to view its battle sprite, types, and registration status." TextColor="{StaticResource TextSecondaryColor}" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <Border
-                        IsVisible="{Binding DualScreen.HasSelectedDexEntry}"
-                        Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}"
-                        Style="{StaticResource ElevatedCardStyle}">
+                    <VerticalStackLayout IsVisible="{Binding Main.LivingDex.HasSelectedEntry}" Spacing="12">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                             <Image
                                 Aspect="AspectFit"
                                 HeightRequest="{Binding DualScreen.CompanionSpriteSize}"
-                                Source="{Binding DualScreen.SelectedDexSpriteUri, Converter={StaticResource SpriteToImage}}"
+                                Source="{Binding Main.LivingDex.SelectedSpriteUri, Converter={StaticResource SpriteToImage}}"
                                 WidthRequest="{Binding DualScreen.CompanionSpriteSize}" />
-                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                                <Label FontSize="11.5" Text="{Binding DualScreen.SelectedDexEntry.DexNumberDisplay}" TextColor="{StaticResource TextMutedColor}" />
-                                <Label FontAttributes="Bold" FontSize="19" Text="{Binding DualScreen.SelectedDexEntry.Name}" TextColor="{StaticResource TextPrimaryColor}" />
-                                <Label FontSize="12.5" Text="{Binding DualScreen.SelectedDexEntry.TypeDisplay}" TextColor="{StaticResource TextSecondaryColor}" />
-                                <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding DualScreen.SelectedDexEntry.StatusLabel}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label FontSize="11" TextColor="{StaticResource TextMutedColor}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Main.LivingDex.SelectedEntry.DexNumberDisplay}" />
+                                            <Span Text=" · " />
+                                            <Span Text="{Binding Main.LivingDex.SelectedEntry.StatusLabel}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Label FontAttributes="Bold" FontSize="20" Text="{Binding Main.LivingDex.SelectedEntry.Name}" TextColor="{StaticResource TextPrimaryColor}" />
+                                <Label FontSize="12" Text="{Binding Main.LivingDex.SelectedEntry.TypeDisplay}" TextColor="{StaticResource TextSecondaryColor}" />
                             </VerticalStackLayout>
-                            <Button
+                            <Label
                                 Grid.Column="2"
-                                Padding="10,4"
-                                BackgroundColor="{Binding DualScreen.ShowShinyInspector, Converter={StaticResource PillSelectedToBg}}"
-                                BorderColor="{Binding DualScreen.ShowShinyInspector, Converter={StaticResource PillSelectedToBorder}}"
-                                BorderWidth="1"
-                                Command="{Binding DualScreen.ToggleShinyInspectorCommand}"
-                                CornerRadius="8"
-                                FontSize="12"
-                                HeightRequest="32"
+                                Padding="8,4"
+                                FontAttributes="Bold"
+                                FontSize="11.5"
                                 Text="★ Shiny"
-                                TextColor="{Binding DualScreen.ShowShinyInspector, Converter={StaticResource PillSelectedToFg}}"
-                                VerticalOptions="Start" />
+                                TextColor="{Binding Main.LivingDex.ShowShinySprites, Converter={StaticResource PillSelectedToFg}}"
+                                VerticalOptions="Start">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Main.LivingDex.ToggleShinySpritesCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
                         </Grid>
-                    </Border>
+
+                        <BoxView Style="{StaticResource HairlineStyle}" />
+
+                        <Label Style="{StaticResource SectionLabelStyle}" Text="COPIES IN YOUR SAVES" />
+
+                        <Label
+                            FontSize="12"
+                            IsVisible="{Binding Main.LivingDex.SelectedHasNoSources}"
+                            Text="Not caught in any save in this profile yet."
+                            TextColor="{StaticResource TextMutedColor}" />
+
+                        <VerticalStackLayout
+                            BindableLayout.ItemsSource="{Binding Main.LivingDex.SelectedEntry.Sources}"
+                            IsVisible="{Binding Main.LivingDex.SelectedHasSources}"
+                            Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:LivingDexSource">
+                                    <VerticalStackLayout>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,8">
+                                            <Ellipse
+                                                Fill="{Binding GameId, Converter={StaticResource GameIdToDot}}"
+                                                HeightRequest="7"
+                                                VerticalOptions="Center"
+                                                WidthRequest="7" />
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                                <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding GameName}" TextColor="{StaticResource TextPrimaryColor}" />
+                                                <Label FontSize="10.5" TextColor="{StaticResource TextMutedColor}">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="{Binding TrainerName}" />
+                                                            <Span Text=" · " />
+                                                            <Span Text="{Binding StatusLabel}" />
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
+                                            </VerticalStackLayout>
+                                            <Label
+                                                Grid.Column="2"
+                                                FontAttributes="Bold"
+                                                FontSize="11.5"
+                                                Padding="6,4"
+                                                Text="Open ›"
+                                                TextColor="{StaticResource HeartGoldAccentColor}"
+                                                VerticalOptions="Center">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type views:SecondScreenContext}}, x:DataType=views:SecondScreenContext, Path=Main.LivingDex.OpenSourceGameCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                        </Grid>
+                                        <BoxView Style="{StaticResource HairlineStyle}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
 
-                <!--  5. MILESTONES COMPANION VIEW: SELECTED CATEGORY DETAILS  -->
-                <VerticalStackLayout IsVisible="{Binding DualScreen.IsMilestonesOwner}" Spacing="8">
-                    <Border
-                        IsVisible="{Binding DualScreen.HasSelectedMilestoneCategory, Converter={StaticResource InverseBool}}"
-                        Padding="18"
-                        Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout HorizontalOptions="Center" Spacing="6">
-                            <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="Category Checklist" TextColor="{StaticResource TextPrimaryColor}" />
-                            <Label FontSize="12" HorizontalTextAlignment="Center" Text="Tap any category on the top screen to inspect its checklist items here." TextColor="{StaticResource TextSecondaryColor}" />
+                <!--  4. POKÉDEX COMPANION VIEW: FLAT SPECIES INSPECTOR  -->
+                <VerticalStackLayout IsVisible="{Binding DualScreen.IsPokedexOwner}" Spacing="12">
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
+                        IsVisible="{Binding DualScreen.HasSelectedDexEntry, Converter={StaticResource InverseBool}}"
+                        Padding="12,32"
+                        Spacing="6">
+                        <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="Pokédex Inspector" TextColor="{StaticResource TextPrimaryColor}" />
+                        <Label FontSize="12" HorizontalTextAlignment="Center" Text="Tap any Pokémon tile to inspect its sprite and status." TextColor="{StaticResource TextSecondaryColor}" />
+                    </VerticalStackLayout>
+
+                    <Grid
+                        ColumnDefinitions="Auto,*,Auto"
+                        ColumnSpacing="12"
+                        IsVisible="{Binding DualScreen.HasSelectedDexEntry}">
+                        <Image
+                            Aspect="AspectFit"
+                            HeightRequest="{Binding DualScreen.CompanionSpriteSize}"
+                            Source="{Binding DualScreen.SelectedDexSpriteUri, Converter={StaticResource SpriteToImage}}"
+                            WidthRequest="{Binding DualScreen.CompanionSpriteSize}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label FontSize="11" TextColor="{StaticResource TextMutedColor}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding DualScreen.SelectedDexEntry.DexNumberDisplay}" />
+                                        <Span Text=" · " />
+                                        <Span Text="{Binding DualScreen.SelectedDexEntry.StatusLabel}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label FontAttributes="Bold" FontSize="20" Text="{Binding DualScreen.SelectedDexEntry.Name}" TextColor="{StaticResource TextPrimaryColor}" />
+                            <Label FontSize="12.5" Text="{Binding DualScreen.SelectedDexEntry.TypeDisplay}" TextColor="{StaticResource TextSecondaryColor}" />
                         </VerticalStackLayout>
-                    </Border>
+                        <Label
+                            Grid.Column="2"
+                            Padding="8,4"
+                            FontAttributes="Bold"
+                            FontSize="11.5"
+                            Text="★ Shiny"
+                            TextColor="{Binding DualScreen.ShowShinyInspector, Converter={StaticResource PillSelectedToFg}}"
+                            VerticalOptions="Start">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding DualScreen.ToggleShinyInspectorCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                </VerticalStackLayout>
 
-                    <Border
-                        IsVisible="{Binding DualScreen.HasSelectedMilestoneCategory}"
-                        Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}"
-                        Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout Spacing="7">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label FontAttributes="Bold" FontSize="15" Text="{Binding DualScreen.SelectedMilestoneCategory.Name}" TextColor="{StaticResource TextPrimaryColor}" />
-                                <Label Grid.Column="1" FontAttributes="Bold" FontSize="12" Text="{Binding DualScreen.SelectedMilestoneCategory.DisplaySummary}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
-                            </Grid>
+                <!--  5. MILESTONES COMPANION VIEW: FLAT CHECKLIST  -->
+                <VerticalStackLayout IsVisible="{Binding DualScreen.IsMilestonesOwner}" Spacing="10">
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
+                        IsVisible="{Binding DualScreen.HasSelectedMilestoneCategory, Converter={StaticResource InverseBool}}"
+                        Padding="12,32"
+                        Spacing="6">
+                        <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="Category Checklist" TextColor="{StaticResource TextPrimaryColor}" />
+                        <Label FontSize="12" HorizontalTextAlignment="Center" Text="Tap any category to inspect its checklist items here." TextColor="{StaticResource TextSecondaryColor}" />
+                    </VerticalStackLayout>
 
-                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding DualScreen.SelectedMilestoneCategory.Items}" Spacing="5">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="models:EvaluationResult">
-                                        <Border Padding="8,6" Style="{StaticResource InsetTileStyle}">
-                                            <VerticalStackLayout Spacing="3">
-                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                                    <Image
-                                                        Aspect="AspectFit"
-                                                        HeightRequest="24"
-                                                        IsVisible="{Binding HasSprite}"
-                                                        Opacity="{Binding SpriteOpacity}"
-                                                        Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
-                                                        WidthRequest="24" />
-                                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                                                        <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
-                                                        <Label FontSize="10.5" Text="{Binding Description}" TextColor="{StaticResource TextMutedColor}" />
-                                                    </VerticalStackLayout>
-                                                    <Label Grid.Column="2" FontAttributes="Bold" FontSize="11.5" Text="{Binding DisplayProgress}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
-                                                </Grid>
+                    <VerticalStackLayout IsVisible="{Binding DualScreen.HasSelectedMilestoneCategory}" Spacing="0">
+                        <Grid ColumnDefinitions="*,Auto" Padding="0,4,0,8">
+                            <Label Style="{StaticResource SectionLabelStyle}" Text="{Binding DualScreen.SelectedMilestoneCategory.Name, Converter={StaticResource ToUpper}}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" FontSize="11.5" Text="{Binding DualScreen.SelectedMilestoneCategory.DisplaySummary}" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView Style="{StaticResource HairlineStyle}" />
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding DualScreen.SelectedMilestoneCategory.Items}" Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:EvaluationResult">
+                                    <VerticalStackLayout>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinimumHeightRequest="44" Padding="0,8">
+                                            <Image
+                                                Aspect="AspectFit"
+                                                HeightRequest="24"
+                                                IsVisible="{Binding HasSprite}"
+                                                Opacity="{Binding SpriteOpacity}"
+                                                Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
+                                                VerticalOptions="Center"
+                                                WidthRequest="24" />
+                                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                                <Label FontAttributes="Bold" FontSize="12.5" LineBreakMode="TailTruncation" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
                                                 <ProgressBar
                                                     IsVisible="{Binding HasMultiStepProgress}"
                                                     Progress="{Binding ProgressPercent, Converter={StaticResource PercentToProgress}}"
                                                     ProgressColor="{StaticResource HeartGoldAccentColor}" />
                                             </VerticalStackLayout>
-                                        </Border>
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
+                                            <Label
+                                                Grid.Column="2"
+                                                FontAttributes="Bold"
+                                                FontSize="10.5"
+                                                Text="{Binding Converter={StaticResource EvalStatusToRedesignLabel}}"
+                                                TextColor="{Binding Converter={StaticResource EvalStatusToRedesignColor}}"
+                                                VerticalOptions="Center" />
+                                        </Grid>
+                                        <BoxView Style="{StaticResource HairlineStyle}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                    </Border>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
 
-                <!--  6. PC BOXES COMPANION VIEW (Pokémon Inspector)  -->
-                <VerticalStackLayout IsVisible="{Binding DualScreen.IsBoxViewerOwner}" Spacing="8">
-                    <Border Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}" Style="{StaticResource ElevatedCardStyle}">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <VerticalStackLayout VerticalOptions="Center">
-                                <Label FontAttributes="Bold" FontSize="14.5" Text="PC Box Inspector" TextColor="{StaticResource TextPrimaryColor}" />
-                                <Label FontSize="11.5" Text="{Binding Main.BoxViewer.SelectedSave}" TextColor="{StaticResource TextSecondaryColor}" />
-                            </VerticalStackLayout>
-                            <Border
-                                Grid.Column="1"
-                                Padding="8,4"
-                                BackgroundColor="{StaticResource HeartGoldMutedColor}"
-                                Stroke="{StaticResource HeartGoldAccentColor}"
-                                StrokeShape="RoundRectangle 8"
-                                StrokeThickness="1"
-                                VerticalOptions="Center">
-                                <Label FontAttributes="Bold" FontSize="11.5" Text="{Binding Main.BoxViewer.SummaryText}" TextColor="{StaticResource HeartGoldAccentColor}" />
-                            </Border>
-                        </Grid>
-                    </Border>
-
-                    <Border
+                <!--  6. PC BOXES COMPANION VIEW: FLAT LIVE POKÉMON INSPECTOR  -->
+                <VerticalStackLayout IsVisible="{Binding DualScreen.IsBoxViewerOwner}" Spacing="12">
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
                         IsVisible="{Binding DualScreen.HasSelectedBoxItem, Converter={StaticResource InverseBool}}"
-                        Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}"
-                        Style="{StaticResource ElevatedCardStyle}">
-                        <Label
-                            FontSize="12"
-                            HorizontalTextAlignment="Center"
-                            Text="Tap any Pokémon in a PC box or search result to inspect its details here."
-                            TextColor="{StaticResource TextSecondaryColor}" />
-                    </Border>
+                        Padding="12,32"
+                        Spacing="6">
+                        <Label FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" Text="PC Box Inspector" TextColor="{StaticResource TextPrimaryColor}" />
+                        <Label FontSize="12" HorizontalTextAlignment="Center" Text="Tap any Pokémon in a box or search result to inspect it here." TextColor="{StaticResource TextSecondaryColor}" />
+                    </VerticalStackLayout>
 
-                    <Border
-                        IsVisible="{Binding DualScreen.HasSelectedBoxItem}"
-                        Padding="{Binding DualScreen.Metrics.SecondaryCardPadding}"
-                        Style="{StaticResource ElevatedCardStyle}">
-                        <VerticalStackLayout Spacing="8">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                <Image
-                                    Aspect="AspectFit"
-                                    HeightRequest="{Binding DualScreen.CompanionSpriteSize}"
-                                    Source="{Binding DualScreen.SelectedBoxItem.SpriteUri, Converter={StaticResource SpriteToImage}}"
-                                    WidthRequest="{Binding DualScreen.CompanionSpriteSize}" />
-                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                    <Label FontSize="11" Text="{Binding DualScreen.SelectedBoxItem.DexNumberDisplay}" TextColor="{StaticResource TextMutedColor}" />
-                                    <Label FontAttributes="Bold" FontSize="18" Text="{Binding DualScreen.SelectedBoxItem.DisplayName}" TextColor="{StaticResource TextPrimaryColor}" />
-                                    <Label FontSize="12" Text="{Binding DualScreen.SelectedBoxItem.LocationSummary}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                    <VerticalStackLayout IsVisible="{Binding DualScreen.HasSelectedBoxItem}" Spacing="12">
+                        <!--  Header: Bare Sprite, #Dex, Name · Level, Origin Dot  -->
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Image
+                                Aspect="AspectFit"
+                                HeightRequest="{Binding DualScreen.CompanionSpriteSize}"
+                                Source="{Binding DualScreen.SelectedBoxItem.InspectorSpriteUri, Converter={StaticResource SpriteToImage}}"
+                                WidthRequest="{Binding DualScreen.CompanionSpriteSize}" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label FontSize="11" Text="{Binding DualScreen.SelectedBoxItem.DexNumberDisplay}" TextColor="{StaticResource TextMutedColor}" />
+                                <Label FontSize="19" LineBreakMode="TailTruncation">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span FontAttributes="Bold" Text="{Binding DualScreen.SelectedBoxItem.DisplayName}" TextColor="{StaticResource TextPrimaryColor}" />
+                                            <Span Text=" · " TextColor="{StaticResource TextMutedColor}" />
+                                            <Span Text="{Binding DualScreen.SelectedBoxItem.Level, StringFormat='Lv. {0}'}" TextColor="{StaticResource TextSecondaryColor}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <Ellipse
+                                        Fill="{Binding DualScreen.SelectedBoxItem.SaveGameName, Converter={StaticResource GameIdToDot}}"
+                                        HeightRequest="6"
+                                        VerticalOptions="Center"
+                                        WidthRequest="6" />
                                     <Label FontSize="11.5" Text="{Binding DualScreen.SelectedBoxItem.StoredInDisplay}" TextColor="{StaticResource TextSecondaryColor}" />
-                                    <HorizontalStackLayout Spacing="6">
-                                        <Border
-                                            IsVisible="{Binding DualScreen.SelectedBoxItem.IsShiny}"
-                                            Padding="6,2"
-                                            BackgroundColor="{StaticResource HeartGoldMutedColor}"
-                                            StrokeShape="RoundRectangle 4"
-                                            StrokeThickness="0">
-                                            <Label FontAttributes="Bold" FontSize="10" Text="★ Shiny" TextColor="{StaticResource HeartGoldAccentColor}" />
-                                        </Border>
-                                        <Border
-                                            IsVisible="{Binding DualScreen.SelectedBoxItem.HasPokerus}"
-                                            Padding="6,2"
-                                            BackgroundColor="{StaticResource WarningMutedColor}"
-                                            StrokeShape="RoundRectangle 4"
-                                            StrokeThickness="0">
-                                            <Label FontAttributes="Bold" FontSize="10" Text="Pokérus" TextColor="{StaticResource WarningAccentColor}" />
-                                        </Border>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource HairlineStyle}" />
+
+                        <!--  Inline 3-Column Ability / Nature / Held Item Strip  -->
+                        <Grid ColumnDefinitions="*,1,*,1,*" ColumnSpacing="8">
+                            <VerticalStackLayout Spacing="2">
+                                <Label FontAttributes="Bold" FontSize="9" CharacterSpacing="0.6" Text="ABILITY" TextColor="{StaticResource TextMutedColor}" />
+                                <Label FontAttributes="Bold" FontSize="11.5" LineBreakMode="TailTruncation" Text="{Binding DualScreen.SelectedBoxItem.Ability}" TextColor="{StaticResource TextPrimaryColor}" />
+                            </VerticalStackLayout>
+                            <BoxView Grid.Column="1" Color="{StaticResource BorderSubtleColor}" WidthRequest="1" />
+                            <VerticalStackLayout Grid.Column="2" Spacing="2">
+                                <Label FontAttributes="Bold" FontSize="9" CharacterSpacing="0.6" Text="NATURE" TextColor="{StaticResource TextMutedColor}" />
+                                <Label FontAttributes="Bold" FontSize="11.5" LineBreakMode="TailTruncation" Text="{Binding DualScreen.SelectedBoxItem.Nature}" TextColor="{StaticResource TextPrimaryColor}" />
+                            </VerticalStackLayout>
+                            <BoxView Grid.Column="3" Color="{StaticResource BorderSubtleColor}" WidthRequest="1" />
+                            <VerticalStackLayout Grid.Column="4" Spacing="2">
+                                <Label FontAttributes="Bold" FontSize="9" CharacterSpacing="0.6" Text="HELD ITEM" TextColor="{StaticResource TextMutedColor}" />
+                                <Label FontAttributes="Bold" FontSize="11.5" LineBreakMode="TailTruncation" Text="{Binding DualScreen.SelectedBoxItem.HeldItem}" TextColor="{StaticResource SuccessAccentColor}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource HairlineStyle}" />
+
+                        <!--  Moves: 2x2 Borderless Grid with Vertical Left Edge Bars  -->
+                        <CollectionView HeightRequest="62" ItemsSource="{Binding DualScreen.SelectedBoxItem.Moves}">
+                            <CollectionView.ItemsLayout>
+                                <GridItemsLayout HorizontalItemSpacing="10" Orientation="Vertical" Span="2" VerticalItemSpacing="8" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                                        <BoxView Color="{StaticResource KantoAccentColor}" CornerRadius="1.5" HeightRequest="18" WidthRequest="3" />
+                                        <Label FontAttributes="Bold" FontSize="12" Text="{Binding .}" TextColor="{StaticResource TextPrimaryColor}" VerticalOptions="Center" />
                                     </HorizontalStackLayout>
-                                </VerticalStackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <BoxView Style="{StaticResource HairlineStyle}" />
+
+                        <!--  Proportional Dual-Column Gold IV / Cyan EV Stat Bars  -->
+                        <VerticalStackLayout Spacing="5">
+                            <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
+                                <Label FontAttributes="Bold" FontSize="9" Text="STATS" TextColor="{StaticResource TextMutedColor}" />
+                                <Label Grid.Column="1" FontAttributes="Bold" FontSize="9.5" HorizontalTextAlignment="End" Text="IV (0–31)" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                <Label Grid.Column="2" FontAttributes="Bold" FontSize="9.5" HorizontalTextAlignment="End" Text="EV (0–252)" TextColor="{StaticResource KantoAccentColor}" />
                             </Grid>
 
-                            <Border
-                                IsVisible="{Binding DualScreen.SelectedBoxItem.HasHeldItem}"
-                                Padding="10,7"
-                                Style="{StaticResource InsetTileStyle}">
-                                <VerticalStackLayout Spacing="2">
-                                    <Label FontAttributes="Bold" FontSize="10" Text="HELD ITEM" TextColor="{StaticResource TextMutedColor}" />
-                                    <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding DualScreen.SelectedBoxItem.HeldItem}" TextColor="{StaticResource SuccessAccentColor}" />
-                                </VerticalStackLayout>
-                            </Border>
+                            <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
+                                <Label FontSize="11" Text="HP" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvHp, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvHp}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvHp, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvHp}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                            </Grid>
+                            <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
+                                <Label FontSize="11" Text="Attack" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvAtk, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvAtk}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvAtk, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvAtk}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                            </Grid>
+                            <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
+                                <Label FontSize="11" Text="Defense" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvDef, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvDef}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvDef, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvDef}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                            </Grid>
+                            <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
+                                <Label FontSize="11" Text="Sp. Atk" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvSpA, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvSpA}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvSpA, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvSpA}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                            </Grid>
+                            <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
+                                <Label FontSize="11" Text="Sp. Def" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvSpD, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvSpD}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvSpD, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvSpD}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                            </Grid>
+                            <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
+                                <Label FontSize="11" Text="Speed" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvSpe, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvSpe}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvSpe, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvSpe}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                            </Grid>
 
-                            <Border Padding="10,7" Style="{StaticResource InsetTileStyle}">
-                                <VerticalStackLayout Spacing="2">
-                                    <Label FontAttributes="Bold" FontSize="10" Text="MOVES" TextColor="{StaticResource TextMutedColor}" />
-                                    <Label FontSize="12.5" Text="{Binding DualScreen.SelectedBoxItem.MovesDisplay}" TextColor="{StaticResource TextPrimaryColor}" />
-                                </VerticalStackLayout>
-                            </Border>
+                            <BoxView Margin="0,2" Style="{StaticResource HairlineStyle}" />
+
+                            <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
+                                <Label FontAttributes="Bold" FontSize="11" Text="Total" TextColor="{StaticResource TextPrimaryColor}" />
+                                <Label Grid.Column="1" FontAttributes="Bold" FontSize="11.5" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvTotal}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                <Label Grid.Column="2" FontAttributes="Bold" FontSize="11.5" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvTotal}" TextColor="{StaticResource KantoAccentColor}" />
+                            </Grid>
                         </VerticalStackLayout>
-                    </Border>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
