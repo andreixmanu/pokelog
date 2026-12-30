@@ -838,11 +838,11 @@ button {
 
 .party-slot {
   position: relative;
-  padding: 12px 12px 14px;
+  padding: 14px 12px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 134px;
+  min-height: 170px;
   transition: background 200ms var(--ease);
 }
 
@@ -893,16 +893,16 @@ button {
 
 .sprite-stage {
   position: relative;
-  width: 68px;
-  height: 68px;
-  margin: 4px 0 4px;
+  width: 96px;
+  height: 96px;
+  margin: 2px 0;
   display: grid;
   place-items: center;
 }
 
 .sprite-pool {
   position: absolute;
-  inset: -6px;
+  inset: -4px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
@@ -916,8 +916,8 @@ button {
 .pokemon-sprite {
   position: relative;
   z-index: 1;
-  width: 58px;
-  height: 58px;
+  width: 96px;
+  height: 96px;
   object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -1293,8 +1293,8 @@ button {
   }
 
   .party-slot {
-    min-height: 128px;
-    padding: 12px 10px;
+    min-height: 164px;
+    padding: 12px 10px 14px;
   }
 
   .party-slot:nth-child(3n + 2),
