@@ -7,13 +7,6 @@ namespace PokeLog.ViewModels;
 
 public sealed partial class BoxViewerViewModel : ObservableObject
 {
-    // Subtle dark-mode PKHeX wallpaper palette indexed by in-game wallpaper ID.
-    private static readonly string[] WallpaperHex =
-    [
-        "#1D3326", "#252B36", "#362C1E", "#2F2B1D", "#2E2722", "#3A221E", "#22303A", "#262328",
-        "#1E3438", "#172638", "#1B2E3C", "#202D40", "#342636", "#2B2430", "#222A2E", "#1B222C",
-    ];
-
     private readonly List<BoxSearchItem> _all = [];
     private readonly Dictionary<string, IReadOnlyList<BoxInfo>> _boxesBySave = new(StringComparer.OrdinalIgnoreCase);
     private bool _isLoading;
@@ -24,11 +17,16 @@ public sealed partial class BoxViewerViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<BoxSlotView> _boxSlots = [];
     [ObservableProperty] private IReadOnlyList<BoxSearchItem> _results = [];
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedPokemon))]
+    private BoxSearchItem? _selectedPokemon;
+
+    public bool HasSelectedPokemon => SelectedPokemon is not null;
+
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private string _selectedSave = string.Empty;
     [ObservableProperty] private int _selectedBoxIndex = -1;
     [ObservableProperty] private int _boxColumns = 6;
-    [ObservableProperty] private string _boxBackgroundHex = WallpaperHex[0];
     [ObservableProperty] private string _summaryText = "No saves loaded";
     [ObservableProperty] private bool _hasSaves;
     [ObservableProperty] private bool _isSearching;
@@ -51,7 +49,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
                 _boxesBySave[saveName] = snap.Boxes.Count > 0
                     ? snap.Boxes
                     : Enumerable.Range(1, Math.Max(1, snap.OwnedPokemon.Select(p => p.Box).DefaultIfEmpty(1).Max()))
-                        .Select(b => new BoxInfo(b, $"Box {b}", (b - 1) % WallpaperHex.Length, 30)).ToList();
+                        .Select(b => new BoxInfo(b, $"Box {b}", (b - 1) % 16, 30)).ToList();
 
                 var names = snap.Pokedex.Entries.ToDictionary(e => e.SpeciesId, e => e.Name);
                 foreach (var pk in snap.OwnedPokemon)
@@ -59,7 +57,23 @@ public sealed partial class BoxViewerViewModel : ObservableObject
                     string speciesName = names.TryGetValue(pk.SpeciesId, out var n) ? n : $"#{pk.SpeciesId:D3}";
                     _all.Add(new BoxSearchItem(
                         pk.SpeciesId, speciesName, pk.Nickname, pk.IsNicknamed, pk.Level, pk.Box, pk.Slot,
-                        pk.IsShiny, pk.HasPokerus, pk.HeldItem, pk.Moves, saveName, snap.Trainer.Name));
+                        pk.IsShiny, pk.HasPokerus, pk.HeldItem, pk.Moves, saveName, snap.Trainer.Name)
+                    {
+                        Ability = pk.Ability,
+                        Nature = pk.Nature,
+                        IvHp = pk.IvHp,
+                        IvAtk = pk.IvAtk,
+                        IvDef = pk.IvDef,
+                        IvSpA = pk.IvSpA,
+                        IvSpD = pk.IvSpD,
+                        IvSpe = pk.IvSpe,
+                        EvHp = pk.EvHp,
+                        EvAtk = pk.EvAtk,
+                        EvDef = pk.EvDef,
+                        EvSpA = pk.EvSpA,
+                        EvSpD = pk.EvSpD,
+                        EvSpe = pk.EvSpe,
+                    });
                 }
             }
 
@@ -74,6 +88,13 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         }
 
         UpdateView();
+    }
+
+    [RelayCommand]
+    private void SelectPokemon(BoxSearchItem? item)
+    {
+        if (item is not null)
+            SelectedPokemon = item;
     }
 
     [RelayCommand]
@@ -151,6 +172,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         if (string.IsNullOrEmpty(SelectedSave) || !_boxesBySave.TryGetValue(SelectedSave, out var boxes) || boxes.Count == 0)
         {
             BoxSlots = [];
+            SelectedPokemon = null;
             SummaryText = "No saves loaded";
             return;
         }
@@ -158,7 +180,6 @@ public sealed partial class BoxViewerViewModel : ObservableObject
         int idx = Math.Clamp(SelectedBoxIndex, 0, boxes.Count - 1);
         var box = boxes[idx];
         BoxColumns = box.SlotCount <= 20 ? 5 : 6;
-        BoxBackgroundHex = WallpaperHex[(uint)box.WallpaperId % (uint)WallpaperHex.Length];
 
         var bySlot = _all
             .Where(p => string.Equals(p.SaveGameName, SelectedSave, StringComparison.OrdinalIgnoreCase) && p.Box == box.Index)
@@ -176,5 +197,7 @@ public sealed partial class BoxViewerViewModel : ObservableObject
 
         BoxSlots = slots;
         SummaryText = $"{occupied} / {box.SlotCount}";
+        if (SelectedPokemon is null || !slots.Any(s => s.Pokemon == SelectedPokemon))
+            SelectedPokemon = slots.FirstOrDefault(s => s.IsOccupied)?.Pokemon;
     }
 }

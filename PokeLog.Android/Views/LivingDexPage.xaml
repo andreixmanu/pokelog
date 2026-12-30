@@ -7,183 +7,117 @@
     x:DataType="vm:LivingDexViewModel"
     Title="Living Dex">
 
-    <Grid RowDefinitions="Auto,*" RowSpacing="8" Padding="12,10,12,0">
-        <!--  Top Summary + Search + Filters  -->
-        <Border Grid.Row="0" Style="{StaticResource ElevatedCardStyle}" Padding="10">
-            <VerticalStackLayout Spacing="8">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <Label
-                        FontAttributes="Bold"
-                        FontSize="13"
-                        LineBreakMode="TailTruncation"
-                        Text="{Binding ProfileSummaryLabel}"
-                        TextColor="{StaticResource TextSecondaryColor}"
-                        VerticalOptions="Center" />
-                    <Label
-                        Grid.Column="1"
-                        FontAttributes="Bold"
-                        FontSize="12.5"
-                        Text="{Binding CounterDisplay}"
-                        TextColor="{StaticResource HeartGoldAccentColor}"
-                        VerticalOptions="Center" />
-                </Grid>
-
-                <!--  Aggregate Stat Chips  -->
-                <HorizontalStackLayout Spacing="6">
-                    <Border Padding="8,3" BackgroundColor="{StaticResource HeartGoldMutedColor}" Stroke="{StaticResource HeartGoldAccentColor}" StrokeShape="RoundRectangle 8" StrokeThickness="1">
-                        <Label FontAttributes="Bold" FontSize="11.5" TextColor="{StaticResource HeartGoldAccentColor}">
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="Caught " />
-                                    <Span Text="{Binding CaughtCount}" />
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                    </Border>
-                    <Border Padding="8,3" BackgroundColor="{StaticResource SurfaceInsetColor}" Stroke="{StaticResource BorderSubtleColor}" StrokeShape="RoundRectangle 8" StrokeThickness="1">
-                        <Label FontSize="11.5" TextColor="{StaticResource SuccessAccentColor}">
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="Stored " />
-                                    <Span Text="{Binding OwnedCount}" />
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                    </Border>
-                    <Border Padding="8,3" BackgroundColor="{StaticResource KantoMutedColor}" Stroke="{StaticResource KantoAccentColor}" StrokeShape="RoundRectangle 8" StrokeThickness="1">
-                        <Label FontSize="11.5" TextColor="{StaticResource KantoAccentColor}">
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="Seen " />
-                                    <Span Text="{Binding SeenOnlyCount}" />
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                    </Border>
-                    <Border Padding="8,3" BackgroundColor="{StaticResource SurfaceInsetColor}" Stroke="{StaticResource BorderSubtleColor}" StrokeShape="RoundRectangle 8" StrokeThickness="1">
-                        <Label FontSize="11.5" TextColor="{StaticResource TextMutedColor}">
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="Missing " />
-                                    <Span Text="{Binding MissingCount}" />
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                    </Border>
-                </HorizontalStackLayout>
-
-                <!--  Search + Sprite Toggles  -->
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-                    <SearchBar
-                        BackgroundColor="{StaticResource SurfaceInsetColor}"
-                        CancelButtonColor="{StaticResource TextSecondaryColor}"
-                        HeightRequest="38"
-                        Placeholder="Search Pokémon or #001…"
-                        PlaceholderColor="{StaticResource TextMutedColor}"
-                        Text="{Binding SearchQuery, Mode=TwoWay}"
-                        TextColor="{StaticResource TextPrimaryColor}" />
-                    <Button
-                        Grid.Column="1"
-                        Padding="10,4"
-                        BackgroundColor="{Binding UseBattleSprites, Converter={StaticResource PillSelectedToBg}}"
-                        BorderColor="{Binding UseBattleSprites, Converter={StaticResource PillSelectedToBorder}}"
-                        BorderWidth="1"
-                        Clicked="ToggleSpriteMode_Clicked"
-                        CornerRadius="8"
-                        FontSize="11.5"
-                        HeightRequest="36"
-                        Text="Battle"
-                        TextColor="{Binding UseBattleSprites, Converter={StaticResource PillSelectedToFg}}" />
-                    <Button
-                        Grid.Column="2"
-                        Padding="10,4"
-                        BackgroundColor="{Binding ShowShinySprites, Converter={StaticResource PillSelectedToBg}}"
-                        BorderColor="{Binding ShowShinySprites, Converter={StaticResource PillSelectedToBorder}}"
-                        BorderWidth="1"
-                        Command="{Binding ToggleShinySpritesCommand}"
-                        CornerRadius="8"
-                        FontSize="11.5"
-                        HeightRequest="36"
-                        Text="★"
-                        TextColor="{Binding ShowShinySprites, Converter={StaticResource PillSelectedToFg}}" />
-                </Grid>
-
-                <!--  Horizontal Filter Pills  -->
-                <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
-                    <HorizontalStackLayout Spacing="6">
-                        <Button BackgroundColor="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="All" Style="{StaticResource FilterPillStyle}" Text="All" TextColor="{Binding IsFilterAll, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Caught" Style="{StaticResource FilterPillStyle}" Text="Caught" TextColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterOwned, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterOwned, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Owned" Style="{StaticResource FilterPillStyle}" Text="Stored" TextColor="{Binding IsFilterOwned, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="SeenOnly" Style="{StaticResource FilterPillStyle}" Text="Seen" TextColor="{Binding IsFilterSeenOnly, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Missing" Style="{StaticResource FilterPillStyle}" Text="Missing" TextColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterGen1, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterGen1, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Gen1" Style="{StaticResource FilterPillStyle}" Text="Gen I" TextColor="{Binding IsFilterGen1, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterGen2, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterGen2, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Gen2" Style="{StaticResource FilterPillStyle}" Text="Gen II" TextColor="{Binding IsFilterGen2, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterGen3, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterGen3, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Gen3" Style="{StaticResource FilterPillStyle}" Text="Gen III" TextColor="{Binding IsFilterGen3, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterGen4, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterGen4, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Gen4" Style="{StaticResource FilterPillStyle}" Text="Gen IV" TextColor="{Binding IsFilterGen4, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterGen5, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterGen5, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Gen5" Style="{StaticResource FilterPillStyle}" Text="Gen V" TextColor="{Binding IsFilterGen5, Converter={StaticResource PillSelectedToFg}}" />
-                        <Button BackgroundColor="{Binding IsFilterGen6, Converter={StaticResource PillSelectedToBg}}" BorderColor="{Binding IsFilterGen6, Converter={StaticResource PillSelectedToBorder}}" Command="{Binding SetFilterCommand}" CommandParameter="Gen6" Style="{StaticResource FilterPillStyle}" Text="Gen VI" TextColor="{Binding IsFilterGen6, Converter={StaticResource PillSelectedToFg}}" />
-                    </HorizontalStackLayout>
-                </ScrollView>
+    <Grid Padding="18,20,18,0" RowDefinitions="Auto,*" RowSpacing="14">
+        <!--  HEADERLESS: DISPLAY COUNT, SINGLE GOLD BAR, UNDERLINE SEARCH & PLAIN-TEXT TABS  -->
+        <VerticalStackLayout Grid.Row="0" Spacing="10">
+            <VerticalStackLayout Spacing="4">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="44"
+                    Text="{Binding CounterDisplay}"
+                    TextColor="{StaticResource TextPrimaryColor}" />
+                <Label CharacterSpacing="0.8" FontSize="11" TextColor="{StaticResource TextSecondaryColor}">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="GLOBAL LIVING DEX · " />
+                            <Span Text="{Binding CaughtPercentDisplay}" />
+                            <Span Text=" CAUGHT" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <ProgressBar
+                    Margin="0,8,0,0"
+                    Progress="{Binding CaughtPercentDisplay, Converter={StaticResource PercentToProgress}}"
+                    ProgressColor="{StaticResource HeartGoldAccentColor}" />
             </VerticalStackLayout>
-        </Border>
 
-        <!--  Virtualized Responsive Living Dex Grid (3 cols phone, 5 RG DDS, 6 AYN Thor)  -->
+            <!--  Borderless Underline Search & Plain-Text Filter Tabs  -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <SearchBar
+                    BackgroundColor="Transparent"
+                    CancelButtonColor="{StaticResource TextSecondaryColor}"
+                    HeightRequest="38"
+                    Placeholder="Search species or #001..."
+                    PlaceholderColor="{StaticResource TextMutedColor}"
+                    Text="{Binding SearchQuery, Mode=TwoWay}"
+                    TextColor="{StaticResource TextPrimaryColor}" />
+
+                <HorizontalStackLayout Grid.Column="1" Spacing="12" VerticalOptions="Center">
+                    <VerticalStackLayout Spacing="3">
+                        <Label FontAttributes="Bold" FontSize="12.5" Text="All" TextColor="{Binding IsFilterAll, Converter={StaticResource PillSelectedToFg}}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="All" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <BoxView Color="{Binding IsFilterAll, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="3">
+                        <Label FontAttributes="Bold" FontSize="12.5" Text="Caught" TextColor="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToFg}}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Caught" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <BoxView Color="{Binding IsFilterCaught, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="3">
+                        <Label FontAttributes="Bold" FontSize="12.5" Text="Missing" TextColor="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToFg}}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Missing" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <BoxView Color="{Binding IsFilterMissing, Converter={StaticResource PillSelectedToBorder}}" HeightRequest="2" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Grid>
+
+            <BoxView Style="{StaticResource HairlineStyle}" />
+        </VerticalStackLayout>
+
+        <!--  BORDERLESS 4-COLUMN SPRITE GRID (No cards, no legend bar, no yellow CAUGHT labels)  -->
         <CollectionView
             Grid.Row="1"
             ItemSizingStrategy="MeasureFirstItem"
             ItemsSource="{Binding FlatItems}">
             <CollectionView.ItemsLayout>
-                <GridItemsLayout x:Name="LivingDexGridLayout" HorizontalItemSpacing="6" Orientation="Vertical" Span="3" VerticalItemSpacing="6" />
+                <GridItemsLayout
+                    x:Name="LivingDexGridLayout"
+                    HorizontalItemSpacing="6"
+                    Orientation="Vertical"
+                    Span="4"
+                    VerticalItemSpacing="14" />
             </CollectionView.ItemsLayout>
             <CollectionView.Footer>
-                <BoxView HeightRequest="12" Color="Transparent" />
+                <BoxView HeightRequest="16" Color="Transparent" />
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:LivingDexTileItem">
-                    <Border
-                        Padding="6,6,6,8"
-                        BackgroundColor="{Binding Entry.Status, Converter={StaticResource DexStatusToCardBg}}"
-                        Stroke="{Binding Entry.Status, Converter={StaticResource DexStatusToCardBorder}}"
-                        StrokeShape="RoundRectangle 10"
-                        StrokeThickness="1.2">
-                        <Border.GestureRecognizers>
+                    <VerticalStackLayout HorizontalOptions="Center" Padding="2,4" Spacing="2">
+                        <VerticalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Tapped="DexTile_Tapped" />
-                        </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="2">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label
-                                    FontSize="10"
-                                    Text="{Binding Entry.DexNumberDisplay}"
-                                    TextColor="{StaticResource TextMutedColor}" />
-                                <Label
-                                    Grid.Column="1"
-                                    FontSize="11"
-                                    IsVisible="{Binding Entry.IsCaught}"
-                                    Text="●"
-                                    TextColor="{StaticResource HeartGoldAccentColor}" />
-                                <Label
-                                    Grid.Column="1"
-                                    FontSize="11"
-                                    IsVisible="{Binding Entry.IsSeenOnly}"
-                                    Text="◉"
-                                    TextColor="{StaticResource KantoAccentColor}" />
-                            </Grid>
-                            <Image
-                                Aspect="AspectFit"
-                                HeightRequest="52"
-                                HorizontalOptions="Center"
-                                Opacity="{Binding Entry.Status, Converter={StaticResource DexStatusToSpriteOpacity}}"
-                                Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
-                                WidthRequest="60" />
-                            <Label
-                                FontAttributes="Bold"
-                                FontSize="11"
-                                HorizontalTextAlignment="Center"
-                                LineBreakMode="TailTruncation"
-                                Text="{Binding Entry.Name}"
-                                TextColor="{Binding Entry.Status, Converter={StaticResource DexStatusToNameColor}}" />
-                        </VerticalStackLayout>
-                    </Border>
+                        </VerticalStackLayout.GestureRecognizers>
+
+                        <Image
+                            Aspect="AspectFit"
+                            HeightRequest="64"
+                            HorizontalOptions="Center"
+                            Opacity="{Binding Entry.Status, Converter={StaticResource DexStatusToSpriteOpacity}}"
+                            Source="{Binding SpriteUri, Converter={StaticResource SpriteToImage}}"
+                            WidthRequest="64" />
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="13"
+                            HorizontalTextAlignment="Center"
+                            Text="{Binding Entry.DexNumberDisplay}"
+                            TextColor="{Binding Entry.Status, Converter={StaticResource DexStatusToNameColor}}" />
+
+                        <Label
+                            FontSize="9.5"
+                            HorizontalTextAlignment="Center"
+                            LineBreakMode="TailTruncation"
+                            Text="{Binding Entry.Name, Converter={StaticResource ToUpper}}"
+                            TextColor="{Binding Entry.Status, Converter={StaticResource DexStatusToNameColor}}" />
+                    </VerticalStackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
