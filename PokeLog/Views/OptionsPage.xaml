@@ -1,0 +1,87 @@
+<Page
+    x:Class="PokeLog.Views.OptionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="clr-namespace:PokeLog.Models;assembly=PokeLog.Core"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:PokeLog.ViewModels;assembly=PokeLog.Core"
+    Title="Options"
+    d:DataContext="{d:DesignInstance Type=vm:OptionsViewModel}"
+    Foreground="{StaticResource TextPrimaryBrush}"
+    mc:Ignorable="d">
+
+    <ScrollViewer Padding="24,18,24,28" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock
+                FontFamily="{StaticResource DisplayFontFamily}"
+                FontSize="22"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource TextPrimaryBrush}"
+                Text="Options" />
+            <TextBlock
+                Margin="0,4,0,22"
+                FontSize="12.5"
+                Foreground="{StaticResource TextSecondaryBrush}"
+                Text="Appearance and application preferences." />
+
+            <Border
+                Padding="20"
+                Background="{StaticResource SurfaceElevatedBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            FontSize="18"
+                            Foreground="{StaticResource HeartGoldAccentBrush}"
+                            Symbol="Color24" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource TextPrimaryBrush}"
+                            Text="Theme" />
+                    </StackPanel>
+
+                    <TextBlock
+                        Margin="0,8,0,14"
+                        FontSize="12.5"
+                        Foreground="{StaticResource TextSecondaryBrush}"
+                        Text="{Binding SelectedThemeDescription}"
+                        TextWrapping="Wrap" />
+
+                    <ComboBox
+                        MinWidth="320"
+                        HorizontalAlignment="Left"
+                        ItemsSource="{Binding ThemeOptions}"
+                        SelectedItem="{Binding SelectedTheme, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:AccentThemeOption}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border
+                                        Width="12"
+                                        Height="12"
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Center"
+                                        Background="{Binding HexColor}"
+                                        BorderBrush="#40FFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="6" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="13"
+                                        Text="{Binding Label}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

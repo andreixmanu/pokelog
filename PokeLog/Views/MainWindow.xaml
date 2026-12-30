@@ -387,6 +387,13 @@
                     TargetPageType="{x:Type views:MilestonesPage}"
                     Visibility="{Binding HasSave, Converter={StaticResource BoolToVis}}" />
             </ui:NavigationView.MenuItems>
+            <ui:NavigationView.FooterMenuItems>
+                <ui:NavigationViewItem
+                    Content="Options"
+                    Icon="{ui:SymbolIcon Settings24}"
+                    TargetPageTag="options"
+                    TargetPageType="{x:Type views:OptionsPage}" />
+            </ui:NavigationView.FooterMenuItems>
         </ui:NavigationView>
 
         <!--  FLOATING TOAST NOTIFICATION OVERLAY (BOTTOM-RIGHT, AUTO-DISMISS 3.5s)  -->

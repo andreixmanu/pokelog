@@ -25,6 +25,7 @@ public enum MainNavTarget
     Overview,
     Pokedex,
     Milestones,
+    Options,
 }
 
 /// <summary>
@@ -63,9 +64,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public OverviewViewModel Overview { get; } = new();
     public PokedexViewModel Pokedex { get; } = new();
     public MilestonesViewModel Milestones { get; } = new();
+    public OptionsViewModel Options { get; } = new();
     public DualScreenViewModel DualScreen { get; }
 
     public ObservableCollection<TrainerStarSlot> TrainerCardStarSlots { get; } = [];
+
+    [ObservableProperty]
+    private string _activeAccentHex = ThemeCatalog.DefaultHex;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowLandingState))]
@@ -192,6 +197,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 Milestones.Categories.FirstOrDefault(c => c.CategoryId == currentId)
                 ?? Milestones.Categories.FirstOrDefault();
         };
+
+        Options.ThemeChangedAction = themeId =>
+        {
+            _profileService.SetAccentTheme(themeId);
+            UpdateAccentTheme();
+        };
     }
 
     private void InitializeProfiles()
@@ -199,12 +210,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         try
         {
             _profileService.Load();
+            Options.SetSelectedThemeSilent(_profileService.AccentTheme);
+            UpdateAccentTheme();
             ReloadActiveProfileAnalyses();
         }
         catch (Exception ex)
         {
             ErrorMessage = $"Failed to load profiles: {ex.Message}";
         }
+    }
+
+    private void UpdateAccentTheme()
+    {
+        ActiveAccentHex = ThemeCatalog.ResolveHexColor(_profileService.AccentTheme, Trainer?.GameId);
     }
 
     [RelayCommand]
@@ -444,6 +462,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         DualScreen.SelectedMilestoneCategory = null;
         DualScreen.SelectedBoxItem = null;
         ErrorMessage = null;
+        UpdateAccentTheme();
         RefreshProfilePresentation(rebuildLivingDex: false, checkDiskUpdates: false);
         NavigationRequested?.Invoke(this, MainNavTarget.Profile);
     }
@@ -822,6 +841,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             : analysis.Snapshot.Pokedex.Entries.FirstOrDefault();
         ApplyActiveTier();
         HasSave = true;
+        UpdateAccentTheme();
         if (navigateToOverview)
             SaveLoaded?.Invoke(this, EventArgs.Empty);
     }

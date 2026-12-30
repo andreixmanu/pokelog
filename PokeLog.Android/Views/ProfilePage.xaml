@@ -32,7 +32,7 @@
                 <ProgressBar
                     Margin="0,12,0,0"
                     Progress="{Binding Profile.GlobalCompletionPercent, Converter={StaticResource PercentToProgress}}"
-                    ProgressColor="{StaticResource HeartGoldAccentColor}" />
+                    ProgressColor="{DynamicResource HeartGoldAccentColor}" />
             </VerticalStackLayout>
 
             <BoxView Style="{StaticResource HairlineStyle}" />
@@ -76,7 +76,7 @@
             <VerticalStackLayout IsVisible="{Binding HasPendingOverwrite}" Spacing="8">
                 <Label FontSize="12.5" Text="{Binding PendingOverwriteMessage}" TextColor="{StaticResource TextPrimaryColor}" />
                 <HorizontalStackLayout Spacing="16">
-                    <Label FontAttributes="Bold" FontSize="12.5" Text="Overwrite in Profile" TextColor="{StaticResource HeartGoldAccentColor}">
+                    <Label FontAttributes="Bold" FontSize="12.5" Text="Overwrite in Profile" TextColor="{DynamicResource HeartGoldAccentColor}">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding OverwriteActiveSaveInProfileCommand}" />
                         </Label.GestureRecognizers>
@@ -87,7 +87,7 @@
                         </Label.GestureRecognizers>
                     </Label>
                 </HorizontalStackLayout>
-                <BoxView Color="{StaticResource HeartGoldAccentColor}" HeightRequest="1" />
+                <BoxView Color="{DynamicResource HeartGoldAccentColor}" HeightRequest="1" />
             </VerticalStackLayout>
 
             <VerticalStackLayout IsVisible="{Binding HasStatusMessage}" Spacing="8">
@@ -110,7 +110,7 @@
                         Grid.Column="1"
                         FontSize="12"
                         Text="Import Save +"
-                        TextColor="{StaticResource HeartGoldAccentColor}">
+                        TextColor="{DynamicResource HeartGoldAccentColor}">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Profile.ImportSaveCommand}" />
                         </Label.GestureRecognizers>
@@ -173,7 +173,7 @@
                 <Label FontSize="12.5" HorizontalTextAlignment="Center" Text="Supports Gen I–IX (.sav, .dsv, 3DS main &amp; Switch main/SaveData.bin). Read-only and never modified." TextColor="{StaticResource TextSecondaryColor}" />
                 <Button
                     Margin="0,6,0,0"
-                    BackgroundColor="{StaticResource HeartGoldAccentColor}"
+                    BackgroundColor="{DynamicResource HeartGoldAccentColor}"
                     Command="{Binding Profile.ImportSaveCommand}"
                     CornerRadius="8"
                     FontAttributes="Bold"
@@ -221,7 +221,7 @@
                         PlaceholderColor="{StaticResource TextMutedColor}"
                         Text="{Binding Profile.ProfileNameDraft, Mode=TwoWay}"
                         TextColor="{StaticResource TextPrimaryColor}" />
-                    <Label Grid.Column="1" FontAttributes="Bold" FontSize="12.5" Padding="6,8" Text="Save" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center">
+                    <Label Grid.Column="1" FontAttributes="Bold" FontSize="12.5" Padding="6,8" Text="Save" TextColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Profile.ConfirmProfileNameCommand}" />
                         </Label.GestureRecognizers>
@@ -262,7 +262,7 @@
                                 <TapGestureRecognizer Command="{Binding Profile.ScanForUpdatesCommand}" />
                             </Label.GestureRecognizers>
                         </Label>
-                        <Label FontSize="12" Text="{Binding DualScreen.ModeShortLabel}" TextColor="{StaticResource HeartGoldAccentColor}">
+                        <Label FontSize="12" Text="{Binding DualScreen.ModeShortLabel}" TextColor="{DynamicResource HeartGoldAccentColor}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding DualScreen.ToggleSingleDualCommand}" />
                             </Label.GestureRecognizers>

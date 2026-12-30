@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="PokeLog.Android.Views.OptionsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:PokeLog.ViewModels;assembly=PokeLog.Core"
+    x:DataType="vm:OptionsViewModel"
+    BackgroundColor="{StaticResource AppBackgroundColor}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,14,16,28" Spacing="14">
+            <Label
+                FontAttributes="Bold"
+                FontSize="22"
+                Text="Options"
+                TextColor="{StaticResource TextPrimaryColor}" />
+            <Label
+                FontSize="12.5"
+                Text="Appearance and application preferences."
+                TextColor="{StaticResource TextSecondaryColor}" />
+
+            <Border
+                Padding="16"
+                BackgroundColor="{StaticResource SurfaceElevatedColor}"
+                Stroke="{StaticResource BorderSubtleColor}"
+                StrokeShape="RoundRectangle 8"
+                StrokeThickness="1">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="15"
+                            Text="Theme"
+                            TextColor="{StaticResource TextPrimaryColor}"
+                            VerticalOptions="Center" />
+                        <BoxView
+                            Grid.Column="1"
+                            CornerRadius="8"
+                            HeightRequest="16"
+                            VerticalOptions="Center"
+                            WidthRequest="16"
+                            Color="{DynamicResource HeartGoldAccentColor}" />
+                    </Grid>
+
+                    <Label
+                        FontSize="12.5"
+                        Text="{Binding SelectedThemeDescription}"
+                        TextColor="{StaticResource TextSecondaryColor}" />
+
+                    <Picker
+                        Title="Select Theme"
+                        BackgroundColor="Transparent"
+                        ItemsSource="{Binding ThemeOptions}"
+                        SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                        TextColor="{StaticResource TextPrimaryColor}"
+                        TitleColor="{StaticResource TextMutedColor}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

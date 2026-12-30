@@ -146,7 +146,7 @@
                             <VerticalStackLayout Spacing="8">
                                 <Grid ColumnDefinitions="56,*,*" ColumnSpacing="12">
                                     <Label FontAttributes="Bold" FontSize="9.5" CharacterSpacing="0.8" Text="STATS" TextColor="{StaticResource TextMutedColor}" />
-                                    <Label Grid.Column="1" FontAttributes="Bold" FontSize="10.5" HorizontalTextAlignment="End" Text="IV (0–31)" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                    <Label Grid.Column="1" FontAttributes="Bold" FontSize="10.5" HorizontalTextAlignment="End" Text="IV (0–31)" TextColor="{DynamicResource HeartGoldAccentColor}" />
                                     <Label Grid.Column="2" FontAttributes="Bold" FontSize="10.5" HorizontalTextAlignment="End" Text="EV (0–252)" TextColor="{StaticResource KantoAccentColor}" />
                                 </Grid>
 
@@ -156,7 +156,7 @@
                                             <Grid ColumnDefinitions="56,*,*" ColumnSpacing="12">
                                                 <Label FontSize="12" Text="{Binding Name}" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
                                                 <Grid Grid.Column="1" ColumnDefinitions="*,26" ColumnSpacing="8" VerticalOptions="Center">
-                                                    <ProgressBar Progress="{Binding Iv, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
+                                                    <ProgressBar Progress="{Binding Iv, Converter={StaticResource IvToProgress}}" ProgressColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center" />
                                                     <Label Grid.Column="1" FontSize="12" HorizontalTextAlignment="End" Text="{Binding Iv}" TextColor="{StaticResource TextPrimaryColor}" VerticalOptions="Center" />
                                                 </Grid>
                                                 <Grid Grid.Column="2" ColumnDefinitions="*,28" ColumnSpacing="8" VerticalOptions="Center">
@@ -172,7 +172,7 @@
 
                                 <Grid ColumnDefinitions="56,*,*" ColumnSpacing="12">
                                     <Label FontAttributes="Bold" FontSize="12" Text="Total" TextColor="{StaticResource TextPrimaryColor}" />
-                                    <Label Grid.Column="1" FontAttributes="Bold" FontSize="12.5" HorizontalTextAlignment="End" Text="{Binding SelectedCopy.Pokemon.IvTotal}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                    <Label Grid.Column="1" FontAttributes="Bold" FontSize="12.5" HorizontalTextAlignment="End" Text="{Binding SelectedCopy.Pokemon.IvTotal}" TextColor="{DynamicResource HeartGoldAccentColor}" />
                                     <Label Grid.Column="2" FontAttributes="Bold" FontSize="12.5" HorizontalTextAlignment="End" Text="{Binding SelectedCopy.Pokemon.EvTotal}" TextColor="{StaticResource KantoAccentColor}" />
                                 </Grid>
                             </VerticalStackLayout>
@@ -240,7 +240,7 @@
                             FontSize="13.5"
                             HorizontalOptions="Center"
                             Text="Open in Bulbapedia ↗"
-                            TextColor="{StaticResource HeartGoldAccentColor}">
+                            TextColor="{DynamicResource HeartGoldAccentColor}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OpenBulbapedia_Clicked" />
                             </Label.GestureRecognizers>

@@ -22,6 +22,7 @@ public partial class MainWindow : FluentWindow
     private readonly OverviewPage _overviewPage;
     private readonly PokedexPage _pokedexPage;
     private readonly MilestonesPage _milestonesPage;
+    private readonly OptionsPage _optionsPage;
 
     private readonly DispatcherTimer _toastTimer;
     private int _toastGeneration;
@@ -39,6 +40,7 @@ public partial class MainWindow : FluentWindow
         _overviewPage = new OverviewPage(ViewModel.Overview);
         _pokedexPage = new PokedexPage(ViewModel.Pokedex);
         _milestonesPage = new MilestonesPage(ViewModel.Milestones);
+        _optionsPage = new OptionsPage(ViewModel.Options);
 
         _toastTimer = new DispatcherTimer
         {
@@ -51,6 +53,7 @@ public partial class MainWindow : FluentWindow
         };
 
         InitializeComponent();
+        ApplyAccentTheme(ViewModel.ActiveAccentHex);
 
         RootNavigation.SetPageProviderService(new PokeLogPageProvider(
             _profilePage,
@@ -60,7 +63,8 @@ public partial class MainWindow : FluentWindow
             _boxViewerPage,
             _overviewPage,
             _pokedexPage,
-            _milestonesPage));
+            _milestonesPage,
+            _optionsPage));
 
         ViewModel.PropertyChanged += ViewModel_PropertyChanged;
         ViewModel.SaveLoaded += ViewModel_SaveLoaded;
@@ -97,6 +101,7 @@ public partial class MainWindow : FluentWindow
         MainNavTarget.Overview => typeof(OverviewPage),
         MainNavTarget.Pokedex => typeof(PokedexPage),
         MainNavTarget.Milestones => typeof(MilestonesPage),
+        MainNavTarget.Options => typeof(OptionsPage),
         _ => typeof(ProfilePage),
     });
 
@@ -104,6 +109,15 @@ public partial class MainWindow : FluentWindow
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(MainViewModel.ActiveAccentHex))
+        {
+            if (Dispatcher.CheckAccess())
+                ApplyAccentTheme(ViewModel.ActiveAccentHex);
+            else
+                Dispatcher.Invoke(() => ApplyAccentTheme(ViewModel.ActiveAccentHex));
+            return;
+        }
+
         if (e.PropertyName != nameof(MainViewModel.StatusMessage))
             return;
 
@@ -320,6 +334,37 @@ public partial class MainWindow : FluentWindow
         return null;
     }
 
+    private static void ApplyAccentTheme(string hex)
+    {
+        if (Application.Current is null)
+            return;
+
+        System.Windows.Media.Color color;
+        try
+        {
+            color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex);
+        }
+        catch
+        {
+            color = System.Windows.Media.Color.FromRgb(0xE5, 0xB5, 0x52);
+        }
+
+        var muted = System.Windows.Media.Color.FromArgb(0x24, color.R, color.G, color.B);
+        var resources = Application.Current.Resources;
+        resources["HeartGoldAccentColor"] = color;
+        resources["HeartGoldMutedColor"] = muted;
+
+        if (resources["HeartGoldAccentBrush"] is System.Windows.Media.SolidColorBrush accentBrush && !accentBrush.IsFrozen)
+            accentBrush.Color = color;
+        else
+            resources["HeartGoldAccentBrush"] = new System.Windows.Media.SolidColorBrush(color);
+
+        if (resources["HeartGoldMutedBrush"] is System.Windows.Media.SolidColorBrush mutedBrush && !mutedBrush.IsFrozen)
+            mutedBrush.Color = muted;
+        else
+            resources["HeartGoldMutedBrush"] = new System.Windows.Media.SolidColorBrush(muted);
+    }
+
     private sealed class PokeLogPageProvider(
         ProfilePage profile,
         LivingDexPage livingDex,
@@ -328,7 +373,8 @@ public partial class MainWindow : FluentWindow
         BoxViewerPage boxViewer,
         OverviewPage overview,
         PokedexPage pokedex,
-        MilestonesPage milestones) : INavigationViewPageProvider
+        MilestonesPage milestones,
+        OptionsPage options) : INavigationViewPageProvider
     {
         public object? GetPage(Type pageType)
         {
@@ -340,6 +386,7 @@ public partial class MainWindow : FluentWindow
             if (pageType == typeof(OverviewPage)) return overview;
             if (pageType == typeof(PokedexPage)) return pokedex;
             if (pageType == typeof(MilestonesPage)) return milestones;
+            if (pageType == typeof(OptionsPage)) return options;
             return null;
         }
     }

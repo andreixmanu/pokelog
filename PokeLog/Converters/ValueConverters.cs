@@ -122,7 +122,7 @@ public sealed class EvalStatusToSymbolConverter : IValueConverter
 
 public sealed class DexStatusToBrushConverter : IValueConverter
 {
-    private static readonly SolidColorBrush CaughtBrush = Freeze(0xE5, 0xB5, 0x52);
+    private static readonly SolidColorBrush FallbackCaughtBrush = Freeze(0xE5, 0xB5, 0x52);
     private static readonly SolidColorBrush SeenBrush = Freeze(0xC9, 0x90, 0x3A);
     private static readonly SolidColorBrush MissingBrush = Freeze(0x8B, 0x94, 0x9E);
 
@@ -130,7 +130,7 @@ public sealed class DexStatusToBrushConverter : IValueConverter
         value is DexEntryStatus status
             ? status switch
             {
-                DexEntryStatus.Caught => CaughtBrush,
+                DexEntryStatus.Caught => ValueConverterTheme.AccentBrush(FallbackCaughtBrush),
                 DexEntryStatus.SeenOnly => SeenBrush,
                 _ => MissingBrush,
             }
@@ -149,14 +149,14 @@ public sealed class DexStatusToBrushConverter : IValueConverter
 
 public sealed class KpiProgressToBrushConverter : IValueConverter
 {
-    private static readonly SolidColorBrush CompleteBrush = Freeze(0xE5, 0xB5, 0x52);
+    private static readonly SolidColorBrush FallbackCompleteBrush = Freeze(0xE5, 0xB5, 0x52);
     private static readonly SolidColorBrush ActiveBrush = Freeze(0xF2, 0xF4, 0xF7);
     private static readonly SolidColorBrush ZeroBrush = Freeze(0x8B, 0x94, 0x9E);
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         double pct = value is double d ? d : 0.0;
-        if (pct >= 100.0) return CompleteBrush;
+        if (pct >= 100.0) return ValueConverterTheme.AccentBrush(FallbackCompleteBrush);
         if (pct > 0.0) return ActiveBrush;
         return ZeroBrush;
     }
@@ -174,11 +174,11 @@ public sealed class KpiProgressToBrushConverter : IValueConverter
 
 public sealed class NextUpPillForegroundConverter : IValueConverter
 {
-    private static readonly SolidColorBrush GoldFg = Freeze(0xE5, 0xB5, 0x52);
+    private static readonly SolidColorBrush FallbackGoldFg = Freeze(0xE5, 0xB5, 0x52);
     private static readonly SolidColorBrush MutedFg = Freeze(0x8B, 0x94, 0x9E);
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        (value as string) is "Priority" or "Active" ? GoldFg : MutedFg;
+        (value as string) is "Priority" or "Active" ? ValueConverterTheme.AccentBrush(FallbackGoldFg) : MutedFg;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -265,7 +265,7 @@ public sealed class StringToUpperConverter : IValueConverter
 
 public sealed class EvalStatusToRedesignBrushConverter : IValueConverter
 {
-    private static readonly SolidColorBrush CompletedGold = Freeze(0xE5, 0xB5, 0x52);
+    private static readonly SolidColorBrush FallbackCompletedGold = Freeze(0xE5, 0xB5, 0x52);
     private static readonly SolidColorBrush UnverifiedAmber = Freeze(0xC9, 0x90, 0x3A);
     private static readonly SolidColorBrush AvailableCyan = Freeze(0x58, 0xB8, 0xC9);
     private static readonly SolidColorBrush NeutralGray = Freeze(0x8B, 0x94, 0x9E);
@@ -274,7 +274,7 @@ public sealed class EvalStatusToRedesignBrushConverter : IValueConverter
     {
         if (value is EvaluationResult res)
         {
-            if (res.IsDone) return CompletedGold;
+            if (res.IsDone) return ValueConverterTheme.AccentBrush(FallbackCompletedGold);
             if (res.IsUnverified) return UnverifiedAmber;
             if (res.Current > 0 && res.Target > 1) return NeutralGray;
             return AvailableCyan;
@@ -336,10 +336,10 @@ public sealed class PlainTabForegroundConverter : IValueConverter
 
 public sealed class PlainTabUnderlineConverter : IValueConverter
 {
-    private static readonly SolidColorBrush ActiveGold = Freeze(0xE5, 0xB5, 0x52);
+    private static readonly SolidColorBrush FallbackActiveGold = Freeze(0xE5, 0xB5, 0x52);
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is true ? ActiveGold : Brushes.Transparent;
+        value is true ? ValueConverterTheme.AccentBrush(FallbackActiveGold) : Brushes.Transparent;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -365,11 +365,11 @@ public sealed class EntrySelectedToVisibilityConverter : IMultiValueConverter
 
 public sealed class EntrySelectedToBorderBrushConverter : IMultiValueConverter
 {
-    private static readonly SolidColorBrush SelectedBrush = Freeze(0x55, 0xE5, 0xB5, 0x52);
+    private static readonly SolidColorBrush FallbackSelectedBrush = Freeze(0x55, 0xE5, 0xB5, 0x52);
 
     public object Convert(object?[] values, Type targetType, object? parameter, CultureInfo culture) =>
         values.Length >= 2 && values[0] is not null && ReferenceEquals(values[0], values[1])
-            ? SelectedBrush
+            ? ValueConverterTheme.AccentAlphaBrush(0x55, FallbackSelectedBrush)
             : Brushes.Transparent;
 
     public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
@@ -380,5 +380,22 @@ public sealed class EntrySelectedToBorderBrushConverter : IMultiValueConverter
         var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
         brush.Freeze();
         return brush;
+    }
+}
+
+internal static class ValueConverterTheme
+{
+    public static SolidColorBrush AccentBrush(SolidColorBrush fallback) =>
+        Application.Current?.Resources["HeartGoldAccentBrush"] as SolidColorBrush ?? fallback;
+
+    public static SolidColorBrush AccentAlphaBrush(byte alpha, SolidColorBrush fallback)
+    {
+        if (Application.Current?.Resources["HeartGoldAccentBrush"] is SolidColorBrush brush)
+        {
+            var c = brush.Color;
+            return new SolidColorBrush(Color.FromArgb(alpha, c.R, c.G, c.B));
+        }
+
+        return fallback;
     }
 }

@@ -63,7 +63,7 @@
                         <ProgressBar
                             Margin="0,8,0,0"
                             Progress="{Binding Main.Profile.GlobalCompletionPercent, Converter={StaticResource PercentToProgress}}"
-                            ProgressColor="{StaticResource HeartGoldAccentColor}" />
+                            ProgressColor="{DynamicResource HeartGoldAccentColor}" />
                     </VerticalStackLayout>
 
                     <BoxView Style="{StaticResource HairlineStyle}" />
@@ -130,7 +130,7 @@
                     <VerticalStackLayout IsVisible="{Binding Main.HasSave}" Spacing="8">
                         <Grid ColumnDefinitions="*,Auto">
                             <Label Style="{StaticResource SectionLabelStyle}" Text="GYM BADGES" />
-                            <Label Grid.Column="1" FontAttributes="Bold" FontSize="11.5" Text="{Binding Main.Overview.BadgesQuickDisplay}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                            <Label Grid.Column="1" FontAttributes="Bold" FontSize="11.5" Text="{Binding Main.Overview.BadgesQuickDisplay}" TextColor="{DynamicResource HeartGoldAccentColor}" />
                         </Grid>
                         <FlexLayout
                             AlignItems="Center"
@@ -173,7 +173,7 @@
                                                 <Label FontAttributes="Bold" FontSize="12.5" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
                                                 <Label FontSize="10.5" Text="{Binding Subtitle}" TextColor="{StaticResource TextMutedColor}" />
                                             </VerticalStackLayout>
-                                            <Label Grid.Column="2" FontAttributes="Bold" FontSize="11" Text="{Binding StatusPillText}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
+                                            <Label Grid.Column="2" FontAttributes="Bold" FontSize="11" Text="{Binding StatusPillText}" TextColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center" />
                                         </Grid>
                                         <BoxView Style="{StaticResource HairlineStyle}" />
                                     </VerticalStackLayout>
@@ -269,7 +269,7 @@
                                                 FontSize="11.5"
                                                 Padding="6,4"
                                                 Text="Open ›"
-                                                TextColor="{StaticResource HeartGoldAccentColor}"
+                                                TextColor="{DynamicResource HeartGoldAccentColor}"
                                                 VerticalOptions="Center">
                                                 <Label.GestureRecognizers>
                                                     <TapGestureRecognizer
@@ -370,7 +370,7 @@
                                                 <ProgressBar
                                                     IsVisible="{Binding HasMultiStepProgress}"
                                                     Progress="{Binding ProgressPercent, Converter={StaticResource PercentToProgress}}"
-                                                    ProgressColor="{StaticResource HeartGoldAccentColor}" />
+                                                    ProgressColor="{DynamicResource HeartGoldAccentColor}" />
                                             </VerticalStackLayout>
                                             <Label
                                                 Grid.Column="2"
@@ -472,38 +472,38 @@
                         <VerticalStackLayout Spacing="5">
                             <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
                                 <Label FontAttributes="Bold" FontSize="9" Text="STATS" TextColor="{StaticResource TextMutedColor}" />
-                                <Label Grid.Column="1" FontAttributes="Bold" FontSize="9.5" HorizontalTextAlignment="End" Text="IV (0–31)" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                <Label Grid.Column="1" FontAttributes="Bold" FontSize="9.5" HorizontalTextAlignment="End" Text="IV (0–31)" TextColor="{DynamicResource HeartGoldAccentColor}" />
                                 <Label Grid.Column="2" FontAttributes="Bold" FontSize="9.5" HorizontalTextAlignment="End" Text="EV (0–252)" TextColor="{StaticResource KantoAccentColor}" />
                             </Grid>
 
                             <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
                                 <Label FontSize="11" Text="HP" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
-                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvHp, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvHp}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvHp, Converter={StaticResource IvToProgress}}" ProgressColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvHp}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                                 <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvHp, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvHp}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                             </Grid>
                             <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
                                 <Label FontSize="11" Text="Attack" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
-                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvAtk, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvAtk}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvAtk, Converter={StaticResource IvToProgress}}" ProgressColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvAtk}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                                 <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvAtk, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvAtk}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                             </Grid>
                             <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
                                 <Label FontSize="11" Text="Defense" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
-                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvDef, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvDef}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvDef, Converter={StaticResource IvToProgress}}" ProgressColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvDef}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                                 <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvDef, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvDef}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                             </Grid>
                             <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
                                 <Label FontSize="11" Text="Sp. Atk" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
-                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvSpA, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvSpA}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvSpA, Converter={StaticResource IvToProgress}}" ProgressColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvSpA}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                                 <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvSpA, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvSpA}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                             </Grid>
                             <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
                                 <Label FontSize="11" Text="Sp. Def" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
-                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvSpD, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvSpD}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvSpD, Converter={StaticResource IvToProgress}}" ProgressColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvSpD}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                                 <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvSpD, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvSpD}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                             </Grid>
                             <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
                                 <Label FontSize="11" Text="Speed" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center" />
-                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvSpe, Converter={StaticResource IvToProgress}}" ProgressColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvSpe}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
+                                <Grid Grid.Column="1" ColumnDefinitions="*,22" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.IvSpe, Converter={StaticResource IvToProgress}}" ProgressColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvSpe}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                                 <Grid Grid.Column="2" ColumnDefinitions="*,24" ColumnSpacing="6"><ProgressBar Progress="{Binding DualScreen.SelectedBoxItem.EvSpe, Converter={StaticResource EvToProgress}}" ProgressColor="{StaticResource KantoAccentColor}" VerticalOptions="Center" /><Label Grid.Column="1" FontSize="11" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvSpe}" TextColor="{StaticResource TextPrimaryColor}" /></Grid>
                             </Grid>
 
@@ -511,7 +511,7 @@
 
                             <Grid ColumnDefinitions="50,*,*" ColumnSpacing="10">
                                 <Label FontAttributes="Bold" FontSize="11" Text="Total" TextColor="{StaticResource TextPrimaryColor}" />
-                                <Label Grid.Column="1" FontAttributes="Bold" FontSize="11.5" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvTotal}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                <Label Grid.Column="1" FontAttributes="Bold" FontSize="11.5" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.IvTotal}" TextColor="{DynamicResource HeartGoldAccentColor}" />
                                 <Label Grid.Column="2" FontAttributes="Bold" FontSize="11.5" HorizontalTextAlignment="End" Text="{Binding DualScreen.SelectedBoxItem.EvTotal}" TextColor="{StaticResource KantoAccentColor}" />
                             </Grid>
                         </VerticalStackLayout>

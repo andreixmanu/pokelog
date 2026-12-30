@@ -190,13 +190,13 @@
                                 <HorizontalStackLayout Spacing="6">
                                     <Label FontSize="11" Text="{Binding DexNumberDisplay}" TextColor="{StaticResource TextMutedColor}" />
                                     <Label FontAttributes="Bold" FontSize="13.5" LineBreakMode="TailTruncation" Text="{Binding DisplayName}" TextColor="{StaticResource TextPrimaryColor}" />
-                                    <Label FontSize="11" IsVisible="{Binding IsShiny}" Text="★" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                    <Label FontSize="11" IsVisible="{Binding IsShiny}" Text="★" TextColor="{DynamicResource HeartGoldAccentColor}" />
                                     <Label FontAttributes="Bold" FontSize="9.5" IsVisible="{Binding HasPokerus}" Text="PKRS" TextColor="{StaticResource WarningAccentColor}" />
                                 </HorizontalStackLayout>
                                 <Label FontSize="11" LineBreakMode="TailTruncation" Text="{Binding MovesDisplay}" TextColor="{StaticResource TextSecondaryColor}" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="2" HorizontalOptions="End" Spacing="2" VerticalOptions="Center">
-                                <Label FontSize="11" HorizontalTextAlignment="End" Text="{Binding LocationSummary}" TextColor="{StaticResource HeartGoldAccentColor}" />
+                                <Label FontSize="11" HorizontalTextAlignment="End" Text="{Binding LocationSummary}" TextColor="{DynamicResource HeartGoldAccentColor}" />
                                 <Label FontSize="10.5" HorizontalTextAlignment="End" Text="{Binding StoredInDisplay}" TextColor="{StaticResource TextMutedColor}" />
                             </VerticalStackLayout>
                         </Grid>

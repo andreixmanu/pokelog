@@ -961,4 +961,45 @@ public sealed class ProfileAndLivingDexTests : IDisposable
                 Directory.Delete(tempDir, recursive: true);
         }
     }
+
+    [Fact]
+    public void Options_DynamicAndFixedAccentTheme_PersistsAndFollowsLoadedSave()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"pokelog-theme-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            var profileSvc = new ProfileService(tempDir);
+            var vm = new MainViewModel(new PokemonSaveService(), profileSvc, new LivingDexService());
+
+            // Default is Dynamic -> HeartGold gold when no save is loaded.
+            Assert.True(vm.Options.IsDynamicTheme);
+            Assert.Equal(ThemeCatalog.DefaultHex, vm.ActiveAccentHex);
+
+            // Loading a Brilliant Diamond save in Dynamic mode switches accent to #60A5FA.
+            var bd = new SAV8BS { OT = "Lucas", Version = GameVersion.BD };
+            vm.LoadSaveBytes(bd.Write().ToArray(), "SaveData.bin");
+            Assert.Equal("#60A5FA", vm.ActiveAccentHex);
+
+            // Selecting a fixed theme overrides the loaded save's color and persists.
+            vm.Options.SelectedTheme = ThemeCatalog.FindOption("scarlet");
+            Assert.False(vm.Options.IsDynamicTheme);
+            Assert.Equal("#EF4444", vm.ActiveAccentHex);
+            Assert.Equal("scarlet", profileSvc.AccentTheme);
+
+            // Reloading ProfileService + MainViewModel restores the persisted fixed theme.
+            var profileSvc2 = new ProfileService(tempDir);
+            var vm2 = new MainViewModel(new PokemonSaveService(), profileSvc2, new LivingDexService());
+            Assert.Equal("scarlet", vm2.Options.SelectedTheme.Id);
+            Assert.Equal("#EF4444", vm2.ActiveAccentHex);
+
+            vm.Dispose();
+            vm2.Dispose();
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
 }

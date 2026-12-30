@@ -86,7 +86,7 @@
                                                     <ProgressBar
                                                         IsVisible="{Binding HasMultiStepProgress}"
                                                         Progress="{Binding ProgressPercent, Converter={StaticResource PercentToProgress}}"
-                                                        ProgressColor="{StaticResource HeartGoldAccentColor}" />
+                                                        ProgressColor="{DynamicResource HeartGoldAccentColor}" />
                                                 </VerticalStackLayout>
                                                 <Label
                                                     Grid.Column="2"

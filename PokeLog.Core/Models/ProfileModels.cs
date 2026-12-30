@@ -7,6 +7,7 @@ public sealed class ProfileStore
 {
     public int SchemaVersion { get; set; } = 1;
     public string? ActiveProfileId { get; set; }
+    public string AccentTheme { get; set; } = ThemeCatalog.DynamicId;
     public List<SaveProfile> Profiles { get; set; } = [];
 }
 

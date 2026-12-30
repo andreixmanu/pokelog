@@ -132,11 +132,11 @@ public sealed class DexStatusToNameColorConverter : IValueConverter
 
 public sealed class PillSelectedToBorderConverter : IValueConverter
 {
-    private static readonly Color SelectedBorder = Color.FromArgb("#E5B552");
+    private static readonly Color FallbackSelectedBorder = Color.FromArgb("#E5B552");
     private static readonly Color DefaultBorder = Colors.Transparent;
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is true ? SelectedBorder : DefaultBorder;
+        value is true ? AndroidThemeColor.Accent(FallbackSelectedBorder) : DefaultBorder;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
@@ -223,7 +223,7 @@ public sealed class GameIdToDotColorConverter : IValueConverter
 
 public sealed class EvalStatusToRedesignColorConverter : IValueConverter
 {
-    private static readonly Color CompletedGold = Color.FromArgb("#E5B552");
+    private static readonly Color FallbackCompletedGold = Color.FromArgb("#E5B552");
     private static readonly Color UnverifiedAmber = Color.FromArgb("#C9903A");
     private static readonly Color AvailableCyan = Color.FromArgb("#58B8C9");
     private static readonly Color NeutralGray = Color.FromArgb("#8B949E");
@@ -232,7 +232,7 @@ public sealed class EvalStatusToRedesignColorConverter : IValueConverter
     {
         if (value is EvaluationResult res)
         {
-            if (res.IsDone) return CompletedGold;
+            if (res.IsDone) return AndroidThemeColor.Accent(FallbackCompletedGold);
             if (res.IsUnverified) return UnverifiedAmber;
             if (res.Current > 0 && res.Target > 1) return NeutralGray;
             return AvailableCyan;
@@ -261,4 +261,12 @@ public sealed class EvalStatusToRedesignLabelConverter : IValueConverter
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
+}
+
+internal static class AndroidThemeColor
+{
+    public static Color Accent(Color fallback) =>
+        Application.Current?.Resources.TryGetValue("HeartGoldAccentColor", out object? val) == true && val is Color c
+            ? c
+            : fallback;
 }

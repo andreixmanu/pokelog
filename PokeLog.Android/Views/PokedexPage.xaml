@@ -34,7 +34,7 @@
                         VerticalOptions="Center" />
                     <Switch
                         IsToggled="{Binding IsRegionalScope, Mode=TwoWay}"
-                        OnColor="{StaticResource HeartGoldAccentColor}"
+                        OnColor="{DynamicResource HeartGoldAccentColor}"
                         ThumbColor="{StaticResource TextPrimaryColor}"
                         VerticalOptions="Center" />
                 </HorizontalStackLayout>

@@ -28,7 +28,7 @@
                 <ProgressBar
                     Margin="0,8,0,0"
                     Progress="{Binding CaughtPercentDisplay, Converter={StaticResource PercentToProgress}}"
-                    ProgressColor="{StaticResource HeartGoldAccentColor}" />
+                    ProgressColor="{DynamicResource HeartGoldAccentColor}" />
             </VerticalStackLayout>
 
             <!--  Borderless Underline Search & Plain-Text Filter Tabs  -->

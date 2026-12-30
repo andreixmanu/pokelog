@@ -21,7 +21,8 @@ public partial class MainHostPage : ContentPage
         BoxViewerPage boxViewerPage,
         OverviewPage overviewPage,
         PokedexPage pokedexPage,
-        MilestonesPage milestonesPage)
+        MilestonesPage milestonesPage,
+        OptionsPage optionsPage)
     {
         BindingContext = mainViewModel;
         InitializeComponent();
@@ -32,8 +33,16 @@ public partial class MainHostPage : ContentPage
         Mount("overview", overviewPage, overviewPage.ActivateTab, overviewPage.DeactivateTab);
         Mount("pokedex", pokedexPage, pokedexPage.ActivateTab, pokedexPage.DeactivateTab);
         Mount("milestones", milestonesPage, milestonesPage.ActivateTab, milestonesPage.DeactivateTab);
+        Mount("options", optionsPage, optionsPage.ActivateTab, optionsPage.DeactivateTab);
 
         TabBar.RouteSelected += (_, route) => SelectRoute(route);
+
+        ApplyAccentTheme(mainViewModel.ActiveAccentHex);
+        mainViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.ActiveAccentHex))
+                MainThread.BeginInvokeOnMainThread(() => ApplyAccentTheme(mainViewModel.ActiveAccentHex));
+        };
 
         mainViewModel.SaveLoaded += (_, _) => MainThread.BeginInvokeOnMainThread(() => SelectRoute("overview"));
         mainViewModel.NavigationRequested += (_, target) =>
@@ -46,12 +55,32 @@ public partial class MainHostPage : ContentPage
                 MainNavTarget.Overview => "overview",
                 MainNavTarget.Pokedex => "pokedex",
                 MainNavTarget.Milestones => "milestones",
+                MainNavTarget.Options => "options",
                 _ => "profile",
             };
             MainThread.BeginInvokeOnMainThread(() => SelectRoute(route));
         };
 
         SelectRoute("profile");
+    }
+
+    private void ApplyAccentTheme(string hex)
+    {
+        if (Application.Current is null)
+            return;
+
+        Color color;
+        try
+        {
+            color = Color.FromArgb(hex);
+        }
+        catch
+        {
+            color = Color.FromArgb("#E5B552");
+        }
+
+        Application.Current.Resources["HeartGoldAccentColor"] = color;
+        TabBar.RefreshTheme();
     }
 
     public void SelectRoute(string route)

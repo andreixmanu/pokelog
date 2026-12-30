@@ -46,7 +46,7 @@
                 <Label FontSize="13" HorizontalTextAlignment="Center" Text="Open a Pokémon save or pick one from the Saves tab." TextColor="{StaticResource TextSecondaryColor}" />
                 <Button
                     Margin="0,8,0,0"
-                    BackgroundColor="{StaticResource HeartGoldAccentColor}"
+                    BackgroundColor="{DynamicResource HeartGoldAccentColor}"
                     Command="{Binding BrowseSaveFileCommand}"
                     CornerRadius="8"
                     FontAttributes="Bold"
@@ -81,7 +81,7 @@
                     <ProgressBar
                         Margin="0,12,0,0"
                         Progress="{Binding Overview.CompletionPercent, Converter={StaticResource PercentToProgress}}"
-                        ProgressColor="{StaticResource HeartGoldAccentColor}" />
+                        ProgressColor="{DynamicResource HeartGoldAccentColor}" />
                 </VerticalStackLayout>
 
                 <!--  Official | Absolute Plain-Text Underline Toggle  -->
@@ -108,7 +108,7 @@
                 <VerticalStackLayout IsVisible="{Binding HasPendingOverwrite}" Spacing="8">
                     <Label FontSize="12.5" Text="{Binding PendingOverwriteMessage}" TextColor="{StaticResource TextPrimaryColor}" />
                     <HorizontalStackLayout Spacing="16">
-                        <Label FontAttributes="Bold" FontSize="12.5" Text="Overwrite" TextColor="{StaticResource HeartGoldAccentColor}">
+                        <Label FontAttributes="Bold" FontSize="12.5" Text="Overwrite" TextColor="{DynamicResource HeartGoldAccentColor}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding OverwriteActiveSaveInProfileCommand}" />
                             </Label.GestureRecognizers>
@@ -119,7 +119,7 @@
                             </Label.GestureRecognizers>
                         </Label>
                     </HorizontalStackLayout>
-                    <BoxView Color="{StaticResource HeartGoldAccentColor}" HeightRequest="1" />
+                    <BoxView Color="{DynamicResource HeartGoldAccentColor}" HeightRequest="1" />
                 </VerticalStackLayout>
 
                 <BoxView Style="{StaticResource HairlineStyle}" />
@@ -225,7 +225,7 @@
                                                 <Label FontAttributes="Bold" FontSize="13.5" Text="{Binding Title}" TextColor="{StaticResource TextPrimaryColor}" />
                                                 <Label FontSize="11" Text="{Binding Subtitle}" TextColor="{StaticResource TextMutedColor}" />
                                             </VerticalStackLayout>
-                                            <Label Grid.Column="2" FontAttributes="Bold" FontSize="11" Text="{Binding StatusPillText}" TextColor="{StaticResource HeartGoldAccentColor}" VerticalOptions="Center" />
+                                            <Label Grid.Column="2" FontAttributes="Bold" FontSize="11" Text="{Binding StatusPillText}" TextColor="{DynamicResource HeartGoldAccentColor}" VerticalOptions="Center" />
                                         </Grid>
                                         <BoxView Style="{StaticResource HairlineStyle}" />
                                     </VerticalStackLayout>

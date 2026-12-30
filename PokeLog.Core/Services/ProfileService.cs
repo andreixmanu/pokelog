@@ -65,6 +65,28 @@ public sealed class ProfileService
         }
     }
 
+    public string AccentTheme
+    {
+        get
+        {
+            lock (_gate)
+                return ThemeCatalog.NormalizeThemeId(_store.AccentTheme);
+        }
+    }
+
+    public void SetAccentTheme(string? themeId)
+    {
+        lock (_gate)
+        {
+            string normalized = ThemeCatalog.NormalizeThemeId(themeId);
+            if (string.Equals(_store.AccentTheme, normalized, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            _store.AccentTheme = normalized;
+            Persist();
+        }
+    }
+
     /// <summary>
     /// Loads <c>profiles.json</c> (creating a default profile when none exists) and drops
     /// entries whose stored save copy has gone missing.
